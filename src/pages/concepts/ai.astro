@@ -285,6 +285,27 @@ const embeddingTiers = [
 		calls unless asked for.
 	</p>
 
+	<h2>Accountable agents: an audit record, autonomy tiers and limits</h2>
+	<p>
+		From kit 0.49.0 every settled run, decision, tool call, approval and admin change to what agents
+		may do is written to an audit record, kept 190 days by default. A tool call is recorded before its
+		handler runs, with whether the tool can send data out and digests of its arguments and result,
+		and a call whose record cannot be written does not run. The record outlives the run, the
+		transcript and the account; deleting the organisation removes it. An organisation's admin exports
+		it as NDJSON from the API or with <code>rocketflare agents audit export</code>.
+	</p>
+	<p>
+		Each set of tools an agent is given has an autonomy tier, computed from the tools' own answers:
+		<code>suggest</code> when every tool only reads, <code>approve</code> when every tool that writes
+		or sends data out needs a person's approval, <code>act</code> otherwise. An agent can declare the
+		highest tier it may run at, and an organisation's admin can lower it for an agent or a whole
+		domain: at <code>approve</code> every write asks a person first, at <code>suggest</code> such a
+		loop is refused before its first turn. A tool set that both reads organisation content into a
+		model and can send data out unapproved is flagged as a trifecta, a warning for now and a refusal in
+		a later release. Every tool must say whether it can send data out; the
+		<a href="/concepts/mcp/">MCP page</a> has how that answer is given.
+	</p>
+
 	<h2>The three knowledge tools every agent gets</h2>
 	<p>
 		Three tools come attached to every run, all bound to that run's tenant: search the knowledge

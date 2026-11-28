@@ -17,7 +17,7 @@ import ReleaseEntry from '../components/ReleaseEntry.astro'
 import { pageByPath } from '../data/pages'
 import { RELEASES_NEWEST_FIRST } from '../data/releases'
 import { KIT_MANIFEST_FILE, SKILLS, UPGRADE_CMD, UPGRADE_NOTES_DIR } from '../data/get-started'
-import { ADAPTING_URL, UPGRADES_URL } from '../data/site'
+import { ADAPTING_URL, ROLLUP_047_049_URL, UPGRADES_URL } from '../data/site'
 
 const page = pageByPath('/changelog/')
 if (!page) throw new Error('Page not in the registry: /changelog/')
@@ -68,6 +68,13 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 				session, with a line on what changed and a pointer to <code>{SKILLS.upgrade}</code>. It
 				never starts an upgrade on its own, stays silent when you are offline, and
 				<code>ROCKETFLARE_UPDATE_CHECK=0</code> turns it off.
+			</p>
+			<p class="measure">
+				Several releases behind? A roll-up puts a series of notes into one document, in the order
+				to take them. A copy on 0.46.1 can go straight to 0.49.0 with the
+				<a href={ROLLUP_047_049_URL} target="_blank" rel="noopener">0.47–0.49 roll-up</a>: it names
+				the one breaking change (every tool must say whether it can send data out), the one decision
+				the upgrade asks for, and what stays as it was until an admin sets it.
 			</p>
 			<Callout tone="blue" title="Keep the manifest file">
 				<ConceptIcon slot="icon" name="link" />

@@ -11,6 +11,8 @@ export const ADAPTING_URL = `${DOCS}/docs/ADAPTING.md`
 export const DEPLOY_URL = `${DOCS}/docs/DEPLOY.md`
 export const CHANGELOG_URL = `${DOCS}/CHANGELOG.md`
 export const UPGRADES_URL = `${GITHUB_URL}/tree/main/docs/upgrades`
+/** The roll-up that takes a copy on 0.46.1 to 0.49.0 in one document. */
+export const ROLLUP_047_049_URL = `${DOCS}/docs/upgrades/rollups/0.47-0.49.md`
 /** One release's porting note — what changed and how to bring it into a copy. */
 export const upgradeNote = (version: string) => `${DOCS}/docs/upgrades/${version}.md`
 
