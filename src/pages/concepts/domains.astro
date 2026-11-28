@@ -156,6 +156,19 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		organisation role.
 	</p>
 
+	<h2>Every unit's agents and tools, in one inventory</h2>
+	<p>
+		From kit 0.49.0, Settings → Domains → Agents and tools lists every unit, core first: its tools
+		and what each may do (write, send data out, read content into a model, need approval), its agents
+		and the autonomy tier of the tools they are given, its scheduled tasks and events, the functions it
+		publishes to other units and which units call them, and what it depends on in both directions.
+		From there an admin can lower the autonomy tier of an agent or a whole unit for the organisation.
+		The same list is an admin API and <code>rocketflare agents inventory</code>. Turning a unit off now
+		also covers sign-in: an identity plugin that is off for an organisation signs nobody in there and
+		holds no single sign-on requirement over it, so its people, admins included, can still sign in
+		with the kit's own methods.
+	</p>
+
 	<h2>An app-owned plugin stays a plugin</h2>
 	<p>
 		A copy made before domains existed may hold its own processes as plugins in its own tree. They keep

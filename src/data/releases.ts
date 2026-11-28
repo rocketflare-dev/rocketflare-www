@@ -717,6 +717,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'config', 'docs', 'ui', 'db', 'shared', 'cli', 'plugin', 'scripts', 'plugins'],
 	},
+	{
+		version: '0.49.0',
+		date: '2026-11-28',
+		summary:
+			'Breaking: every tool must now say whether it can send data outside the organisation, and the upgrade asks you once per tool of your own. Agents become accountable: an audit record kept 190 days and exportable, autonomy tiers an admin can lower per agent or domain, an inventory of every unit’s agents and tools, and a kill switch that now reaches sign-in. Copies on 0.46.1 can jump here with the 0.47 to 0.49 roll-up.',
+		breaking: true,
+		migrations: true,
+		areas: ['api', 'config', 'db', 'shared', 'cli', 'docs', 'ui', 'plugins'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
