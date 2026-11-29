@@ -167,23 +167,35 @@ Not captured: **Secrets / grants** (the deck's fleet slide describes grants in t
 
 Not the kit: frames of houston (`rocketflare-dev/houston`), the open-source observability app the `/houston/` page describes.
 
-- houston commit: `071cc38` (`main`; the span-type waterfall from `688183f`), captured 2026-11-29
-- Stack: houston's own dev server (`npm run dev`, http://localhost:5299) with the seeded **demo** project and the live seeder (`scripts/seed.ts --follow --rate 5`): services frontend, api-gateway, checkout, payments, inventory, email-worker, recommender
-- Signed in through a dev magic link (`POST /api/auth/magic-link` with the dev `ADMIN_EMAIL`, link from the dev server log). The rail shows that dev address, `admin@example.com`, a placeholder
-- Tool: the chrome-devtools CLI daemon (`chrome-devtools start --headless --isolated`), `emulate --viewport 1440x900x2` → 2880×1800 PNG, viewport only. It may only write under the OS temp dir (`$TMPDIR`), so shots land there and are copied in
-- Theme: houston's own toggle (`input[value=light|dark]`, persisted in `localStorage['hs:theme']`, `data-theme` = `houston-light` / `houston-dark`), focus blurred before each shot. No DOM retouching
+- houston commit: `b5bd471` (`main`: the dark-blue theme, the two-row header, the grouped menu, Home, dashboards, notebooks and the houston-otel 0.2 metrics), captured 2026-11-29. Every frame of the earlier pass (`071cc38`, brown theme) was retaken
+- Stack: houston's own dev server (`npm run dev`, http://localhost:5299) against dev Basin streams, project **demo**. Data: one `scripts/seed.ts` run (50k logs, 5k traces, metrics over the last 60 min; services frontend, api-gateway, checkout, payments, inventory, email-worker, recommender), `npm run otel:dogfood` 17 times over ~12 minutes (the `otel-dogfood` service and every houston-otel metric), and for `houston-tail` only a 75-second `seed.ts --follow --rate 5`, stopped afterwards
+- Signed in with the dev-only **Admin login** button on `/login`. The rail shows the dev admin, `admin@example.com`, a placeholder
+- Tool: the chrome-devtools MCP browser in an isolated context, `emulate` viewport `1440x900x2` → 2880×1800 PNG, viewport only. Its screenshots may only be written inside the houston checkout, so they land in houston's gitignored `.shots/` and are copied here
+- Theme: houston's own switch (`input[value=light|dark]`, persisted in `localStorage['hs:theme']`, `data-theme` = `houston-light` / `houston-dark`; drizzle-cube pages follow through `.dark` on `<html>`), focus blurred before each shot
+- DOM retouching: only on `houston-login`, the dev-only Admin login button, its note and the "or" under it are hidden (`display: none`), so the frame shows what a deployed houston shows
 - The frames' URL bar says `houston.your-company.com/…`
-- **Read-only.** The monitor editor was filled in and tested, never created; the question was proposed, never applied
+- **Written for this pass, through the UI:** one notebook question from Home's box (below), its **Save as Dashboard** ("Service Health: Errors and Latency"), and on that dashboard one card deleted, "Error spans by service and HTTP status", which the agent drew as a heatmap and showed "Missing Dependency: @nivo/heatmap". The monitor editor was filled in and tested, never created; the Explorer question was proposed, never applied
 
 | Stem | Route | State | Used by |
 |---|---|---|---|
-| `houston-explorer` | `/?project=demo&last=1h&f=severity~in~["WARN","ERROR","FATAL"]` | Explorer, last hour, one severity chip; the stacked FATAL/ERROR/WARN histogram with the still-arriving band at the right; 200 rows | hero, `#explorer` |
-| `houston-ask` | `/?project=demo&last=1h` → ask "errors by service in the last hour" → Propose | The Proposed panel: severity in ERROR, FATAL, count by service, Apply / Discard; the unfiltered histogram behind | `#questions` |
-| `houston-trace` | `/traces/3ec5b569746af55d9cd095dbfb660ebe?project=demo&ts=1795941327676` | POST /api/checkout, 12 spans over 5 services, colour by type, hatched self time, 5 logs | `#traces` |
-| `houston-trace-ai` | `/traces/5f732210657fae8ffaa190586c8887e4?project=demo&ts=1795940338157&span=fde8ceef9736d186` | GET /api/recommendations, the AI span `chat chat-small-v2` selected: model, provider, tokens, finish and latency chips | `#send` |
-| `houston-tail` | `/tail?project=demo` | Live, about 4 rows/s, after ~30 s of streaming | `#tail` |
-| `houston-monitor-edit` | Explorer `signal=spans&agg=p95:duration_ns&by=service` → Create monitor | New monitor "Slow services: p95 latency", > 1500 ms over 5m, every 1m; preview per service against the threshold; Test now → OK, 303 ms (not saved) | `#monitors` |
+| `houston-dashboard` | `/dashboards/overview?last=1h` | Houston overview (Default), All projects, last hour: KPI strip (Requests 8K, Error rate 0.86 %, p95 659 ms, Log lines 46K, Error logs 1K, Services 8), Requests by project, Request latency p50/p95/p99, Span error rate by service, Log lines by severity | hero |
+| `houston-home` | `/` | "Houston, do we have a problem?" box; Explore links; Dashboards (Houston overview, Service Health); Monitors (nothing firing); Notebooks (this pass's question, the dev database's "Hello world") | `#home` |
+| `houston-dashboard-edit` | `/dashboards/<id>` → Edit | "Service Health: Errors and Latency" (saved from the notebook) in edit mode: Done, Add chart, Add text, Filters (Service, Log severity), Error spans by service, Latency percentiles by service | `#dashboards` |
+| `houston-notebook` | Home → ask "Which services had the most errors in the last hour, and how is their latency?" → `/notebooks/<id>?last=1h` | After the answer, reloaded, canvas scrolled 402 px: the end of the errors table's note, Error spans by service (bar), Latency by service; the Questions pane from the top | `#notebooks` |
+| `houston-explorer` | `/explorer?project=demo&last=1h&f=severity~in~["WARN","ERROR","FATAL"]` | One severity chip, the stacked FATAL/ERROR/WARN histogram with the still-arriving band; 200 rows (dogfood WARN rows on top) | `#explorer` |
+| `houston-ask` | `/explorer?project=demo&last=1h` → ask "errors by service in the last hour" → Propose | The Proposed panel: severity in ERROR, FATAL, count by service, Apply / Discard; the unfiltered histogram behind | `#questions` |
+| `houston-trace` | `/traces/32db4791f7b9689a8b16f2c347be9eb4?project=demo&ts=1795972010063` | POST /api/checkout, 18 spans over 5 services, colour by type, hatched self time, 5 logs | `#traces` |
+| `houston-trace-ai` | `/traces/8a43915af5d2736f0bc2d5f7f2a5cd76?project=demo&ts=1795972054919&span=df856e48939a7a85` | GET /api/recommendations, the AI span `chat chat-small-v2` selected: model, provider, tokens, finish and latency chips | `#send` |
+| `houston-tail` | `/tail?project=demo` | Live, 5.0/s, after ~35 s of the bounded `--follow` run | `#tail` |
+| `houston-monitor-edit` | `/monitors/new?project=demo&last=1h&signal=spans&agg=p95:duration_ns&by=service` | New monitor "Slow services: p95 latency", > 1500 ms over 5m, every 1m; preview Last 1h per service against the threshold; Test now → Firing, 1913 ms, 1 of 8 groups over (not saved) | `#monitors` |
 | `houston-services` | `/services?project=demo&last=1h` | 8 services with spans, error rate, p50/p95, logs, error logs (short page: shown with `crop="top"`) | `#services` |
-| `houston-login` | `/login` (signed out) | Continue with Google, the email field and button, the dish illustration | `#team` |
+| `houston-metrics` | `/dashboards/overview?last=30m`, canvas scrolled to the gen AI and SQL row | Cost (USD) $0.006, Tokens 21K, Gen AI calls 34, Gen AI avg 34 ms, SQL queries 51, SQL avg 7.6 ms; SQL duration by operation, Gen AI duration by model; the tops of Tokens by model and Gen AI cost by model. All from the dogfood runs | `#metrics` |
+| `houston-login` | `/login` (signed out) | Continue with Google, the email field and button, the dish illustration (Admin login hidden, above) | `#team` |
 
-The trace timestamps are epoch ms of a span in the trace (Basin searches ±1 h around `ts`). Seeded traces age out of a dev bucket's search window only if the bucket is cleared; to retake, pick any recent checkout trace (`houston spans http_route=/api/checkout`) and a recommendations trace with an AI span (`houston spans 'attr.gen_ai.operation.name?'`).
+The trace timestamps are epoch ms of a span in the trace (Basin searches ±1 h around `ts`). Seeded traces age out of a dev bucket's search window only if the bucket is cleared; to retake, seed again and pick a recent checkout trace (`houston spans http_route=/api/checkout`) and a recommendations trace with an AI span (`houston spans 'attr.gen_ai.operation.name?' service=recommender`). Retaking the notebook frame means asking again: the answer will differ.
+
+### What looked wrong in houston during the 2026-11-29 pass
+
+1. **The notebook agent can pick a chart houston does not bundle**: Save as Dashboard drew one card as a heatmap, which rendered "Missing Dependency: The heatmap chart requires the @nivo/heatmap package."
+2. **Switching theme leaves dashboard edit mode**: after a theme flip the dashboard was back in view mode.
+3. The dev database has two projects, "Demo App" (`demo-app`) and "demo"; the seed writes to `demo`.

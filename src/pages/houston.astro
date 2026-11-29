@@ -1,6 +1,6 @@
 ---
 /**
- * houston: open-source logs, traces and monitors for Cloudflare Workers, self-hosted on Basin and R2.
+ * houston: open-source logs, traces, metrics, dashboards and monitors for Cloudflare Workers, self-hosted on Basin and R2.
  * A sibling product, not part of the kit. The layout follows PluginShowcase (a dark hero, a sticky
  * sub-navigation, one section per feature with a screenshot), then how it works, sending data, the
  * CLI, cost and links. Every claim must be true of houston's README and docs; the cost figures come
@@ -38,6 +38,16 @@ import servicesLight from '../assets/screens/houston-services.light.png'
 import servicesDark from '../assets/screens/houston-services.dark.png'
 import loginLight from '../assets/screens/houston-login.light.png'
 import loginDark from '../assets/screens/houston-login.dark.png'
+import homeLight from '../assets/screens/houston-home.light.png'
+import homeDark from '../assets/screens/houston-home.dark.png'
+import overviewLight from '../assets/screens/houston-dashboard.light.png'
+import overviewDark from '../assets/screens/houston-dashboard.dark.png'
+import dashboardEditLight from '../assets/screens/houston-dashboard-edit.light.png'
+import dashboardEditDark from '../assets/screens/houston-dashboard-edit.dark.png'
+import notebookLight from '../assets/screens/houston-notebook.light.png'
+import notebookDark from '../assets/screens/houston-notebook.dark.png'
+import metricsLight from '../assets/screens/houston-metrics.light.png'
+import metricsDark from '../assets/screens/houston-metrics.dark.png'
 
 const page = pageByPath('/houston/')
 if (!page) throw new Error('Page not in the registry: /houston/')
@@ -45,6 +55,42 @@ if (!page) throw new Error('Page not in the registry: /houston/')
 const URL_BAR = 'houston.your-company.com'
 
 const features = [
+	{
+		id: 'home',
+		nav: 'Home',
+		title: 'Houston, do we have a problem?',
+		lede: 'Home opens on one big question box. Type what worries you, and a notebook opens with your question already asked.',
+		points: [
+			'Below it, one click to everything else: the Explorer, traces, services and live tail, the latest dashboards and notebooks, and the monitors firing.',
+			'Every page has the same two-row header: project, time range and Refresh always sit in the same place, and the page’s own tools go underneath.',
+			'The menu is grouped: Analysis (dashboards, notebooks), Observability (Explorer, traces, services, tail, monitors) and Settings.',
+		],
+		shot: { light: homeLight, dark: homeDark, alt: 'houston Home: the "Houston, do we have a problem?" question box above link cards for Explore, Dashboards with Houston overview, Monitors with nothing firing, and the latest notebooks; the grouped menu on the left', url: URL_BAR },
+	},
+	{
+		id: 'dashboards',
+		nav: 'Dashboards',
+		title: 'Dashboards over logs, spans and metrics',
+		lede: 'Charts on a semantic layer over all three signals, built with drizzle-cube. Houston overview comes ready: requests, errors, latency, logs, SQL and gen AI across every project.',
+		points: [
+			'A dashboard covers one project or every project. Yours are listed under Mine and the rest of the team’s under Others; everyone can open and edit them.',
+			'Edit, then Add chart or Add text. The top bar’s time range drives every chart, and each chart picks its granularity from it.',
+			'Results are cached in KV for a minute, so a dashboard the whole team has open costs one query per chart.',
+		],
+		shot: { light: dashboardEditLight, dark: dashboardEditDark, alt: 'A houston dashboard in edit mode with Done, Add chart and Add text, filters on service and log severity, and charts of error spans by service and latency percentiles by service', url: `${URL_BAR}/dashboards/…` },
+	},
+	{
+		id: 'notebooks',
+		nav: 'Notebooks',
+		title: 'Ask a question, get the charts that answer it',
+		lede: 'In a notebook, an agent queries the same cubes the dashboards use, then writes up what it found, with tables and charts beside the text.',
+		points: [
+			'Each step it takes, every query included, is listed beside the notebook. Ask a follow-up, or move and delete what it added.',
+			'Save as Dashboard turns the notebook into a dashboard with the same scope.',
+			'It runs on Workers AI in your own account. <code>houston notebook ask</code> does the same from a terminal.',
+		],
+		shot: { light: notebookLight, dark: notebookDark, alt: 'A houston notebook answering "Which services had the most errors in the last hour, and how is their latency?": a written summary, a bar chart of error spans by service and a latency table per service, with the question and the agent’s steps on the right', url: `${URL_BAR}/notebooks/…` },
+	},
 	{
 		id: 'explorer',
 		nav: 'Explorer',
@@ -55,7 +101,7 @@ const features = [
 			'Count, percentiles and error rate, grouped by up to three fields. A query is a link, so it can be shared or saved.',
 			'The newest minute or two is still landing in storage. The histogram shades that band and points you at live tail.',
 		],
-		shot: { light: explorerLight, dark: explorerDark, alt: 'houston Explorer: a severity filter chip for WARN, ERROR and FATAL, a stacked histogram of the last hour with the still-arriving band shaded at the right, and the matching log rows with service, message and attributes', url: `${URL_BAR}/?project=demo&last=1h` },
+		shot: { light: explorerLight, dark: explorerDark, alt: 'houston Explorer: a severity filter chip for WARN, ERROR and FATAL, a stacked histogram of the last hour with the still-arriving band shaded at the right, and the matching log rows with service, message and attributes', url: `${URL_BAR}/explorer?project=demo&last=1h` },
 	},
 	{
 		id: 'questions',
@@ -67,7 +113,7 @@ const features = [
 			'It writes the same query you would have built by hand, so nothing is hidden behind the model.',
 			'The same box is on the live tail page, and <code>houston ask</code> does it from a terminal.',
 		],
-		shot: { light: askLight, dark: askDark, alt: 'houston Explorer with the question "errors by service in the last hour" proposed as a filter on severity ERROR and FATAL, the aggregate count, and a group by on service, with Apply and Discard', url: `${URL_BAR}/?project=demo&last=1h` },
+		shot: { light: askLight, dark: askDark, alt: 'houston Explorer with the question "errors by service in the last hour" proposed as a filter on severity ERROR and FATAL, the aggregate count, and a group by on service, with Apply and Discard', url: `${URL_BAR}/explorer?project=demo&last=1h` },
 	},
 	{
 		id: 'traces',
@@ -79,7 +125,7 @@ const features = [
 			'A per-type breakdown in the header: how much of the request was database, how much was a model call.',
 			'The trace’s logs sit underneath, each linked to its span. SQL spans open with formatted SQL, AI spans with model and token counts.',
 		],
-		shot: { light: traceLight, dark: traceDark, alt: 'houston trace waterfall for a checkout request across frontend, api-gateway, checkout, payments and inventory: twelve spans coloured by type, hatched self time on the server spans, and the five logs from the trace below', url: `${URL_BAR}/traces/3ec5b569…` },
+		shot: { light: traceLight, dark: traceDark, alt: 'houston trace waterfall for a checkout request across frontend, api-gateway, checkout, payments and inventory: eighteen spans coloured by type, hatched self time on the server spans, and the five logs from the trace below', url: `${URL_BAR}/traces/32db4791…` },
 	},
 	{
 		id: 'tail',
@@ -91,7 +137,7 @@ const features = [
 			'Pause it, then open the same query in the Explorer once the rows have landed.',
 			'From a terminal: <code>houston tail service=api</code>, or NDJSON with <code>--json</code>.',
 		],
-		shot: { light: tailLight, dark: tailDark, alt: 'houston live tail streaming logs at about four rows a second: inventory stock syncs, a payments webhook error, gateway requests and email-worker sends', url: `${URL_BAR}/tail?project=demo` },
+		shot: { light: tailLight, dark: tailDark, alt: 'houston live tail streaming logs at five rows a second: frontend feature flags, inventory stock syncs, an email-worker rate-limit warning, gateway requests and health checks', url: `${URL_BAR}/tail?project=demo` },
 	},
 	{
 		id: 'monitors',
@@ -103,7 +149,7 @@ const features = [
 			'Alerts by email or to a Slack channel, with reminders while firing, a recovery threshold, history and mute.',
 			'Each check covers a window that ends three minutes ago, so it only judges data that has landed.',
 		],
-		shot: { light: monitorLight, dark: monitorDark, alt: 'houston new-monitor editor: p95 of span duration per service, alert when above 1500 ms over 5 minutes checked every minute, a preview chart of each service against the threshold line, and a test result of OK', url: `${URL_BAR}/monitors/new` },
+		shot: { light: monitorLight, dark: monitorDark, alt: 'houston new-monitor editor: p95 of span duration per service, alert when above 1500 ms over 5 minutes checked every minute, a preview chart of each service against the threshold line, and a test result of Firing, with one service over the threshold', url: `${URL_BAR}/monitors/new` },
 	},
 	{
 		id: 'services',
@@ -115,6 +161,18 @@ const features = [
 			'Requests, errors and latency come from every span, not only the roots of traces.',
 		],
 		shot: { light: servicesLight, dark: servicesDark, alt: 'houston Services for the last hour: eight services with span counts, error rates, p50 and p95 latency, log and error-log counts, and links to logs and traces', url: `${URL_BAR}/services`, crop: 'top' as const },
+	},
+	{
+		id: 'metrics',
+		nav: 'Metrics',
+		title: 'Metrics from the spans you already send',
+		lede: 'houston-otel counts every request, SQL statement and gen AI call it traces, and sends the counts as OpenTelemetry metrics. They are on by default.',
+		points: [
+			'Request, SQL and gen AI duration, by route, operation and model.',
+			'Gen AI token usage, input and output, and the cost in US dollars by model, from list prices you can override.',
+			'Houston overview charts all of them. Any other OTLP metrics land in the same Metrics cube.',
+		],
+		shot: { light: metricsLight, dark: metricsDark, alt: 'The gen AI and SQL section of Houston overview: cost in US dollars, tokens, gen AI calls and average duration, SQL queries and average duration, then SQL duration by operation and gen AI duration by model over the last 30 minutes', url: `${URL_BAR}/dashboards/overview` },
 	},
 ]
 
@@ -144,19 +202,19 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 			<div>
 				<p class="brand"><img src={mark.src} width="56" height="56" alt="" /> <span>houston</span></p>
 				<span class="eyebrow">Open source · MIT · self-hosted</span>
-				<h1>Logs, traces and alerts for Cloudflare Workers</h1>
+				<h1>Logs, traces, metrics and alerts for Cloudflare Workers</h1>
 				<p class="lede">
 					Send OpenTelemetry from your Workers. houston stores it as Iceberg tables on R2 in your own
-					Cloudflare account, and gives you search, a trace waterfall, live tail and monitors, in a web app
-					and a CLI your coding agent can use.
+					Cloudflare account, and gives you dashboards, notebooks that answer questions with charts, search,
+					a trace waterfall, live tail and monitors, in a web app and a CLI your coding agent can use.
 				</p>
 				<p class="cta">
 					<a class="btn btn-primary" href={HOUSTON_GITHUB_URL}>houston on GitHub</a>
 					<a class="btn btn-secondary" href="#send">Send data in 5 lines</a>
 				</p>
-				<p class="status">Early, but usable end to end. Metrics are stored but not yet charted.</p>
+				<p class="status">Early, but usable end to end.</p>
 			</div>
-			<Screenshot light={explorerLight} dark={explorerDark} alt="houston Explorer: warnings and errors over the last hour as a stacked histogram, with the matching log rows below" url={URL_BAR} priority />
+			<Screenshot light={overviewLight} dark={overviewDark} alt="Houston overview, the built-in dashboard across every project: requests, error rate, p95 latency, log lines, error logs and services, then requests by project, request latency percentiles, span error rate by service and log lines by severity over the last hour" url={`${URL_BAR}/dashboards/overview`} priority />
 		</div>
 	</header>
 
@@ -186,7 +244,7 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 					<h2 id="team-title">Sign-in for your team, nobody else</h2>
 					<p class="feature-lede">Google sign-in limited to your domains, or a link by email. Invite only.</p>
 					<ul class="points">
-						<li>Admins invite people, create projects, issue ingest keys and set up alert channels. Everyone signed in can search, tail and write monitors.</li>
+						<li>Admins invite people, create projects, issue ingest keys and set up alert channels. Everyone signed in can search, tail, write monitors and build dashboards and notebooks.</li>
 						<li>Projects are shared by everyone signed in: one team, one place to look.</li>
 						<li>Email links are single use and expire after 15 minutes.</li>
 					</ul>
@@ -214,8 +272,8 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 			<ol class="how-list" id="how-list">
 				<li><strong>Ingest.</strong> Your Workers, or anything that speaks OTLP/HTTP (protobuf or JSON, gzip), post logs, traces and metrics to <code>/v1/*</code> with a per-project key. The Worker validates every row before it is sent on.</li>
 				<li><strong>Store.</strong> Three Basin streams (logs, spans, metrics) roll into Iceberg tables on R2 about once a minute, as compressed Parquet.</li>
-				<li><strong>Query.</strong> The same Worker reads the tables back with Basin SQL. Search runs a minute or two behind ingest; live tail, on a Durable Object, has no lag.</li>
-				<li><strong>Use.</strong> The web app, the <code>houston</code> CLI and the coding agents that drive it all call one API. Monitors run on a cron every minute. Users, projects and monitors live in D1.</li>
+				<li><strong>Query.</strong> The same Worker reads the tables back with Basin SQL. Dashboards and notebooks go through a semantic layer (drizzle-cube) that writes the same bounded SQL, and their results are cached in KV for a minute. Search runs a minute or two behind ingest; live tail, on a Durable Object, has no lag.</li>
+				<li><strong>Use.</strong> The web app, the <code>houston</code> CLI and the coding agents that drive it all call one API. Monitors run on a cron every minute. Notebooks run on Workers AI. Users, projects, monitors, dashboards and notebooks live in D1.</li>
 			</ol>
 		</div>
 	</section>
@@ -239,11 +297,12 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 						<li><strong>Logs:</strong> <code>houston.log.*</code>, or pino through <code>pinoTransmit</code>, carry the active trace and span id.</li>
 						<li><strong>SQL:</strong> wrap a Neon, node-postgres or postgres.js client before Drizzle gets it, and every statement is a span. Parameter values are never read.</li>
 						<li><strong>AI:</strong> <code>traceGenAi</code> records model, tokens and finish reasons as <code>gen_ai</code> spans, without prompts or completions.</li>
+						<li><strong>Metrics:</strong> request, SQL and gen AI duration, gen AI token usage and gen AI cost in US dollars by model, made from those spans and sent with them. On by default; <code>HOUSTON_METRICS=false</code> turns them off.</li>
 						<li>Also cron ticks, queue batches and Workflow steps, each in the trace that started it.</li>
 					</ul>
 					<p><a href={HOUSTON_OTEL_DOCS_URL}>The houston-otel README</a> · <a href={HOUSTON_SENDING_DATA_URL}>Sending data and first monitors</a></p>
 				</div>
-				<Screenshot light={traceAiLight} dark={traceAiDark} alt="A houston trace for a recommendations request with the AI span selected: the waterfall with HTTP in, HTTP out, a SELECT and a chat span, and the span drawer showing the model, provider, input and output tokens, finish reason and latency" url={`${URL_BAR}/traces/5f732210…`} />
+				<Screenshot light={traceAiLight} dark={traceAiDark} alt="A houston trace for a recommendations request with the AI span selected: the waterfall with HTTP in, HTTP out, a SELECT and a chat span, and the span drawer showing the model, provider, input and output tokens, finish reason and latency" url={`${URL_BAR}/traces/8a43915a…`} />
 			</div>
 		</div>
 	</section>
@@ -255,11 +314,13 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 				<h2 id="cli-title">Everything the app does, from a terminal</h2>
 				<p class="block-lede">
 					<a href={HOUSTON_CLI_NPM_URL}><code>@rocketflare/houston</code></a> searches, aggregates, tails, prints
-					a trace as a text waterfall, asks questions and manages monitors. <code>--json</code> gives scripts
+					a trace as a text waterfall, asks questions, queries the cubes, reads and writes dashboards, asks a
+					notebook and manages monitors. <code>--json</code> gives scripts
 					and agents stable output; <code>--url</code> prints the link that opens the same query in the app.
 				</p>
 				<ul class="points">
 					<li>Sign in once: <code>login</code> prints a code you confirm in a browser. Nothing listens on your machine, so it works over SSH and in containers.</li>
+					<li><code>houston cube query</code> runs a semantic-layer query across every project, <code>houston dashboards get overview</code> prints Houston overview’s charts, and <code>houston notebook ask</code> streams a notebook’s answer: its text, each query it runs and the charts it adds.</li>
 					<li><code>houston skill install</code> writes a skill that teaches coding agents the filter syntax, narrow windows, the search lag and when to reach for <code>tail</code>. Your agent reads the logs of the bug it is fixing.</li>
 				</ul>
 				<p><a href={HOUSTON_CLI_DOCS_URL}>The CLI and the agent skill</a></p>
@@ -303,6 +364,7 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 				<ul class="points">
 					<li><strong>Monitors</strong> are the main cost at low volume: one Basin SQL query per check, about $1.10 a month for a monitor checked every minute.</li>
 					<li><strong>Searching</strong> is about $0.000025 a query. <strong>Ask</strong> is about $0.001 a question. <strong>Live tail</strong> costs nothing when nobody is watching.</li>
+					<li>A <strong>notebook</strong> question is several Workers AI calls (one per turn, up to 8) plus the queries it runs. <strong>Dashboard</strong> charts are one query each, cached for a minute.</li>
 					<li>Per GB ingested and kept, Basin and R2 come to about $0.10, against about $0.27 for the platform’s built-in Workers logs, which keep 7 days and take Cloudflare sources only.</li>
 					<li>A setup script creates the bucket, the catalog with compaction, and the three streams. Re-running it skips what exists.</li>
 				</ul>

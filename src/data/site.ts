@@ -65,7 +65,7 @@ export const REPORT_PLUGINS_VULN_URL = `${PLUGINS_GITHUB_URL}/security/advisorie
 /** The audit skill /rf-security is built on (MIT, vendored at a pinned commit). */
 export const CLOUDFLARE_AUDIT_SKILL_URL = 'https://github.com/cloudflare/security-audit-skill'
 
-/** houston: logs, traces and monitors for Workers, self-hosted (the /houston/ page). */
+/** houston: logs, traces, metrics, dashboards and monitors for Workers, self-hosted (the /houston/ page). */
 export const HOUSTON_GITHUB_URL = 'https://github.com/rocketflare-dev/houston'
 const HOUSTON_DOCS = `${HOUSTON_GITHUB_URL}/blob/main`
 export const HOUSTON_SELF_HOST_URL = `${HOUSTON_DOCS}/docs/self-host.md`
