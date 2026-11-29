@@ -155,7 +155,7 @@ const installMessages = [
 
 	<h2>What the tool will not do for you</h2>
 	<p>
-		Three refusals, and each of them is a bug it is declining to cause:
+		Four refusals, and each of them is a bug it is declining to cause:
 	</p>
 	<ul>
 		<li>
@@ -170,6 +170,15 @@ const installMessages = [
 			one provisioning command per environment, which creates the resource and writes the block
 			into both files. A binding of a kind the kit cannot provision is refused at install time,
 			naming it — rather than surfacing as an error after a deploy that quietly skipped it.
+		</li>
+		<li>
+			<strong>It never edits your kit files.</strong> What a plugin needs from the dev server and
+			the build — an extra proxy path, a module alias, its public site hosts, a build or watch
+			process of its own — it declares in a <code>dev</code> block in its manifest, and the kit reads
+			it at start-up (from 0.50.0). A plugin that still asks for lines written into your files is
+			refused, and upgrading it to a release with a <code>dev</code> block takes the old lines out.
+			When a plugin needs something the kit does not offer yet, the kit gains it in an ordinary
+			release: a plugin never carries a change to the kit's core.
 		</li>
 		<li>
 			<strong>It never renames anything across releases.</strong> Add a column, migrate, drop the
@@ -195,13 +204,15 @@ const installMessages = [
 		page lazily.
 	</p>
 	<p>
-		Compatibility is proved from both ends. A plugin declares the range of kit versions it supports;
-		the kit's own pipeline runs its whole test gate a second time with analytics installed — the
+		Compatibility is proved from both ends. A plugin declares the oldest kit it installs into
+		(<code>minKit</code>), and the install refuses an older one; compatibility beyond that is
+		observed, not declared: the plugin's imports are checked against the surface the kit
+		publishes. The kit's own pipeline runs its whole test gate a second time with analytics installed — the
 		plugin with the most tables, cubes and schedules, kept there as a canary although a fresh clone
 		does not install it —
-		and a plugin repository can call a workflow the kit ships to run itself against the oldest and
-		the newest kit in its declared range — both ends rather than a midpoint, because those are the two
-		that matter: the floor somebody is still on, and the ceiling the kit has just reached.
+		a plugin repository runs a workflow the kit ships against the newest kit release on every
+		change, and every kit tag runs each published plugin's latest release against itself, one at a
+		time and all together. A red run is the report.
 	</p>
 
 	<h2>Two constraints that were measured, not assumed</h2>
