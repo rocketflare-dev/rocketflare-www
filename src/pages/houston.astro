@@ -526,7 +526,7 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 		.subnav { top: 3.7rem; } /* the site nav is shorter at its own mobile breakpoint */
 	}
 	@media (max-width: 960px) {
-		.hero-grid, .feature-grid, .send-grid, .cli-grid, .cost-grid, .links-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+		.hero-grid, .feature-grid, .flip .feature-grid, .send-grid, .cli-grid, .cost-grid, .links-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 		.flip .copy-col { order: 0; }
 		.feature, .block { padding: 3.2rem 0; }
 	}
