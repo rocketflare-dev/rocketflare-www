@@ -162,3 +162,28 @@ console the `/launch/` overview describes.
 | `plugin-guide` | `/guide` on a demo app with the **guide** plugin (3.10.0, kit 0.31.0) installed | Getting started open; Ask the Guide pane asked "How do I invite a colleague?" and answered in numbered steps (no raw footnote marks — retake if the model leaves `[^n]` in the text). Captured 2026-11-10 by the CLI daemon, same viewport and sign-in as above | 1440×900 @2 | `/plugins/guide/` hero |
 
 Not captured: **Secrets / grants** (the deck's fleet slide describes grants in text instead).
+
+## houston captures (`houston-*`, used by `/houston/`)
+
+Not the kit: frames of houston (`rocketflare-dev/houston`), the open-source observability app the `/houston/` page describes.
+
+- houston commit: `071cc38` (`main`; the span-type waterfall from `688183f`), captured 2026-11-29
+- Stack: houston's own dev server (`npm run dev`, http://localhost:5299) with the seeded **demo** project and the live seeder (`scripts/seed.ts --follow --rate 5`): services frontend, api-gateway, checkout, payments, inventory, email-worker, recommender
+- Signed in through a dev magic link (`POST /api/auth/magic-link` with the dev `ADMIN_EMAIL`, link from the dev server log). The rail shows that dev address, `admin@example.com`, a placeholder
+- Tool: the chrome-devtools CLI daemon (`chrome-devtools start --headless --isolated`), `emulate --viewport 1440x900x2` → 2880×1800 PNG, viewport only. It may only write under the OS temp dir (`$TMPDIR`), so shots land there and are copied in
+- Theme: houston's own toggle (`input[value=light|dark]`, persisted in `localStorage['hs:theme']`, `data-theme` = `houston-light` / `houston-dark`), focus blurred before each shot. No DOM retouching
+- The frames' URL bar says `houston.your-company.com/…`
+- **Read-only.** The monitor editor was filled in and tested, never created; the question was proposed, never applied
+
+| Stem | Route | State | Used by |
+|---|---|---|---|
+| `houston-explorer` | `/?project=demo&last=1h&f=severity~in~["WARN","ERROR","FATAL"]` | Explorer, last hour, one severity chip; the stacked FATAL/ERROR/WARN histogram with the still-arriving band at the right; 200 rows | hero, `#explorer` |
+| `houston-ask` | `/?project=demo&last=1h` → ask "errors by service in the last hour" → Propose | The Proposed panel: severity in ERROR, FATAL, count by service, Apply / Discard; the unfiltered histogram behind | `#questions` |
+| `houston-trace` | `/traces/3ec5b569746af55d9cd095dbfb660ebe?project=demo&ts=1795941327676` | POST /api/checkout, 12 spans over 5 services, colour by type, hatched self time, 5 logs | `#traces` |
+| `houston-trace-ai` | `/traces/5f732210657fae8ffaa190586c8887e4?project=demo&ts=1795940338157&span=fde8ceef9736d186` | GET /api/recommendations, the AI span `chat chat-small-v2` selected: model, provider, tokens, finish and latency chips | `#send` |
+| `houston-tail` | `/tail?project=demo` | Live, about 4 rows/s, after ~30 s of streaming | `#tail` |
+| `houston-monitor-edit` | Explorer `signal=spans&agg=p95:duration_ns&by=service` → Create monitor | New monitor "Slow services: p95 latency", > 1500 ms over 5m, every 1m; preview per service against the threshold; Test now → OK, 303 ms (not saved) | `#monitors` |
+| `houston-services` | `/services?project=demo&last=1h` | 8 services with spans, error rate, p50/p95, logs, error logs (short page: shown with `crop="top"`) | `#services` |
+| `houston-login` | `/login` (signed out) | Continue with Google, the email field and button, the dish illustration | `#team` |
+
+The trace timestamps are epoch ms of a span in the trace (Basin searches ±1 h around `ts`). Seeded traces age out of a dev bucket's search window only if the bucket is cleared; to retake, pick any recent checkout trace (`houston spans http_route=/api/checkout`) and a recommendations trace with an AI span (`houston spans 'attr.gen_ai.operation.name?'`).

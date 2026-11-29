@@ -1,0 +1,471 @@
+---
+/**
+ * houston: open-source logs, traces and monitors for Cloudflare Workers, self-hosted on Basin and R2.
+ * A sibling product, not part of the kit. The layout follows PluginShowcase (a dark hero, a sticky
+ * sub-navigation, one section per feature with a screenshot), then how it works, sending data, the
+ * CLI, cost and links. Every claim must be true of houston's README and docs; the cost figures come
+ * from its design notes (docs/basin-spike.md). Screenshots are the houston-* rows in
+ * src/assets/screens/MANIFEST.md.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Screenshot from '../components/Screenshot.astro'
+import Terminal from '../components/Terminal.astro'
+import DiagramFanout from '../components/DiagramFanout.astro'
+import { pageByPath } from '../data/pages'
+import {
+	HOUSTON_GITHUB_URL,
+	HOUSTON_SELF_HOST_URL,
+	HOUSTON_SENDING_DATA_URL,
+	HOUSTON_CLI_DOCS_URL,
+	HOUSTON_OTEL_DOCS_URL,
+	HOUSTON_CLI_NPM_URL,
+	HOUSTON_OTEL_NPM_URL,
+} from '../data/site'
+import mark from '../assets/houston/logo-dark.svg'
+import explorerLight from '../assets/screens/houston-explorer.light.png'
+import explorerDark from '../assets/screens/houston-explorer.dark.png'
+import askLight from '../assets/screens/houston-ask.light.png'
+import askDark from '../assets/screens/houston-ask.dark.png'
+import traceLight from '../assets/screens/houston-trace.light.png'
+import traceDark from '../assets/screens/houston-trace.dark.png'
+import traceAiLight from '../assets/screens/houston-trace-ai.light.png'
+import traceAiDark from '../assets/screens/houston-trace-ai.dark.png'
+import tailLight from '../assets/screens/houston-tail.light.png'
+import tailDark from '../assets/screens/houston-tail.dark.png'
+import monitorLight from '../assets/screens/houston-monitor-edit.light.png'
+import monitorDark from '../assets/screens/houston-monitor-edit.dark.png'
+import servicesLight from '../assets/screens/houston-services.light.png'
+import servicesDark from '../assets/screens/houston-services.dark.png'
+import loginLight from '../assets/screens/houston-login.light.png'
+import loginDark from '../assets/screens/houston-login.dark.png'
+
+const page = pageByPath('/houston/')
+if (!page) throw new Error('Page not in the registry: /houston/')
+
+const URL_BAR = 'houston.your-company.com'
+
+const features = [
+	{
+		id: 'explorer',
+		nav: 'Explorer',
+		title: 'Search logs and spans',
+		lede: 'Filter on any field, drag across the histogram to zoom, and switch to aggregates without leaving the page.',
+		points: [
+			'Filters as chips: <code>=</code>, <code>!=</code>, ranges, contains, prefix and exists, on columns or on any attribute.',
+			'Count, percentiles and error rate, grouped by up to three fields. A query is a link, so it can be shared or saved.',
+			'The newest minute or two is still landing in storage. The histogram shades that band and points you at live tail.',
+		],
+		shot: { light: explorerLight, dark: explorerDark, alt: 'houston Explorer: a severity filter chip for WARN, ERROR and FATAL, a stacked histogram of the last hour with the still-arriving band shaded at the right, and the matching log rows with service, message and attributes', url: `${URL_BAR}/?project=demo&last=1h` },
+	},
+	{
+		id: 'questions',
+		nav: 'Questions',
+		title: 'Ask in plain words, get a query you can edit',
+		lede: 'Type what you want to see. Workers AI proposes a query as ordinary filters, an aggregate and a group by.',
+		points: [
+			'The proposal is shown before it runs: apply it, change a chip, or discard it.',
+			'It writes the same query you would have built by hand, so nothing is hidden behind the model.',
+			'The same box is on the live tail page, and <code>houston ask</code> does it from a terminal.',
+		],
+		shot: { light: askLight, dark: askDark, alt: 'houston Explorer with the question "errors by service in the last hour" proposed as a filter on severity ERROR and FATAL, the aggregate count, and a group by on service, with Apply and Discard', url: `${URL_BAR}/?project=demo&last=1h` },
+	},
+	{
+		id: 'traces',
+		nav: 'Traces',
+		title: 'A waterfall that shows where the time went',
+		lede: 'Each span is coloured by type: HTTP in, HTTP out, database, AI, queue and scheduled work.',
+		points: [
+			'Self time is hatched, so a parent waiting on its children looks different from one doing the work.',
+			'A per-type breakdown in the header: how much of the request was database, how much was a model call.',
+			'The trace’s logs sit underneath, each linked to its span. SQL spans open with formatted SQL, AI spans with model and token counts.',
+		],
+		shot: { light: traceLight, dark: traceDark, alt: 'houston trace waterfall for a checkout request across frontend, api-gateway, checkout, payments and inventory: twelve spans coloured by type, hatched self time on the server spans, and the five logs from the trace below', url: `${URL_BAR}/traces/3ec5b569…` },
+	},
+	{
+		id: 'tail',
+		nav: 'Live tail',
+		title: 'Watch rows as they arrive',
+		lede: 'Live tail streams logs or spans the moment they are ingested, before they reach search.',
+		points: [
+			'The same filters and the same ask box as the Explorer.',
+			'Pause it, then open the same query in the Explorer once the rows have landed.',
+			'From a terminal: <code>houston tail service=api</code>, or NDJSON with <code>--json</code>.',
+		],
+		shot: { light: tailLight, dark: tailDark, alt: 'houston live tail streaming logs at about four rows a second: inventory stock syncs, a payments webhook error, gateway requests and email-worker sends', url: `${URL_BAR}/tail?project=demo` },
+	},
+	{
+		id: 'monitors',
+		nav: 'Monitors',
+		title: 'Alerts on any aggregate, per group',
+		lede: 'A monitor is a query, a threshold and a window, checked every minute. Each group alerts on its own.',
+		points: [
+			'Preview the value over the last hours against the threshold, and test it before you save.',
+			'Alerts by email or to a Slack channel, with reminders while firing, a recovery threshold, history and mute.',
+			'Each check covers a window that ends three minutes ago, so it only judges data that has landed.',
+		],
+		shot: { light: monitorLight, dark: monitorDark, alt: 'houston new-monitor editor: p95 of span duration per service, alert when above 1500 ms over 5 minutes checked every minute, a preview chart of each service against the threshold line, and a test result of OK', url: `${URL_BAR}/monitors/new` },
+	},
+	{
+		id: 'services',
+		nav: 'Services',
+		title: 'Every service on one line',
+		lede: 'Spans, error rate, p50 and p95 latency, logs and error logs per service, for 15 minutes up to 7 days.',
+		points: [
+			'Each row links to that service’s logs in the Explorer and its traces.',
+			'Requests, errors and latency come from every span, not only the roots of traces.',
+		],
+		shot: { light: servicesLight, dark: servicesDark, alt: 'houston Services for the last hour: eight services with span counts, error rates, p50 and p95 latency, log and error-log counts, and links to logs and traces', url: `${URL_BAR}/services`, crop: 'top' as const },
+	},
+]
+
+const nav = [
+	...features.map((f) => ({ id: f.id, nav: f.nav })),
+	{ id: 'how', nav: 'How it works' },
+	{ id: 'send', nav: 'Send data' },
+	{ id: 'cli', nav: 'CLI and agents' },
+	{ id: 'cost', nav: 'Cost' },
+]
+
+const wrangler = `// wrangler.jsonc
+"compatibility_flags": ["nodejs_compat"],
+"vars": { "HOUSTON_OTLP_ENDPOINT": "https://houston.your-company.com", "HOUSTON_SERVICE_NAME": "shop-api" }
+// then: wrangler secret put HOUSTON_API_KEY   (an ingest key from houston)`
+
+const hono = `import { createHouston, houstonOptionsFromEnv } from '@rocketflare/houston-otel'
+import { houstonMiddleware } from '@rocketflare/houston-otel/hono'
+
+let houston: ReturnType<typeof createHouston> | undefined
+const houstonFor = (env: Env) => (houston ??= createHouston(houstonOptionsFromEnv(env)))
+app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per request, sent in waitUntil`
+---
+<BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
+	<header class="hero bg-band">
+		<div class="wrap hero-grid">
+			<div>
+				<p class="brand"><img src={mark.src} width="56" height="56" alt="" /> <span>houston</span></p>
+				<span class="eyebrow">Open source · MIT · self-hosted</span>
+				<h1>Logs, traces and alerts for Cloudflare Workers</h1>
+				<p class="lede">
+					Send OpenTelemetry from your Workers. houston stores it as Iceberg tables on R2 in your own
+					Cloudflare account, and gives you search, a trace waterfall, live tail and monitors, in a web app
+					and a CLI your coding agent can use.
+				</p>
+				<p class="cta">
+					<a class="btn btn-primary" href={HOUSTON_GITHUB_URL}>houston on GitHub</a>
+					<a class="btn btn-secondary" href="#send">Send data in 5 lines</a>
+				</p>
+				<p class="status">Early, but usable end to end. Metrics are stored but not yet charted.</p>
+			</div>
+			<Screenshot light={explorerLight} dark={explorerDark} alt="houston Explorer: warnings and errors over the last hour as a stacked histogram, with the matching log rows below" url={URL_BAR} priority />
+		</div>
+	</header>
+
+	<nav class="subnav" aria-label="houston: on this page">
+		<ul class="wrap" role="list">
+			{nav.map((n) => <li><a href={`#${n.id}`}>{n.nav}</a></li>)}
+		</ul>
+	</nav>
+
+	<div class="features">
+		{features.map((f, i) => (
+			<section id={f.id} class:list={['feature', i % 2 === 1 && 'flip']} aria-labelledby={`${f.id}-title`}>
+				<div class="wrap feature-grid">
+					<div class="copy-col">
+						<h2 id={`${f.id}-title`}>{f.title}</h2>
+						<p class="feature-lede">{f.lede}</p>
+						<ul class="points">{f.points.map((point) => <li set:html={point} />)}</ul>
+					</div>
+					<Screenshot light={f.shot.light} dark={f.shot.dark} alt={f.shot.alt} url={f.shot.url} crop={f.shot.crop} width={720} />
+				</div>
+			</section>
+		))}
+
+		<section id="team" class="feature flip" aria-labelledby="team-title">
+			<div class="wrap feature-grid">
+				<div class="copy-col">
+					<h2 id="team-title">Sign-in for your team, nobody else</h2>
+					<p class="feature-lede">Google sign-in limited to your domains, or a link by email. Invite only.</p>
+					<ul class="points">
+						<li>Admins invite people, create projects, issue ingest keys and set up alert channels. Everyone signed in can search, tail and write monitors.</li>
+						<li>Projects are shared by everyone signed in: one team, one place to look.</li>
+						<li>Email links are single use and expire after 15 minutes.</li>
+					</ul>
+				</div>
+				<Screenshot light={loginLight} dark={loginDark} alt="houston sign-in page: Continue with Google, or an email address for a sign-in link, beside the houston tracking-dish illustration" url={`${URL_BAR}/login`} width={720} />
+			</div>
+		</section>
+	</div>
+
+	<section id="how" class="block" aria-labelledby="how-title">
+		<div class="wrap">
+			<span class="eyebrow">How it works</span>
+			<h2 id="how-title">One Worker in, Iceberg on R2, everything reads from there</h2>
+			<p class="block-lede">No servers to run and no database to size. Storage is open Parquet files in your own bucket.</p>
+			<div class="diagram-wrap">
+				<DiagramFanout
+					steps={['Your Workers', 'houston Worker', 'Basin streams', 'Iceberg on R2']}
+					edges={['OTLP', 'send()', '60 s roll']}
+					readLabel="Basin SQL"
+					consumers={['Web app', 'houston CLI', 'Coding agents']}
+					describedBy="how-list"
+					title="Telemetry flows from your Workers over OTLP into the houston Worker, through Basin streams into Iceberg tables on R2; the houston Worker reads them back with Basin SQL and serves the web app, the CLI and coding agents"
+				/>
+			</div>
+			<ol class="how-list" id="how-list">
+				<li><strong>Ingest.</strong> Your Workers, or anything that speaks OTLP/HTTP (protobuf or JSON, gzip), post logs, traces and metrics to <code>/v1/*</code> with a per-project key. The Worker validates every row before it is sent on.</li>
+				<li><strong>Store.</strong> Three Basin streams (logs, spans, metrics) roll into Iceberg tables on R2 about once a minute, as compressed Parquet.</li>
+				<li><strong>Query.</strong> The same Worker reads the tables back with Basin SQL. Search runs a minute or two behind ingest; live tail, on a Durable Object, has no lag.</li>
+				<li><strong>Use.</strong> The web app, the <code>houston</code> CLI and the coding agents that drive it all call one API. Monitors run on a cron every minute. Users, projects and monitors live in D1.</li>
+			</ol>
+		</div>
+	</section>
+
+	<section id="send" class="block alt" aria-labelledby="send-title">
+		<div class="wrap">
+			<span class="eyebrow">Sending data</span>
+			<h2 id="send-title">Send data in 5 lines</h2>
+			<p class="block-lede">
+				<a href={HOUSTON_OTEL_NPM_URL}>@rocketflare/houston-otel</a> is a Workers client with no runtime
+				dependencies. It speaks OTLP over <code>fetch</code>, keeps one trace per request and sends in
+				<code>waitUntil</code> after the response. Export never throws.
+			</p>
+			<div class="code">
+				<pre><code>{wrangler}</code></pre>
+				<pre><code>{hono}</code></pre>
+			</div>
+			<div class="send-grid">
+				<div>
+					<ul class="points">
+						<li><strong>Logs:</strong> <code>houston.log.*</code>, or pino through <code>pinoTransmit</code>, carry the active trace and span id.</li>
+						<li><strong>SQL:</strong> wrap a Neon, node-postgres or postgres.js client before Drizzle gets it, and every statement is a span. Parameter values are never read.</li>
+						<li><strong>AI:</strong> <code>traceGenAi</code> records model, tokens and finish reasons as <code>gen_ai</code> spans, without prompts or completions.</li>
+						<li>Also cron ticks, queue batches and Workflow steps, each in the trace that started it.</li>
+					</ul>
+					<p><a href={HOUSTON_OTEL_DOCS_URL}>The houston-otel README</a> · <a href={HOUSTON_SENDING_DATA_URL}>Sending data and first monitors</a></p>
+				</div>
+				<Screenshot light={traceAiLight} dark={traceAiDark} alt="A houston trace for a recommendations request with the AI span selected: the waterfall with HTTP in, HTTP out, a SELECT and a chat span, and the span drawer showing the model, provider, input and output tokens, finish reason and latency" url={`${URL_BAR}/traces/5f732210…`} />
+			</div>
+		</div>
+	</section>
+
+	<section id="cli" class="block" aria-labelledby="cli-title">
+		<div class="wrap cli-grid">
+			<div>
+				<span class="eyebrow">CLI and agents</span>
+				<h2 id="cli-title">Everything the app does, from a terminal</h2>
+				<p class="block-lede">
+					<a href={HOUSTON_CLI_NPM_URL}><code>@rocketflare/houston</code></a> searches, aggregates, tails, prints
+					a trace as a text waterfall, asks questions and manages monitors. <code>--json</code> gives scripts
+					and agents stable output; <code>--url</code> prints the link that opens the same query in the app.
+				</p>
+				<ul class="points">
+					<li>Sign in once: <code>login</code> prints a code you confirm in a browser. Nothing listens on your machine, so it works over SSH and in containers.</li>
+					<li><code>houston skill install</code> writes a skill that teaches coding agents the filter syntax, narrow windows, the search lag and when to reach for <code>tail</code>. Your agent reads the logs of the bug it is fixing.</li>
+				</ul>
+				<p><a href={HOUSTON_CLI_DOCS_URL}>The CLI and the agent skill</a></p>
+			</div>
+			<Terminal
+				title="zsh — shop"
+				lines={[
+					{ cmd: 'npm i -g @rocketflare/houston' },
+					{ cmd: 'houston login --url https://houston.your-company.com' },
+					{ cmd: 'houston logs severity=ERROR --since 15m' },
+					{ out: 'TIME                     SEVERITY  SERVICE   BODY' },
+					{ out: '2026-11-29 08:33:18.126  ERROR     payments  webhook signature mismatch', muted: true },
+					{ out: '2026-11-29 08:32:55.661  ERROR     payments  webhook signature mismatch', muted: true },
+					{ cmd: 'houston agg p95:duration_ns --signal spans --by service --since 1h' },
+					{ out: 'SERVICE       P95(duration_ns)' },
+					{ out: 'recommender   2.01 s', muted: true },
+					{ out: 'email-worker  351 ms', muted: true },
+					{ out: 'payments      340 ms', muted: true },
+					{ cmd: 'houston trace 3ec5b569746af55d9cd095dbfb660ebe' },
+					{ out: 'T SPAN                     SERVICE      DURATION' },
+					{ out: 'H   POST /api/checkout     api-gateway    235 ms', muted: true },
+					{ out: '→     POST                 api-gateway    186 ms', muted: true },
+					{ out: 'H       POST /charges      payments       185 ms', muted: true },
+					{ out: 'D         SELECT charges   payments      28.9 ms', muted: true },
+					{ cmd: 'houston skill install' },
+					{ out: 'Wrote ~/.claude/skills/houston/SKILL.md.', ok: true },
+				]}
+			/>
+		</div>
+	</section>
+
+	<section id="cost" class="block alt" aria-labelledby="cost-title">
+		<div class="wrap cost-grid">
+			<div>
+				<span class="eyebrow">Cost and self-hosting</span>
+				<h2 id="cost-title">On your own Cloudflare account, at usage prices</h2>
+				<p class="block-lede">
+					houston is one Worker, a D1 database, an R2 bucket with Basin streams, and Resend for email. You
+					deploy it on the Workers Paid plan, and your telemetry stays in your account.
+				</p>
+				<ul class="points">
+					<li><strong>Monitors</strong> are the main cost at low volume: one Basin SQL query per check, about $1.10 a month for a monitor checked every minute.</li>
+					<li><strong>Searching</strong> is about $0.000025 a query. <strong>Ask</strong> is about $0.001 a question. <strong>Live tail</strong> costs nothing when nobody is watching.</li>
+					<li>Per GB ingested and kept, Basin and R2 come to about $0.10, against about $0.27 for the platform’s built-in Workers logs, which keep 7 days and take Cloudflare sources only.</li>
+					<li>A setup script creates the bucket, the catalog with compaction, and the three streams. Re-running it skips what exists.</li>
+				</ul>
+				<p><a href={HOUSTON_SELF_HOST_URL}>The self-hosting guide</a></p>
+			</div>
+			<div>
+				<table>
+					<caption>A best guess per month, data kept for a year</caption>
+					<thead><tr><th scope="col">App traffic</th><th scope="col">Basin ingest</th><th scope="col">R2 after a year</th><th scope="col">Per month</th></tr></thead>
+					<tbody>
+						<tr><th scope="row">10k requests a day</th><td>2 GB, included</td><td>~0.3 GB</td><td>≈ $0</td></tr>
+						<tr><th scope="row">100k requests a day</th><td>21 GB, included</td><td>~28 GB</td><td>≈ $0.50</td></tr>
+						<tr><th scope="row">1M requests a day</th><td>210 GB, $16</td><td>~280 GB</td><td>≈ $45</td></tr>
+					</tbody>
+				</table>
+				<p class="table-note">
+					On top of the $5 Workers Paid plan, plus monitors. It assumes each request sends about 5 spans and 2 logs
+					(about 7 KB) through houston-otel. At 1M requests a day, the ingest Worker’s requests ($15) and D1
+					writes ($10) are a large share; trimming noisy attributes sends less. Cloudflare’s published prices as of
+					late 2026: check them before you rely on them.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section id="links" class="links bg-band" aria-labelledby="links-title">
+		<div class="wrap links-grid">
+			<div>
+				<span class="eyebrow">Get it</span>
+				<h2 id="links-title">MIT, on GitHub</h2>
+				<p>
+					Clone it, run it locally with <code>npm run dev</code>, and sign in with the link it prints. Then follow
+					the self-hosting guide to deploy it to your account.
+				</p>
+				<p class="cta">
+					<a class="btn btn-primary" href={HOUSTON_GITHUB_URL}>rocketflare-dev/houston</a>
+					<a class="btn btn-secondary" href={HOUSTON_SELF_HOST_URL}>Self-hosting guide</a>
+				</p>
+			</div>
+			<ul class="doc-links" role="list">
+				<li><a href={HOUSTON_SELF_HOST_URL}>Running your own</a></li>
+				<li><a href={HOUSTON_SENDING_DATA_URL}>Sending data, and first monitors</a></li>
+				<li><a href={HOUSTON_OTEL_DOCS_URL}>The Workers client, houston-otel</a></li>
+				<li><a href={HOUSTON_CLI_DOCS_URL}>The CLI and the agent skill</a></li>
+			</ul>
+		</div>
+	</section>
+</BaseLayout>
+
+<script>
+	// Marks the section in view in the sub-navigation. Without JS the links still work.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.subnav a')]
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue
+				for (const link of links) {
+					if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'true')
+					else link.removeAttribute('aria-current')
+				}
+			}
+		},
+		{ rootMargin: '-30% 0px -60% 0px' }
+	)
+	for (const link of links) {
+		const target = document.querySelector(link.hash)
+		if (target) observer.observe(target)
+	}
+</script>
+
+<style>
+	.hero { padding: 3.2rem 0 4rem; }
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: 3rem;
+		align-items: center;
+	}
+	/* Screenshot centres itself with auto margins, which would stop a grid item stretching. */
+	.hero-grid > :global(.shot), .feature-grid > :global(.shot), .send-grid > :global(.shot) { width: 100%; margin-inline: 0; }
+	.brand { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1rem; font-family: var(--mono); font-size: 1.4rem; font-weight: 600; }
+	.hero h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 0.2rem 0 0.8rem; }
+	.lede { color: var(--band-muted); margin: 0; max-width: 62ch; font-size: var(--step-1); }
+	.cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.6rem 0 0; }
+	.status { margin: 1.2rem 0 0; font-size: 0.9rem; color: var(--band-muted); }
+
+	.subnav {
+		position: sticky;
+		top: 4.2rem; /* directly under the site's sticky nav */
+		z-index: 20;
+		background: var(--card);
+		border-bottom: 1px solid var(--border);
+		box-shadow: var(--shadow-sm);
+	}
+	.subnav ul { list-style: none; display: flex; gap: 0.3rem; overflow-x: auto; padding-block: 0.5rem; }
+	.subnav a {
+		display: block;
+		padding: 0.4rem 0.8rem;
+		border-radius: 999px;
+		color: var(--text);
+		font-size: 0.92rem;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.subnav a:hover { background: var(--card-alt); }
+	.subnav a[aria-current] { background: var(--tint-orange); color: var(--orange-ink); font-weight: 600; }
+
+	.features { background: var(--bg); }
+	.feature { padding: 4.5rem 0; scroll-margin-top: 3.5rem; }
+	.feature + .feature { border-top: 1px solid var(--border); }
+	.feature h2, .block h2, .links h2 { font-size: var(--step-3); margin: 0.2rem 0 0.6rem; }
+	.feature-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 3rem;
+		align-items: center;
+	}
+	.flip .copy-col { order: 2; }
+	.flip .feature-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+	.feature-lede, .block-lede { color: var(--text-muted); font-size: var(--step-1); margin: 0 0 1.1rem; max-width: 62ch; }
+	.points { margin: 0 0 1.2rem; padding-left: 1.1rem; display: grid; gap: 0.6rem; line-height: 1.55; }
+
+	.block { padding: 4.5rem 0; scroll-margin-top: 3.5rem; border-top: 1px solid var(--border); background: var(--bg); }
+	.block.alt { background: var(--card-alt); }
+	.diagram-wrap { margin: 2rem 0 1.6rem; padding: 1.4rem; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+	.how-list { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.7rem; line-height: 1.55; max-width: 86ch; }
+
+	.send-grid, .cli-grid, .cost-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 3rem;
+		align-items: start;
+	}
+	.code { display: grid; gap: 0.8rem; margin: 1.6rem 0 2.4rem; }
+	.code pre { font-size: 0.8rem; line-height: 1.65; }
+	.send-grid { align-items: center; }
+	.cli-grid { align-items: center; }
+
+	table { width: 100%; border-collapse: collapse; font-size: 0.95rem; background: var(--card); border-radius: 12px; overflow: hidden; }
+	caption { text-align: left; font-weight: 600; margin-bottom: 0.6rem; color: var(--text-bright); }
+	th, td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); }
+	thead th {
+		font-size: 0.74rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+		border-bottom: 2px solid var(--border);
+	}
+	tbody th { font-weight: 500; color: var(--text-muted); }
+	.table-note { font-size: 0.88rem; color: var(--text-muted); margin: 0.9rem 0 0; line-height: 1.55; }
+
+	.links { padding: 4.5rem 0; }
+	.links :global(code) { background: none; color: inherit; padding: 0; }
+	.links-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+	.doc-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; font-size: 1.05rem; }
+
+	@media (max-width: 820px) {
+		.subnav { top: 3.7rem; } /* the site nav is shorter at its own mobile breakpoint */
+	}
+	@media (max-width: 960px) {
+		.hero-grid, .feature-grid, .send-grid, .cli-grid, .cost-grid, .links-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+		.flip .copy-col { order: 0; }
+		.feature, .block { padding: 3.2rem 0; }
+	}
+</style>
