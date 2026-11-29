@@ -83,7 +83,7 @@ const copyText = copy ?? lines.filter((l) => l.cmd !== undefined).map((l) => l.c
 	.wrap-lines .line { white-space: pre-wrap; overflow-wrap: anywhere; }
 	.cmd::before { content: '$ '; color: var(--terminal-prompt); font-weight: 600; }
 	.out { opacity: 0.85; }
-	.out.muted { opacity: 0.5; }
+	.out.muted { opacity: 0.6; } /* 0.5 fell under 4.5:1 on the night terminal */
 	.out.ok { color: var(--terminal-ok); opacity: 1; }
 	.out.ok::before { content: '✔ '; }
 	.expect {
