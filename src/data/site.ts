@@ -64,3 +64,13 @@ export const REPORT_KIT_VULN_URL = `${GITHUB_URL}/security/advisories/new`
 export const REPORT_PLUGINS_VULN_URL = `${PLUGINS_GITHUB_URL}/security/advisories/new`
 /** The audit skill /rf-security is built on (MIT, vendored at a pinned commit). */
 export const CLOUDFLARE_AUDIT_SKILL_URL = 'https://github.com/cloudflare/security-audit-skill'
+
+/** houston: logs, traces and monitors for Workers, self-hosted (the /houston/ page). */
+export const HOUSTON_GITHUB_URL = 'https://github.com/rocketflare-dev/houston'
+const HOUSTON_DOCS = `${HOUSTON_GITHUB_URL}/blob/main`
+export const HOUSTON_SELF_HOST_URL = `${HOUSTON_DOCS}/docs/self-host.md`
+export const HOUSTON_SENDING_DATA_URL = `${HOUSTON_DOCS}/docs/sending-data.md`
+export const HOUSTON_CLI_DOCS_URL = `${HOUSTON_DOCS}/docs/cli.md`
+export const HOUSTON_OTEL_DOCS_URL = `${HOUSTON_DOCS}/otel/README.md`
+export const HOUSTON_CLI_NPM_URL = 'https://www.npmjs.com/package/@rocketflare/houston'
+export const HOUSTON_OTEL_NPM_URL = 'https://www.npmjs.com/package/@rocketflare/houston-otel'

@@ -1,0 +1,86 @@
+---
+/**
+ * A left-to-right pipeline with labelled edges, a dashed path read back from the last step to
+ * one before it, and a row of consumers fanned out under one step.
+ *
+ * Props
+ * - `steps`        short labels, in order (three words or fewer each)
+ * - `edges?`       one label per gap between steps (short: "OTLP")
+ * - `readFrom?`    index of the step the dashed path starts from (default: the last)
+ * - `readTo?`      index it returns to (default: 1)
+ * - `readLabel?`   the dashed path's label
+ * - `fanFrom?`     index of the step the consumers hang from (default: `readTo`)
+ * - `consumers`    labels of the row beneath
+ * - `describedBy`  id of the list beneath (aria-describedby)
+ * - `title?`       the SVG <title>
+ */
+interface Props {
+	steps: string[]
+	edges?: string[]
+	readFrom?: number
+	readTo?: number
+	readLabel?: string
+	fanFrom?: number
+	consumers: string[]
+	describedBy: string
+	title?: string
+}
+const { steps, edges = [], readFrom = steps.length - 1, readTo = 1, readLabel, fanFrom = readTo, consumers, describedBy, title = 'A pipeline and what reads from it' } = Astro.props
+const id = `${describedBy}-svg`
+
+const PAD = 16
+const BOX = 170
+const BOXH = 50
+const GAPX = 64
+const ARC = 56
+const n = steps.length
+const W = PAD * 2 + n * BOX + (n - 1) * GAPX
+const top = PAD + ARC
+const x = (i: number) => PAD + i * (BOX + GAPX)
+const mid = (i: number) => x(i) + BOX / 2
+const bus = top + BOXH + 44
+const rowY = bus + 40
+const H = rowY + BOXH + PAD
+const m = consumers.length
+const rowW = m * BOX + (m - 1) * GAPX
+const cx = (j: number) => (W - rowW) / 2 + j * (BOX + GAPX)
+const busFrom = Math.min(cx(0) + BOX / 2, mid(fanFrom))
+const busTo = Math.max(cx(m - 1) + BOX / 2, mid(fanFrom))
+const a = mid(readFrom)
+const b = mid(readTo)
+---
+<svg class="diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
+	<title id={`${id}-title`}>{title}</title>
+	<defs>
+		<marker id={`${id}-m`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
+		<marker id={`${id}-r`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
+	</defs>
+
+	{steps.map((s, i) => (
+		<g>
+			<rect x={x(i)} y={top} width={BOX} height={BOXH} rx="25" fill="var(--card)" stroke={i === fanFrom ? 'var(--orange)' : 'var(--border-bright)'} stroke-width={i === fanFrom ? 2 : 1.5} />
+			<text class="label" x={mid(i)} y={top + BOXH / 2 + 5} text-anchor="middle">{s}</text>
+			{i < n - 1 && <line x1={x(i) + BOX + 4} y1={top + BOXH / 2} x2={x(i + 1) - 10} y2={top + BOXH / 2} stroke="var(--blue-bright)" stroke-width="2.5" marker-end={`url(#${id}-m)`} />}
+			{i < n - 1 && edges[i] && <text class="edge" x={x(i) + BOX + GAPX / 2} y={top + BOXH / 2 + 20} text-anchor="middle">{edges[i]}</text>}
+		</g>
+	))}
+
+	<path d={`M${a} ${top - 4} C${a} ${top - ARC + 6} ${b} ${top - ARC + 6} ${b} ${top - 8}`} fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="6 5" marker-end={`url(#${id}-r)`} />
+	{readLabel && <text class="loop" fill="var(--orange)" x={(a + b) / 2} y={top - ARC + 30} text-anchor="middle">{readLabel}</text>}
+
+	<path d={`M${mid(fanFrom)} ${top + BOXH + 4} V${bus} M${busFrom} ${bus} H${busTo}`} fill="none" stroke="var(--blue-bright)" stroke-width="2.5" />
+	{consumers.map((c, j) => (
+		<g>
+			<line x1={cx(j) + BOX / 2} y1={bus} x2={cx(j) + BOX / 2} y2={rowY - 8} stroke="var(--blue-bright)" stroke-width="2.5" marker-end={`url(#${id}-m)`} />
+			<rect x={cx(j)} y={rowY} width={BOX} height={BOXH} rx="25" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
+			<text class="label" x={cx(j) + BOX / 2} y={rowY + BOXH / 2 + 5} text-anchor="middle">{c}</text>
+		</g>
+	))}
+</svg>
+
+<style>
+	.diagram { display: block; width: 100%; height: auto; font-family: var(--sans); }
+	.label { fill: var(--text-bright); font-size: 14.5px; font-weight: 600; }
+	.edge { fill: var(--text-muted); font-size: 11.5px; font-family: var(--mono); }
+	.loop { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+</style>

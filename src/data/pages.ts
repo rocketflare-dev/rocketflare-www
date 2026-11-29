@@ -315,6 +315,18 @@ export const PAGES: SitePage[] = [
 		inFooter: false,
 	},
 	{
+		path: '/houston/',
+		title: 'houston — open-source logs, traces and alerts for Cloudflare Workers',
+		nav: 'houston',
+		description:
+			'Logs, traces and metrics from your Workers over OpenTelemetry, stored as Iceberg tables on R2 in your own Cloudflare account. Search, a trace waterfall, live tail, monitors with email and Slack alerts, and a CLI your coding agent can use. MIT.',
+		audience: 'engineer',
+		// A sibling product, not a kit page: in the footer and the sitemap, not the nav.
+		order: 11.5,
+		ready: true,
+		inNav: false,
+	},
+	{
 		path: '/license/',
 		title: 'License terms — what is free, what is commercial, and why',
 		nav: 'License terms',
