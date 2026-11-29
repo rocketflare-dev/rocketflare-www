@@ -726,6 +726,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'config', 'db', 'shared', 'cli', 'docs', 'ui', 'plugins'],
 	},
+	{
+		version: '0.50.0',
+		date: '2026-11-29',
+		summary:
+			'Plugins no longer edit your kit files. A plugin now declares what it needs from the dev server and the build (extra proxy paths, module aliases, site hosts, its own build or watch process) in its manifest, and the kit reads it. A plugin still on the old way of writing lines into your files is refused, and pnpm plugin upgrade moves you to its new release and takes the old lines out. Analytics 3.17.0 and sites 0.13.0 are the first releases on it.',
+		breaking: false,
+		migrations: false,
+		areas: ['config', 'ui', 'docs', 'plugins'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */

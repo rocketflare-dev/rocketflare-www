@@ -24,10 +24,12 @@ export interface PluginRelease {
 
 export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'analytics': {
-		version: '3.16.1',
-		tag: 'analytics-v3.16.1',
-		minKit: '0.48.0',
+		version: '3.17.0',
+		tag: 'analytics-v3.17.0',
+		minKit: '0.50.0',
 		releases: [
+			{ version: '3.17.0', date: '2026-11-29', tag: 'analytics-v3.17.0', noChange: false,
+				html: '<p>Needs kit 0.50.0: the <code>@nivo/heatmap</code> alias moves from <code>coreEdits</code> into the manifest\'s <code>dev</code> block, and <code>/cubejs-api</code> is proxied in dev from <code>apiPrefixes</code>; <code>plugin upgrade</code> removes the lines older releases wrote into <code>vite.config.ts</code>. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v3.17.0/plugins/analytics/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.1', date: '2026-11-28', tag: 'analytics-v3.16.1', noChange: false,
 				html: '<p>A test-only fix: the hourly fact-table cron test no longer rebuilds every tenant in a copy\'s shared test database, which had pushed other suites\' setup hooks past their time limit. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v3.16.1/plugins/analytics/docs/upgrades/3.16.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.0', date: '2026-11-28', tag: 'analytics-v3.16.0', noChange: false,
