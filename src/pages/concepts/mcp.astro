@@ -143,6 +143,15 @@ import Terminal from '../../components/Terminal.astro'
 		which proposes an answer for each from what its handler does and asks the person to confirm;
 		a published plugin's tools are answered by the plugin's own release.
 	</p>
+	<p>
+		From kit 0.51.0 an organisation's autonomy limit on a unit reaches MCP: that unit's tools that
+		write or send data out stay listed but answer a 403 <code>autonomy_limited</code> tool error,
+		because a connected app cannot stop to ask a person. A tool with a URL source rule, such as a page
+		reader, answers 403 <code>egress_refused</code> over MCP: the kit has no record of what the
+		person typed or which search returned the URL, so it cannot show the URL came from either.
+		Both errors are in the call log. MCP is not judged by the trifecta, because the connected app runs
+		its own loop.
+	</p>
 
 	<h2>Adding a tool with a coding agent</h2>
 	<p>

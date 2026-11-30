@@ -83,10 +83,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'web-knowledge': {
-		version: '3.16.0',
-		tag: 'web-knowledge-v3.16.0',
-		minKit: '0.48.0',
+		version: '3.17.0',
+		tag: 'web-knowledge-v3.17.0',
+		minKit: '0.51.0',
 		releases: [
+			{ version: '3.17.0', date: '2026-11-30', tag: 'web-knowledge-v3.17.0', noChange: false,
+				html: '<p><code>fetch_page</code> carries a source rule the kit judges and <code>web_search</code> records why its egress is acceptable, so the plugin passes kit 0.51.0\'s trifecta refusal; it now needs kit 0.51.0 or later. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v3.17.0/plugins/web-knowledge/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.0', date: '2026-11-28', tag: 'web-knowledge-v3.16.0', noChange: false,
 				html: '<p><code>pnpm plugin check</code> no longer warns that <code>webTools</code> is exported without <code>definePublic</code>. The plugin needs kit 0.48.0 or later. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v3.16.0/plugins/web-knowledge/docs/upgrades/3.16.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.15.0', date: '2026-11-28', tag: 'web-knowledge-v3.15.0', noChange: false,

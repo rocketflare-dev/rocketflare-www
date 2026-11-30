@@ -163,6 +163,8 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		and the autonomy tier of the tools they are given, its scheduled tasks and events, the functions it
 		publishes to other units and which units call them, and what it depends on in both directions.
 		From there an admin can lower the autonomy tier of an agent or a whole unit for the organisation.
+		From kit 0.51.0 each tool that sends data out also shows how it answers the trifecta: the URLs
+		its source rule allows, or the reason recorded for accepting where its data goes.
 		The same list is an admin API and <code>rocketflare agents inventory</code>. Turning a unit off now
 		also covers sign-in: an identity plugin that is off for an organisation signs nobody in there and
 		holds no single sign-on requirement over it, so its people, admins included, can still sign in

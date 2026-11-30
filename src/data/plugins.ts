@@ -401,7 +401,7 @@ export const PLUGINS: Plugin[] = [
 		label: 'Sites',
 		availability: 'partners',
 		minKit: '0.50.0',
-		version: '0.13.0',
+		version: '0.13.1',
 		shipsAs: 'optional',
 		summary:
 			'Public websites run from your app: pages in several languages, edited visually inside the app and served from the same Worker on hosts of their own, from blocks and a theme your developers own in code.',

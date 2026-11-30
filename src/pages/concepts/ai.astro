@@ -300,10 +300,43 @@ const embeddingTiers = [
 		or sends data out needs a person's approval, <code>act</code> otherwise. An agent can declare the
 		highest tier it may run at, and an organisation's admin can lower it for an agent or a whole
 		domain: at <code>approve</code> every write asks a person first, at <code>suggest</code> such a
-		loop is refused before its first turn. A tool set that both reads organisation content into a
-		model and can send data out unapproved is flagged as a trifecta, a warning for now and a refusal in
-		a later release. Every tool must say whether it can send data out; the
+		loop is refused before its first turn. From kit 0.51.0 the same limit reaches chat and MCP: a
+		limited unit's tools that write or send data out stay listed there but refuse each call, because
+		neither can stop to ask a person. Every tool must say whether it can send data out; the
 		<a href="/concepts/mcp/">MCP page</a> has how that answer is given.
+	</p>
+
+	<h2>The trifecta is refused</h2>
+	<p>
+		A tool set that reads organisation content into a model and can also send data out is how a
+		planted instruction in a document becomes a leak. From kit 0.51.0 such a set is refused, not
+		warned about: the gate and <code>pnpm plugin check</code> fail it, an agent run holding it stops
+		before its first turn, and in chat the offending tool answers with a refusal the model can
+		explain. Each tool that sends data out answers it in one of three ways.
+	</p>
+	<ul>
+		<li>
+			<strong>A person approves it</strong> (<code>requiresApproval</code>): an agent run asks first,
+			and chat, which cannot ask, does not offer it.
+		</li>
+		<li>
+			<strong>A source rule</strong> (<code>egressGuard</code>), for a tool that requests a URL. The
+			kit, not the tool, checks every call: the exact URL runs without asking only when the person
+			wrote it or a search the organisation contracted returned it in the same run or conversation.
+			A link inside a page the agent read never counts, so a hostile page cannot lead it on letter by
+			letter, and neither does the model's own text or another tool's answer. Any other URL asks a
+			person once in an agent run and is refused in chat and over MCP. A URL that carries a key, a
+			token or a long opaque value is refused wherever it came from.
+		</li>
+		<li>
+			<strong>A recorded acceptance</strong> (<code>egressAccepted</code>), for a tool that sends
+			only to a party the organisation chose, such as its own search provider. The reason is written
+			in the code and shown beside the tool in the inventory.
+		</li>
+	</ul>
+	<p>
+		The <a href="/plugins/web-knowledge/">web-knowledge plugin</a> uses both: its search records why
+		the query may go to the configured provider, and its page reader carries the source rule.
 	</p>
 
 	<h2>The three knowledge tools every agent gets</h2>
