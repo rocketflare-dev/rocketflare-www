@@ -735,6 +735,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['config', 'ui', 'docs', 'plugins'],
 	},
+	{
+		version: '0.51.0',
+		date: '2026-11-30',
+		summary:
+			'An agent that reads your documents and can reach the web can no longer be steered into sending them out. A tool that fetches pages only requests a URL you wrote or a search returned, and asks you first for any other; a tool that sends data out with nothing to answer for it is refused. Your organisation’s autonomy limits now reach chat and connected apps too, prompts and a domain’s documents follow who may open that domain, and success messages show where you made the change instead of as toasts.',
+		breaking: true,
+		migrations: true,
+		areas: ['api', 'shared', 'docs', 'ui', 'plugins', 'cli'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
