@@ -753,6 +753,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['shared', 'ui', 'config', 'docs', 'scripts'],
 	},
+	{
+		version: '0.51.2',
+		date: '2026-11-30',
+		summary:
+			'Upgrading an older app needs fewer fixes by hand: generated files are rebuilt for your app instead of failing to apply, a missing example-plugin file is added, and the database check now catches an index a migration would silently drop.',
+		breaking: false,
+		migrations: false,
+		areas: ['db', 'scripts'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
