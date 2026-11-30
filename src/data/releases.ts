@@ -744,6 +744,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'shared', 'docs', 'ui', 'plugins', 'cli'],
 	},
+	{
+		version: '0.51.1',
+		date: '2026-11-30',
+		summary:
+			'Upgrading an older app takes much less hand work. Files that differ from the kit only in formatting now merge cleanly, an app with its own colours and fonts keeps them, and the first plan takes seconds rather than minutes. The sign-in page can also drop its side panel and show the form alone, for an app with no artwork of its own.',
+		breaking: false,
+		migrations: false,
+		areas: ['shared', 'ui', 'config', 'docs', 'scripts'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
