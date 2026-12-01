@@ -771,6 +771,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['ui', 'config', 'docs'],
 	},
+	{
+		version: '0.51.4',
+		date: '2026-12-01',
+		summary:
+			'Upgrades behave better: example entries you removed stay removed, the last step is always the same command, and notes about the kit’s own tooling no longer land in your app as rejected patches.',
+		breaking: false,
+		migrations: false,
+		areas: ['docs', 'config'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
