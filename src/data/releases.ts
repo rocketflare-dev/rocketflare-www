@@ -762,6 +762,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['db', 'scripts'],
 	},
+	{
+		version: '0.51.3',
+		date: '2026-12-01',
+		summary:
+			'A first deploy works again: the notifications Durable Object is created with SQLite storage, which Cloudflare now requires, and provisioning accepts a Neon organisation API key. Styles and hot reload also cover every app domain’s pages.',
+		breaking: false,
+		migrations: false,
+		areas: ['ui', 'config', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
