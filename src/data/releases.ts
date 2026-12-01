@@ -780,6 +780,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['docs', 'config'],
 	},
+	{
+		version: '0.52.0',
+		date: '2026-12-01',
+		summary:
+			'Your app can send its email through Cloudflare Email Sending instead of Resend: one setting picks the sender, Cloudflare needs no API key, and an existing app keeps Resend until you change it. Email subjects are now always a single line, and an organisation name no longer accepts line breaks or other control characters.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'config', 'docs', 'shared'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
