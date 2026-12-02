@@ -789,6 +789,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['api', 'config', 'docs', 'shared'],
 	},
+	{
+		version: '0.52.1',
+		date: '2026-12-02',
+		summary:
+			'Sign-in with Google works again. Since 0.29.0 every Google sign-in failed at the last step with an invalid_client error, because of how the app sent its client id and secret; they now go in the form Google accepts.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
