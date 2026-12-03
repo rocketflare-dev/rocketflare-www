@@ -807,6 +807,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['config', 'docs'],
 	},
+	{
+		version: '0.52.3',
+		date: '2026-12-03',
+		summary:
+			'Prepares apps on 0.x for kit 1.0, which will be reached by replanting an app onto it, not by upgrading. The upgrade command now stays on the 0.x line and refuses to cross to 1.0, and the update notice only offers 0.x releases.',
+		breaking: false,
+		migrations: false,
+		areas: ['docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
