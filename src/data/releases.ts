@@ -798,6 +798,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['api', 'docs'],
 	},
+	{
+		version: '0.52.2',
+		date: '2026-12-03',
+		summary:
+			'Upgrading a plugin you have not edited now just works: no reject files, and files a release dropped are removed for you. Installing the analytics plugin now schedules its hourly refresh, which earlier installs could silently miss; the next plugin upgrade or provision repairs them.',
+		breaking: false,
+		migrations: false,
+		areas: ['config', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
