@@ -24,10 +24,12 @@ export interface PluginRelease {
 
 export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'analytics': {
-		version: '3.17.0',
-		tag: 'analytics-v3.17.0',
+		version: '3.18.0',
+		tag: 'analytics-v3.18.0',
 		minKit: '0.50.0',
 		releases: [
+			{ version: '3.18.0', date: '2026-12-02', tag: 'analytics-v3.18.0', noChange: false,
+				html: '<p>The plugin is ready for plugins to move into packages, with no change an app that installed it can see: the routes are thin, the manifest sorts every file into engine and scaffold, and the dashboard templates reach the engine as examples. Same kit floor (0.50.0); no migration. Upgrade the kit to 0.52.2 first, then <code>pnpm plugin upgrade analytics</code>. Check its hourly cron once: on kits 0.6.0 to 0.52.1 <code>plugin add</code> reported <code>15 * * * *</code> written to the tomls and never wrote it; kit 0.52.2 writes it, and the porting note gives the check and the repair. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v3.18.0/plugins/analytics/docs/upgrades/3.18.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.17.0', date: '2026-11-29', tag: 'analytics-v3.17.0', noChange: false,
 				html: '<p>Needs kit 0.50.0: the <code>@nivo/heatmap</code> alias moves from <code>coreEdits</code> into the manifest\'s <code>dev</code> block, and <code>/cubejs-api</code> is proxied in dev from <code>apiPrefixes</code>; <code>plugin upgrade</code> removes the lines older releases wrote into <code>vite.config.ts</code>. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v3.17.0/plugins/analytics/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.1', date: '2026-11-28', tag: 'analytics-v3.16.1', noChange: false,
@@ -83,10 +85,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'web-knowledge': {
-		version: '3.17.0',
-		tag: 'web-knowledge-v3.17.0',
+		version: '3.18.0',
+		tag: 'web-knowledge-v3.18.0',
 		minKit: '0.51.0',
 		releases: [
+			{ version: '3.18.0', date: '2026-12-02', tag: 'web-knowledge-v3.18.0', noChange: false,
+				html: '<p>Web knowledge\'s routes are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed it and never edited it sees no difference: every route answers what it did, byte for byte, the tools are offered as before, and the settings page renders the same. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v3.18.0/plugins/web-knowledge/docs/upgrades/3.18.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.17.0', date: '2026-11-30', tag: 'web-knowledge-v3.17.0', noChange: false,
 				html: '<p><code>fetch_page</code> carries a source rule the kit judges and <code>web_search</code> records why its egress is acceptable, so the plugin passes kit 0.51.0\'s trifecta refusal; it now needs kit 0.51.0 or later. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v3.17.0/plugins/web-knowledge/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.0', date: '2026-11-28', tag: 'web-knowledge-v3.16.0', noChange: false,
@@ -138,10 +142,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'connectors': {
-		version: '3.16.0',
-		tag: 'connectors-v3.16.0',
+		version: '3.17.0',
+		tag: 'connectors-v3.17.0',
 		minKit: '0.48.0',
 		releases: [
+			{ version: '3.17.0', date: '2026-12-02', tag: 'connectors-v3.17.0', noChange: false,
+				html: '<p>The plugin takes the shape it needs before plugins move into packages: thin routes and pages over its own services and hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, redirects and order of checks, the same tables (no migration), job, cron, grants, query keys and pages. It installs on kit 0.48.0 and later as before. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/connectors-v3.17.0/plugins/connectors/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.0', date: '2026-11-28', tag: 'connectors-v3.16.0', noChange: false,
 				html: '<p>Connectors stops for an organisation that turned it off (kit 0.48.0\'s kill switch), and <code>pnpm plugin check</code> no longer warns about it. The plugin needs kit 0.48.0 or later (it declared 0.29.0 before). <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/connectors-v3.16.0/plugins/connectors/docs/upgrades/3.16.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.15.0', date: '2026-11-28', tag: 'connectors-v3.15.0', noChange: false,
@@ -185,10 +191,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'm365': {
-		version: '3.14.0',
-		tag: '3.14.0',
+		version: '3.15.0',
+		tag: 'm365-v3.15.0',
 		minKit: '0.29.0',
 		releases: [
+			{ version: '3.15.0', date: '2026-12-02', tag: 'm365-v3.15.0', noChange: false,
+				html: '<p>The manifest sorts the plugin\'s files into engine and scaffold, ready for plugins to move into packages. m365 has no route, page or command of its own, so every file is engine. No code changed. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/m365-v3.15.0/plugins/m365/docs/upgrades/3.15.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.14.0', date: '2026-11-22', tag: '3.14.0', noChange: true,
 				html: '<p>No change to m365: this release carries the analytics, freeagent, guide, inbox and web-knowledge changes, and every plugin in this repository ships at one version. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/3.14.0/plugins/m365/docs/upgrades/3.14.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.13.3', date: '2026-11-22', tag: '3.13.3', noChange: true,
@@ -228,10 +236,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'issue-reports': {
-		version: '3.14.0',
-		tag: '3.14.0',
+		version: '3.15.0',
+		tag: 'issue-reports-v3.15.0',
 		minKit: '0.29.0',
 		releases: [
+			{ version: '3.15.0', date: '2026-12-02', tag: 'issue-reports-v3.15.0', noChange: false,
+				html: '<p>Issue reports\' route and pages are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed it and never edited it sees no difference: the status route answers what it did, byte for byte, and both pages render the same. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/issue-reports-v3.15.0/plugins/issue-reports/docs/upgrades/3.15.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.14.0', date: '2026-11-22', tag: '3.14.0', noChange: true,
 				html: '<p>No change to issue-reports: this release carries the analytics, freeagent, guide, inbox and web-knowledge changes, and every plugin in this repository ships at one version. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/3.14.0/plugins/issue-reports/docs/upgrades/3.14.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.13.3', date: '2026-11-22', tag: '3.13.3', noChange: true,
@@ -261,10 +271,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'freeagent': {
-		version: '3.17.0',
-		tag: 'freeagent-v3.17.0',
+		version: '3.18.0',
+		tag: 'freeagent-v3.18.0',
 		minKit: '0.48.0',
 		releases: [
+			{ version: '3.18.0', date: '2026-12-02', tag: 'freeagent-v3.18.0', noChange: false,
+				html: '<p>The plugin takes the shape it needs before plugins move into packages: thin routes and pages over its own services and hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, redirects and order of checks, the same tables (no migration), job, cron, grants, tools, query keys and pages, and the same service API for other plugins. It installs on kit 0.48.0 and later as before. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/freeagent-v3.18.0/plugins/freeagent/docs/upgrades/3.18.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.17.0', date: '2026-11-28', tag: 'freeagent-v3.17.0', noChange: false,
 				html: '<p>FreeAgent stops for an organisation that turned it off (kit 0.48.0\'s kill switch), including when another plugin calls its service API, and <code>pnpm plugin check</code> no longer warns about it. The plugin needs kit 0.48.0 or later. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/freeagent-v3.17.0/plugins/freeagent/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.0', date: '2026-11-28', tag: 'freeagent-v3.16.0', noChange: false,
@@ -296,10 +308,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'inbox': {
-		version: '3.16.0',
-		tag: 'inbox-v3.16.0',
+		version: '3.17.0',
+		tag: 'inbox-v3.17.0',
 		minKit: '0.48.0',
 		releases: [
+			{ version: '3.17.0', date: '2026-12-02', tag: 'inbox-v3.17.0', noChange: false,
+				html: '<p>The plugin takes the shape it needs before plugins move into packages: thin routes over its own services, pages over its hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, download headers and order of checks, the same tables (no migration), email handler, job, grants, tools, query keys and pages, and the same readers and consumer contract for other plugins. It installs on kit 0.48.0 and later as before. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/inbox-v3.17.0/plugins/inbox/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.0', date: '2026-11-28', tag: 'inbox-v3.16.0', noChange: false,
 				html: '<p>The two readers other plugins call stop for an organisation that turned inbox off (kit 0.48.0\'s kill switch), and <code>pnpm plugin check</code> no longer warns about them. The plugin needs kit 0.48.0 or later. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/inbox-v3.16.0/plugins/inbox/docs/upgrades/3.16.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.15.0', date: '2026-11-28', tag: 'inbox-v3.15.0', noChange: false,
@@ -329,10 +343,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'guide': {
-		version: '3.16.0',
-		tag: 'guide-v3.16.0',
+		version: '3.17.0',
+		tag: 'guide-v3.17.0',
 		minKit: '0.48.0',
 		releases: [
+			{ version: '3.17.0', date: '2026-12-02', tag: 'guide-v3.17.0', noChange: false,
+				html: '<p>The guide\'s routes and reader pages are thin, and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed the guide and never edited it sees no difference: every route answers what it did, byte for byte, and the reader renders the same. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/guide-v3.17.0/plugins/guide/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.16.0', date: '2026-11-28', tag: 'guide-v3.16.0', noChange: false,
 				html: '<p>The daily index task says it spans every organisation, so kit 0.48.0\'s config test no longer warns about it. The plugin needs kit 0.48.0 or later. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/guide-v3.16.0/plugins/guide/docs/upgrades/3.16.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.15.0', date: '2026-11-28', tag: 'guide-v3.15.0', noChange: false,
@@ -354,10 +370,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'global-search': {
-		version: '3.14.0',
-		tag: '3.14.0',
+		version: '3.15.0',
+		tag: 'global-search-v3.15.0',
 		minKit: '0.31.0',
 		releases: [
+			{ version: '3.15.0', date: '2026-12-02', tag: 'global-search-v3.15.0', noChange: false,
+				html: '<p>Global search\'s routes are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. Its first release under its own tag, <code>global-search-v3.15.0</code>. An app that installed it and never edited it sees no difference: every route answers what it did, byte for byte, and the pages render the same. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/global-search-v3.15.0/plugins/global-search/docs/upgrades/3.15.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.14.0', date: '2026-11-22', tag: '3.14.0', noChange: true,
 				html: '<p>No change to global-search: this release carries the analytics, freeagent, guide, inbox and web-knowledge changes, and every plugin in this repository ships at one version. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/3.14.0/plugins/global-search/docs/upgrades/3.14.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.13.3', date: '2026-11-22', tag: '3.13.3', noChange: false,
