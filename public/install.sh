@@ -24,7 +24,9 @@ if [ -e "$DIR" ] && [ -n "$(ls -A "$DIR" 2>/dev/null)" ]; then
 fi
 
 echo "Cloning Rocketflare into $DIR …"
-git clone --depth 1 "$REPO" "$DIR"
+# Until 1.0.0 ships, the 0.x line: `main` is the 1.0 tree, which has no scripts/detach.sh or
+# scripts/bootstrap.sh. At 1.0.0 this clones the newest release tag instead.
+git clone --depth 1 --branch 0.52 "$REPO" "$DIR"
 cd "$DIR"
 # Your history starts here (README / docs/ADAPTING.md §0). `scripts/detach.sh` records the kit
 # commit in `.rocketflare.json` and the first commit's message, then replaces the history with one
