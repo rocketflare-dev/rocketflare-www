@@ -816,6 +816,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['docs'],
 	},
+	{
+		version: '0.52.4',
+		date: '2026-12-05',
+		summary:
+			'A list page or a webhook to a mount’s own path now runs sign-in, access checks and rate limits once, not twice, so each request costs less and counts once.',
+		breaking: false,
+		migrations: false,
+		areas: ['api'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
