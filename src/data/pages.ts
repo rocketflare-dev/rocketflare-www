@@ -87,7 +87,7 @@ export const PAGES: SitePage[] = [
 		title: 'Who it’s for — B2B software, built to last',
 		nav: "Who it's for",
 		description:
-			'Rocketflare is for B2B software: the tools a business runs on and the products it sells to other businesses, launched on enterprise-grade foundations, built by a partner and run by us if you want. Four things people build on it, and when to pick something else.',
+			'Rocketflare is for software businesses use: an internal tool for your own business, or a platform you run where each customer company signs in to its own private space. AI at the core, not a per-user add-on; built by a partner and run by us if you want.',
 		audience: 'both',
 		order: 4,
 		ready: true,

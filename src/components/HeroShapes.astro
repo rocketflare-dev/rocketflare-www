@@ -1,0 +1,80 @@
+---
+/**
+ * The two shapes of a Rocketflare app, drawn for the /who-is-it-for/ hero: the rocket
+ * lifting off above one business (an internal tool) and a platform of customer companies,
+ * each in its own space. Decorative; the copy beside it says the same in words.
+ */
+const heads = (x: number, y: number, fill: string, n: number) =>
+	Array.from({ length: n }, (_, i) => ({ cx: x + i * 18, cy: y, fill }))
+
+const tenants = [
+	{ x: 228, y: 336, tint: 'var(--tint-blue)', ink: 'var(--blue-bright)' },
+	{ x: 322, y: 336, tint: 'var(--tint-green)', ink: 'var(--green)' },
+	{ x: 228, y: 392, tint: 'var(--tint-purple)', ink: 'var(--purple)' },
+	{ x: 322, y: 392, tint: 'var(--tint-orange)', ink: 'var(--orange)' },
+]
+---
+<svg class="hero-shapes" viewBox="0 0 440 490" role="img" aria-hidden="true">
+	<!-- exhaust trail -->
+	<path class="trail" d="M220 262 C 200 280, 130 285, 105 300 M220 262 C 240 280, 310 285, 325 300" fill="none" stroke="var(--border)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" />
+
+	<g class="rocket">
+		<g transform="translate(165 4) scale(0.5)">
+			<path fill="var(--red)" d="M62 150C30 168 12 200 6 246l56-22z" />
+			<path fill="var(--red)" d="M158 150c32 18 50 50 56 96l-56-22z" />
+			<path fill="var(--blue-bright)" d="M110 8C67 43 46 98 46 168v108c0 20 14 34 34 34h60c20 0 34-14 34-34V168c0-70-21-125-64-160z" />
+			<path fill="var(--blue)" d="M110 8c14 35 22 88 22 160v150h8c20 0 34-14 34-34V168c0-70-21-125-64-160z" opacity="0.55" />
+			<path fill="var(--yellow-bright)" d="M110 8C86 28 70 53 60 83h100C150 53 134 28 110 8z" />
+			<circle cx="110" cy="140" r="30" fill="var(--cloud)" />
+			<circle cx="110" cy="140" r="20" fill="var(--cyan-soft)" />
+			<path fill="var(--text-muted)" d="M78 306h64l-10 34H88z" />
+			<g class="flame">
+				<path fill="var(--yellow-bright)" d="M110 336c-22 34-33 62-33 84 0 19 15 30 33 30s33-11 33-30c0-22-11-50-33-84z" />
+				<path fill="var(--orange)" d="M110 348c-14 26-21 47-21 62 0 13 9 21 21 21s21-8 21-21c0-15-7-36-21-62z" />
+			</g>
+		</g>
+	</g>
+
+	<!-- For your own business: one company, its own people -->
+	<g>
+		<rect x="12" y="300" width="190" height="156" rx="18" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+		<rect x="60" y="324" width="94" height="70" rx="8" fill="var(--tint-blue)" stroke="var(--blue-bright)" stroke-width="1.5" />
+		{[0, 1, 2].map((c) => [0, 1].map((r) => (
+			<rect x={72 + c * 26} y={336 + r * 26} width="18" height="16" rx="3" fill="var(--blue-bright)" opacity="0.55" />
+		)))}
+		{heads(71, 418, 'var(--blue-bright)', 5).map((h) => <circle cx={h.cx} cy={h.cy} r="7" fill={h.fill} />)}
+	</g>
+
+	<!-- For other businesses: one platform, each customer company in its own space -->
+	<g>
+		<rect x="214" y="300" width="214" height="156" rx="18" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+		<rect x="220" y="306" width="202" height="20" rx="8" fill="var(--tint-orange)" />
+		<circle cx="232" cy="316" r="4" fill="var(--red)" /><circle cx="245" cy="316" r="4" fill="var(--orange)" /><circle cx="258" cy="316" r="4" fill="var(--green)" />
+		{tenants.map((t) => (
+			<g>
+				<rect x={t.x} y={t.y} width="86" height="48" rx="9" fill={t.tint} stroke={t.ink} stroke-width="1.5" />
+				{heads(t.x + 20, t.y + 24, t.ink, 3).map((h) => <circle cx={h.cx} cy={h.cy} r="6.5" fill={h.fill} />)}
+			</g>
+		))}
+	</g>
+	<text x="107" y="482" text-anchor="middle" class="cap">Your business</text>
+	<text x="321" y="482" text-anchor="middle" class="cap">Your customers</text>
+</svg>
+
+<style>
+	.hero-shapes { width: 100%; height: auto; display: block; overflow: visible; }
+	.cap { font: 600 14px var(--font-sans, inherit); fill: var(--text-muted); letter-spacing: 0.02em; }
+	.rocket { animation: hover 4.5s ease-in-out infinite; transform-box: fill-box; }
+	.flame { animation: flicker 0.35s ease-in-out infinite alternate; transform-origin: 110px 336px; }
+	@keyframes hover {
+		0%, 100% { transform: translateY(0); }
+		50% { transform: translateY(-10px); }
+	}
+	@keyframes flicker {
+		from { transform: scaleY(0.88); }
+		to { transform: scaleY(1.08); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rocket, .flame { animation: none; }
+	}
+</style>
