@@ -112,7 +112,7 @@ const table = {
 		{ row: 'Billing', cells: ['Coming soon', 'Three providers', 'Stripe', 'No', 'Stripe', 'No'] },
 		{ row: 'AI in the product', cells: ['No', 'A demo', 'No', 'No', 'Not found', 'Chat, durable agents, knowledge base, evals'] },
 		{ row: 'Background jobs', cells: ['No', 'Yes', 'No', 'No', 'Rails jobs', 'Queues and Workflows'] },
-		{ row: 'Taking updates', cells: ['None', 'Advised against', 'None', 'Manual', 'Upgrade PR', 'Ports releases into a renamed copy'] },
+		{ row: 'Taking updates', cells: ['None', 'Advised against', 'None', 'Manual', 'Upgrade PR', 'Merges releases into a renamed copy'] },
 		{ row: 'Last activity we saw', cells: ['Bot updates only', 'November 2026', 'December 2025', 'October 2026', 'November 2026', 'Release 0.25.0, November 2026'] },
 	],
 }
@@ -132,7 +132,7 @@ const differences = [
 	},
 	{
 		title: 'Maintained, with a way to keep up',
-		body: 'Rocketflare is released regularly, and each release comes with porting notes. One command translates a release into your renamed copy and skips what you deleted, so starting from a template is not a one-way door.',
+		body: 'Rocketflare is released regularly, and each release comes with porting notes. One command merges a release into your renamed copy, keeps your edits and skips what you deleted, so starting from a template is not a one-way door.',
 		icon: 'rocket',
 		tone: 'orange' as const,
 	},

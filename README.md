@@ -77,7 +77,7 @@ snippets a capture needs (the theme flip and the hide-dev-chrome step), and the 
 in the current frames. `capture.sh` beside it holds the shell helpers the pass sources (`nav`,
 `waitfor`, `hide`, `theme`, `shot`, `both`) over the `chrome-devtools` CLI daemon. Retaking a frame:
 
-1. Run the kit's dev stack from a clean demo seed (`bash scripts/bootstrap.sh` in the kit — the
+1. Run the kit's dev stack from a clean demo seed (`pnpm bootstrap` in the kit — the
    manifest names the account and organisation the frames are signed in as).
 2. Source `capture.sh`, navigate to the route in the manifest, wait for the text it lists, then
    `both <stem>` — light, then dark, hiding dev-only chrome before each shot.

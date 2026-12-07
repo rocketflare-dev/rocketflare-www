@@ -74,7 +74,7 @@ const table = {
 		{ row: 'Billing', cells: ['Stripe, Lemon Squeezy', 'Five providers', 'Stripe, Lemon Squeezy', 'Stripe', 'Not included'] },
 		{ row: 'AI in the product', cells: ['None', 'Chatbot example', 'None (tooling for developers)', 'Chat and agents with tools', 'Chat, durable agents with approvals, knowledge base, evals, cost ledger'] },
 		{ row: 'Background jobs', cells: ['Not included', 'trigger.dev', 'Not found', 'Celery', 'Queues and Workflows'] },
-		{ row: 'Taking new releases', cells: ['Repo access', 'git pull from upstream', 'CLI merge with AI help', 'GitHub PR or merge', 'Ports releases into a renamed copy'] },
+		{ row: 'Taking new releases', cells: ['Repo access', 'git pull from upstream', 'CLI merge with AI help', 'GitHub PR or merge', 'Merges releases into a renamed copy'] },
 		{ row: 'Runs on', cells: ['Not stated', 'Vercel, Docker', 'Not stated', 'Any VPS or PaaS', 'Cloudflare Workers only'] },
 	],
 }
@@ -94,7 +94,7 @@ const differences = [
 	},
 	{
 		title: 'Releases reach a renamed copy',
-		body: 'The paid kits update by merging their repository into yours, which works until you have renamed and reshaped things. Rocketflare records which release a copy came from, translates each new release into your names, skips the parts you deleted, and ships porting notes with each version.',
+		body: 'The paid kits update by merging their repository into yours, which works until you have renamed and reshaped things. Rocketflare keeps its own code in packages that keep the kit’s names however you rename the app, so a new release replaces the kit code you never touched and merges into the code you edited; your routes and pages stay yours, the parts you deleted stay deleted, and each version ships porting notes.',
 		icon: 'rocket',
 		tone: 'orange' as const,
 	},
