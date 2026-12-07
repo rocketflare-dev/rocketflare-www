@@ -24,6 +24,15 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+	{
+		version: '1.0.0',
+		date: '2026-12-07',
+		summary:
+			'The kit’s code moves into packages every app starts with, so a later release merges into an app that has changed it: kit code you never touched is replaced, code you edited is merged, and a clash keeps your version. A plugin has one shape, a package. A 0.x app reaches 1.0 by replanting, not by upgrading.',
+		breaking: true,
+		migrations: true,
+		areas: ['scripts', 'docs', 'api', 'ui', 'tests', 'config', 'seed', 'examples', 'shared', 'ci', 'cli', 'agents', 'ai', 'mcp', 'plugins', 'tooling', 'database', 'db', 'tools', 'permissions', 'testkit', 'rename', 'web'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
