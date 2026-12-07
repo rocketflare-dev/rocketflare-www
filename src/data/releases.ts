@@ -33,6 +33,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['scripts', 'docs', 'api', 'ui', 'tests', 'config', 'seed', 'examples', 'shared', 'ci', 'cli', 'agents', 'ai', 'mcp', 'plugins', 'tooling', 'database', 'db', 'tools', 'permissions', 'testkit', 'rename', 'web'],
 	},
+	{
+		version: '1.0.1',
+		date: '2026-12-07',
+		summary:
+			'A personal gitignore that hides the .claude folder no longer hides the kit’s rules and skills from git, or fails the test suite on your machine.',
+		breaking: false,
+		migrations: false,
+		areas: ['config'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
