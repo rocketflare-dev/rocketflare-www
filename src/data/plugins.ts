@@ -378,8 +378,8 @@ export const PLUGINS: Plugin[] = [
 		icon: 'key',
 		label: 'Single sign-on (SAML + SCIM)',
 		availability: 'partners',
-		kit: '>=0.49.0',
-		version: '0.11.0',
+		kit: '>=1.0.0 <2',
+		version: '1.0.0',
 		shipsAs: 'optional',
 		summary:
 			'SAML sign-in and SCIM provisioning for each organisation, against its own identity provider: verify the email domain, require SSO for it, and let the directory add, change and remove the people.',
@@ -401,8 +401,8 @@ export const PLUGINS: Plugin[] = [
 		icon: 'window',
 		label: 'Sites',
 		availability: 'partners',
-		kit: '>=0.50.0',
-		version: '0.13.1',
+		kit: '>=1.0.0 <2',
+		version: '1.0.0',
 		shipsAs: 'optional',
 		summary:
 			'Public websites run from your app: pages in several languages, edited visually inside the app and served from the same Worker on hosts of their own, from blocks and a theme your developers own in code.',
