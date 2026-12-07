@@ -46,12 +46,22 @@ It runs the rf-start skill: it detaches the clone from the kit's history, gets t
 app running, holds a design conversation (organisations, roles and words, AI,
 money, licence, plugins, stages, brand), shows the design as pages in your
 colours, then renames the kit to your app. To try the kit as it ships instead:
-clone the repository, run "bash scripts/detach.sh", then "bash
-scripts/bootstrap.sh" (macOS, Linux or Windows through WSL2, Docker running), or
-open the folder in Claude Code and type /rf-setup (the repository also ships
-/rf-preflight, /rf-adapt, /rf-provision and /rf-upgrade as skills). Local development needs a
-free Cloudflare login only because the Workers AI binding always calls out
-(--offline turns it off); deploying is scripted by "pnpm provision".
+clone the repository, run "bash packages/kit-tools/bin/detach.sh", then "bash
+packages/kit-tools/bin/bootstrap.sh" (macOS, Linux or Windows through WSL2, Docker
+running), or open the folder in Claude Code and type /rf-setup (the repository also
+ships /rf-preflight, /rf-adapt, /rf-provision and /rf-upgrade as skills). The app
+then runs as one dev server on http://localhost:3000. Local development needs a
+free Cloudflare login only because the Workers AI binding calls out (--offline
+turns it off); deploying is scripted by "pnpm provision".
+
+Staying current: the kit's own code lives in packages (packages/kit-*) that every
+app starts with byte for byte, and everything else is the app's. "pnpm
+kit:upgrade" plans a later 1.x release, then applies it with --apply: kit code
+the app never touched is replaced, kit code it edited is merged three ways with
+the release's change, and a conflict keeps the app's file. Plugins are packages
+too (packages/plugin-<id>/, with a plugin.json naming the kit releases they
+support). An app made from a 0.x release reaches 1.0 by replanting, not by
+upgrading (docs/REPLANT.md).
 
 ## Pages
 

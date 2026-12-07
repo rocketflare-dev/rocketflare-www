@@ -4,15 +4,15 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 <ConceptLayout
 	slug="auth"
 	source={[
-		'apps/web/src/api/middleware/auth.ts',
-		'apps/web/src/api/auth/sessions.ts',
-		'apps/web/src/api/auth/providers/',
-		'apps/web/src/api/auth/providers/oidc.ts',
-		'apps/web/src/api/auth/oauth-encryption.ts',
+		'packages/kit-core/src/http/middleware/auth.ts',
+		'packages/kit-core/src/identity/sessions/internal/sessions.ts',
+		'packages/kit-core/src/identity/providers/',
+		'packages/kit-core/src/identity/providers/oidc.ts',
+		'packages/kit-core/src/identity/providers/internal/oauth-encryption.ts',
 		'apps/web/src/api/routes/auth/cli.ts',
-		'apps/web/src/api/services/idp-tenancy.ts',
-		'apps/web/src/api/auth/sso-policy.ts',
-		'apps/web/src/plugins/api/identity.ts',
+		'packages/kit-core/src/identity/idp/internal/idp-tenancy.ts',
+		'packages/kit-core/src/identity/sign-in/sso-policy.ts',
+		'packages/kit-sdk/src/identity.ts',
 	]}
 >
 	<h2>Sessions are database rows, not tokens</h2>

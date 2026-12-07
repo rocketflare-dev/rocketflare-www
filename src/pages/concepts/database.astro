@@ -4,11 +4,11 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 <ConceptLayout
 	slug="database"
 	source={[
-		'apps/web/src/db/client.ts',
-		'apps/web/src/db/schema/_helpers.ts',
-		'apps/web/src/db/schema/rls.ts',
-		'apps/web/src/db/tenant-scope.ts',
-		'apps/web/scripts/migrate.ts',
+		'packages/kit-core/src/db/client.ts',
+		'packages/kit-core/src/db/internal/columns.ts',
+		'packages/kit-core/src/db/internal/rls.ts',
+		'packages/kit-core/src/db/internal/tenant-scope.ts',
+		'packages/kit-tools/src/database/migrate.ts',
 	]}
 >
 	<h2>Two drivers, one client per request</h2>

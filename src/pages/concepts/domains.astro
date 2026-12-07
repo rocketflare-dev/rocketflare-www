@@ -10,11 +10,11 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		'apps/web/src/example-sales/',
 		'apps/web/src/units/server.ts',
 		'packages/shared/src/units.ts',
-		'scripts/lib/units.mjs',
+		'packages/kit-tools/src/plugins/internal/units.mjs',
 		'apps/web/tests/config/units.test.ts',
-		'apps/web/src/permissions/domains.ts',
-		'apps/web/src/api/services/domain-switch.ts',
-		'apps/web/src/api/services/budgets.ts',
+		'packages/kit-core/src/permissions/internal/domains.ts',
+		'packages/kit-core/src/org/internal/domain-switch.ts',
+		'packages/kit-ai/src/spend/internal/budgets.ts',
 		'apps/web/src/ui/pages/settings/DomainAccess.tsx',
 	]}
 >
@@ -44,17 +44,17 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		<thead><tr><th></th><th>Domain</th><th>Plugin</th></tr></thead>
 		<tbody>
 			<tr><td>Holds</td><td>this app's own process</td><td>a capability other apps want too</td></tr>
-			<tr><td>Lives</td><td>in place, under <code>apps/web/src/&lt;id&gt;/</code></td><td>in its own git repository, copied in</td></tr>
+			<tr><td>Lives</td><td>in place, under <code>apps/web/src/&lt;id&gt;/</code></td><td>in its own git repository, copied in as <code>packages/plugin-&lt;id&gt;/</code></td></tr>
 			<tr><td>Wired by</td><td>one line in each of the app's own lists, written by hand</td><td><code>pnpm plugin add</code>, which writes the barrel lines</td></tr>
 			<tr><td>Manifest</td><td>none</td><td><code>plugin.json</code>, with its requirements</td></tr>
-			<tr><td>Kit upgrades</td><td>never touch it</td><td>never touch it; it has its own releases</td></tr>
+			<tr><td>Kit upgrades</td><td>never touch it</td><td>never write it; it has its own releases, and the upgrade checks it still fits</td></tr>
 		</tbody>
 	</table>
 	<p>
 		A domain is declared with <code>defineDomain</code> and listed in <code>src/app.ts</code> and its
 		four twins, one each for the pages, the tables, the shared contracts and the command line. Those
-		lists belong to the app: a kit upgrade creates them empty in a copy that has none and never writes
-		to them again.
+		lists belong to the app: a kit upgrade never writes them, and a change the kit makes to one
+		arrives as a diff in the upgrade's report.
 	</p>
 	<div class="why">
 		<p>
@@ -80,7 +80,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		The kit ships two example domains in a fresh copy. <code>example-hr</code> holds leave requests and
 		an approval event. <code>example-sales</code> holds leads, refuses to assign one while its owner is on
 		leave by asking <code>example-hr</code>, releases leads when leave is approved, and has an agent that
-		uses both domains' tools. They exist to be read and deleted, and an upgraded copy never receives them.
+		uses both domains' tools. They exist to be read and deleted (<code>pnpm examples remove</code>), and an upgrade never brings them back.
 	</p>
 
 	<h2>One boundary check over every unit</h2>
@@ -173,9 +173,10 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 
 	<h2>An app-owned plugin stays a plugin</h2>
 	<p>
-		A copy made before domains existed may hold its own processes as plugins in its own tree. They keep
-		working, and each is already a unit. Moving one into a domain is the owner's choice, and the kit's
-		concepts document has the recipe: copy the trees out, remove the plugin, declare the domain and list
+		An app made before domains existed may hold its own processes as plugins: packages it wrote
+		itself, or ones converted from the shape before 1.0. They keep working, and each is already a
+		unit. Moving one into a domain is the owner's choice, and the kit's concepts document has the
+		recipe: move its files into the domain's folder, remove the plugin, declare the domain and list
 		it. It keeps the id and every table name, so there is no migration and no data to move.
 	</p>
 </ConceptLayout>

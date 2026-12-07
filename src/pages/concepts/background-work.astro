@@ -5,11 +5,11 @@ import DiagramSteps from '../../components/DiagramSteps.astro'
 <ConceptLayout
 	slug="background-work"
 	source={[
-		'apps/web/src/api/services/jobs.ts',
-		'apps/web/src/api/queues/jobs.ts',
-		'apps/web/src/api/workflows/agent-run.ts',
-		'apps/web/src/api/durable-objects/notifications-hub.ts',
-		'apps/web/src/api/services/realtime.ts',
+		'packages/kit-core/src/jobs/internal/producer.ts',
+		'packages/kit-core/src/jobs/internal/consumer.ts',
+		'packages/kit-platform-cloudflare/src/agent-run.ts',
+		'packages/kit-platform-cloudflare/src/notifications-hub.ts',
+		'packages/kit-core/src/realtime/internal/realtime.ts',
 	]}
 >
 	<h2>The rule: a route enqueues, it never runs the work</h2>

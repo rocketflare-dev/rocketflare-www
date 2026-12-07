@@ -46,8 +46,8 @@ interface PluginBase {
 	version: string
 	/**
 	 * Whether a fresh clone already has it: in the kit's `.rocketflare.json`
-	 * `defaultPlugins`, so the bootstrap installs it (`installed`); vendored in
-	 * the kit's own tree (`vendored`); or not at all — you add it when you want
+	 * `defaultPlugins`, so the bootstrap installs it (`installed`); shipped in
+	 * the kit as one of its own packages (`vendored`); or not at all — you add it when you want
 	 * it (`optional`).
 	 */
 	shipsAs: 'installed' | 'vendored' | 'optional'
@@ -487,7 +487,7 @@ export const publicPluginById = (id: string): PublicPlugin => {
 
 /**
  * The command that installs a plugin — the repository at its release tag. A vendored
- * plugin has none: it is already in the tree. Nor does a commercial one: its
+ * plugin has none: it ships in the kit. Nor does a commercial one: its
  * repository is private, and its page sends the reader to /partners/ instead.
  */
 export const installCommand = (p: Plugin) =>

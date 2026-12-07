@@ -21,7 +21,7 @@ Every kit frame below, `settings-mcp`, `analytics` and `analytics-explore` inclu
 
 ## Retaking a frame
 
-1. Run the kit from a clean demo seed (`bash scripts/bootstrap.sh`, or the steps under "Stack" above) with the analytics plugin added and `FEATURES_ENABLED=mcp`, and sign in as the account above. Repeat the six UI steps above — the seed has none of them
+1. Run the kit from a clean demo seed (`bash packages/kit-tools/bin/bootstrap.sh` from 1.0, `bash scripts/bootstrap.sh` on a 0.x checkout, or the steps under "Stack" above) with the analytics plugin added and `FEATURES_ENABLED=mcp`, and sign in as the account above. Repeat the six UI steps above — the seed has none of them. From 1.0, `pnpm dev` is one server on one port (`DEV_PORT`, default 3000; set `APP_URL` to match): the Vite + wrangler port pair under "Stack" describes the 0.x stack those frames were taken on
 2. `. capture.sh`, then `nav <route>` from the table, `waitfor "<text>"` for the text the row lists, and `both <stem>` — light, then dark, hiding the dev-only chrome before each shot.
 3. Copy the pair here, update the row and the kit commit above, and look at the frame in both themes on the page that uses it (`/tour/`, `/who-is-it-for/`, the use-case pages).
 

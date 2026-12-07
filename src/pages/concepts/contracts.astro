@@ -5,25 +5,30 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 	slug="contracts"
 	source={[
 		'packages/shared/package.json',
-		'packages/shared/src/index.ts',
-		'packages/shared/src/errors.ts',
-		'packages/shared/src/pagination.ts',
+		'packages/kit-contracts/README.md',
+		'packages/kit-contracts/src/errors.ts',
+		'packages/kit-contracts/src/pagination.ts',
 		'packages/shared/src/ai/',
 	]}
 >
-	<h2>One zod package, three consumers, no build step</h2>
+	<h2>Zod contracts, three consumers, no build step</h2>
 	<p>
-		<code>packages/shared</code> holds the zod schemas that describe the API, and three things
-		consume them: the server validates requests and responses with them, the browser parses
-		responses with them, and the CLI parses the same responses with the same ones. There is exactly
-		one definition of every shape.
+		Zod schemas describe the API, and three things consume them: the server validates requests and
+		responses with them, the browser parses responses with them, and the CLI parses the same
+		responses with the same ones. There is exactly one definition of every shape.
 	</p>
 	<p>
-		It is consumed as TypeScript source rather than as a compiled artefact. The package's exports
-		map points <code>@rocketflare/shared</code> at <code>./src/index.ts</code> and
-		<code>@rocketflare/shared/*</code> at <code>./src/*.ts</code>, and every tool in the
-		workspace — Vite, wrangler, tsx, vitest — resolves the <code>.ts</code> file directly through the
-		workspace link.
+		Two packages hold them. <code>packages/kit-contracts</code> is the kit's: the schemas for
+		every route the kit ships, the error envelope, pagination and the permission vocabulary, a kit
+		package like the others, which an upgrade merges. <code>packages/shared</code> is your app's:
+		each domain's schemas under its own folder, the lists of units, and the composers that merge
+		every unit's job types, agents, flags and subjects into one registry.
+	</p>
+	<p>
+		Both are consumed as TypeScript source rather than as a compiled artefact. Each package's
+		exports map points a subpath such as <code>@rocketflare/kit-contracts/pagination</code> at
+		its <code>.ts</code> file, and every tool in the workspace — Vite, wrangler, tsx, vitest —
+		resolves that file directly through the workspace link.
 	</p>
 	<div class="why">
 		<p>
@@ -35,9 +40,9 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>What lives in the shared package</h2>
+	<h2>What lives in the contracts</h2>
 	<p>
-		The package is a vocabulary rather than a library. It contains the entity schemas and the
+		The contracts are a vocabulary rather than a library. They contain the entity schemas and the
 		request and query schemas for every route, the error envelope, the pagination shape, the
 		permission vocabulary — actions, subjects, the ability type, the packed rules the server ships
 		to the browser — and the AI contracts, which are large enough to sit in their own directory with
@@ -64,7 +69,7 @@ export type InviteMemberRequest = z.infer&lt;typeof inviteMemberRequestSchema&gt
 		A new or changed API surface starts here rather than arriving here. The sequence is fixed:
 	</p>
 	<ol>
-		<li>Write or change the schema in <code>packages/shared/src/</code> and export it.</li>
+		<li>Write or change the schema in <code>packages/shared/src/</code> (a domain's under its own folder) and export it.</li>
 		<li>Validate with it in the route, which throws the shared error envelope on a bad request.</li>
 		<li>Parse with it in the UI, so a response that drifted fails loudly at the boundary.</li>
 		<li>Parse with it in the CLI, and only then add the command.</li>
@@ -77,7 +82,7 @@ export type InviteMemberRequest = z.infer&lt;typeof inviteMemberRequestSchema&gt
 	</p>
 	<div class="note">
 		<p>
-			The package has no test suite of its own; its schemas are exercised by the web and CLI tests
+			The app's contracts have no test suite of their own; their schemas are exercised by the web and CLI tests
 			that import them. A schema tested in isolation tells you it parses the fixture you wrote —
 			testing it at the boundary tells you the server and the client agree, which is the property
 			that matters.
@@ -86,10 +91,11 @@ export type InviteMemberRequest = z.infer&lt;typeof inviteMemberRequestSchema&gt
 
 	<h2>The dependency rule: zod, siblings, nothing else</h2>
 	<p>
-		<code>packages/shared</code> may import <code>zod</code>, its own siblings, and one type-only
-		import for the ability type. That is the entire list. It may never import
-		<code>apps/web</code>, and it may never import <code>apps/cli</code>; the CLI in turn never
-		imports the web application.
+		The contracts may import <code>zod</code>, their own siblings, and one type-only import for the
+		ability type; the app's may also import the kit's. One file of the kit's imports the AG-UI
+		protocol's own schemas, because the chat stream's wire format is best checked by the schemas
+		that define it. That is the entire list. Neither may import <code>apps/web</code> or
+		<code>apps/cli</code>, and the CLI in turn never imports the web application.
 	</p>
 	<div class="why">
 		<p>
@@ -104,25 +110,11 @@ export type InviteMemberRequest = z.infer&lt;typeof inviteMemberRequestSchema&gt
 		mechanical rather than a matter of reviewer memory.
 	</p>
 
-	<h2>The one exception: the dashboard config type</h2>
+	<h2>Why the app's package stays private</h2>
 	<p>
-		Database columns holding JSON take their type from a schema in this package, so the shape stored
-		and the shape served cannot diverge. There is a single deliberate exception: the dashboard
-		configuration column takes its type from the analytics library instead, imported type-only on
-		the server side.
-	</p>
-	<p>
-		The reason is the dependency rule above — shared may only import zod, so it cannot hold that
-		library's type. Its own schema for the column is therefore loose, and the precise type lives
-		where the import is legal. Naming the exception is the point: an undocumented one becomes the
-		precedent for the next.
-	</p>
-
-	<h2>Why the package stays private</h2>
-	<p>
-		The package is marked private and has no publish configuration. It is not a library with users;
-		it is the internal agreement between three parts of one repository, and it is meant to be edited
-		freely by whoever forks the kit.
+		<code>packages/shared</code> is marked private and has no publish configuration. It is not a
+		library with users; it is the internal agreement between three parts of one repository, and it
+		is yours to edit freely.
 	</p>
 	<p>
 		Publishing it would turn every field rename into someone else's breaking change, which is

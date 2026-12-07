@@ -506,14 +506,14 @@ const stops: Stop[] = [
 		label: 'Plugins',
 		title: 'Add a capability by copying a repository in',
 		body: [
-			'Everything above ships in every copy. A plugin is the other way to get a capability: a git repository copied into your app — never an npm package — that lands as ordinary source, renamed into your own vocabulary on the way in.',
-			'It reaches the app through five lines and nothing else, so installing one writes them and deleting the folder removes it. The command prints the plan and stops; nothing is written until you have read it and re-run with <code>--apply</code>.',
+			'Everything above ships in every copy. A plugin is the other way to get a capability: a git repository copied into your app as a package — never installed from npm — with its routes and pages laid into your app in your own names.',
+			'It reaches the app through one line in each of a handful of barrel files and nothing else, so installing one writes them and removing it takes them out. The command prints the plan and stops; nothing is written until you have read it and re-run with <code>--apply</code>.',
 		],
 		concepts: ['plugins'],
 		callout: {
 			tone: 'yellow',
 			title: 'Analytics has already moved out, and one plugin exists to be deleted',
-			body: 'Analytics is the first real subsystem to leave the kit — it is the <a href="/plugins/analytics/">analytics plugin</a> now, and it took its chart libraries with it. Beside it the kit ships <code>example-feature</code> — a table, a gated route, a job, an agent tool, a page and a command — so the seam is proved on something small and removable. Chat, agents and knowledge are the remaining candidates.',
+			body: 'Analytics was the first real subsystem to leave the kit — it is the <a href="/plugins/analytics/">analytics plugin</a> now, and it took its chart libraries with it. Beside it the kit ships <code>example-feature</code>, its own package — a table, a gated route, a job, an agent tool, a page and a command — so the seam is shown on something small and removable. Chat, agents and knowledge stay in the kit.',
 		},
 	},
 ]
@@ -565,7 +565,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 				<span class="eyebrow">Tour · {total} stops</span>
 				<h1>Take the tour</h1>
 				<p class="lede">
-					Every screenshot below is from a fresh <code>bash scripts/bootstrap.sh</code> with the demo
+					Every screenshot below is from a fresh <code>pnpm bootstrap</code> with the demo
 					workspace seeded — nothing configured, no keys pasted — and, for the analytics stop, the
 					analytics plugin added. Light and dark follow this site's
 					theme toggle; the app has both.
@@ -621,34 +621,31 @@ const pad = (n: number) => String(n).padStart(2, '0')
 								<Terminal
 									title="zsh — myapp"
 									lines={[
-										{ cmd: 'pnpm plugin add ../rocketflare-plugin-example-feature' },
-										{ out: 'Plugin      example-feature@0.1.0 — Example feature' },
-										{ out: 'Source      https://github.com/rocketflare-dev/rocketflare.git' },
-										{ out: 'Host        myapp at kit 0.5.0 — records into .rocketflare.json' },
-										{ out: "Names       translated into myapp's vocabulary on the way in" },
+										{ cmd: 'pnpm plugin add issue-reports' },
+										{ out: 'issue-reports \u2192 https://github.com/rocketflare-dev/rocketflare-plugins.git@issue-reports-v4.0.0 --subdir plugins/issue-reports', muted: true },
+										{ out: 'Add plugin issue-reports 4.0.0 (a package) in myapp' },
+										{ out: '  verified: every file hashes as its release.json lists.', muted: true },
 										{ out: ' ' },
-										{ out: 'Requirements' },
-										{ out: '  \u2714 kit 0.5.0 satisfies >=0.5.0 <1.0.0', muted: true },
-										{ out: '  \u2714 surfaces: none required', muted: true },
-										{ out: '  \u2714 plugins:  none required', muted: true },
+										{ out: 'Package (byte for byte, never translated; kit:verify lists a file the app later edits)' },
+										{ out: '  packages/plugin-issue-reports/  41 file(s)', muted: true },
 										{ out: ' ' },
-										{ out: 'Files (20)' },
-										{ out: '  apps/web/src/plugins/example-feature/       18', muted: true },
-										{ out: '  packages/shared/src/plugins/example-feature/1', muted: true },
-										{ out: '  apps/cli/src/plugins/example-feature/       1', muted: true },
+										{ out: 'Scaffold added (the app\u2019s from now on)' },
+										{ out: '  apps/web/src/plugins/issue-reports/api/router.ts', muted: true },
+										{ out: '  apps/web/src/plugins/issue-reports/server.ts', muted: true },
+										{ out: '  apps/web/src/plugins/issue-reports/ui.ts', muted: true },
+										{ out: '  apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx', muted: true },
+										{ out: '  apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx', muted: true },
 										{ out: ' ' },
 										{ out: 'Barrel lines' },
-										{ out: "  packages/shared/src/plugins/index.ts        import { exampleFeatureShared } from './example-feature/index'  +  SHARED_PLUGINS entry: exampleFeatureShared", muted: true },
-										{ out: "  apps/web/src/plugins/server.ts              import { exampleFeatureServer } from './example-feature'  +  SERVER_PLUGINS entry: exampleFeatureServer", muted: true },
-										{ out: "  apps/web/src/plugins/ui.ts                  import { exampleFeatureUi } from './example-feature/ui'  +  UI_PLUGINS entry: exampleFeatureUi", muted: true },
-										{ out: "  apps/web/src/plugins/schema.ts              export * from './example-feature/db/schema'", muted: true },
-										{ out: "  apps/cli/src/plugins/index.ts               import { exampleFeatureCli } from './example-feature'  +  CLI_PLUGINS entry: exampleFeatureCli", muted: true },
+										{ out: "+ packages/shared/src/plugins/index.ts  import { issueReportsShared } from '@rocketflare/plugin-issue-reports/contracts'", muted: true },
+										{ out: "+ apps/web/src/plugins/server.ts  import { issueReportsServer } from './issue-reports/server'", muted: true },
+										{ out: "+ apps/web/src/plugins/ui.ts  import { issueReportsUi } from './issue-reports/ui'", muted: true },
 										{ out: ' ' },
-										{ out: 'Then, by hand — nothing below is done for you' },
-										{ out: '  1. pnpm db:generate --name plugin-example-feature-0.1.0   \u2192 CREATE TABLE example_notes', muted: true },
-										{ out: '  2. pnpm gate', muted: true },
+										{ out: 'Secrets (Worker secrets this plugin reads; `pnpm provision secrets <env>` asks you for each value)' },
+										{ out: '  ISSUE_REPORTS_GITHUB_REPO', muted: true },
+										{ out: '  ISSUE_REPORTS_GITHUB_TOKEN', muted: true },
 										{ out: ' ' },
-										{ out: 'Nothing written. Read the plan, then re-run with --apply to install.' },
+										{ out: 'Undo after --apply: git checkout -- . && git clean -fd.' },
 									]}
 								/>
 							)}
@@ -693,7 +690,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 								<Terminal
 									title="zsh — myapp"
 									lines={[
-										{ cmd: 'pnpm cli login --server http://localhost:3001' },
+										{ cmd: 'pnpm cli login --server http://localhost:3000' },
 										{ out: 'Opening the browser… signed in, key stored in ~/.rocketflare/config.json', ok: true },
 										{ cmd: 'pnpm cli whoami' },
 										{ out: 'user   owner@example.test' },
