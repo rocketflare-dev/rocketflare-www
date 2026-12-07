@@ -1,14 +1,15 @@
 ---
 /**
- * Who the kit is for: four things you would build on it, what is already
- * done for each, what you add and where to start — then, just as plainly,
- * who should pick something else, and the two doors out (ship it / read it).
- *
- * Plain voice: every mechanism is named only in a trailing "(behind it: …)".
+ * Who the kit is for, in business terms and in the home page's voice: the two shapes (your
+ * own business, or a platform you run for other businesses), AI at the core rather than a
+ * per-user add-on, and certainty on the build (a partner) and on the running (us). Then four
+ * things people build, what is already done and what you add; who should pick something
+ * else; and the three paths from the home page.
  */
 import type { ImageMetadata } from 'astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Screenshot from '../components/Screenshot.astro'
+import HeroShapes from '../components/HeroShapes.astro'
 import { pageByPath } from '../data/pages'
 import { conceptBySlug } from '../data/concepts'
 import { pluginById } from '../data/plugins'
@@ -27,14 +28,14 @@ if (!page) throw new Error('Page not in the registry: /who-is-it-for/')
 
 interface Sketch {
 	id: string
-	eyebrow: string
+	/** Which of the two shapes this is. */
+	shape: string
 	title: string
 	lede: string
 	tone: 'purple' | 'blue' | 'red' | 'green'
 	shot: { light: ImageMetadata; dark: ImageMetadata; alt: string; url: string }
 	done: string[]
 	add: string[]
-	start: string[]
 	/** The concept page that explains the mechanism. */
 	behind: string
 	/** The page that covers this shape at length, once there is one. */
@@ -43,7 +44,7 @@ interface Sketch {
 	compare?: { href: string; label: string }
 }
 
-const HOST = 'localhost:3000'
+const HOST = 'your-app.com'
 
 const analytics = pluginById('analytics')
 const connectors = pluginById('connectors')
@@ -52,32 +53,27 @@ const sketches: Sketch[] = [
 	{
 		id: 'agentic-workflow',
 		compare: { href: '/compare/agentic-workflow-platforms/', label: 'How this compares with Dust, Copilot Studio, n8n and Mastra' },
-		eyebrow: 'What would I build · 1',
-		title: 'An agentic workflow app',
-		lede: 'A tool built around how your business actually works, with AI doing the work in the middle. It reads what comes in, pulls what it needs from the software you already pay for, carries out the steps, and asks a person when the decision is theirs.',
+		shape: 'Either shape',
+		title: 'AI that runs a process for you',
+		lede: 'A process built around how your business actually works, with AI agents doing the work in the middle. They read what comes in, pull what they need from the software you already pay for, carry out the steps, and ask a person when the decision is theirs.',
 		tone: 'purple',
 		shot: {
 			light: approvalLight,
 			dark: approvalDark,
-			alt: 'An agent run waiting for a decision: “Index this summary?”, with Index it or Cancel the run',
+			alt: 'An agent waiting for a decision: “Index this summary?”, with Index it or Cancel the run',
 			url: `${HOST}/agents`,
 		},
 		done: [
-			'Agents that run as durable workflows, with every step and tool call recorded',
-			'A person in the loop: a run can stop and ask, and by default waits up to a week for the answer',
-			'A knowledge base of your own documents that agents search and cite',
-			`Connections to the tools your team already uses: Microsoft 365 today, through the <a href="/plugins/${connectors.id}/">${connectors.label.toLowerCase()} plugin</a>`,
-			'Jobs on a schedule, so work starts without anyone pressing a button',
-			'AI usage and cost per organisation',
+			'Agents that carry out whole tasks, with every step recorded',
+			'A person signs off where it matters: the agent stops, asks, and waits for the answer',
+			'Answers drawn from your own documents, with the sources shown',
+			`Connections to the tools your team already uses, starting with Microsoft 365 (the <a href="/plugins/${connectors.id}/">${connectors.label.toLowerCase()} plugin</a>)`,
+			'Work that starts on a schedule, without anyone pressing a button',
+			'AI usage and cost tracked as it happens, so the bill holds no surprises',
 		],
 		add: [
-			'Your workflows: the steps, the tools each agent may call, and where a person signs off',
-			'Connections to the other software you use, as a provider plugin',
-			'Or write it as a plugin, if other apps will want it too',
-		],
-		start: [
-			'Run the <code>summarize-text</code> agent and answer its “Index this summary?” question',
-			'Then give an agent of your own one tool that calls a system you use',
+			'Your process: the steps, what each agent may do, and where a person signs off',
+			'Connections to the other software you use',
 		],
 		behind: 'ai',
 	},
@@ -85,81 +81,70 @@ const sketches: Sketch[] = [
 		id: 'internal-tool',
 		more: '/use-cases/internal-tool/',
 		compare: { href: '/compare/internal-tool-builders/', label: 'How this compares with Retool, Appsmith and Budibase' },
-		eyebrow: 'What would I build · 2',
-		title: 'An internal operations tool',
-		lede: 'The app your team opens every morning: a few tables, a few pages, and the boring parts — who can sign in, who can do what, what happened — already handled.',
+		shape: 'For your own business',
+		title: 'An internal tool for your team',
+		lede: 'The app your team opens every morning, shaped around how you work instead of around the workarounds rented software forces on you. AI is part of it from the first day, not an extra fee per seat.',
 		tone: 'blue',
 		shot: {
 			light: peopleLight,
 			dark: peopleDark,
-			alt: 'The People tab: members with their roles and groups',
+			alt: 'The People page: members with their roles and groups',
 			url: `${HOST}/settings?tab=people`,
 		},
 		done: [
-			'Sign-in with Google, Microsoft, your own single sign-on, or an emailed link',
-			'Roles — owner, admin, member — and pages that respect them',
-			'An audit trail of who did what',
-			'Background jobs and a page that refreshes when they finish',
+			'Sign-in with Google, Microsoft, your company’s single sign-on, or an emailed link',
+			'Roles and permissions, so people see only what they should',
+			'A record of who did what, and when',
+			'AI assistants and agents that act with each person’s permissions, never more',
+			'Long jobs run in the background, and pages update when they finish',
 		],
-		add: ['Your process as a domain: its tables, rules and pages', 'A second process as a second domain, in the same app', 'Or write it as a plugin, if other apps will want it too'],
-		start: [
-			'<code>/rf-adapt</code> renames the kit to your name in one pass',
-			'Then one route and one page — the rules and examples show the shape',
-		],
+		add: ['Your process: its records, rules and pages', 'A second process in the same app, when you are ready'],
 		behind: 'tenancy',
 	},
 	{
 		id: 'customer-portal',
 		more: '/use-cases/customer-portal/',
 		compare: { href: '/compare/ai-app-builders/', label: 'How this compares with Lovable, Replit and Base44' },
-		eyebrow: 'What would I build · 3',
-		title: 'A customer portal with AI over documents',
-		lede: 'Each customer uploads their own documents and asks questions about them — and never sees another customer’s.',
+		shape: 'For other businesses',
+		title: 'A customer portal with AI over each customer’s documents',
+		lede: 'Each customer company signs in to its own space, uploads its documents and asks questions about them. It never sees another customer’s.',
 		tone: 'red',
 		shot: {
 			light: researchLight,
 			dark: researchDark,
-			alt: 'A research-topic run: the answer and its citation to the document it read',
+			alt: 'An agent’s answer, with a citation to the document it read',
 			url: `${HOST}/agents`,
 		},
 		done: [
-			'Per-customer isolation — every row belongs to one organisation',
+			'Each customer’s data kept strictly apart, and tested on every change',
 			'Document upload, conversion and search',
-			'Chat, and agents that cite the sources they used',
-			'AI usage and cost per customer',
+			'Answers that cite the documents they came from',
+			'AI usage and cost per customer, so you can price your service properly',
 		],
-		add: ['Your document types', 'Your prompts', 'Or write it as a plugin, if other apps will want it too'],
-		start: [
-			'Ingest one document on the Knowledge page',
-			'Ask <code>research-topic</code> a question about it and read the citation',
-		],
+		add: ['The kinds of documents your customers bring', 'How the answers should read'],
 		behind: 'ai',
 	},
 	{
 		id: 'analytics-product',
 		more: '/use-cases/analytics-product/',
 		compare: { href: '/compare/backend-platforms/', label: 'How this compares with building on Supabase or Firebase' },
-		eyebrow: 'What would I build · 4',
-		title: 'An analytics-heavy B2B product',
-		lede: 'Numbers are the product: each organisation gets dashboards over its own data, kept fresh on a schedule, with a query surface for questions you did not anticipate.',
+		shape: 'For other businesses',
+		title: 'A data product your customers pay for',
+		lede: 'The numbers are the product. Each customer company gets dashboards over its own data, kept up to date, with room for the questions you did not see coming.',
 		tone: 'green',
 		shot: {
 			light: analyticsLight,
 			dark: analyticsDark,
-			alt: 'The Organisation Overview dashboard: KPIs, sign-ups over time, members by role',
+			alt: 'A dashboard: key figures, sign-ups over time, members by role',
 			url: `${HOST}/analytics`,
 		},
 		done: [
-			'A semantic layer: name a measure once, chart it anywhere',
-			'Dashboards per organisation, copied from templates in the repo',
-			'Summary tables rebuilt on a schedule, one organisation at a time',
-			`All of it from the <a href="/plugins/${analytics.id}/">${analytics.label.toLowerCase()} plugin</a>, which you add in one command — and which is then yours to upgrade or remove`,
+			'Define a measure once, and chart it anywhere',
+			'Dashboards for every customer, from templates you control',
+			'Figures refreshed on a schedule, one customer at a time',
+			`All of it from the <a href="/plugins/${analytics.id}/">${analytics.label.toLowerCase()} plugin</a>, added in one step`,
 		],
-		add: ['Your cubes — the measures and dimensions of your domain', 'Or your own plugin, handing its cubes and dashboards to this one'],
-		start: [
-			'One cube over one of your tables',
-			'Its case in the isolation test, which refuses a cube without one',
-		],
+		add: ['The measures that matter in your business', 'The dashboards your customers see'],
 		behind: 'analytics',
 	},
 ]
@@ -171,37 +156,54 @@ const behindOf = (slug: string) => {
 }
 
 const notFor = [
-	{ need: 'Billing or subscriptions out of the box', why: 'there is no payments layer; add Stripe yourself, or start from a kit built around it.' },
-	{ need: 'A marketplace or a multi-sided platform', why: 'the model is organisations with members, not buyers meeting sellers.' },
-	{ need: 'A mobile-first native app', why: 'the UI is a responsive web app; the API is yours to call, but there is no native client.' },
-	{ need: 'Anything that is not Cloudflare Workers', why: 'the whole kit is one Worker over Postgres — there is no Node or Docker target for the app itself.' },
-	{ need: 'A single-user tool with no organisations', why: 'single-tenant mode keeps the organisation concept; it just stops there being more than one.' },
+	{ need: 'Billing and subscriptions out of the box', why: 'there is no payments layer yet. Add Stripe yourself, or start from something built around it.' },
+	{ need: 'A marketplace', why: 'it is built for businesses and their people, not for buyers meeting sellers.' },
+	{ need: 'A native mobile app', why: 'it is a web app that works in a phone’s browser. There is no app-store app.' },
+	{ need: 'Your own servers instead of Cloudflare', why: 'it runs on Cloudflare’s worldwide network, over a standard Postgres database.' },
+	{ need: 'A tool for individuals', why: 'everyone belongs to a company, even if it is a company of one.' },
+]
+
+/** The home page's three paths; each ends with the customer owning the app. */
+const paths = [
+	{ tone: 'orange', eyebrow: 'Build it yourself', title: 'Get started', body: 'Describe what you want in plain words and build it with AI, one step at a time.', href: '/get-started/', cta: 'Start with one prompt' },
+	{ tone: 'blue', eyebrow: 'Have a partner build it', title: 'Meet the partners', body: 'A partner who has built on Rocketflare before builds it for you. You keep the code.', href: '/partners/', cta: 'Talk to a partner' },
+	{ tone: 'green', eyebrow: 'Let us run it', title: 'How running it works', body: 'We host, patch, monitor and scale it. You pay for what it uses, with no per-user licences.', href: '/costs/', cta: 'See what it costs' },
 ]
 ---
 <BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
 	<header class="hero page-hero bg-sky">
-		<div class="wrap">
+		<div class="wrap hero-grid">
 			<div class="hero-copy">
 				<span class="eyebrow">Who it's for</span>
-				<h1>Who this is for — and who it isn't</h1>
-				<p class="lede">
-					Rocketflare is for a product where people belong to organisations and the organisation is the
-					boundary: an AI workflow tool built for how your business runs, a team's internal tool, a
-					customer portal, a B2B product. Four sketches of what you would build on it, then the honest
-					list of what to pick something else for.
+				<h1>B2B software, built to last</h1>
+				<p class="lede">Rocketflare is for software that businesses use. It comes in two shapes:</p>
+				<ul class="shapes">
+					<li><strong>For your own business.</strong> An internal tool your team signs in to, built around how you actually work.</li>
+					<li><strong>For other businesses.</strong> A platform you run and sell. Each customer company signs in to its own private space, with its own people and its own data.</li>
+				</ul>
+				<p class="lede point">
+					<strong>AI at the core, not bolted on.</strong> Agents do real work inside the app, with
+					each person's permissions. You pay for what the AI uses, not a fee per user.
+				</p>
+				<p class="lede point">
+					<strong>Certainty twice over.</strong> A partner who has built on Rocketflare before gets it
+					built, on foundations an enterprise would sign off on. We keep it running, patched, upgraded
+					and scaling for as long as you use it. Or do either part yourself: it's yours either way.
 				</p>
 			</div>
+			<div class="hero-art"><HeroShapes /></div>
 		</div>
 	</header>
 
 	<section class="sketches">
 		<div class="wrap">
+			<p class="sketches-intro eyebrow">Four things businesses build on it</p>
 			{sketches.map((s, i) => {
 				const behind = behindOf(s.behind)
 				return (
 					<article id={s.id} class:list={['sketch', 'reveal', `tone-${s.tone}`, i % 2 === 1 && 'flip']} aria-labelledby={`${s.id}-title`}>
 						<header class="sketch-head">
-							<span class="eyebrow">{s.eyebrow}</span>
+							<span class="eyebrow">{s.shape}</span>
 							<h2 id={`${s.id}-title`}>{s.title}</h2>
 							<p class="sketch-lede">{s.lede}</p>
 						</header>
@@ -219,15 +221,11 @@ const notFor = [
 										<h3>You add</h3>
 										<ul>{s.add.map((x) => <li set:html={x} />)}</ul>
 									</div>
-									<div class="list">
-										<h3>Start</h3>
-										<ul>{s.start.map((x) => <li set:html={x} />)}</ul>
-									</div>
 								</div>
 								<div class="links">
-									{s.more && <p class="more-link"><a href={s.more}>Read the longer version <span aria-hidden="true">→</span></a></p>}
+									{s.more && <p class="more-link"><a href={s.more}>Read more <span aria-hidden="true">→</span></a></p>}
 									{s.compare && <p class="more-link"><a href={s.compare.href}>{s.compare.label} <span aria-hidden="true">→</span></a></p>}
-									<p class="behind">Behind it: <a href={behind.href}>{behind.title}</a></p>
+									<p class="behind">How it works: <a href={behind.href}>{behind.title}</a></p>
 								</div>
 							</div>
 						</div>
@@ -240,18 +238,17 @@ const notFor = [
 	<section class="not-for bg-band">
 		<div class="wrap-narrow">
 			<span class="eyebrow">The honest part</span>
-			<h2>Not for you if…</h2>
+			<h2>Not for you if you need…</h2>
 			<ul class="reveal">
 				{notFor.map((n) => (
 					<li>
 						<strong>{n.need}</strong>
-						<span> — {n.why}</span>
+						<span>: {n.why}</span>
 					</li>
 				))}
 			</ul>
 			<p class="text-muted">
-				None of these is a judgement on the idea — they are the shape of this kit. A fork that adds
-				billing is a fine fork; the kit does not carry it.
+				None of these is a judgement on the idea. They are simply the shape of what Rocketflare is.
 			</p>
 		</div>
 	</section>
@@ -259,18 +256,14 @@ const notFor = [
 	<section class="doors">
 		<div class="wrap">
 			<div class="door-grid">
-				<a class="door reveal tone-orange" href="/get-started/">
-					<span class="eyebrow">I want to ship a product</span>
-					<h2>Get started</h2>
-					<p>One command on a laptop with Docker: the app running, you signed in, nothing to sign up for. Then rename it and build your first page.</p>
-					<span class="door-cta">Get started →</span>
-				</a>
-				<a class="door reveal tone-blue" href="/concepts/">
-					<span class="eyebrow">I want to read the design</span>
-					<h2>Read the concepts</h2>
-					<p>One page per subsystem: what it does, the rule it protects, and the decision behind it — the reasoning, not just the result.</p>
-					<span class="door-cta">Read the concepts →</span>
-				</a>
+				{paths.map((p) => (
+					<a class:list={['door', 'reveal', `tone-${p.tone}`]} href={p.href}>
+						<span class="eyebrow">{p.eyebrow}</span>
+						<h2>{p.title}</h2>
+						<p>{p.body}</p>
+						<span class="door-cta">{p.cta} →</span>
+					</a>
+				))}
 			</div>
 		</div>
 	</section>
@@ -279,11 +272,34 @@ const notFor = [
 <style>
 	/* Width, h1 and lede come from the global .page-hero (BaseLayout). */
 	.hero { border-bottom: 1px solid var(--border); }
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+		gap: 3rem;
+		align-items: center;
+	}
+	.hero-art { min-width: 0; }
+	.hero .point { margin-top: 1.1rem; }
+	.point strong, .shapes strong { color: var(--text); }
+	.shapes { list-style: none; margin: 1rem 0 0.4rem; padding: 0; max-width: 62ch; display: grid; gap: 0.6rem; }
+	.shapes li {
+		padding: 0.8rem 1.1rem;
+		border-left: 3px solid var(--accent);
+		background: color-mix(in srgb, var(--card) 70%, transparent);
+		border-radius: 0 12px 12px 0;
+		color: var(--text-muted);
+		font-size: 1.08rem;
+	}
+	.sketches-intro { color: var(--accent-ink); margin-bottom: 2.5rem; }
+	@media (max-width: 960px) {
+		.hero-grid { grid-template-columns: minmax(0, 1fr); }
+		.hero-art { display: none; }
+	}
 
 	/* --------------------------------------------------------- sketches -- */
 	.sketches { padding: 3.5rem 0 4rem; }
 	.sketch { padding: 4rem 0; border-top: 1px solid var(--border); }
-	.sketch:first-child { border-top: 0; padding-top: 0; }
+	.sketch:first-of-type { border-top: 0; padding-top: 0; }
 	.sketch-head { max-width: 760px; margin-bottom: 2rem; }
 	.sketch-head .eyebrow { color: var(--accent-ink); margin-bottom: 0.5rem; }
 	.sketch-head h2 { font-size: var(--step-3); margin-bottom: 0.6rem; }
@@ -342,7 +358,7 @@ const notFor = [
 
 	/* ------------------------------------------------------------- doors -- */
 	.doors { padding: 4.5rem 0 5rem; }
-	.door-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+	.door-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; }
 	.door {
 		display: flex;
 		flex-direction: column;
@@ -371,6 +387,5 @@ const notFor = [
 	/* Stacked under the screenshot, there is room for the lists side by side. */
 	@media (min-width: 560px) and (max-width: 860px) {
 		.lists { grid-template-columns: 1fr 1fr; }
-		.list:first-child { grid-column: 1 / -1; }
 	}
 </style>

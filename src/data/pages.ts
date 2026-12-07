@@ -84,10 +84,10 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/who-is-it-for/',
-		title: 'Who it’s for — AI workflow apps, internal tools, customer portals, B2B products',
+		title: 'Who it’s for — B2B software, built to last',
 		nav: "Who it's for",
 		description:
-			'Four products people build on it — an agentic workflow app, an internal operations tool, a customer portal with AI over documents, an analytics-heavy B2B app — what is already done for each, what you add, and when to pick something else.',
+			'Rocketflare is for software businesses use: an internal tool for your own business, or a platform you run where each customer company signs in to its own private space. AI at the core, not a per-user add-on; built by a partner and run by us if you want.',
 		audience: 'both',
 		order: 4,
 		ready: true,
