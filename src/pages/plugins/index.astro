@@ -48,9 +48,10 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 				<span class="eyebrow">Plugins · {numberWord(OPEN_SOURCE_PLUGINS.length)} open source, {numberWord(COMMERCIAL_PLUGINS.length)} commercial</span>
 				<h1>Capabilities you copy in</h1>
 				<p class="lede">
-					A Rocketflare plugin is a git repository copied into your application, never an npm
-					package. Its code lands as ordinary source, renamed into your own vocabulary, and
-					deleting its folders takes it back out.
+					A Rocketflare plugin is a git repository copied into your application as a workspace
+					package, never installed from a registry. Its engine lands byte for byte under
+					<code>packages/</code>, its routes and pages in your own names, and one command takes
+					it back out.
 				</p>
 				<p class="hero-links">
 					<a href="/concepts/plugins/">How the seam works →</a>
@@ -109,7 +110,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 								<p class="summary">{p.summary}</p>
 								<ul class="facts" role="list" aria-label={`${p.label} at a glance`}>
 									<li><code>{p.version}</code></li>
-									<li>kit ≥ <code>{p.minKit}</code></li>
+									<li>kit <code>{p.kit}</code></li>
 									{p.requires?.map((r) => <li>needs <code>{r}</code></li>)}
 									{p.skills && <li>{p.skills.length} {p.skills.length === 1 ? 'skill' : 'skills'}</li>}
 									{p.contributedBy && <li>by {p.contributedBy.name}</li>}
@@ -182,11 +183,12 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 			<div>
 				<h2>Writing one of your own</h2>
 				<p>
-					A plugin is a repository with a manifest, three directories and four entry files. The kit
-					ships the reference one in its own tree so you can read a small, complete example before
-					writing anything: a table, a gated route, a job, an agent tool, a page, two commands and its
-					own tests. Point <code>pnpm plugin add</code> at a local path and it installs from there,
-					which is the authoring loop.
+					A plugin is a package: a <code>plugin.json</code> beside its <code>package.json</code>,
+					the engine under <code>src/</code>, and the routes and pages it lays into the app. The kit
+					ships the reference one as <code>packages/plugin-example-feature/</code>, so you can read a
+					small, complete example before writing anything: a table, a gated route, a job, an agent
+					tool, a page, two commands and its own tests. Point <code>pnpm plugin add</code> at a local
+					path and it installs from there, which is the authoring loop.
 				</p>
 				<p class="after-links">
 					<a class="btn btn-primary" href="/concepts/plugins/">Read the concept</a>

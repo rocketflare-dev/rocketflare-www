@@ -4,11 +4,11 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 <ConceptLayout
 	slug="tenancy"
 	source={[
-		'apps/web/src/db/schema/_helpers.ts',
-		'apps/web/src/permissions/',
+		'packages/kit-core/src/db/internal/columns.ts',
+		'packages/kit-core/src/permissions/',
 		'apps/web/src/api/routes/admin.ts',
-		'apps/web/src/api/middleware/auth.ts',
-		'apps/web/src/api/services/access.ts',
+		'packages/kit-core/src/http/middleware/auth.ts',
+		'packages/kit-core/src/permissions/internal/access.ts',
 	]}
 >
 	<h2>One schema for one organisation or a thousand</h2>

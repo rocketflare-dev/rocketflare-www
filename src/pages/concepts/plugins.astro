@@ -2,40 +2,42 @@
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
 import DiagramSequence from '../../components/DiagramSequence.astro'
 
-/** How a capability travels from its own repository into one app (scripts/plugin.mjs). */
+/** How a capability travels from its own repository into one app (packages/kit-tools/bin/plugin.mjs). */
 const installMessages = [
-	{ from: 0, to: 1, label: 'contracts to build on' },
+	{ from: 0, to: 1, label: 'kit-sdk to build on' },
 	{ from: 2, to: 1, label: 'plugin add <repo>' },
 	{ from: 1, to: 2, label: 'manifest, then a plan' },
 	{ from: 2, to: 2, label: 'read it, then --apply' },
-	{ from: 1, to: 2, label: 'source, renamed on the way in' },
+	{ from: 1, to: 2, label: 'package, plus scaffold' },
 	{ from: 2, to: 2, label: 'generate the migration' },
-	{ from: 0, to: 2, label: 'later kit releases skip it' },
+	{ from: 0, to: 2, label: 'upgrades check its range' },
 ]
 ---
 <ConceptLayout
 	slug="plugins"
 	source={[
-		'apps/web/src/plugins/CLAUDE.md',
-		'apps/web/src/plugins/types.ts',
-		'apps/web/src/plugins/example-feature/',
+		'apps/web/src/plugins/KIT.md',
+		'docs/plugin-api.md',
+		'packages/plugin-example-feature/',
 		'packages/shared/src/plugins/index.ts',
-		'scripts/plugin.mjs',
+		'packages/kit-tools/bin/plugin.mjs',
 	]}
 >
-	<h2>A repository copied in, never a package installed</h2>
+	<h2>A repository copied in, never installed from a registry</h2>
 	<p>
-		A plugin here is a git repository whose files are <em>copied into your application</em> —
-		exactly the way you got the kit itself. It is not an npm dependency, and that is the whole
+		A plugin here is a git repository <em>copied into your application</em> as a workspace package,
+		the same way the kit's own packages arrive. Nothing is fetched from npm, and that is the whole
 		premise rather than an implementation detail.
 	</p>
 	<p>
-		A published package would mean a compiled surface, somebody else's build, and a version of this
-		kit's internals frozen inside it. Copying means the plugin's code arrives as ordinary source in
-		your repository: readable, debuggable, editable, and translated into <em>your</em> vocabulary on
-		the way in — if you renamed the kit to your own name, the plugin arrives already wearing it. The
-		price is that pulling in a later version is a patch rather than a version bump, and the kit
-		already owns that machine: it is the same one that ports later releases of the kit into a copy.
+		A plugin has two halves. The <strong>engine</strong> (its tables, services, tools, jobs and
+		components) lands as <code>packages/plugin-&lt;id&gt;/</code>, its <code>plugin.json</code>
+		beside its <code>package.json</code>, byte for byte as released: readable, debuggable and
+		editable source, never a compiled bundle. The <strong>scaffold</strong> (its routes, pages,
+		navigation and their tests) is laid into your app in your own names, and from then on it is
+		yours to rewrite. A later release of the plugin is merged the way a later kit release is: an
+		engine file you never touched is replaced, one you edited is merged with the release's change,
+		and a clash keeps yours.
 	</p>
 	<figure class="figure">
 		<DiagramSequence
@@ -50,13 +52,13 @@ const installMessages = [
 		</figcaption>
 	</figure>
 	<ol id="plugin-install-steps">
-		<li>The plugin is written against the kit's own contracts, in the kit's vocabulary, in its own repository.</li>
+		<li>The plugin is written against the kit's plugin API, <code>@rocketflare/kit-sdk</code>, in its own repository.</li>
 		<li>In your app you run <code>pnpm plugin add &lt;repo&gt;</code> — or a local path, which is how you author one.</li>
-		<li>The tool reads that repository's manifest and prints a plan: what it is, the requirements it checks, the files, the five lines each barrel gains, the dependencies, and the steps left to you. Then it stops.</li>
+		<li>The tool reads that repository's manifest and prints a plan: what it is, the requirements and kit range it checks, the files, the line each barrel gains, the dependencies, and the steps left to you. Then it stops.</li>
 		<li>You read it. Installing a plugin gives it full access to your Worker and your database, so this is a decision, not a download. On <code>--apply</code> it proceeds.</li>
-		<li>The source is copied in, renamed into your app's vocabulary, and recorded.</li>
+		<li>The package is copied in, its scaffold laid into your app in your names, and both recorded.</li>
 		<li>You generate the migration for its tables yourself, read the SQL, and run it.</li>
-		<li>From then on a later kit release never touches a file the plugin owns — it has its own repository and its own release chain.</li>
+		<li>From then on a kit upgrade never writes the plugin's files: it has its own repository and its own releases. What a kit upgrade does is ask whether each plugin still fits the release, and report one that does not.</li>
 	</ol>
 	<div class="why">
 		<p>
@@ -68,11 +70,11 @@ const installMessages = [
 		</p>
 	</div>
 
-	<h2>Five lines are the whole seam</h2>
+	<h2>Six lines are the whole seam</h2>
 	<p>
-		A plugin reaches the application through five barrel files and nothing else. Installing one
-		writes those lines; removing one deletes them. Nothing else in the kit ever names a plugin,
-		which is exactly what makes both directions reversible and reviewable.
+		A plugin reaches the application through six barrel files, one line each, and nothing else.
+		Installing one writes those lines; removing one deletes them. Nothing else in the kit ever names
+		a plugin, which is exactly what makes both directions reversible and reviewable.
 	</p>
 	<table>
 		<thead><tr><th>The barrel</th><th>What it carries</th></tr></thead>
@@ -81,6 +83,7 @@ const installMessages = [
 			<tr><td>Server</td><td>its routes, job handlers, agents, agent tools, scheduled tasks, permission grants, upload targets and post-sign-up hooks</td></tr>
 			<tr><td>Database schema</td><td>one line re-exporting its tables, so the migration tool and the isolation tests see them exactly as they see the kit's own</td></tr>
 			<tr><td>UI</td><td>its pages, navigation entries, settings tabs and query keys</td></tr>
+			<tr><td>Worker exports</td><td>the Durable Object and Workflow classes it brings, which the Worker's entry has to export</td></tr>
 			<tr><td>CLI</td><td>its commands, added after the kit's own</td></tr>
 		</tbody>
 	</table>
@@ -112,8 +115,7 @@ const installMessages = [
 		the permission it needs, which the host checks before anything else, so no target is open to
 		every member by omission. Its id and its storage keys sit under the plugin's id, a key anywhere
 		else is refused, and the plugin never sees the bytes in a request — it is handed the stored
-		object at confirm. The older upload paths still work, deprecated, so an installed plugin keeps
-		working until it moves.
+		object at confirm.
 	</p>
 
 	<p>
@@ -125,13 +127,17 @@ const installMessages = [
 		breaks; they are how a plugin honours the <a href="/concepts/domains/">kill switch</a>.
 	</p>
 
-	<h2>Four published entries, and an id that is a namespace</h2>
+	<h2>Declared entries both ways, and an id that is a namespace</h2>
 	<p>
-		A plugin has exactly four entry files — one for the server half, one for the browser half, one
-		for the shared contracts and one for the command line. Everything else inside it is private.
-		That is what lets its version number promise something: if the kit could reach into a plugin's
-		internals, or one plugin into another's, the number would cover a surface nobody could
-		enumerate. A deep import across that boundary is a failing test, not a code-review preference.
+		Outward, a plugin package is what its <code>package.json</code> exports: the server half, the
+		browser half, the shared contracts, the schema and the functions other units may call.
+		Everything else inside it is private. Inward, it reaches the kit only through the declared
+		plugin entries, <code>@rocketflare/kit-sdk</code> and a few contract, command-line and test
+		entries; everything else it needs is handed to it as a context. That is what lets both version
+		numbers promise something: if the kit could reach into a plugin's internals, or a plugin into
+		the kit's, the number would cover a surface nobody could enumerate. <code>pnpm plugin
+		check</code> reports an import past those entries, and fails one that names something the kit
+		does not publish.
 	</p>
 	<p>
 		The other half of living together is namespacing, and the plugin's id does all of it: its
@@ -173,12 +179,11 @@ const installMessages = [
 		</li>
 		<li>
 			<strong>It never edits your kit files.</strong> What a plugin needs from the dev server and
-			the build — an extra proxy path, a module alias, its public site hosts, a build or watch
-			process of its own — it declares in a <code>dev</code> block in its manifest, and the kit reads
-			it at start-up (from 0.50.0). A plugin that still asks for lines written into your files is
-			refused, and upgrading it to a release with a <code>dev</code> block takes the old lines out.
-			When a plugin needs something the kit does not offer yet, the kit gains it in an ordinary
-			release: a plugin never carries a change to the kit's core.
+			the build — a module alias, a build or watch process of its own — it declares in a
+			<code>dev</code> block in its manifest, and the kit reads it at start-up. Its routes need no
+			proxy: the Worker runs inside the dev server, and a plugin's routes are its declared API
+			prefixes. When a plugin needs something the kit does not offer yet, the kit gains it in an
+			ordinary release: a plugin never carries a change to the kit's core.
 		</li>
 		<li>
 			<strong>It never renames anything across releases.</strong> Add a column, migrate, drop the
@@ -187,7 +192,7 @@ const installMessages = [
 		</li>
 	</ul>
 	<p>
-		Uninstalling is the mirror image: the directories go, the five lines go, and generating the next
+		Uninstalling is the mirror image: the package and its scaffold go, the six lines go, and generating the next
 		migration emits the <code>DROP TABLE</code>s. Tables left behind by a plugin that is no longer
 		there are not a stable state, so dropping is the default and archiving them into a separate
 		schema is the flag you ask for.
@@ -198,21 +203,21 @@ const installMessages = [
 		A plugin's own tests live inside it and run in your test suite. What the application adds is the
 		set of checks no plugin author could make for themselves, because they are about the
 		<em>combination</em> that one application happens to have installed: that every id really is a
-		namespace, that nothing reaches past the four published entries, that a plugin's tables carry
+		namespace, that nothing reaches past the declared entries, that a plugin's tables carry
 		the same tenant isolation policy the kit's own tables do, and that the file loaded for every
 		reader — including the ones who never open the plugin — imports nothing heavy and reaches every
 		page lazily.
 	</p>
 	<p>
-		Compatibility is proved from both ends. A plugin declares the oldest kit it installs into
-		(<code>minKit</code>), and the install refuses an older one; compatibility beyond that is
-		observed, not declared: the plugin's imports are checked against the surface the kit
-		publishes. The kit's own pipeline runs its whole test gate a second time with analytics installed — the
-		plugin with the most tables, cubes and schedules, kept there as a canary although a fresh clone
-		does not install it —
-		a plugin repository runs a workflow the kit ships against the newest kit release on every
-		change, and every kit tag runs each published plugin's latest release against itself, one at a
-		time and all together. A red run is the report.
+		Compatibility is proved from both ends. A plugin's <code>plugin.json</code> names the kit
+		releases it supports as a range, <code>"kit": "&gt;=1.0.0 &lt;2"</code>. A kit outside the range
+		is a warning, never a refusal: the proof is by name and by build. Every name the plugin imports
+		is checked against the list of public names the kit publishes with each release, and then the
+		plugin package's own typecheck runs against this kit. The kit's own pipeline runs its gate with
+		a set of published plugins installed; a plugin repository runs a workflow the kit ships, which
+		proves the plugin at the oldest and the newest kit release its range admits; and every kit tag
+		runs each published plugin's latest release against itself, one at a time and all together. A
+		red run is the report.
 	</p>
 
 	<h2>Two constraints that were measured, not assumed</h2>
@@ -240,43 +245,44 @@ const installMessages = [
 		<thead><tr><th>Command</th><th>What it does</th></tr></thead>
 		<tbody>
 			<tr><td><code>pnpm plugin add</code></td><td>Install one, from a repository or a local path. Prints the plan and stops until <code>--apply</code></td></tr>
-			<tr><td><code>pnpm plugin upgrade</code></td><td>Port the plugin's own later releases in, reading its release notes, exactly as a kit upgrade does</td></tr>
-			<tr><td><code>pnpm plugin remove</code></td><td>Delete its directories, its five lines and its record; <code>--archive</code> keeps its data first</td></tr>
-			<tr><td><code>pnpm plugin list</code></td><td>What is installed: id, version, where it came from, when</td></tr>
+			<tr><td><code>pnpm plugin upgrade</code></td><td>Take the plugin's later release: its package merged as a kit upgrade merges the kit's, its scaffold replaced only where you have not changed it</td></tr>
+			<tr><td><code>pnpm plugin remove</code></td><td>Delete its package, its scaffold, its six lines and its record; <code>--archive</code> keeps its data first</td></tr>
+			<tr><td><code>pnpm plugin list</code></td><td>What is installed: id, version, where it came from, when. <code>--available</code> lists every published plugin</td></tr>
 			<tr><td><code>pnpm plugin check</code></td><td>Audit the installed set — one line per problem, and a non-zero exit if there is one</td></tr>
-			<tr><td><code>pnpm plugin export</code></td><td>Write a plugin back out as a repository, which is how you start authoring one</td></tr>
+			<tr><td><code>pnpm plugin export</code></td><td>Write a plugin package's list of the kit names it uses and its release manifest, which is how you publish one you wrote</td></tr>
+			<tr><td><code>pnpm plugin convert</code></td><td>Turn a plugin copied as files, the shape before 1.0, into a package</td></tr>
 		</tbody>
 	</table>
 	<p>
 		What is installed is recorded in the same file that records where your copy of the kit came
-		from, as one more replaceable surface — so an upgrade of the kit already knows never to touch a
-		file a plugin owns, and an upgrade that would leave a plugin outside its supported range stops
-		and says which one. A plugin installed into the kit itself, or with <code>--local</code>, is
+		from, and its files in the lock beside it — so an upgrade of the kit never writes a plugin's
+		files, and an upgrade that would leave a plugin outside its range, or without a name it imports,
+		lists it in its report by name. A plugin installed into the kit itself, or with <code>--local</code>, is
 		recorded in a git-ignored file instead: that is an authoring convenience, and committing it
 		would push wiring for files a copy does not have into every copy made afterwards.
 	</p>
 
-	<h2>What exists today, and what moves next</h2>
+	<h2>What exists today</h2>
 	<p>
-		The seam and the tooling land in the kit's 0.5.0 release, together with one plugin:
-		<code>example-feature</code>, which exists to be deleted. It was the kit's demonstration feature
-		flag and is now a plugin, grown until it exercises every slot — a tenant-scoped table, a
-		gated set of routes, a background job, a permission subject, an agent tool, both post-sign-up
+		The kit ships one plugin, <code>example-feature</code>, which exists to be read and then
+		deleted. It is a package like any other, <code>packages/plugin-example-feature/</code>, that
+		upgrades with the kit, and it exercises every slot — a tenant-scoped table, a gated set of
+		routes, a background job, a permission subject, an agent and an agent tool, both post-sign-up
 		hooks, a page with a navigation entry, and a command-line command — with its own tests pinning
-		that one organisation cannot see another's rows in it. Proving schema and isolation on something
-		removable comes before moving anything bigger.
+		that one organisation cannot see another's rows in it.
 	</p>
 	<p>
-		Since then the kit has got smaller and the set has grown. Analytics moved out first, in 0.6.0 —
-		the most self-contained subsystem, carrying the largest dependency in the application, and one
-		plenty of apps never want. It was installed by default until kit 0.28.0; now a fresh copy
-		installs no plugin at all, and analytics is added in one command like the rest — an app that
-		already has it keeps it. Web knowledge, connectors and the Microsoft 365 provider were written
-		as plugins from the start and are added only when you want them. Chat, agents and knowledge remain core, and every copy has
-		them.
+		Over the 0.x releases the kit got smaller and the set grew. Analytics moved out first — the
+		most self-contained subsystem, carrying the largest dependency in the application, and one
+		plenty of apps never want. A fresh copy installs no plugin at all, and analytics is added in
+		one command like the rest. Web knowledge, connectors and the Microsoft 365 provider were written
+		as plugins from the start and are added only when you want them. Chat, agents and knowledge
+		remain core, and every copy has them. Before 1.0 a plugin was copied as files through the app's
+		own folders; in 1.0 every plugin is a package, and <code>pnpm plugin convert</code> turns an
+		older one into one.
 	</p>
 	<p>
-		A plugin is for a capability several apps want. Your app's own processes, from kit 0.47.0, are
+		A plugin is for a capability several apps want. Your app's own processes are
 		<a href="/concepts/domains/">app domains</a>: the same slots and namespaces, written in place and
 		listed by hand, with no manifest and no install step. Plugins and domains are both units, and one
 		boundary check covers them together.

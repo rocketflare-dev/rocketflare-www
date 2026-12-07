@@ -1,0 +1,184 @@
+---
+/**
+ * The kit's 0.x releases, frozen: the list /changelog/ carried before 1.0, its anchors (#v0.18.0)
+ * kept so a link into it still lands. /changelog/ sends an old #v0.x link here.
+ *
+ * The entries come from `src/data/releases-0x.ts`, which no sync touches. Each porting note links
+ * to the kit's `0.52` branch, the only place the 0.x notes live. The prose below is how a release
+ * reached a 0.x copy; it is kept for a copy still on that line, which replants onto 1.0 rather
+ * than upgrading.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import SectionHead from '../../components/SectionHead.astro'
+import Callout from '../../components/Callout.astro'
+import ConceptIcon from '../../components/ConceptIcon.astro'
+import ReleaseEntry from '../../components/ReleaseEntry.astro'
+import { pageByPath } from '../../data/pages'
+import { RELEASES_0X_NEWEST_FIRST } from '../../data/releases-0x'
+import { KIT_MANIFEST_FILE, SKILLS } from '../../data/get-started'
+import { REPLANT_URL, ROLLUP_047_049_URL, UPGRADES_0X_URL } from '../../data/site'
+
+const page = pageByPath('/changelog/0x/')
+if (!page) throw new Error('Page not in the registry: /changelog/0x/')
+
+/** The newest releases show; the rest wait behind "Show older releases". */
+const SHOWN = 10
+const recent = RELEASES_0X_NEWEST_FIRST.slice(0, SHOWN)
+const older = RELEASES_0X_NEWEST_FIRST.slice(SHOWN)
+const newest = RELEASES_0X_NEWEST_FIRST[0]
+---
+
+<BaseLayout title={page.title} description={page.description}>
+	<div class="page-hero wrap-narrow">
+		<a class="back" href="/changelog/"><span aria-hidden="true">←</span> Changelog</a>
+		<p class="eyebrow">Releases</p>
+		<h1>Previous versions (0.x)</h1>
+		<p class="lede">
+			Every release before 1.0, from 0.1.0 to {newest.version}. The list is complete: a 0.x app
+			moves to 1.0 by replanting, and the 0.x line now takes security fixes only.
+		</p>
+	</div>
+
+	<div class="wrap-narrow cl-body">
+		<Callout tone="orange" title="On 0.x? Replant onto 1.0">
+			<ConceptIcon slot="icon" name="rocket" />
+			<p>
+				1.0 keeps the kit's code in packages, where a 0.x app has the same code spread through its
+				own tree, often edited. So there is no upgrade across the line. A replant plants a fresh
+				1.0 tree on a branch of your repository, carries your own code, settings and migrations
+				onto it, and re-makes each edit you made to kit code, one at a time. The
+				<a href={REPLANT_URL} target="_blank" rel="noopener">replant guide</a> says what it costs
+				and how to start, and <a href="/concepts/upgrading/">Upgrading</a> explains what changed.
+				Until every copy has moved, the 0.52 branch takes security fixes and nothing else.
+			</p>
+		</Callout>
+
+		<!-- ============================================== how it worked -->
+		<section class="how">
+			<SectionHead
+				eyebrow="On the 0.x line"
+				title="How a release reached a 0.x copy"
+				lede="A 0.x copy upgrades within 0.x only. Its upgrader stops at the newest 0.x release and points at the replant from there."
+			/>
+			<p class="measure">
+				<code>{KIT_MANIFEST_FILE}</code> at the root of the app records which release it came from
+				and which parts of the kit it still has. <code>{SKILLS.upgrade}</code> fetches the kit,
+				rewrites its changes into the app's names, and drops everything belonging to a part the app
+				removed. Database migrations, Cloudflare configuration and the app's version number are left
+				alone, and it says what it left rather than guessing.
+			</p>
+			<p class="measure">
+				From 0.10.1 on, opening Claude Code in the app checks for a newer release once a day. When
+				there is one, the agent mentions it once per session, with a line on what changed and a
+				pointer to <code>{SKILLS.upgrade}</code>. It never starts an upgrade on its own, stays silent
+				offline, and <code>ROCKETFLARE_UPDATE_CHECK=0</code> turns it off. Now that 1.0 is out, it
+				tells a 0.x app that 1.0 is a replant and offers only the newest 0.x release.
+			</p>
+			<p class="measure">
+				Several releases behind? A roll-up puts a series of notes into one document, in the order
+				to take them. A copy on 0.46.1 can go straight to 0.49.0 with the
+				<a href={ROLLUP_047_049_URL} target="_blank" rel="noopener">0.47–0.49 roll-up</a>: it names
+				the one breaking change (every tool must say whether it can send data out), the one decision
+				the upgrade asks for, and what stays as it was until an admin sets it.
+			</p>
+		</section>
+
+		<!-- ==================================================== releases -->
+		<section class="releases">
+			<SectionHead
+				eyebrow="The list"
+				title="The 0.x releases"
+				lede="Each one shipped a porting note saying what changed and how to apply it. The notes live on the kit's 0.52 branch."
+			/>
+			<ol class="rel-list">
+				{recent.map((r) => <ReleaseEntry r={r} />)}
+			</ol>
+			{older.length > 0 && (
+				<details class="older" id="older-releases">
+					<summary>Show {older.length} older releases</summary>
+					<ol class="rel-list" start={SHOWN + 1}>
+						{older.map((r) => <ReleaseEntry r={r} />)}
+					</ol>
+				</details>
+			)}
+			<p class="measure all-notes">
+				<a href={UPGRADES_0X_URL} target="_blank" rel="noopener">Read every 0.x note</a> on the
+				0.52 branch, with the roll-ups beside them.
+			</p>
+		</section>
+	</div>
+	<script>
+		// A link to an older release (#v0.18.0) opens the list it is folded into.
+		const openFor = () => {
+			const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null
+			const fold = target?.closest('details')
+			if (target && fold && !fold.open) {
+				fold.open = true
+				target.scrollIntoView()
+			}
+		}
+		openFor()
+		window.addEventListener('hashchange', openFor)
+	</script>
+</BaseLayout>
+
+<style>
+	.cl-body {
+		padding-block: 2rem 5rem;
+		display: grid;
+		gap: 4rem;
+	}
+
+	.page-hero > *,
+	.cl-body > * {
+		margin-inline: auto;
+		width: 100%;
+	}
+
+	.back {
+		display: inline-block;
+		margin-block-end: 1rem;
+		font-weight: 600;
+	}
+
+	.measure {
+		max-width: 68ch;
+		color: var(--text-muted);
+	}
+
+	.rel-list {
+		list-style: none;
+		margin: 2rem 0 0;
+		padding: 0;
+		display: grid;
+		gap: 1.25rem;
+	}
+
+	.older { margin-block-start: 1.25rem; }
+	.older > summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		cursor: pointer;
+		font-weight: 600;
+		color: var(--text-bright);
+		padding: 0.6rem 1.1rem;
+		border: 1px solid var(--border-bright);
+		border-radius: 999px;
+		background: var(--card);
+		list-style: none;
+	}
+	.older > summary::-webkit-details-marker { display: none; }
+	.older > summary::after { content: '↓'; color: var(--orange); }
+	.older[open] > summary::after { content: '↑'; }
+	@media (hover: hover) and (pointer: fine) {
+		.older > summary:hover { border-color: var(--orange); }
+	}
+	.older > summary:active { background: var(--card-alt); }
+	.older > summary:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+	.older[open] > summary { margin-block-end: 0.5rem; }
+
+	.all-notes {
+		margin-top: 2rem;
+	}
+</style>

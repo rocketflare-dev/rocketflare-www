@@ -10,9 +10,13 @@ export const SETUP_URL = `${DOCS}/SETUP.md`
 export const ADAPTING_URL = `${DOCS}/docs/ADAPTING.md`
 export const DEPLOY_URL = `${DOCS}/docs/DEPLOY.md`
 export const CHANGELOG_URL = `${DOCS}/CHANGELOG.md`
+/** The 1.x porting notes, one per release from 1.0.0 on. */
+export const UPGRADES_URL = `${GITHUB_URL}/tree/main/docs/upgrades`
+/** How a 0.x app reaches 1.0: a replant onto a fresh tree, not an upgrade. */
+export const REPLANT_URL = `${DOCS}/docs/REPLANT.md`
 /** The 0.x porting notes live on the kit's `0.52` maintenance branch; `main` starts at 1.0.0. */
 const DOCS_0X = `${GITHUB_URL}/blob/0.52`
-export const UPGRADES_URL = `${GITHUB_URL}/tree/0.52/docs/upgrades`
+export const UPGRADES_0X_URL = `${GITHUB_URL}/tree/0.52/docs/upgrades`
 /** The roll-up that takes a copy on 0.46.1 to 0.49.0 in one document. */
 export const ROLLUP_047_049_URL = `${DOCS_0X}/docs/upgrades/rollups/0.47-0.49.md`
 /** One release's porting note — what changed and how to bring it into a copy. */
@@ -61,7 +65,7 @@ export const PLUGINS_GITHUB_URL = 'https://github.com/rocketflare-dev/rocketflar
  * `npm run sync:security` vendors by default. They render at /security/<doc>/ and are never linked
  * on GitHub. Move the tag, re-sync and commit when a later release changes them.
  */
-export const SECURITY_DOCS_TAG = '0.41.0'
+export const SECURITY_DOCS_TAG = '1.0.0'
 /** GitHub private vulnerability reporting, one form per repository. */
 export const REPORT_KIT_VULN_URL = `${GITHUB_URL}/security/advisories/new`
 export const REPORT_PLUGINS_VULN_URL = `${PLUGINS_GITHUB_URL}/security/advisories/new`

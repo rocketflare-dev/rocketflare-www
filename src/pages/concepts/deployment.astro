@@ -29,9 +29,9 @@ const differ = [
 		'apps/web/wrangler.staging.toml',
 		'apps/web/tests/config/wrangler-parity.test.ts',
 		'.github/workflows/deploy.yml',
-		'scripts/deployer.mjs',
+		'packages/kit-tools/bin/deployer.mjs',
 		'docs/DEPLOYER.md',
-		'apps/web/scripts/migrate.ts',
+		'packages/kit-tools/src/database/migrate.ts',
 	]}
 >
 	<h2>Two environments, two wrangler files</h2>
@@ -140,15 +140,17 @@ const differ = [
 		the deploy job fails if it does not. One tag ships the web app and the CLI together, so the
 		per-package versions are informational.
 	</p>
-	<pre><code>1. pnpm kit:release X.Y.Z, commit        -> bumps the version, writes the porting note
-2. git tag X.Y.Z && git push origin X.Y.Z   -> staging deploys
+	<pre><code>1. bump the root package.json version, commit   -> your app's own version, from 0.1.0
+2. git tag X.Y.Z && git push origin X.Y.Z       -> staging deploys
 3. check staging
-4. gh release create X.Y.Z                  -> production deploys the same tag</code></pre>
+4. gh release create X.Y.Z                      -> production deploys the same tag</code></pre>
 	<p>
-		A release of the kit itself also ships a porting note, and the deploy refuses a tag without
-		one. Copies of the kit are detached and renamed, so they never merge from upstream — they
-		replay a translated diff guided by those notes. A release with no note would be a gap every
-		copy has to step over, permanently. The <a href="/changelog/">changelog</a> is the list.
+		Your app's version is its own; which kit release it came from is recorded apart, in
+		<code>.rocketflare.json</code>. A release of the kit itself also ships a porting note, and its
+		own release refuses a tag without one: an app takes a later kit release with
+		<code>pnpm kit:upgrade</code>, which puts each note's steps in its report, so a release with no
+		note would be a change no app is told about. The <a href="/changelog/">changelog</a> is the
+		list, and <a href="/concepts/upgrading/">Upgrading</a> says how a release is merged.
 	</p>
 	<p>
 		Publishing the GitHub release is the promotion gate. Production does not re-run the full gate;

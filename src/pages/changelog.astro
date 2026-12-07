@@ -1,12 +1,14 @@
 ---
 /**
- * Every release of the kit, and — in the same place — the one command that brings it into a copy
- * somebody has already renamed and made their own. Those two questions are always asked together,
- * so the page answers both rather than sending the reader to GitHub for the second.
+ * Every 1.x release of the kit, and — in the same place — how one reaches an app somebody has
+ * already renamed and made their own. Those two questions are always asked together, so the page
+ * answers both rather than sending the reader to GitHub for the second.
  *
  * The entries come from `src/data/releases.ts`, which mirrors the frontmatter of the kit's
  * `docs/upgrades/*.md`. The porting instructions themselves stay in the kit and are linked, never
  * restated: they are what the upgrade tooling reads, and a second copy here would drift.
+ *
+ * The 0.x releases are on /changelog/0x/; an old link here to one of them (#v0.18.0) is sent there.
  */
 import BaseLayout from '../layouts/BaseLayout.astro'
 import SectionHead from '../components/SectionHead.astro'
@@ -16,8 +18,15 @@ import Terminal from '../components/Terminal.astro'
 import ReleaseEntry from '../components/ReleaseEntry.astro'
 import { pageByPath } from '../data/pages'
 import { RELEASES_NEWEST_FIRST } from '../data/releases'
-import { KIT_MANIFEST_FILE, SKILLS, UPGRADE_CMD, UPGRADE_NOTES_DIR } from '../data/get-started'
-import { ADAPTING_URL, ROLLUP_047_049_URL, UPGRADES_URL } from '../data/site'
+import {
+	KIT_LOCK_FILE,
+	KIT_MANIFEST_FILE,
+	SKILLS,
+	UPGRADE_CMD,
+	UPGRADE_NOTES_DIR,
+	UPGRADE_PLAN_CMD,
+} from '../data/get-started'
+import { REPLANT_URL, UPGRADES_URL } from '../data/site'
 
 const page = pageByPath('/changelog/')
 if (!page) throw new Error('Page not in the registry: /changelog/')
@@ -27,6 +36,25 @@ const SHOWN = 10
 const recent = RELEASES_NEWEST_FIRST.slice(0, SHOWN)
 const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 
+/** What 1.0 changed about the kit, one line each. */
+const ONE_O = [
+	{
+		title: 'One plugin shape',
+		body: 'A plugin is a package: packages/plugin-<id>/, its plugin.json beside its package.json, naming the kit releases it supports as a range. The older shape, files laid through the app’s tree, is gone.',
+	},
+	{
+		title: 'Upgrades merge',
+		body: 'kit:upgrade replaces a kit file you never touched and merges your edit with the release’s change in one you did. A clash keeps your file and holds it until a later release merges cleanly.',
+	},
+	{
+		title: 'Edit the kit directly',
+		body: 'The kit’s code is in packages/kit-*. When no public seam carries a change, change the package file itself: no record, no patch file. kit:verify lists what you edited.',
+	},
+	{
+		title: 'A 0.x app replants',
+		body: 'There is no upgrade from 0.x to 1.0. A replant plants a fresh 1.0 tree on a branch and carries your work onto it, one edit at a time.',
+	},
+]
 ---
 
 <BaseLayout title={page.title} description={page.description}>
@@ -34,54 +62,73 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 		<p class="eyebrow">Releases</p>
 		<h1>Changelog</h1>
 		<p class="lede">
-			What each release of the kit added — and, because you will have renamed and rewritten your
-			copy by the time you read this, how to bring it across.
+			What each release of the kit added since 1.0, and how a release reaches the app you have
+			already renamed and made your own.
 		</p>
 	</div>
 
 	<div class="wrap-narrow cl-body">
+		<!-- ================================================ what 1.0 is -->
+		<section class="one-o">
+			<SectionHead
+				eyebrow="1.0"
+				title="What 1.0 is"
+				lede="The kit's code moved into packages that every app starts with byte for byte, so a later release can be merged into an app that has changed it."
+			/>
+			<ul class="one-o-grid">
+				{ONE_O.map((x) => (
+					<li>
+						<h3>{x.title}</h3>
+						<p>{x.body}</p>
+					</li>
+				))}
+			</ul>
+			<p class="measure">
+				On 0.x? The <a href={REPLANT_URL} target="_blank" rel="noopener">replant guide</a> says what
+				it costs and how to start, and every 0.x release is listed under
+				<a href="/changelog/0x/">Previous versions (0.x)</a>. How the two kinds of code are treated
+				on an upgrade: <a href="/concepts/upgrading/">Upgrading</a>.
+			</p>
+		</section>
+
 		<!-- ============================================== how to get it -->
 		<section class="how">
 			<SectionHead
 				eyebrow="First"
-				title="How a release reaches your copy"
-				lede="You took a copy and cut it loose, so there is nothing to merge. There is something better: a copy knows which release it came from, and which parts of the kit it still has."
+				title="How a release reaches your app"
+				lede="You took a copy and cut it loose, but it still knows which release it came from and what the kit's files looked like when it did."
 			/>
 			<p class="measure">
-				<code>{KIT_MANIFEST_FILE}</code> at the root of your app records both. Ask your coding
-				agent for <code>{SKILLS.upgrade}</code>, or run it yourself:
+				Two files at the root of your app hold that: <code>{KIT_MANIFEST_FILE}</code> names the
+				release and your names, and <code>{KIT_LOCK_FILE}</code> holds a hash of every file the app
+				was born with. Ask your coding agent for <code>{SKILLS.upgrade}</code>, or run it yourself,
+				the plan first:
 			</p>
 			<Terminal
 				title="zsh"
-				lines={[{ cmd: UPGRADE_CMD }]}
-				expect="Lists what applies, what it skipped because you deleted it, and what it left for you to decide"
+				lines={[{ cmd: UPGRADE_PLAN_CMD }, { cmd: UPGRADE_CMD }]}
+				expect="The plan writes only a report; --apply writes the files, installs, regenerates, and stops before the gate"
 			/>
 			<p class="measure">
-				It fetches the kit, rewrites its changes into your names, and drops everything belonging
-				to a part you removed. The example agent you deleted stays deleted. Your database
-				migrations, your Cloudflare configuration and your version number are yours and are left
-				alone — it tells you what it left rather than guessing.
+				Kit code you never touched is replaced. Kit code you edited is merged with the release's
+				change; when the two clash, your file stays as it was and is held, and the next release
+				tries again. Your routes, pages and assembly files are yours: one you never changed is
+				replaced, one you did is left alone with the kit's diff beside it, and a part you deleted
+				stays deleted. It never commits and never runs the gate. Its report lists what is left for
+				you or your agent, and names every hook, workflow and script it replaced, since those run
+				on their own. Git undoes the lot.
 			</p>
 			<p class="measure">
-				You do not have to remember to look. From 0.10.1 on, opening Claude Code in your app checks
-				for a newer release once a day. When there is one, your agent mentions it once per
-				session, with a line on what changed and a pointer to <code>{SKILLS.upgrade}</code>. It
-				never starts an upgrade on its own, stays silent when you are offline, and
-				<code>ROCKETFLARE_UPDATE_CHECK=0</code> turns it off.
+				You do not have to remember to look. Opening Claude Code in your app checks for a newer
+				release once a day. When there is one, your agent mentions it once, with a line on what
+				changed and a pointer to <code>{SKILLS.upgrade}</code>. It never starts an upgrade on its
+				own, stays silent offline, and <code>ROCKETFLARE_UPDATE_CHECK=0</code> turns it off.
 			</p>
-			<p class="measure">
-				Several releases behind? A roll-up puts a series of notes into one document, in the order
-				to take them. A copy on 0.46.1 can go straight to 0.49.0 with the
-				<a href={ROLLUP_047_049_URL} target="_blank" rel="noopener">0.47–0.49 roll-up</a>: it names
-				the one breaking change (every tool must say whether it can send data out), the one decision
-				the upgrade asks for, and what stays as it was until an admin sets it.
-			</p>
-			<Callout tone="blue" title="Keep the manifest file">
+			<Callout tone="blue" title="Keep the two files">
 				<ConceptIcon slot="icon" name="link" />
 				<p>
-					Deleting <code>{KIT_MANIFEST_FILE}</code> is the one thing that costs you this. It holds
-					no secrets and is safe to commit. If a copy predates it, there is a one-line command to
-					put it back — see <a href={ADAPTING_URL} target="_blank" rel="noopener">docs/ADAPTING.md</a>.
+					Deleting <code>{KIT_MANIFEST_FILE}</code> or <code>{KIT_LOCK_FILE}</code> is the one thing
+					that costs you the upgrade. Neither holds a secret; commit both.
 				</p>
 			</Callout>
 		</section>
@@ -91,11 +138,15 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 			<SectionHead
 				eyebrow="Then"
 				title="The releases"
-				lede="Each one ships a porting note saying what changed and how to apply it. That note is what the upgrade reads, so it is the honest description — this list is the index."
+				lede="Each one ships a porting note saying what changed and how to apply it. The upgrade puts each note's steps in its report, so the note is the honest description. This list is the index."
 			/>
-			<ol class="rel-list">
-				{recent.map((r) => <ReleaseEntry r={r} />)}
-			</ol>
+			{recent.length > 0 ? (
+				<ol class="rel-list">
+					{recent.map((r) => <ReleaseEntry r={r} />)}
+				</ol>
+			) : (
+				<p class="measure">The first 1.x release is on its way.</p>
+			)}
 			{older.length > 0 && (
 				<details class="older" id="older-releases">
 					<summary>Show {older.length} older releases</summary>
@@ -105,14 +156,18 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 				</details>
 			)}
 			<p class="measure all-notes">
-				Every note lives in <code>{UPGRADE_NOTES_DIR}</code> —
-				<a href={UPGRADES_URL} target="_blank" rel="noopener">read them all</a>. Your copy
-				collects them as it upgrades, so the next person to open it can see what it has absorbed.
+				Every note lives in the kit's <code>{UPGRADE_NOTES_DIR}</code> —
+				<a href={UPGRADES_URL} target="_blank" rel="noopener">read them all</a>. Before 1.0:
+				<a href="/changelog/0x/">Previous versions (0.x)</a>.
 			</p>
 		</section>
 	</div>
 	<script>
-		// A link to an older release (#v0.18.0) opens the list it is folded into.
+		// An old link to a 0.x release (#v0.18.0) goes to the page that lists them now.
+		if (/^#(v0\.|older-releases$)/.test(location.hash) && !document.getElementById(location.hash.slice(1))) {
+			location.replace(`/changelog/0x/${location.hash}`)
+		}
+		// A link to an older release opens the list it is folded into.
 		const openFor = () => {
 			const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null
 			const fold = target?.closest('details')
@@ -146,6 +201,35 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 		color: var(--text-muted);
 	}
 
+	/* ------------------------------------------------------- what 1.0 is -- */
+	.one-o-grid {
+		list-style: none;
+		margin: 2rem 0 1.5rem;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: 1rem;
+	}
+
+	.one-o-grid li {
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		padding: 1.1rem 1.25rem;
+	}
+
+	.one-o-grid h3 {
+		margin: 0 0 0.35rem;
+		font-size: 1.05rem;
+		color: var(--text-bright);
+	}
+
+	.one-o-grid p {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: 0.95rem;
+	}
+
 	/* ------------------------------------------------------- releases -- */
 	.rel-list {
 		list-style: none;
@@ -153,69 +237,6 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 		padding: 0;
 		display: grid;
 		gap: 1.25rem;
-	}
-
-	/* The entries are ReleaseEntry components, so their rules reach in with :global. */
-	.releases :global(.rel) {
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: 18px;
-		padding: 1.25rem 1.5rem;
-		box-shadow: var(--shadow-sm);
-	}
-
-	.releases :global(.rel-head) {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
-		flex-wrap: wrap;
-	}
-
-	.releases :global(.rel-head h3) {
-		margin: 0;
-		font-size: 1.25rem;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.releases :global(.rel-head time) {
-		color: var(--text-muted);
-		font-size: 0.9rem;
-	}
-
-	.releases :global(.rel-summary) {
-		margin: 0.6rem 0 0;
-		color: var(--text-muted);
-		max-width: 68ch;
-	}
-
-	.releases :global(.rel-meta) {
-		margin: 0.75rem 0 0;
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		flex-wrap: wrap;
-		font-size: 0.85rem;
-	}
-
-	/* A tag picks its accent with a .tone-* class, like every other coloured
-	   thing on the site; --accent and --accent-ink come from that block. */
-	.releases :global(.tag) {
-		border-radius: 999px;
-		padding: 0.15rem 0.6rem;
-		border: 1px solid var(--accent, var(--border));
-		background: var(--tint, transparent);
-		color: var(--accent-ink, var(--text-muted));
-	}
-
-	.releases :global(.areas) {
-		color: var(--text-muted);
-		font-family: var(--mono);
-	}
-
-	.releases :global(.rel-link) {
-		margin: 0.75rem 0 0;
-		font-size: 0.9rem;
 	}
 
 	.older { margin-block-start: 1.25rem; }

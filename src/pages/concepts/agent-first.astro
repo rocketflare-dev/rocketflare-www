@@ -4,11 +4,11 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 <ConceptLayout
 	slug="agent-first"
 	source={[
-		'CLAUDE.md',
-		'.claude/rules/api.md',
+		'KIT.md',
+		'.claude/rules/kit/api.md',
 		'docs/CONCEPTS.md',
 		'docs/ADAPTING.md',
-		'apps/web/src/api/routes/CLAUDE.md',
+		'packages/kit-core/README.md',
 	]}
 >
 	<h2>Why an agent needs a different starting point</h2>
@@ -35,29 +35,31 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>CLAUDE.md: one root brief, loaded every session</h2>
+	<h2>One root brief, loaded every session</h2>
 	<p>
-		<code>CLAUDE.md</code> at the repository root is the map: the stack in a table, the commands
-		that matter, the directory layout with a one-line job description each, and a short list of
-		non-negotiables. It is deliberately dense and deliberately short — it is read on every single
-		turn, so every line has to earn its place.
+		<code>KIT.md</code> at the repository root is the map: the stack, the commands that matter,
+		where each kind of code goes, and a short list of non-negotiables. It is deliberately dense and
+		deliberately short — it is read on every single turn, so every line has to earn its place.
 	</p>
 	<p>
-		<code>AGENTS.md</code> is a symlink to that same file. Different tools look for different
-		names; there is exactly one document behind both, so they can never drift apart.
+		<code>CLAUDE.md</code> imports it on its first line, and everything below that line is your
+		app's: what the app is, its domains, where it differs from the kit. The split is what lets a
+		kit upgrade replace the kit's text without touching a word of yours. <code>AGENTS.md</code> is
+		a symlink to <code>CLAUDE.md</code>; different tools look for different names, and there is
+		exactly one document behind both.
 	</p>
 
 	<h2>Path-scoped rules that load with the files they cover</h2>
 	<p>
 		A single enormous instruction file is a bad interface: most of it is irrelevant to whatever you
 		are touching, and the part that matters gets lost. So the detail lives in
-		<code>.claude/rules/</code>, one file per layer, each carrying a frontmatter list of globs:
+		<code>.claude/rules/kit/</code>, one file per layer, each carrying a frontmatter list of paths:
 	</p>
 	<pre><code>---
-globs:
+paths:
   - apps/web/src/api/**
   - apps/web/src/worker.ts
-  - apps/web/src/config.ts
+  - packages/kit-core/src/**
   - packages/shared/src/**
 ---
 
@@ -67,8 +69,9 @@ globs:
 		position, the fact that routes enqueue and never run long work, the one sanctioned way to read
 		the authenticated context. Open a schema file and you get the database rules instead — tenant
 		reference first in every index, <code>timestamptz</code> not <code>timestamp</code>,
-		append-only enums. Seven rule files cover the API, the database, the UI, the CLI, testing,
-		Cloudflare and code quality.
+		append-only enums. The kit's rule files cover the API, the database, the UI, the CLI, agent
+		tools, testing, Cloudflare, code quality and writing a plugin; your app's own go beside them in
+		<code>.claude/rules/app/</code>, where an upgrade never looks.
 	</p>
 
 	<div class="why">
@@ -81,12 +84,14 @@ globs:
 
 	<h2>A guide in every significant directory</h2>
 	<p>
-		Every significant directory carries its own <code>CLAUDE.md</code> — the routes, the middleware,
-		the permission model, the database schema, the AI services, the agent runtime, the workflows, the
-		UI, the CLI and the shared package — and a plugin brings its own: with analytics added, the
-		cubes, the fact tables and the dashboard templates have one too. Each
-		one describes the local shape: what a file in this folder looks like, what it must not do, and
-		what to copy when adding another.
+		Every significant directory carries its own guide. Each kit package has a
+		<code>README.md</code> saying what it holds and where a new thing goes, with a
+		<code>CLAUDE.md</code> in the folders that need one — the database, permissions, jobs, the AI
+		models, the agent runtime. The app's own folders (the agents, the plugin seam, the CLI, the
+		shared package) carry the kit's <code>KIT.md</code> beside a <code>CLAUDE.md</code> that is
+		yours. A plugin brings its own: with analytics added, its cubes and dashboards have one too.
+		Each describes the local shape: what a file in this folder looks like, what it must not do,
+		and what to copy when adding another.
 	</p>
 	<p>
 		The effect is that "add a cube" or "add an agent" is a mechanical path rather than an
@@ -107,20 +112,21 @@ globs:
 		a place it does not belong.
 	</p>
 
-	<h2>The test gate: lint, typecheck, test, build</h2>
+	<h2>The test gate: verify, lint, typecheck, test, build</h2>
 	<p>
 		Instructions that nothing enforces decay within a month. So the conventions that matter most are
 		tests, and one command runs all of them:
 	</p>
 	<pre><code>pnpm gate</code></pre>
 	<p>
-		That gate runs lint, typecheck, test and build. It is the same command before every commit, as
+		That gate runs verify, lint, typecheck, test and build; the first step lists any kit package
+		file you edited, so an edit to the kit is never invisible. It is the same command before every commit, as
 		the single CI job, and in a coding sandbox's ship gate, so nothing passes in one place and fails
 		in another. It starts its own test database, and each checkout gets a database of its own on
 		it, so two worktrees running the suite at once never touch each other's tables.
 	</p>
 	<p>
-		While you work, <code>pnpm gate --changed</code> runs the same four steps over only what your
+		While you work, <code>pnpm gate --changed</code> runs the same steps over only what your
 		branch changed: lint on the changed files, typecheck and build in the packages the change
 		reaches, and the tests whose imports reach it. A one-line change to a page gates in about half
 		the time of the full run. When it cannot be sure (a dependency, a config file, a migration, the
@@ -172,15 +178,15 @@ globs:
 		The same approach covers the first hour, and the first deploy. Ask a coding agent
 		<strong>"help me set up this project"</strong> and the root brief routes it to a skill that
 		drives the bootstrap script for you — showing each step's line as it passes, stopping on the
-		first failure, and fixing a missing prerequisite rather than reporting it. Four skills ship in
-		<code>.claude/skills/</code>, one per moment where a person used to follow a checklist:
+		first failure, and fixing a missing prerequisite rather than reporting it. Skills ship in
+		<code>.claude/skills/</code> for each moment where a person used to follow a checklist:
 	</p>
 	<ul>
-		<li><code>/rf-setup</code> — the first run on a machine. Drives <code>scripts/bootstrap.sh</code>: toolchain, Postgres, migrations, demo data, and a browser signed in as the demo owner.</li>
+		<li><code>/rf-setup</code> — the first run on a machine. Drives <code>packages/kit-tools/bin/bootstrap.sh</code>: toolchain, Postgres, migrations, demo data, and a browser signed in as the demo owner.</li>
 		<li><code>/rf-preflight</code> — read-only diagnosis when <code>pnpm dev</code>, the migrations or the tests misbehave. It changes nothing; it names the failure and the fix.</li>
-		<li><code>/rf-adapt</code> — the rename. <code>scripts/rename.mjs</code> does the mechanical rows of <code>docs/ADAPTING.md</code> in one pass and reports the handful that need a person. Your app starts at version 0.1.0 with its own changelog; the kit version it came from stays in <code>.rocketflare.json</code>.</li>
+		<li><code>/rf-adapt</code> — the rename. <code>packages/kit-tools/bin/rename.mjs</code> does the mechanical rows of <code>docs/ADAPTING.md</code> in one pass and reports the handful that need a person. Your app starts at version 0.1.0 with its own changelog; the kit version it came from stays in <code>.rocketflare.json</code>.</li>
 		<li><code>/rf-provision</code> — from a laptop to a URL: Cloudflare resources, a Neon project and branches, Resend, the secrets, migrations and the first staging deploy.</li>
-		<li><code>/rf-upgrade</code> — later, when the kit has moved on: it fetches the kit, rewrites its changes into the names your copy uses, and skips every part you deleted rather than putting it back.</li>
+		<li><code>/rf-upgrade</code> — later, when the kit has moved on: it plans the release, replaces the kit code you never touched, merges the release into the kit code you edited, leaves your own scaffold alone with the kit's diff beside it, and skips every part you deleted rather than putting it back.</li>
 	</ul>
 	<p>
 		Each is a written procedure with a verification line at every step, in the same imperative

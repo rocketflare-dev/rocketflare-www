@@ -1,6 +1,6 @@
 /**
  * The richer story a commercial plugin tells: a sub-navigation of its key features, each with its
- * own screenshot. The facts (version, minKit, packages) stay in plugins.ts; a commercial plugin has
+ * own screenshot. The facts (version, kit range, packages) stay in plugins.ts; a commercial plugin has
  * no public README to sync, so this file is where its long-form copy lives.
  *
  * A plugin with an entry here gets the showcase layout on /plugins/<id>/ and the wide card on

@@ -1,6 +1,6 @@
 ---
 /**
- * One page per plugin: the facts from src/data/plugins.ts (version, minKit, what it needs, the
+ * One page per plugin: the facts from src/data/plugins.ts (version, kit range, what it needs, the
  * install commands, its skills), its own releases (synced into src/data/plugin-releases.ts) and,
  * below them, the plugin's own README — synced into
  * src/content/plugins/<id>.md by `npm run sync:plugins`, so the prose is written once, in the
@@ -89,7 +89,7 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 				<dl class="facts">
 					<div><dt>Plugin id</dt><dd><code>{p.id}</code></dd></div>
 					<div><dt>Version</dt><dd><code>{p.version}</code></dd></div>
-					<div><dt>Needs kit</dt><dd><code>{p.minKit}</code> or later</dd></div>
+					<div><dt>Kit releases</dt><dd><code>{p.kit}</code></dd></div>
 					{partnerOnly && (
 						<div>
 							<dt>Licence</dt>
@@ -196,9 +196,11 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 						</Fragment>
 					) : (
 						<p class="install-note">
-							Nothing to install: it is already in the tree at
-							<code>apps/web/src/plugins/{p.id}/</code>. It exists to be read and then deleted —
-							<code>pnpm plugin remove {p.id} --apply</code>, then a migration.
+							Nothing to install: it ships in the kit as the package
+							<code>packages/plugin-{p.id}/</code>, with its routes and pages under
+							<code>apps/web/src/plugins/{p.id}/</code>, and upgrades with the kit. It exists to be
+							read and then deleted — <code>pnpm plugin remove {p.id} --apply</code>, then a
+							migration.
 						</p>
 					)}
 				</section>

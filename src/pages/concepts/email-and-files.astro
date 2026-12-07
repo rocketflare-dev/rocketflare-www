@@ -4,15 +4,15 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 <ConceptLayout
 	slug="email-and-files"
 	source={[
-		'apps/web/src/api/services/email.ts',
-		'apps/web/src/api/services/storage.ts',
+		'packages/kit-platform-cloudflare/src/email.ts',
+		'packages/kit-core/src/files/internal/storage.ts',
 		'apps/web/src/api/routes/files.ts',
 		'apps/web/src/api/routes/uploads.ts',
-		'apps/web/src/api/services/uploads/service.ts',
-		'apps/web/src/api/services/uploads/targets.ts',
-		'apps/web/src/db/schema/pending-uploads.ts',
-		'apps/web/src/db/schema/files.ts',
-		'packages/shared/src/files.ts',
+		'packages/kit-core/src/files/uploads.ts',
+		'packages/kit-core/src/files/upload-targets.ts',
+		'packages/kit-core/src/files/tables/pending-uploads.ts',
+		'packages/kit-core/src/files/internal/tables/files.ts',
+		'packages/kit-contracts/src/files.ts',
 	]}
 >
 	<h2>Email: one fetch call to Resend, no SDK</h2>

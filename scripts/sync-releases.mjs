@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Regenerate `src/data/releases.ts` from a sibling checkout of the kit.
+ * Regenerate `src/data/releases.ts` from a sibling checkout of the kit: the 1.x releases only.
  *
  *   node scripts/sync-releases.mjs [--kit ../rocketflare] [--check]
  *
@@ -11,6 +11,10 @@
  * `summary` is the site's own one-line voice and is NEVER overwritten: an existing entry keeps its
  * summary, a new one gets a placeholder to write. Everything else comes from the note's frontmatter.
  *
+ * The 0.x releases are frozen in `src/data/releases-0x.ts`, which this script never reads or
+ * writes: the kit's `main` holds the 1.x notes only (the 0.x ones live on its `0.52` branch), and a
+ * 0.x note found in an older checkout is ignored.
+ *
  * `--check` writes nothing and exits 1 when the file is out of date — run it before a release.
  * Exit 0 ok · 1 out of date or error · 2 usage.
  */
@@ -20,7 +24,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const TARGET = path.join(ROOT, 'src', 'data', 'releases.ts')
-const VERSION_RE = /^\d+\.\d+\.\d+$/
+/** A 1.x-or-later note's file name, `X.Y.Z` with X ≥ 1; a 0.x note is never read. */
+const VERSION_RE = /^[1-9]\d*\.\d+\.\d+$/
 const PLACEHOLDER = 'TODO: one line, in the site’s voice — what this gives the reader.'
 
 const args = process.argv.slice(2)
@@ -131,7 +136,7 @@ const body =
 				`\t{\n\t\tversion: '${r.version}',\n\t\tdate: '${r.date}',\n\t\tsummary:\n\t\t\t'${r.summary.replace(/'/g, "\\'")}',\n\t\tbreaking: ${r.breaking},\n\t\tmigrations: ${r.migrations},\n\t\tareas: [${r.areas.map((a) => `'${a}'`).join(', ')}],\n\t},\n`
 		)
 		.join('') +
-	`]\n\n/** Newest first — the order the changelog reads in. */\nexport const RELEASES_NEWEST_FIRST = [...RELEASES].reverse()\n\nexport const LATEST_RELEASE = RELEASES_NEWEST_FIRST[0]\n`
+	`]\n\n/** Newest first — the order the changelog reads in. */\nexport const RELEASES_NEWEST_FIRST = [...RELEASES].reverse()\n\nexport const LATEST_RELEASE: Release | undefined = RELEASES_NEWEST_FIRST[0]\n`
 
 const next = header + body
 if (check) {

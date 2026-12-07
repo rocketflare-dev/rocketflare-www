@@ -29,7 +29,6 @@ import {
 import {
 	AGENT_CLI_CMD,
 	AGENT_NAME,
-	API_URL,
 	APP_URL,
 	BOOTSTRAP_CMD,
 	BOOTSTRAP_EXPECT,
@@ -53,8 +52,10 @@ import {
 	SKILLS,
 	START_DURATION,
 	START_PROMPT,
+	KIT_LOCK_FILE,
 	KIT_MANIFEST_FILE,
 	UPGRADE_CMD,
+	UPGRADE_PLAN_CMD,
 	UPGRADE_NOTES_DIR,
 } from '../data/get-started'
 
@@ -219,7 +220,7 @@ const provisionTurns = [
 				<p class="after">
 					Then <code>{SKILLS.adapt}</code> renames everything — package names, the Worker, the
 					database, the command-line tool, the theme — and <code>{SKILLS.provision}</code> deploys
-					it (<a href="#deploy">below</a>). <code>{SKILLS.upgrade}</code> ports later kit releases
+					it (<a href="#deploy">below</a>). <code>{SKILLS.upgrade}</code> merges later kit releases
 					in, and <code>{SKILLS.plugin}</code> installs, upgrades or removes a
 					<a href="/concepts/plugins/">plugin</a> — the published ones are in the
 					<a href="/plugins/">catalogue</a>.
@@ -321,10 +322,10 @@ const provisionTurns = [
 			direction="row"
 			numbered={false}
 			steps={[
-				{ title: 'Postgres in Docker', body: 'One container on port 5432, with the vector extension for search.' },
+				{ title: 'Postgres in Docker', body: 'One container on the first free port from 5432, with the vector extension for search.' },
 				{ title: 'Schema migrated', body: 'Every table, with the row-level policies in place but not yet enforced.' },
 				{ title: 'Demo organisation seeded', body: `${DEMO.org}: people with roles, documents, chats and activity.` },
-				{ title: 'App on :3000, API on :3001', body: 'The interface and the Worker, each reloading as you edit.' },
+				{ title: 'One dev server on :3000', body: 'The interface, the API and the Worker in one process, reloading as you edit.' },
 				{ title: 'You, signed in as the owner', body: `${DEMO.ownerName} (${DEMO.ownerEmail}) — the dev quick-login, which does not exist when deployed.` },
 			]}
 		/>
@@ -435,7 +436,7 @@ const provisionTurns = [
 		</p>
 		<p class="measure">
 			After that, the kit is your app. The command-line tool speaks to it at
-			<code>{API_URL}</code> while you develop and at your own host once deployed.
+			<code>{APP_URL}</code> while you develop and at your own host once deployed.
 		</p>
 	</section>
 
@@ -444,25 +445,28 @@ const provisionTurns = [
 		<h2>Staying current</h2>
 		<p class="measure">
 			Your copy has no upstream — you will rename, delete and rewrite freely, and you never merge
-			from us. That does not mean you are stuck on the version you copied. A file at the root,
-			<code>{KIT_MANIFEST_FILE}</code>, records which release you came from, the names you renamed
-			to, and which of the kit's replaceable parts you still have. Run
-			<code>{SKILLS.upgrade}</code> (or <code>{UPGRADE_CMD}</code>) and it fetches the kit,
-			rewrites its changes into your names, and hands you the ones that still apply.
+			from us with git. That does not mean you are stuck on the version you copied. The kit's own
+			code sits in <code>packages/kit-*</code>, the same bytes in every app until you edit one;
+			everything else is scaffold, and yours. Two files at the root, <code>{KIT_MANIFEST_FILE}</code>
+			and <code>{KIT_LOCK_FILE}</code>, record which release you came from and what each file looked
+			like when you did. Run <code>{SKILLS.upgrade}</code> (or <code>{UPGRADE_PLAN_CMD}</code>, then
+			<code>{UPGRADE_CMD}</code>) and it replaces the kit code you never touched, merges the release
+			into the kit code you edited, and leaves your own files alone with the kit's diff beside them.
 		</p>
 		<p class="measure">
 			The part that makes this safe is what it refuses to do. Delete the example agent, the
 			reference plugin or the command-line commands you did not want — or add a
-			<a href="/plugins/">plugin</a>, which is a repository copied in rather than a package
-			installed — and an upgrade will never bring back what you removed, nor touch a file a
-			plugin owns. It leaves your database migrations, your Cloudflare configuration and your
-			version number alone, and tells you what it left for you. Every release ships a note in
-			<code>{UPGRADE_NOTES_DIR}</code> saying what changed and how to port it; the
-			<a href="/changelog/">changelog</a> is the list.
+			<a href="/plugins/">plugin</a>, which has its own releases — and an upgrade will never bring
+			back what you removed, nor write a plugin's files. A clash between your edit and the
+			release keeps your file and holds it for the next release. It leaves your database, your
+			Cloudflare configuration and your version number alone, never commits, and tells you what
+			it left for you. Every release ships a note in <code>{UPGRADE_NOTES_DIR}</code> saying what
+			changed and how to port it; the <a href="/changelog/">changelog</a> is the list, and
+			<a href="/concepts/upgrading/">Upgrading</a> explains the rules.
 		</p>
 		<p class="measure">
-			One thing to know: keep <code>{KIT_MANIFEST_FILE}</code>. Deleting it is the only way to
-			lose the upgrade path.
+			One thing to know: keep <code>{KIT_MANIFEST_FILE}</code> and <code>{KIT_LOCK_FILE}</code>.
+			Deleting either is the only way to lose the upgrade path.
 		</p>
 	</section>
 		</div>

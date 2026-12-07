@@ -3,13 +3,14 @@
  * (/plugins/), the tour and the personas all read, so no plugin is described
  * twice in two places that can drift apart.
  *
- * A Rocketflare plugin is a git repository *copied into* an app, never an npm
- * package (see /concepts/plugins/). So the version here is the plugin's own
- * release, `minKit` is the oldest kit release its manifest accepts, and the
- * install command is the repository URL at a tag.
+ * A Rocketflare plugin is a git repository *copied into* an app as a workspace
+ * package (`packages/plugin-<id>/`, its `plugin.json` beside its `package.json`),
+ * never installed from a registry (see /concepts/plugins/). So the version here
+ * is the plugin's own release, `kit` is the range of kit releases its manifest
+ * supports, and the install command is the repository URL at a tag.
  *
  * For a plugin in a public repository, the version, the tag that installs it and
- * `minKit` are not written here: `npm run sync:plugins` reads them from the
+ * `kit` are not written here: `npm run sync:plugins` reads them from the
  * repository's tags and the manifest at the latest one into
  * `plugin-releases.ts`, with the plugin's own changelog entries. Each plugin
  * has its own version and tag (`<id>-vX.Y.Z`); up to 3.14.0 they shared one.
@@ -35,18 +36,18 @@ export const PLUGIN_GROUPS = [
 export type PluginGroupKey = (typeof PLUGIN_GROUPS)[number]['key']
 
 interface PluginBase {
-	/** The id in `rocketflare-plugin.json`, the folder name, and the `#anchor` on /plugins/. */
+	/** The id in `plugin.json`, the package folder's suffix (`packages/plugin-<id>/`), and the `#anchor` on /plugins/. */
 	id: string
 	/** The manifest's `label`. */
 	label: string
-	/** The manifest's `minKit`: the oldest kit release it installs into. */
-	minKit: string
+	/** The manifest's `kit`: the semver range of kit releases it supports, e.g. `>=1.0.0 <2`. */
+	kit: string
 	/** The plugin's own latest release. */
 	version: string
 	/**
 	 * Whether a fresh clone already has it: in the kit's `.rocketflare.json`
-	 * `defaultPlugins`, so the bootstrap installs it (`installed`); vendored in
-	 * the kit's own tree (`vendored`); or not at all — you add it when you want
+	 * `defaultPlugins`, so the bootstrap installs it (`installed`); shipped in
+	 * the kit as one of its own packages (`vendored`); or not at all — you add it when you want
 	 * it (`optional`).
 	 */
 	shipsAs: 'installed' | 'vendored' | 'optional'
@@ -128,11 +129,11 @@ export type Plugin = PublicPlugin | PartnerPlugin
 
 const PLUGINS_REPO = 'https://github.com/rocketflare-dev/rocketflare-plugins'
 
-/** A public plugin's version, tag, `minKit` and changelog, as `npm run sync:plugins` last read them. */
+/** A public plugin's version, tag, `kit` range and changelog, as `npm run sync:plugins` last read them. */
 function released(id: string) {
 	const r = PLUGIN_RELEASES[id]
 	if (!r) throw new Error(`plugins: no release synced for '${id}' — run \`npm run sync:plugins\``)
-	return { version: r.version, tag: r.tag, minKit: r.minKit, releases: r.releases }
+	return { version: r.version, tag: r.tag, kit: r.kit, releases: r.releases }
 }
 
 const KIT_REPO = 'https://github.com/rocketflare-dev/rocketflare'
@@ -377,8 +378,8 @@ export const PLUGINS: Plugin[] = [
 		icon: 'key',
 		label: 'Single sign-on (SAML + SCIM)',
 		availability: 'partners',
-		minKit: '0.49.0',
-		version: '0.11.0',
+		kit: '>=1.0.0 <2',
+		version: '1.0.0',
 		shipsAs: 'optional',
 		summary:
 			'SAML sign-in and SCIM provisioning for each organisation, against its own identity provider: verify the email domain, require SSO for it, and let the directory add, change and remove the people.',
@@ -400,8 +401,8 @@ export const PLUGINS: Plugin[] = [
 		icon: 'window',
 		label: 'Sites',
 		availability: 'partners',
-		minKit: '0.50.0',
-		version: '0.13.1',
+		kit: '>=1.0.0 <2',
+		version: '1.0.0',
 		shipsAs: 'optional',
 		summary:
 			'Public websites run from your app: pages in several languages, edited visually inside the app and served from the same Worker on hosts of their own, from blocks and a theme your developers own in code.',
@@ -445,8 +446,9 @@ export const PLUGINS: Plugin[] = [
 		label: 'Example feature',
 		repo: KIT_REPO,
 		repoLabel: 'rocketflare-dev/rocketflare',
-		minKit: '0.8.0',
-		version: '0.1.0',
+		kit: '>=1.0.0 <2',
+		/** It ships with the kit and takes the kit's version (its plugin.json in the kit's release). */
+		version: '1.0.0',
 		shipsAs: 'vendored',
 		summary:
 			'The reference plugin: a notes list that touches every slot the seam has, so you can read one small thing instead of a large one. It ships in the kit and exists to be deleted.',
@@ -459,7 +461,7 @@ export const PLUGINS: Plugin[] = [
 			'<strong>A skill</strong> — <code>example-feature</code>, which walks your coding agent through the flag, the notes, the queued ping job and the signed public link, so you can see each slot work before you delete it.',
 		],
 		changelogUrl: `${KIT_REPO}/blob/main/CHANGELOG.md`,
-		docsUrl: `${KIT_REPO}/blob/main/apps/web/src/plugins/example-feature/CLAUDE.md`,
+		docsUrl: `${KIT_REPO}/blob/main/packages/plugin-example-feature/README.md`,
 		skills: ['example-feature'],
 	},
 ]
@@ -485,7 +487,7 @@ export const publicPluginById = (id: string): PublicPlugin => {
 
 /**
  * The command that installs a plugin — the repository at its release tag. A vendored
- * plugin has none: it is already in the tree. Nor does a commercial one: its
+ * plugin has none: it ships in the kit. Nor does a commercial one: its
  * repository is private, and its page sends the reader to /partners/ instead.
  */
 export const installCommand = (p: Plugin) =>

@@ -7,9 +7,9 @@
  * an `ok` line, and `AgentChat` draws the ✔ of a checklist. Store the words,
  * let the component draw the mark.
  *
- * Sources (kit repo): README.md "Getting started", scripts/bootstrap.{sh,mjs}, scripts/install.sh,
- * scripts/detach.sh, .claude/skills/rf-{start,setup,adapt,provision}/SKILL.md, apps/web/scripts/provision.ts,
- * apps/web/scripts/seed.ts, SETUP.md Part 1 and Part 3.
+ * Sources (kit repo): README.md "Getting started", packages/kit-tools/bin/bootstrap.{sh,mjs},
+ * scripts/install.sh, packages/kit-tools/bin/detach.sh, .claude/skills/rf-{start,setup,adapt,provision}/SKILL.md,
+ * packages/kit-tools/bin/provision.ts, SETUP.md Part 1 and Part 3.
  */
 import { INSTALL_SH_URL } from './site'
 
@@ -47,11 +47,11 @@ export const APP_DIR = 'myapp'
 /** The by-hand clone, as the kit's README writes it: a full clone, detached on the next line. */
 export const CLONE_CMD = `git clone https://github.com/rocketflare-dev/rocketflare.git ${APP_DIR} && cd ${APP_DIR}`
 /**
- * Your history starts here. `scripts/detach.sh` records the kit commit in `.rocketflare.json` (what
- * `/rf-upgrade` diffs against), then replaces the kit's history with one commit, "Start from
- * Rocketflare". The installer, `/rf-start` and `/rf-setup` all run the same script.
+ * Your history starts here. `packages/kit-tools/bin/detach.sh` records the kit commit in
+ * `.rocketflare.json`, then replaces the kit's history with one commit, "Start from Rocketflare".
+ * The installer, `/rf-start` and `/rf-setup` all run the same script.
  */
-export const DETACH_CMD = 'bash scripts/detach.sh'
+export const DETACH_CMD = 'bash packages/kit-tools/bin/detach.sh'
 /** Both of the above, as a terminal transcript. */
 export const CLONE_LINES = [{ cmd: CLONE_CMD }, { cmd: DETACH_CMD }]
 
@@ -60,12 +60,12 @@ export const INSTALL_CMD = `curl -fsSL ${INSTALL_SH_URL} | bash -s -- ${APP_DIR}
 
 // ---- The bootstrap --------------------------------------------------------
 
-export const BOOTSTRAP_CMD = 'bash scripts/bootstrap.sh'
+export const BOOTSTRAP_CMD = 'bash packages/kit-tools/bin/bootstrap.sh'
 /** The same script once dependencies exist; re-running is always safe. */
 export const BOOTSTRAP_RERUN_CMD = 'pnpm bootstrap'
 
+/** The one dev server: the UI, the API and the Worker inside Vite, on one port (`DEV_PORT`). */
 export const APP_URL = 'http://localhost:3000'
-export const API_URL = 'http://localhost:3001'
 
 /** The demo owner the bootstrap signs you in as (`pnpm seed --demo`). */
 export const DEMO = {
@@ -101,7 +101,7 @@ export const BOOTSTRAP_STEPS: BootstrapStep[] = [
 	{ name: 'seed', plain: 'Seeded a demo organisation with people, documents and activity' },
 	{ name: 'cloudflare', plain: 'Checked the free Cloudflare login the built-in AI needs (or turned that off with --offline)' },
 	{ name: 'cli', plain: 'Signed the command-line tool in' },
-	{ name: 'run', plain: 'Started the app on :3000 and the API on :3001' },
+	{ name: 'run', plain: 'Started the app on :3000: the interface, the API and the Worker in one dev server' },
 ]
 
 /** `1/10 toolchain` — what the script prints for step `i`, minus the ✔. */
@@ -120,20 +120,22 @@ export interface Flag {
 	what: string
 }
 
-/** `bash scripts/bootstrap.sh --help`, in the same order. */
+/** `bash packages/kit-tools/bin/bootstrap.sh --help`, in the same order. */
 export const BOOTSTRAP_FLAGS: Flag[] = [
-	{ flag: '--offline', what: 'No Cloudflare account: turns the Workers AI binding off in both wrangler files. Chat, agents and embeddings then need a key or a tenant provider.' },
-	{ flag: '--online', what: 'Keep (or restore) the Workers AI binding; fails if wrangler is not logged in.' },
+	{ flag: '--yes', what: 'Never prompt; a missing Cloudflare login exits 5 instead of asking.' },
+	{ flag: '--offline', what: 'No Cloudflare account: the local Worker runs without Workers AI (a setting in the local secrets file; no tracked file changes). Chat, agents and embeddings then need a key or a tenant provider.' },
+	{ flag: '--online', what: 'Use Workers AI locally; fails if wrangler is not logged in.' },
 	{ flag: '--no-dev', what: 'Stop after step 8 and print the commands to run next.' },
 	{ flag: '--no-demo', what: 'Seed the organisation and accounts, but no demo data.' },
 	{ flag: '--no-plugins', what: "Skip the plugins step — do not install the default plugins listed in the copy's manifest. A fresh kit lists none, so this only matters in an app that declares its own." },
+	{ flag: '--no-install', what: 'Skip the install step when the caller has just installed; still checks that wrangler is there.' },
 	{ flag: '--share-db', what: 'Accepted and ignored: every checkout now gets its own database.' },
 	{ flag: '--no-open', what: 'Do not open the browser once the server answers.' },
 	{ flag: '--as <email>', what: 'The seeded account to sign in as (default owner@example.test).' },
 	{ flag: '--db-url <url>', what: 'Use an existing Postgres, such as a Neon branch, instead of the Docker one: no Docker checks, the URL is written to the local secrets file, and the seed may write to it.' },
-	{ flag: '--yes', what: 'Never prompt; a missing Cloudflare login exits 5 instead of asking.' },
-	{ flag: '--verbose', what: "Stream every child's output." },
+	{ flag: '--driver neon|postgres', what: 'The local database driver. Default: what the local secrets file already says, else neon for a Neon --db-url, else postgres to the Docker database.' },
 	{ flag: '--check', what: 'Read-only preflight (the same as pnpm preflight): toolchain, secrets, database, Cloudflare, dev status.' },
+	{ flag: '--verbose', what: "Stream every child's output." },
 ]
 
 /** The four flags worth a table on the page. */
@@ -174,12 +176,16 @@ export const SKILLS = {
 // ---- Staying current ------------------------------------------------------
 
 /**
- * The file that makes an upgrade possible: which kit version and commit the copy came from, the
- * rename applied to it, and the manifest of parts that are meant to be replaced. Deleting it is
- * the one thing that costs an adopter the upgrade path.
+ * The two files that make an upgrade possible. The record says which kit release and commit the
+ * app came from and the names the rename gave it; the lock holds the hash of every file the app
+ * was born with, so the upgrade can tell the kit's bytes from the app's edits. Deleting either
+ * costs an app the upgrade path (the kit's docs/ADAPTING.md).
  */
 export const KIT_MANIFEST_FILE = '.rocketflare.json'
-/** Ports later kit releases into a copy. The skill above drives this. */
+export const KIT_LOCK_FILE = '.rocketflare.lock.json'
+/** Plans a later 1.x release: writes only under `.upgrade/` and says what `--apply` would do. */
+export const UPGRADE_PLAN_CMD = 'pnpm kit:upgrade'
+/** Applies the plan. The skill above drives both and settles what is left. */
 export const UPGRADE_CMD = 'pnpm kit:upgrade --apply'
 /** Where the porting notes live in a copy, and in the kit. */
 export const UPGRADE_NOTES_DIR = 'docs/upgrades/'
@@ -221,7 +227,7 @@ export const BY_HAND_STEPS: HandStep[] = [
 	{
 		title: 'Run it',
 		cmds: ['pnpm dev'],
-		verify: `Both servers report ready and ${APP_URL} shows the sign-in page.`,
+		verify: `It prints one URL, and ${APP_URL} shows the sign-in page.`,
 	},
 	{
 		title: 'Sign in',
@@ -231,13 +237,13 @@ export const BY_HAND_STEPS: HandStep[] = [
 	},
 	{
 		title: 'The command line',
-		cmds: [`pnpm cli login --server ${API_URL}`, 'pnpm cli whoami'],
+		cmds: [`pnpm cli login --server ${APP_URL}`, 'pnpm cli whoami'],
 		verify: 'whoami prints your email, the organisation and a key prefix.',
 	},
 	{
 		title: 'Tests',
 		cmds: ['pnpm gate'],
-		verify: 'Lint, typecheck, test and build all pass. The test step starts its own database and ends with the driver conformance pass under Neon.',
+		verify: 'Verify, lint, typecheck, test and build all pass. The test step starts its own database and ends with the driver conformance pass under Neon.',
 	},
 ]
 

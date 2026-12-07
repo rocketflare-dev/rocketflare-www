@@ -80,7 +80,7 @@ const table = {
 		{ row: 'Knowing whether the AI got worse', cells: ['Try a few questions after each change and hope', 'Eval suites with baselines and a regression check'] },
 		{ row: 'Single sign-on with a company’s identity provider', cells: ['An OIDC client, token checks and account linking of your own', 'Any OIDC issuer — Okta, Entra ID, Keycloak, Auth0 — from a few settings'] },
 		{ row: 'Your customers’ Microsoft 365', cells: ['An app registration, a consent flow and a sync engine of your own', 'Two plugins: one admin consent, then directory and calendars sync by delta'] },
-		{ row: 'A fix in the template reaching existing copies', cells: ['By hand, copy by copy', 'One command ports each release into a renamed copy and skips what it deleted'] },
+		{ row: 'A fix in the template reaching existing copies', cells: ['By hand, copy by copy', 'One command merges each release into a renamed copy and skips what it deleted'] },
 		{ row: 'Billing and subscriptions', cells: ['Yours, whenever you want it', 'Not included. Add Stripe yourself'] },
 		{ row: 'Stack choice', cells: ['Anything you like', 'Cloudflare Workers, Hono, React, Postgres'] },
 		{ row: 'Who owns the decisions', cells: ['You, all of them', 'You inherit a few hundred, written down so you can reverse them'] },
@@ -102,7 +102,7 @@ const differences = [
 	},
 	{
 		title: 'A copy keeps a link home',
-		body: 'You delete the kit’s history on the first day, so there is nothing to merge and no upstream to fight. What stays is a small file saying which version you came from. When the kit gains a release, one command ports it into your renamed app and skips anything you deleted. An in-house template rarely gets this far.',
+		body: 'You delete the kit’s history on the first day, so there is nothing to merge and no upstream to fight. What stays is a small record of which version you came from, and the kit’s own code in packages that keep its names. When the kit gains a release, one command replaces the kit code you never touched, merges it into the code you edited, and skips anything you deleted. An in-house template rarely gets this far.',
 		icon: 'rocket',
 		tone: 'orange' as const,
 	},
@@ -123,7 +123,7 @@ const faqs = [
 	},
 	{
 		q: 'Can Rocketflare be our company’s internal starter kit?',
-		a: 'Yes. It is MIT licensed, so you can take a copy, add your own conventions and plugins, and have every team start from it. Each copy records which kit version it came from, and one command ports later releases into a renamed copy, which is the part an in-house template usually lacks.',
+		a: 'Yes. It is MIT licensed, so you can take a copy, add your own conventions and plugins, and have every team start from it. Each copy records which kit version it came from, and one command merges later releases into a renamed copy, which is the part an in-house template usually lacks.',
 	},
 	{
 		q: 'What do we give up by not writing it ourselves?',

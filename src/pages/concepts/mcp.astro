@@ -5,13 +5,13 @@ import Terminal from '../../components/Terminal.astro'
 <ConceptLayout
 	slug="mcp"
 	source={[
-		'apps/web/src/api/routes/mcp.ts',
-		'apps/web/src/api/routes/oauth.ts',
-		'apps/web/src/api/services/mcp/',
-		'apps/web/src/api/services/agents/tools/surfaces.ts',
+		'packages/kit-mcp/src/mcp-router.ts',
+		'packages/kit-mcp/src/oauth-router.ts',
+		'packages/kit-mcp/src/',
+		'packages/kit-ai/src/tool-loop/internal/surfaces.ts',
 		'apps/web/src/ui/pages/settings/Mcp.tsx',
-		'apps/web/tests/api/security/mcp-visibility.test.ts',
-		'.claude/rules/tools.md',
+		'packages/kit-mcp/tests/api/security/mcp-visibility.test.ts',
+		'.claude/rules/kit/tools.md',
 		'.claude/skills/rf-mcp/',
 	]}
 >
@@ -138,10 +138,10 @@ import Terminal from '../../components/Terminal.astro'
 		models is not egress. A second field, <code>readsContent</code>, says whether it hands organisation
 		text to a model. Every kit tool answers both. From kit 0.49.0 the <code>egress</code> answer is
 		required: a tool without it fails the gate and <code>pnpm plugin check</code>, and at run time
-		chat, agent runs and MCP refuse the whole tool list rather than run it. A copy upgrading to 0.49.0
-		answers its own tools through one decision, <code>pnpm kit:upgrade --decide tool-egress</code>,
-		which proposes an answer for each from what its handler does and asks the person to confirm;
-		a published plugin's tools are answered by the plugin's own release.
+		chat, agent runs and MCP refuse the whole tool list rather than run it. The answer comes from
+		reading the handler through every call it makes, into another unit's functions too, and a call
+		that cannot be followed is said so rather than answered <code>false</code>; a published
+		plugin's tools are answered by the plugin's own release.
 	</p>
 	<p>
 		From kit 0.51.0 an organisation's autonomy limit on a unit reaches MCP: that unit's tools that
