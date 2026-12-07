@@ -107,11 +107,23 @@ export const PAGES: SitePage[] = [
 		title: 'Changelog — every Rocketflare release',
 		nav: 'Changelog',
 		description:
-			'What each release added, and the one command that brings it into a copy you have already renamed and made your own — so starting from a kit does not mean falling behind it.',
+			'What each release since 1.0 added, and the one command that merges it into an app you have already renamed and made your own — so starting from a kit does not mean falling behind it.',
 		audience: 'both',
 		order: 8,
 		ready: true,
 		inNav: false,
+	},
+	{
+		path: '/changelog/0x/',
+		title: 'Previous versions (0.x) — every Rocketflare release before 1.0',
+		nav: 'Previous versions (0.x)',
+		description:
+			'Every kit release from 0.1.0 to 0.52.4, each with its porting note, and how a 0.x app moves to 1.0: by replanting onto a fresh tree, not by upgrading.',
+		audience: 'both',
+		order: 8.5,
+		ready: true,
+		inNav: false,
+		inFooter: false,
 	},
 	{
 		path: '/use-cases/internal-tool/',

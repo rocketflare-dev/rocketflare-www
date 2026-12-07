@@ -1,10 +1,10 @@
 ---
-/** One release on /changelog/: version, date, the one-line summary, its tags and the porting note. */
-import type { RELEASES_NEWEST_FIRST } from '../data/releases'
+/** One release on /changelog/ or /changelog/0x/: version, date, the one-line summary, its tags and the porting note. */
+import type { Release } from '../data/releases'
 import { upgradeNote } from '../data/site'
 
 interface Props {
-	r: (typeof RELEASES_NEWEST_FIRST)[number]
+	r: Release
 }
 const { r } = Astro.props
 const dateLabel = (iso: string) =>
@@ -25,3 +25,67 @@ const dateLabel = (iso: string) =>
 		<a href={upgradeNote(r.version)} target="_blank" rel="noopener">Porting note for {r.version}</a>
 	</p>
 </li>
+
+<style>
+	.rel {
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 18px;
+		padding: 1.25rem 1.5rem;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.rel-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.rel-head h3 {
+		margin: 0;
+		font-size: 1.25rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.rel-head time {
+		color: var(--text-muted);
+		font-size: 0.9rem;
+	}
+
+	.rel-summary {
+		margin: 0.6rem 0 0;
+		color: var(--text-muted);
+		max-width: 68ch;
+	}
+
+	.rel-meta {
+		margin: 0.75rem 0 0;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+		font-size: 0.85rem;
+	}
+
+	/* A tag picks its accent with a .tone-* class, like every other coloured
+	   thing on the site; --accent and --accent-ink come from that block. */
+	.tag {
+		border-radius: 999px;
+		padding: 0.15rem 0.6rem;
+		border: 1px solid var(--accent, var(--border));
+		background: var(--tint, transparent);
+		color: var(--accent-ink, var(--text-muted));
+	}
+
+	.areas {
+		color: var(--text-muted);
+		font-family: var(--mono);
+	}
+
+	.rel-link {
+		margin: 0.75rem 0 0;
+		font-size: 0.9rem;
+	}
+</style>

@@ -174,12 +174,16 @@ export const SKILLS = {
 // ---- Staying current ------------------------------------------------------
 
 /**
- * The file that makes an upgrade possible: which kit version and commit the copy came from, the
- * rename applied to it, and the manifest of parts that are meant to be replaced. Deleting it is
- * the one thing that costs an adopter the upgrade path.
+ * The two files that make an upgrade possible. The record says which kit release and commit the
+ * app came from and the names the rename gave it; the lock holds the hash of every file the app
+ * was born with, so the upgrade can tell the kit's bytes from the app's edits. Deleting either
+ * costs an app the upgrade path (the kit's docs/ADAPTING.md).
  */
 export const KIT_MANIFEST_FILE = '.rocketflare.json'
-/** Ports later kit releases into a copy. The skill above drives this. */
+export const KIT_LOCK_FILE = '.rocketflare.lock.json'
+/** Plans a later 1.x release: writes only under `.upgrade/` and says what `--apply` would do. */
+export const UPGRADE_PLAN_CMD = 'pnpm kit:upgrade'
+/** Applies the plan. The skill above drives both and settles what is left. */
 export const UPGRADE_CMD = 'pnpm kit:upgrade --apply'
 /** Where the porting notes live in a copy, and in the kit. */
 export const UPGRADE_NOTES_DIR = 'docs/upgrades/'
