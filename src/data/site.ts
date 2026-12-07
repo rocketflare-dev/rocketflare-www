@@ -10,11 +10,14 @@ export const SETUP_URL = `${DOCS}/SETUP.md`
 export const ADAPTING_URL = `${DOCS}/docs/ADAPTING.md`
 export const DEPLOY_URL = `${DOCS}/docs/DEPLOY.md`
 export const CHANGELOG_URL = `${DOCS}/CHANGELOG.md`
-export const UPGRADES_URL = `${GITHUB_URL}/tree/main/docs/upgrades`
+/** The 0.x porting notes live on the kit's `0.52` maintenance branch; `main` starts at 1.0.0. */
+const DOCS_0X = `${GITHUB_URL}/blob/0.52`
+export const UPGRADES_URL = `${GITHUB_URL}/tree/0.52/docs/upgrades`
 /** The roll-up that takes a copy on 0.46.1 to 0.49.0 in one document. */
-export const ROLLUP_047_049_URL = `${DOCS}/docs/upgrades/rollups/0.47-0.49.md`
+export const ROLLUP_047_049_URL = `${DOCS_0X}/docs/upgrades/rollups/0.47-0.49.md`
 /** One release's porting note — what changed and how to bring it into a copy. */
-export const upgradeNote = (version: string) => `${DOCS}/docs/upgrades/${version}.md`
+export const upgradeNote = (version: string) =>
+	`${version.startsWith('0.') ? DOCS_0X : DOCS}/docs/upgrades/${version}.md`
 
 /** SETUP.md parts, by their GitHub heading anchors. */
 export const SETUP_PART1_URL = `${SETUP_URL}#part-1--first-run-local-ready`
