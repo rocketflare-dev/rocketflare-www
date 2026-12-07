@@ -1,0 +1,156 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import { REPLANT_URL } from '../../data/site'
+---
+<ConceptLayout
+	slug="upgrading"
+	source={[
+		'packages/kit-tools/bin/upgrade.mjs',
+		'packages/kit-tools/src/upgrade/package-merge.mjs',
+		'packages/kit-tools/bin/verify.mjs',
+		'packages/kit-tools/release.json',
+		'.claude/skills/rf-upgrade/SKILL.md',
+		'docs/REPLANT.md',
+	]}
+>
+	<h2>Two kinds of code in every app</h2>
+	<p>
+		A starter kit you copy and rename usually leaves you a choice on day two: keep up with it and
+		lose your changes, or keep your changes and fall behind. Rocketflare 1.0 splits an app into two
+		kinds of code so that the choice goes away.
+	</p>
+	<ul>
+		<li>
+			<strong>Kit packages.</strong> The kit's own code — the database layer, sign-in, permissions,
+			the AI layer, agents, MCP, the UI kit, the command line and the tooling — lives in
+			<code>packages/kit-*</code>. Every app starts with the same bytes under the same names: the
+			rename never touches a package.
+		</li>
+		<li>
+			<strong>Scaffold.</strong> Everything else the kit hands you: the routes and pages, the files
+			that assemble the app, the wrangler files, the app's tests, the guidance. It is yours from the
+			first commit. Edit it, rewrite it or delete it without asking anyone.
+		</li>
+	</ul>
+	<p>
+		The routes and pages are thin on purpose. The checks that keep one organisation out of
+		another's data sit in the packages, so rewriting a page cannot quietly drop one.
+	</p>
+	<div class="why">
+		<p>
+			<strong>Why packages.</strong> Most of what changes in a kit release lands in code an app
+			never edits: MCP, uploads, tracing, the machinery that wires plugins and domains together.
+			Before 1.0 that code was spread through each app's own folders under each app's own names,
+			so every release had to be translated into every app, and every merge was slow. A package
+			keeps the kit's names, so a release can replace what you never touched and merge what you
+			did.
+		</p>
+	</div>
+
+	<h2>Changing what the kit does</h2>
+	<p>Reach for these in order:</p>
+	<ol>
+		<li>
+			<strong>The public API.</strong> Most changes need nothing more: a domain's or a plugin's
+			slots, <code>@rocketflare/kit-sdk</code>, a package's public entries, a config variable, the
+			role matrix, the theme tokens.
+		</li>
+		<li>
+			<strong>The scaffold.</strong> It is already yours. Change a route, a page or the assembly in
+			<code>src/kit.ts</code>, or put a file of your own beside it and wire it in with one line.
+		</li>
+		<li>
+			<strong>The package file itself</strong>, when neither of those carries the change. Edit it
+			in place. There is no command to run and no record to write.
+		</li>
+	</ol>
+	<p>
+		An edited package file costs you one thing: a merge at each upgrade. The gate's first step,
+		<code>pnpm kit:verify</code>, lists every package file whose bytes differ from the release you
+		are on, so an edit is never invisible. It compares each file with
+		<code>packages/kit-tools/release.json</code>, the hash of every package file as the release
+		shipped it, and with <code>.rocketflare.lock.json</code>, which records what your app was born
+		with. In an app it reports and passes; it fails only when it cannot read the tree. A coding
+		agent working in Claude Code is also paused, once per file, the first time it edits a package
+		file, with a note pointing at the seam that usually fits.
+	</p>
+
+	<h2>An upgrade, file by file</h2>
+	<p>
+		<code>pnpm kit:upgrade</code> takes a later 1.x release. Run bare, it only plans: it writes a
+		report under <code>.upgrade/</code> and says exactly what <code>--apply</code> would do. Before
+		anything it checks it can act safely — a clean git tree, the lock readable, a target newer than
+		the app — and refuses, writing nothing, when it cannot. It fetches the kit, checks both
+		releases whole against their own manifests, and hands the run to the target release's own
+		upgrader, so a fix to the upgrader reaches the upgrade that crosses it.
+	</p>
+	<table id="upgrade-kinds">
+		<thead><tr><th>The file</th><th>On upgrade</th></tr></thead>
+		<tbody>
+			<tr><td>Kit package file you never touched</td><td>replaced by the release's file</td></tr>
+			<tr><td>Kit package file you edited</td><td>merged three ways: the release you were on, your file and the new release. A clean merge is written; a clash keeps your file as it is and <strong>holds</strong> it in the lock, and the next upgrade tries the merge again</td></tr>
+			<tr><td>Scaffold you never touched</td><td>replaced by the release's file, in your app's names</td></tr>
+			<tr><td>Scaffold you changed or deleted</td><td>left alone, with the kit's diff written beside the report; deleted stays deleted</td></tr>
+			<tr><td>A new file in the release</td><td>added, unless you already have a file there or it belongs to a part you removed</td></tr>
+			<tr><td>Your assembly, your unit lists, your own guidance</td><td>never written; a kit change to one arrives as a diff in the report</td></tr>
+			<tr><td>The database</td><td>a migration file generated when a table changed; never run against a database</td></tr>
+		</tbody>
+	</table>
+	<p>
+		<code>--apply</code> writes the files, the lock last, then installs, formats what it wrote,
+		regenerates what is generated and writes any migration. It never commits and never runs the
+		gate. The report lists what is left for you or your agent — the held files first, then the
+		plugins, then the diffs, then each porting note's steps — and names every hook, workflow and
+		script it replaced, because those run on their own the next time their trigger fires. Read
+		those before you apply. Git undoes the whole thing: the tree was clean when it began.
+	</p>
+	<p>
+		<code>/rf-upgrade</code> drives all of this for a coding agent: the plan, the refusals and
+		their ways out, the apply, each held file settled or given a reason, each diff carried over by
+		hand, and the gate at the end. "Done" means every item settled and the gate green.
+	</p>
+
+	<h2>Plugins and an upgrade</h2>
+	<p>
+		A kit upgrade never writes a plugin's files. A <a href="/concepts/plugins/">plugin</a> is its
+		own package with its own releases, and <code>pnpm plugin upgrade</code> merges it the same way,
+		three ways, holding a clash. What a kit upgrade does is ask of each installed plugin whether it
+		still fits the release: whether the release is inside the plugin's <code>kit</code> range, and
+		whether every name the plugin imports is still published. One that does not fit is an item in
+		the report, by name. Where it cannot tell, it warns rather than refuses.
+	</p>
+
+	<h2>Coming from 0.x: the replant</h2>
+	<p>
+		An app made from a 0.x release does not upgrade to 1.0. Its copy of the kit's code is spread
+		through its own folders, often edited, and merging that against code that has since moved into
+		packages would mean resolving every edit against a file somewhere else. So 1.0 is reached by a
+		<strong>replant</strong> instead: a fresh 1.0 tree is planted in your app's names on a branch of
+		your repository, in a worktree of its own; your own code, settings and migrations are carried
+		onto it; and each edit you made to kit code is made again, one item at a time, through the seam
+		that replaced it or as a direct edit to the package file.
+	</p>
+	<p>
+		It never touches your checkout, your branches or any database but the worktree's own, and it
+		pushes nothing. What it costs depends on how much kit code you edited, and it measures that
+		before writing anything: an app that edited nothing of the kit is under an hour of mostly
+		scripted steps, one with tens of edited files is a day or more. The
+		<a href={REPLANT_URL} target="_blank" rel="noopener">replant guide</a> has the steps and the
+		measurements.
+	</p>
+	<p>
+		Until every app has moved, the 0.x line takes security fixes only, and a 0.x app's own upgrader
+		stops at the newest 0.x release and points at the replant. Every 0.x release is still listed
+		under <a href="/changelog/0x/">Previous versions (0.x)</a>.
+	</p>
+
+	<div class="note">
+		<p>
+			<strong>What it does not do yet.</strong> The merge is line by line, so your edit next to a
+			kit change clashes and is held: safe, but noisy. It does not follow a file the release
+			renamed, and it does not run the migration it writes. Releases are not signed: the upgrade
+			proves a release is whole against its own manifest and names its commit, not who published
+			it. The replant has run on scratch copies, not yet on a real app.
+		</p>
+	</div>
+</ConceptLayout>

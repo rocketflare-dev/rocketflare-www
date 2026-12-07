@@ -232,6 +232,16 @@ export const CONCEPTS: Concept[] = [
 		anchor: '20-app-domains',
 		group: 'foundation',
 	},
+	{
+		slug: 'upgrading',
+		num: '19',
+		title: 'Upgrading: the kit and your app',
+		blurb: 'The kit’s code lives in packages every app starts with byte for byte, so a later release replaces what you never touched and merges what you edited. A 0.x app replants onto 1.0.',
+		tone: 'orange',
+		icon: 'layers',
+		anchor: '13-the-kit-and-the-app',
+		group: 'foundation',
+	},
 ]
 
 export const conceptBySlug = (slug: string) => CONCEPTS.find((c) => c.slug === slug)
