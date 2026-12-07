@@ -36,25 +36,6 @@ const SHOWN = 10
 const recent = RELEASES_NEWEST_FIRST.slice(0, SHOWN)
 const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 
-/** What 1.0 changed about the kit, one line each. */
-const ONE_O = [
-	{
-		title: 'One plugin shape',
-		body: 'A plugin is a package: packages/plugin-<id>/, its plugin.json beside its package.json, naming the kit releases it supports as a range. The older shape, files laid through the app’s tree, is gone.',
-	},
-	{
-		title: 'Upgrades merge',
-		body: 'kit:upgrade replaces a kit file you never touched and merges your edit with the release’s change in one you did. A clash keeps your file and holds it until a later release merges cleanly.',
-	},
-	{
-		title: 'Edit the kit directly',
-		body: 'The kit’s code is in packages/kit-*. When no public seam carries a change, change the package file itself: no record, no patch file. kit:verify lists what you edited.',
-	},
-	{
-		title: 'A 0.x app replants',
-		body: 'There is no upgrade from 0.x to 1.0. A replant plants a fresh 1.0 tree on a branch and carries your work onto it, one edit at a time.',
-	},
-]
 ---
 
 <BaseLayout title={page.title} description={page.description}>
@@ -69,27 +50,18 @@ const ONE_O = [
 
 	<div class="wrap-narrow cl-body">
 		<!-- ================================================ what 1.0 is -->
-		<section class="one-o">
-			<SectionHead
-				eyebrow="1.0"
-				title="What 1.0 is"
-				lede="The kit's code moved into packages that every app starts with byte for byte, so a later release can be merged into an app that has changed it."
-			/>
-			<ul class="one-o-grid">
-				{ONE_O.map((x) => (
-					<li>
-						<h3>{x.title}</h3>
-						<p>{x.body}</p>
-					</li>
-				))}
-			</ul>
-			<p class="measure">
-				On 0.x? The <a href={REPLANT_URL} target="_blank" rel="noopener">replant guide</a> says what
-				it costs and how to start, and every 0.x release is listed under
-				<a href="/changelog/0x/">Previous versions (0.x)</a>. How the two kinds of code are treated
-				on an upgrade: <a href="/concepts/upgrading/">Upgrading</a>.
+		<Callout tone="green" title="1.0 is the first stable release">
+			<ConceptIcon slot="icon" name="rocket" />
+			<p>
+				From here on, each new release can be merged into an app you have already made your own.
+				See <a href="/concepts/upgrading/">Upgrading</a> for how that works.
 			</p>
-		</section>
+			<p>
+				Built on 0.x? Move across with the
+				<a href={REPLANT_URL} target="_blank" rel="noopener">replant guide</a>. Older releases are
+				under <a href="/changelog/0x/">Previous versions (0.x)</a>.
+			</p>
+		</Callout>
 
 		<!-- ============================================== how to get it -->
 		<section class="how">
@@ -199,35 +171,6 @@ const ONE_O = [
 	.measure {
 		max-width: 68ch;
 		color: var(--text-muted);
-	}
-
-	/* ------------------------------------------------------- what 1.0 is -- */
-	.one-o-grid {
-		list-style: none;
-		margin: 2rem 0 1.5rem;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-		gap: 1rem;
-	}
-
-	.one-o-grid li {
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: 16px;
-		padding: 1.1rem 1.25rem;
-	}
-
-	.one-o-grid h3 {
-		margin: 0 0 0.35rem;
-		font-size: 1.05rem;
-		color: var(--text-bright);
-	}
-
-	.one-o-grid p {
-		margin: 0;
-		color: var(--text-muted);
-		font-size: 0.95rem;
 	}
 
 	/* ------------------------------------------------------- releases -- */
