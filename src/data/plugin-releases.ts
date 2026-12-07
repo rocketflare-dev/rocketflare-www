@@ -16,8 +16,8 @@ export interface PluginRelease {
 	version: string
 	/** The tag that installs it. */
 	tag: string
-	/** The manifest's `minKit` at that tag. */
-	minKit: string
+	/** The kit releases it supports: the manifest's `kit` range at that tag. */
+	kit: string
 	/** Newest first. */
 	releases: PluginReleaseEntry[]
 }
@@ -26,7 +26,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'analytics': {
 		version: '3.18.0',
 		tag: 'analytics-v3.18.0',
-		minKit: '0.50.0',
+		kit: '>=0.50.0',
 		releases: [
 			{ version: '3.18.0', date: '2026-12-02', tag: 'analytics-v3.18.0', noChange: false,
 				html: '<p>The plugin is ready for plugins to move into packages, with no change an app that installed it can see: the routes are thin, the manifest sorts every file into engine and scaffold, and the dashboard templates reach the engine as examples. Same kit floor (0.50.0); no migration. Upgrade the kit to 0.52.2 first, then <code>pnpm plugin upgrade analytics</code>. Check its hourly cron once: on kits 0.6.0 to 0.52.1 <code>plugin add</code> reported <code>15 * * * *</code> written to the tomls and never wrote it; kit 0.52.2 writes it, and the porting note gives the check and the repair. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v3.18.0/plugins/analytics/docs/upgrades/3.18.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
@@ -87,7 +87,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'web-knowledge': {
 		version: '3.18.0',
 		tag: 'web-knowledge-v3.18.0',
-		minKit: '0.51.0',
+		kit: '>=0.51.0',
 		releases: [
 			{ version: '3.18.0', date: '2026-12-02', tag: 'web-knowledge-v3.18.0', noChange: false,
 				html: '<p>Web knowledge\'s routes are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed it and never edited it sees no difference: every route answers what it did, byte for byte, the tools are offered as before, and the settings page renders the same. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v3.18.0/plugins/web-knowledge/docs/upgrades/3.18.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
@@ -144,7 +144,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'connectors': {
 		version: '3.17.0',
 		tag: 'connectors-v3.17.0',
-		minKit: '0.48.0',
+		kit: '>=0.48.0',
 		releases: [
 			{ version: '3.17.0', date: '2026-12-02', tag: 'connectors-v3.17.0', noChange: false,
 				html: '<p>The plugin takes the shape it needs before plugins move into packages: thin routes and pages over its own services and hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, redirects and order of checks, the same tables (no migration), job, cron, grants, query keys and pages. It installs on kit 0.48.0 and later as before. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/connectors-v3.17.0/plugins/connectors/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
@@ -193,7 +193,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'm365': {
 		version: '3.15.0',
 		tag: 'm365-v3.15.0',
-		minKit: '0.29.0',
+		kit: '>=0.29.0',
 		releases: [
 			{ version: '3.15.0', date: '2026-12-02', tag: 'm365-v3.15.0', noChange: false,
 				html: '<p>The manifest sorts the plugin\'s files into engine and scaffold, ready for plugins to move into packages. m365 has no route, page or command of its own, so every file is engine. No code changed. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/m365-v3.15.0/plugins/m365/docs/upgrades/3.15.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
@@ -238,7 +238,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'issue-reports': {
 		version: '3.15.0',
 		tag: 'issue-reports-v3.15.0',
-		minKit: '0.29.0',
+		kit: '>=0.29.0',
 		releases: [
 			{ version: '3.15.0', date: '2026-12-02', tag: 'issue-reports-v3.15.0', noChange: false,
 				html: '<p>Issue reports\' route and pages are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed it and never edited it sees no difference: the status route answers what it did, byte for byte, and both pages render the same. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/issue-reports-v3.15.0/plugins/issue-reports/docs/upgrades/3.15.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
@@ -273,7 +273,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'freeagent': {
 		version: '3.18.0',
 		tag: 'freeagent-v3.18.0',
-		minKit: '0.48.0',
+		kit: '>=0.48.0',
 		releases: [
 			{ version: '3.18.0', date: '2026-12-02', tag: 'freeagent-v3.18.0', noChange: false,
 				html: '<p>The plugin takes the shape it needs before plugins move into packages: thin routes and pages over its own services and hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, redirects and order of checks, the same tables (no migration), job, cron, grants, tools, query keys and pages, and the same service API for other plugins. It installs on kit 0.48.0 and later as before. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/freeagent-v3.18.0/plugins/freeagent/docs/upgrades/3.18.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
@@ -310,7 +310,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'inbox': {
 		version: '3.17.0',
 		tag: 'inbox-v3.17.0',
-		minKit: '0.48.0',
+		kit: '>=0.48.0',
 		releases: [
 			{ version: '3.17.0', date: '2026-12-02', tag: 'inbox-v3.17.0', noChange: false,
 				html: '<p>The plugin takes the shape it needs before plugins move into packages: thin routes over its own services, pages over its hooks, and a manifest that sorts its files into engine and scaffold. Nothing an app sees changes: the same routes, statuses, bodies, download headers and order of checks, the same tables (no migration), email handler, job, grants, tools, query keys and pages, and the same readers and consumer contract for other plugins. It installs on kit 0.48.0 and later as before. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/inbox-v3.17.0/plugins/inbox/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
@@ -345,7 +345,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'guide': {
 		version: '3.17.0',
 		tag: 'guide-v3.17.0',
-		minKit: '0.48.0',
+		kit: '>=0.48.0',
 		releases: [
 			{ version: '3.17.0', date: '2026-12-02', tag: 'guide-v3.17.0', noChange: false,
 				html: '<p>The guide\'s routes and reader pages are thin, and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. An app that installed the guide and never edited it sees no difference: every route answers what it did, byte for byte, and the reader renders the same. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/guide-v3.17.0/plugins/guide/docs/upgrades/3.17.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
@@ -372,7 +372,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'global-search': {
 		version: '3.15.0',
 		tag: 'global-search-v3.15.0',
-		minKit: '0.31.0',
+		kit: '>=0.31.0',
 		releases: [
 			{ version: '3.15.0', date: '2026-12-02', tag: 'global-search-v3.15.0', noChange: false,
 				html: '<p>Global search\'s routes are thin and its manifest sorts every file into engine and scaffold, ready for plugins to move into packages. Its first release under its own tag, <code>global-search-v3.15.0</code>. An app that installed it and never edited it sees no difference: every route answers what it did, byte for byte, and the pages render the same. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/global-search-v3.15.0/plugins/global-search/docs/upgrades/3.15.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },

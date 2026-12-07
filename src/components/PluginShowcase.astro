@@ -95,7 +95,7 @@ const nav = [...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 
 		<dl class="facts">
 			<div><dt>Plugin id</dt><dd><code>{p.id}</code></dd></div>
 			<div><dt>Version</dt><dd><code>{p.version}</code></dd></div>
-			<div><dt>Needs kit</dt><dd><code>{p.minKit}</code> or later</dd></div>
+			<div><dt>Kit releases</dt><dd><code>{p.kit}</code></dd></div>
 			<div><dt>Licence</dt><dd>Commercial, for partners</dd></div>
 			{p.skills && <div><dt>Agent skills</dt><dd>{p.skills.map((s) => <code>{s}</code>)}</dd></div>}
 			{p.dependencies && <div><dt>Adds packages</dt><dd>{p.dependencies.map((d) => <code>{d}</code>)}</dd></div>}

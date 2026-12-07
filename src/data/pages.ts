@@ -66,7 +66,7 @@ export const PAGES: SitePage[] = [
 		title: 'Plugins — capabilities you copy in, and take back out',
 		nav: 'Plugins',
 		description:
-			'A Rocketflare plugin is a git repository copied into your app, not an npm package. The first-party catalogue: what each one adds, the kit release it needs, and the one command that installs it.',
+			'A Rocketflare plugin is a git repository copied into your app as a package, not installed from npm. The first-party catalogue: what each one adds, the kit releases it supports, and the one command that installs it.',
 		audience: 'both',
 		order: 6,
 		ready: true,
