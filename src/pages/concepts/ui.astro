@@ -7,6 +7,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		'apps/web/src/ui/index.css',
 		'apps/web/src/ui/App.tsx',
 		'packages/kit-ui/src/components/guards/RequireGuard.tsx',
+		'packages/kit-ui/src/navigation/nav-config.ts',
 		'packages/kit-ui/src/api/api-client.ts',
 		'packages/kit-ui/src/streams/internal/websocketStore.ts',
 	]}
@@ -71,6 +72,16 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		That last detail is the one that matters in practice. When the nav and the route each decide
 		visibility their own way, they disagree eventually, and the symptom is a link that leads to a
 		403. Sharing the guard makes the two agree by construction.
+	</p>
+
+	<h2>Navigation with children</h2>
+	<p>
+		A side-nav item can carry children. Nested children open in place under their parent; drill
+		children replace the whole panel with a level of their own, with a back control to return. A
+		list of data records in the nav can drill too, opening a panel per record from one template.
+		The current location decides which level shows, so a reload or a shared link lands on the
+		drilled panel, and the same tree works in the icon rail and the mobile drawer. The guards
+		recurse through every level, so a child the reader cannot open is never shown.
 	</p>
 
 	<h2>The data layer: one client, one hook per resource</h2>
