@@ -42,6 +42,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['config'],
 	},
+	{
+		version: '1.1.0',
+		date: '2026-12-08',
+		summary:
+			'The side nav takes children: an item can open nested items in place, or drill into a panel of its own, and a list of data records can drill into a panel per record. A reload or a deep link lands on the drilled level, and it all works in the mobile drawer. Also: the admin console opens the one organisation in single-tenant mode, the docs say pnpm run deploy rather than a bare pnpm deploy, and the replant tooling closes the gaps a real replant found.',
+		breaking: false,
+		migrations: false,
+		areas: ['ui', 'docs', 'cli', 'api'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
