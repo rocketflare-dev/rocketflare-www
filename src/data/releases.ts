@@ -51,6 +51,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['ui', 'docs', 'cli', 'api'],
 	},
+	{
+		version: '1.2.0',
+		date: '2026-12-11',
+		summary:
+			'Worker startup stays cheap as an app grows: the kit loads its AI and MCP SDKs, its routes and its job, agent and hook bodies on first use, so a full app with every plugin starts on less than half the code it did. Every build reports what loads at startup, pnpm startup measures it locally or on a throwaway Worker, and each deploy warns before Cloudflare’s startup limit gets close. Also: a phone shell with a drawer, background work relayed to run near the database, data residency for R2, KV and the hub, and an email outbox.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'docs', 'config', 'provisioning', 'tools', 'tests', 'ui', 'plugins', 'tooling', 'cli'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
