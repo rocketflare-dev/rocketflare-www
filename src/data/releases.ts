@@ -60,6 +60,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'docs', 'config', 'provisioning', 'tools', 'tests', 'ui', 'plugins', 'tooling', 'cli'],
 	},
+	{
+		version: '1.2.1',
+		date: '2026-12-11',
+		summary:
+			'Fixes from replanting and upgrading real apps: a file you resolved by hand during an upgrade can now be recorded, so the next upgrade merges from the right release instead of re-offering changes you already took. A replant keeps your own LICENSE, refuses to start from a stale main, and its database parity check passes on releases that add tables.',
+		breaking: false,
+		migrations: false,
+		areas: ['tooling', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
