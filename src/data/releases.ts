@@ -78,6 +78,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['api', 'docs', 'tests', 'tooling', 'config', 'ui', 'testkit'],
 	},
+	{
+		version: '1.4.0',
+		date: '2026-12-12',
+		summary:
+			'Your app’s look and numbers are yours: the kit’s limits warn rather than fail, and changing a default it ships no longer breaks a test. Your domains and plugins reach further through public entries: routes outside their prefix (a vendor’s fixed webhook URL), agents only their own code starts, files they own, knowledge documents to list and read, and SQL to share. Also: your own prompt text and response headers in files the kit never overwrites, roles that see features ahead of rollout, four small security fixes, and a replant that makes far fewer commits.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'shared', 'docs', 'cli', 'config', 'ui', 'testing', 'tooling', 'knowledge', 'plugins', 'database', 'provisioning'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
