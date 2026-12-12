@@ -60,6 +60,24 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'docs', 'config', 'provisioning', 'tools', 'tests', 'ui', 'plugins', 'tooling', 'cli'],
 	},
+	{
+		version: '1.2.1',
+		date: '2026-12-11',
+		summary:
+			'Fixes from the first replants and upgrades of real apps: an upgrade remembers a conflicting file you resolved by hand, so its next merge starts from the right release, and a merge that would declare a name twice is held for you rather than written. The replant keeps your own licence, names the release it plants and refuses an out-of-date main.',
+		breaking: false,
+		migrations: false,
+		areas: ['tooling', 'docs'],
+	},
+	{
+		version: '1.3.0',
+		date: '2026-12-12',
+		summary:
+			'Background work now runs near your database on Cloudflare, as 1.2.0 meant it to: queue jobs and cron ticks reach the Worker and are admitted, where 1.2.0 and 1.2.1 failed every one once the relay was switched on. Your domains reach more of the kit through its public entries: files and agent runs to link to, documents to store, UI to lend each other, agents behind a feature flag, and AI errors to tell apart. Also: a single-tenant app’s gate passes route conformance, and a busy cron or a large UI bundle warns rather than fails.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'docs', 'tests', 'tooling', 'config', 'ui', 'testkit'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
