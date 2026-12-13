@@ -87,6 +87,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['api', 'shared', 'docs', 'cli', 'config', 'ui', 'testing', 'tooling', 'knowledge', 'plugins', 'database', 'provisioning'],
 	},
+	{
+		version: '1.5.0',
+		date: '2026-12-13',
+		summary:
+			'A privacy fix every app should take: logged errors no longer carry the values of a failed database query, so names and emails stay out of your logs. Your app can now confine a role to a few pages for an outside party, serve a signed link from inside a domain, pick the model per prompt, cap chat replies, and word its own validation messages and dates. Also new shell building blocks in kit-ui and an eval front door for your own targets.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'docs', 'config', 'shared', 'ui', 'tooling'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
