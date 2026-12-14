@@ -171,32 +171,44 @@ const beats = [
 		<span class="gone">removed at birth</span>
 	</p>
 
-	<h2>Changing how the kit works</h2>
+	<h2>Making it your app</h2>
 	<p>
-		There are three ways to make the kit behave differently, and you can use any of them without
-		asking anyone. They differ only in what they cost you at the next upgrade, so try them in this
-		order:
+		There are three kinds of change you will make, and none of them needs anyone’s permission. Most
+		of your time goes on the second: building your own features on the kit.
 	</p>
 	<ol class="ways">
 		<li>
-			<strong>Use what the kit lets you set</strong>
-			<span>Configuration, roles and permissions, colours and branding, and the places built for your own code to plug in: a new area of your app, a plugin, an extra step when someone joins. Most changes need nothing more.</span>
-			<em>Costs nothing at upgrade.</em>
+			<span class="n">1</span>
+			<div>
+				<strong>Tailor the kit’s defaults</strong>
+				<p>Settings, roles and permissions, branding and themes, which features are switched on.</p>
+			</div>
+			<span class="cost free">Nothing to merge</span>
+		</li>
+		<li class="main">
+			<span class="n">2</span>
+			<div>
+				<strong>Build your own features <span class="tag">most of your work</span></strong>
+				<p>New areas of your app, with their own data, pages, routes and agents, plugged into the places the kit leaves for them; and any page or route the kit gave you, which is yours to rewrite.</p>
+			</div>
+			<span class="cost free">New files never touched</span>
 		</li>
 		<li>
-			<strong>Change your app’s own files</strong>
-			<span>The pages, the routes and the file that puts the app together are yours from day one. Edit them, or add a file of your own beside them.</span>
-			<em>An upgrade merges the kit’s changes in.</em>
-		</li>
-		<li class="open">
-			<strong>Change the kit’s own code</strong>
-			<span>When neither of those reaches, edit the kit file itself. There is nothing to unlock and nothing to record.</span>
-			<em>An upgrade merges the kit’s changes in.</em>
+			<span class="n">3</span>
+			<div>
+				<strong>Change the kit’s own code</strong>
+				<p>Now and then, when neither of those reaches: edit the kit file itself. Nothing to unlock, nothing to record.</p>
+			</div>
+			<span class="cost merge">Merged at upgrade</span>
 		</li>
 	</ol>
 	<p>
-		When your coding agent is about to edit the kit’s code, it gets a short reminder of the first two
-		options, and then the edit goes ahead. The checks you run before every commit list every kit file you
+		An upgrade never touches a file you created. A file the kit gave you that you have changed, page
+		or kit code, is merged with the kit’s change, the way git would.
+	</p>
+	<p>
+		When your coding agent is about to edit the kit’s code, it gets a short reminder that a setting
+		or a feature of your own might do instead, and then the edit goes ahead. The checks you run before every commit list every kit file you
 		have changed, so an edit is never hidden. Write a test of your own for what you changed, so you will know if an upgrade
 		ever undoes it.
 	</p>
@@ -384,15 +396,21 @@ const beats = [
 	.legend .record::before { background: var(--blue-bright); }
 	.legend .gone::before { background: var(--border); }
 
-	.ways { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; counter-reset: way; }
-	.ways li { counter-increment: way; position: relative; margin: 0; padding: 2.6rem 1rem 1rem; border: 1px solid var(--border); border-radius: 16px 16px 6px 6px; background: var(--card); display: flex; flex-direction: column; gap: 0.4rem; }
-	.ways li::before { content: counter(way); position: absolute; top: 0.8rem; left: 1rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; background: var(--orange); color: var(--on-orange); }
+	:global(.prose) .ways { list-style: none; padding: 0; margin: 1.2rem 0 1.4rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); overflow: hidden; }
+	.ways li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.4rem 1rem; margin: 0; padding: 0.9rem 1.1rem; }
+	.ways li + li { border-top: 1px solid var(--border); }
 	.ways strong { color: var(--text-bright); }
-	.ways span { font-size: 0.92rem; line-height: 1.5; }
-	.ways em { margin-top: auto; font-style: normal; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
-	.ways .open { border-style: dashed; border-color: color-mix(in srgb, var(--orange) 55%, var(--border)); }
+	.ways .main { background: var(--tint-orange); }
+	.tag { margin-left: 0.4rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--orange-ink); white-space: nowrap; }
+	.ways p { margin: 0.15rem 0 0; font-size: 0.93rem; line-height: 1.5; color: var(--text-muted); }
+	.ways .n { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.82rem; font-weight: 700; background: var(--orange); color: var(--on-orange); }
+	.cost { font-size: 0.8rem; font-weight: 600; white-space: nowrap; padding: 0.25rem 0.7rem; border-radius: 999px; }
+	.cost.free { background: var(--tint-green); color: color-mix(in srgb, var(--green) var(--ink-mix), var(--text-bright)); }
+	.cost.merge { background: var(--tint-yellow); color: color-mix(in srgb, var(--orange) var(--ink-mix), var(--text-bright)); }
 
 	@media (max-width: 760px) {
-		.compare, .ways { grid-template-columns: 1fr; }
+		.compare { grid-template-columns: 1fr; }
+		.ways li { grid-template-columns: auto 1fr; }
+		.ways .cost { grid-column: 2; justify-self: start; }
 	}
 </style>
