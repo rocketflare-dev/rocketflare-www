@@ -1,0 +1,61 @@
+---
+/**
+ * An upgrade as a relay: the tool and the person (with their agent) take turns, top to bottom.
+ * Each beat is one card, coloured by who acts, with its smaller steps inside and the hand-off to
+ * the next beat beneath it. No script: the order is the reading order.
+ *
+ * Props
+ * - `beats`  { who: 'tool' | 'you', title, items, handoff? }[] in order; `code` in text becomes <code>
+ * - `labels?` what each actor is called
+ */
+interface Beat {
+	who: 'tool' | 'you'
+	title: string
+	items: readonly string[]
+	handoff?: string
+}
+interface Props {
+	beats: readonly Beat[]
+	labels?: { tool: string; you: string }
+}
+const { beats, labels = { tool: 'The tool', you: 'You and your agent' } } = Astro.props
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const html = (s: string) => escape(s).replace(/`([^`]+)`/g, '<code>$1</code>')
+---
+<ol class="relay">
+	{beats.map((b, i) => (
+		<li class={`beat ${b.who}`}>
+			<div class="card">
+				<p class="who"><span class="n">{i + 1}</span>{b.who === 'tool' ? labels.tool : labels.you}</p>
+				<strong class="title">{b.title}</strong>
+				<ul>
+					{b.items.map((t) => <li set:html={html(t)} />)}
+				</ul>
+			</div>
+			{b.handoff && <p class="handoff" set:html={html(b.handoff)} />}
+		</li>
+	))}
+</ol>
+
+<style>
+	.relay { list-style: none; margin: 1.4rem 0; padding: 0; }
+	.beat { margin: 0; padding: 0; }
+	.beat::before { content: none !important; display: none !important; }
+	.card { border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1.1rem 1rem; background: var(--card); }
+	.tool .card { border-color: color-mix(in srgb, var(--orange) 40%, var(--border)); background: var(--tint-orange); }
+	.you .card { border-color: color-mix(in srgb, var(--blue-bright) 40%, var(--border)); background: var(--tint-blue); }
+	.who { display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.25rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+	.tool .who { color: var(--orange-ink); }
+	.you .who { color: color-mix(in srgb, var(--blue) var(--ink-mix), var(--text-bright)); }
+	.n { width: 1.45rem; height: 1.45rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.78rem; letter-spacing: 0; color: var(--on-orange); background: var(--orange); }
+	.you .n { color: var(--on-accent); background: var(--blue); }
+	.title { display: block; font-size: 1.08rem; color: var(--text-bright); margin-bottom: 0.35rem; }
+	.card ul { margin: 0; padding-left: 1.1rem; }
+	.card li { margin: 0.25rem 0; padding-left: 0.2rem; font-size: 0.93rem; line-height: 1.5; }
+	.card li::before { content: none !important; display: none !important; }
+	.card li { list-style: disc; }
+	.card li::marker { color: var(--text-muted); }
+	.handoff { position: relative; margin: 0; padding: 0.55rem 0 0.55rem 2.4rem; font-size: 0.88rem; font-style: italic; color: var(--text-muted); }
+	.handoff::before { content: ''; position: absolute; left: 1.05rem; top: 0; bottom: 0; border-left: 2px dashed var(--border-bright); }
+	.handoff::after { content: ''; position: absolute; left: calc(1.05rem - 5px); bottom: -1px; border: 6px solid transparent; border-top-color: var(--border-bright); border-bottom: 0; }
+</style>

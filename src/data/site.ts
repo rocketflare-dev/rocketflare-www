@@ -81,3 +81,7 @@ export const HOUSTON_CLI_DOCS_URL = `${HOUSTON_DOCS}/docs/cli.md`
 export const HOUSTON_OTEL_DOCS_URL = `${HOUSTON_DOCS}/otel/README.md`
 export const HOUSTON_CLI_NPM_URL = 'https://www.npmjs.com/package/@rocketflare/houston'
 export const HOUSTON_OTEL_NPM_URL = 'https://www.npmjs.com/package/@rocketflare/houston-otel'
+
+/** Where an app proposes a change back to the kit: an issue, or a pull request by CONTRIBUTING. */
+export const KIT_ISSUE_URL = `${GITHUB_URL}/issues/new`
+export const CONTRIBUTING_URL = `${DOCS}/CONTRIBUTING.md`

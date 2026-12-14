@@ -52,7 +52,6 @@ import {
 	SKILLS,
 	START_DURATION,
 	START_PROMPT,
-	KIT_LOCK_FILE,
 	KIT_MANIFEST_FILE,
 	UPGRADE_CMD,
 	UPGRADE_PLAN_CMD,
@@ -444,29 +443,29 @@ const provisionTurns = [
 	<section class="current" id="current">
 		<h2>Staying current</h2>
 		<p class="measure">
-			Your copy has no upstream — you will rename, delete and rewrite freely, and you never merge
-			from us with git. That does not mean you are stuck on the version you copied. The kit's own
-			code sits in <code>packages/kit-*</code>, the same bytes in every app until you edit one;
-			everything else is scaffold, and yours. Two files at the root, <code>{KIT_MANIFEST_FILE}</code>
-			and <code>{KIT_LOCK_FILE}</code>, record which release you came from and what each file looked
-			like when you did. Run <code>{SKILLS.upgrade}</code> (or <code>{UPGRADE_PLAN_CMD}</code>, then
-			<code>{UPGRADE_CMD}</code>) and it replaces the kit code you never touched, merges the release
-			into the kit code you edited, and leaves your own files alone with the kit's diff beside them.
+			Your copy starts its own history: you rename, delete and rewrite freely, and you never pull
+			from us with git. That does not leave you on the version you copied. The kit's own code sits
+			in <code>packages/kit-*</code>, the same bytes in every app until you edit one; everything
+			else is scaffold, and yours. <code>{KIT_MANIFEST_FILE}</code>, at the root, records which
+			release you are on. Run <code>{SKILLS.upgrade}</code> (or <code>{UPGRADE_PLAN_CMD}</code>,
+			then <code>{UPGRADE_CMD}</code>) and it replaces what you never touched and merges the
+			release into what you changed, kit code and scaffold alike, as git would.
 		</p>
 		<p class="measure">
 			The part that makes this safe is what it refuses to do. Delete the example agent, the
 			reference plugin or the command-line commands you did not want — or add a
 			<a href="/plugins/">plugin</a>, which has its own releases — and an upgrade will never bring
-			back what you removed, nor write a plugin's files. A clash between your edit and the
-			release keeps your file and holds it for the next release. It leaves your database, your
-			Cloudflare configuration and your version number alone, never commits, and tells you what
-			it left for you. Every release ships a note in <code>{UPGRADE_NOTES_DIR}</code> saying what
-			changed and how to port it; the <a href="/changelog/">changelog</a> is the list, and
-			<a href="/concepts/upgrading/">Upgrading</a> explains the rules.
+			back what you removed, nor write a plugin's files. It leaves your database, your Cloudflare
+			configuration and your version number alone, never commits, and lists only the porting steps
+			that apply to your app. Every release ships a note in <code>{UPGRADE_NOTES_DIR}</code>; the
+			<a href="/changelog/">changelog</a> is the list, and
+			<a href="/concepts/upgrading/">Owning and upgrading</a> explains the rules. When you need a
+			change the kit cannot take yet, open an issue or send a pull request: the next release can
+			ship it for every app.
 		</p>
 		<p class="measure">
-			One thing to know: keep <code>{KIT_MANIFEST_FILE}</code> and <code>{KIT_LOCK_FILE}</code>.
-			Deleting either is the only way to lose the upgrade path.
+			One thing to know: keep <code>{KIT_MANIFEST_FILE}</code>. Deleting it is the only way to
+			lose the upgrade path.
 		</p>
 	</section>
 		</div>
