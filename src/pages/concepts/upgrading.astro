@@ -2,7 +2,7 @@
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
 import DiagramKitApp from '../../components/DiagramKitApp.astro'
 import DiagramLoop from '../../components/DiagramLoop.astro'
-import UpgradeWalk from '../../components/UpgradeWalk.astro'
+import UpgradeRelay from '../../components/UpgradeRelay.astro'
 import { CONTRIBUTING_URL, KIT_ISSUE_URL, REPLANT_URL } from '../../data/site'
 
 const loop = [
@@ -13,15 +13,47 @@ const loop = [
 	{ label: 'Your app uses it', note: 'no kit edit left' },
 ]
 
-const stages = [
-	{ lane: 'tool', title: 'Check it is safe', body: 'A clean git tree, an app on 1.x, a release newer than yours, the kit’s repository reachable. If any is missing it refuses, says how to fix it, and writes nothing.' },
-	{ lane: 'tool', title: 'Fetch and verify', body: 'Both releases, yours and the target, are checked whole against their own hash lists. A release tag that has moved is refused.' },
-	{ lane: 'tool', title: 'Hand over', body: 'The new release’s own upgrader takes the run from here, so a fix to the upgrader reaches the upgrade that crosses it.' },
-	{ lane: 'tool', title: 'Plan', body: 'Every file gets an outcome, every porting step is checked against your app, and a report is written under `.upgrade/`. Nothing else is touched.' },
-	{ lane: 'agent', title: 'Read the plan with you', body: 'Hooks, workflows and scripts it would replace come first: they run on their own the next time their trigger fires. Nothing is applied until you say so.' },
-	{ lane: 'tool', title: 'Apply', body: 'Writes the files, installs, regenerates what is generated and writes a migration if a table changed. It never runs the migration, never commits and never runs the gate.' },
-	{ lane: 'agent', title: 'Settle what is left', body: 'Resolve each conflict, carry over the suggestions you want, follow the porting steps that apply, judge the kit’s tests over your edits, and read the migration.' },
-	{ lane: 'agent', title: 'Gate and commit', body: '`pnpm gate` green, one commit for the release. Then each plugin, one at a time, the same way.' },
+const beats = [
+	{
+		who: 'tool',
+		title: 'Plans, and changes nothing',
+		items: [
+			'Checks it is safe: a clean git tree, a release newer than yours, the kit’s repository reachable. If not, it refuses and says why.',
+			'Fetches the new release and checks it whole against its own hash list.',
+			'Hands the run to the new release’s own upgrader, so a fix to the upgrader reaches you in the same upgrade.',
+			'Sorts every file into an outcome and checks every porting step against your app.',
+		],
+		handoff: 'hands you a report in `.upgrade/`; nothing else is written',
+	},
+	{
+		who: 'you',
+		title: 'Read the plan',
+		items: [
+			'Hooks, workflows and scripts it would replace come first: they run on their own the next time their trigger fires.',
+			'The steps that apply to your app, the files it will merge, the plugins that may not fit.',
+		],
+		handoff: 'you say go',
+	},
+	{
+		who: 'tool',
+		title: 'Applies',
+		items: [
+			'Writes every file, installs, regenerates what is generated.',
+			'Writes a migration if a table changed, but never runs it.',
+			'Never commits and never runs the gate.',
+		],
+		handoff: 'hands back what is left, in order',
+	},
+	{
+		who: 'you',
+		title: 'Settle, gate, commit',
+		items: [
+			'Resolve each conflict, and carry over the suggestions you want.',
+			'Follow the porting steps that apply; judge the kit’s tests over any kit file you edited.',
+			'Read the migration, run it, run `pnpm gate`, and commit the release as one commit.',
+			'Then each plugin, the same way, one at a time.',
+		],
+	},
 ] as const
 ---
 <ConceptLayout
@@ -234,10 +266,11 @@ const stages = [
 
 	<h2>An upgrade, stage by stage</h2>
 	<p>
-		Ask your coding agent for <code>/rf-upgrade</code>. Half of an upgrade is a tool that does the
-		same thing every time; the other half is your agent, with you, deciding what a tool cannot.
+		Ask your coding agent for <code>/rf-upgrade</code>. An upgrade takes turns: a tool that does the
+		same thing every time, and you with your agent, deciding what a tool cannot. Until you commit,
+		git can undo all of it.
 	</p>
-	<UpgradeWalk stages={[...stages]} />
+	<UpgradeRelay beats={beats} />
 
 	<h3>What happens to each file</h3>
 	<p>
@@ -282,6 +315,32 @@ const stages = [
 		</p>
 	</div>
 
+	<h2>Or never upgrade</h2>
+	<p>
+		Taking releases is a choice, not a duty. An app that lives on the release it started from, for
+		good, is a fine outcome: the kit is ordinary code in your repository, and nothing in it calls
+		home or stops working when a newer release ships. To cut the last threads:
+	</p>
+	<ul>
+		<li>Do not run <code>/rf-upgrade</code>. Nothing else ever runs an upgrade.</li>
+		<li>
+			Remove the <code>update-check.mjs</code> entry from <code>.claude/settings.json</code> (the file
+			is yours), and your agent stops mentioning new releases. <code>ROCKETFLARE_UPDATE_CHECK=0</code>
+			does the same for one shell.
+		</li>
+		<li>
+			Set <code>guard.enabled</code> to <code>false</code> in <code>.rocketflare.json</code> if you
+			do not want the note before an edit to a kit file.
+		</li>
+	</ul>
+	<p>
+		Keep <code>.rocketflare.json</code> itself: the first step of your gate reads it to tell the kit’s
+		files from yours. It holds no secret. If you change your mind, <code>/rf-upgrade</code> starts from
+		the release you are on, however long ago that was. A security fix can also be taken on its own:
+		each release’s porting note says what changed, so you or your agent can make that one change by
+		hand.
+	</p>
+
 	<h2>What it does not do yet</h2>
 	<ul>
 		<li>It merges line by line, so your edit on the line next to a kit change clashes: safe, but noisy.</li>
@@ -299,20 +358,21 @@ const stages = [
 	.side li { font-size: 0.94rem; margin: 0.3rem 0; }
 	.side-head { margin: 0 0 0.4rem; font-weight: 700; color: var(--text-bright); }
 	.side.ours { border-color: color-mix(in srgb, var(--orange) 45%, var(--border)); background: var(--tint-orange); }
-	.side.fails { border-left: 4px solid var(--red); }
-	.side.warns { border-left: 4px solid var(--yellow); }
+	.side.fails { border-color: color-mix(in srgb, var(--red) 40%, var(--border)); background: var(--tint-red); }
+	.side.warns { border-color: color-mix(in srgb, var(--yellow) 50%, var(--border)); background: var(--tint-yellow); }
 
 	.tree { list-style: none; padding: 0; margin: 1.2rem 0 0.4rem; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-	.tree li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.55rem 1rem 0.55rem 1.1rem; margin: 0; border-left: 5px solid var(--border-bright); background: var(--card); }
+	.tree li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.55rem 1rem; margin: 0; background: var(--card); }
 	.tree li + li { border-top: 1px solid var(--border); }
 	.tree li::before { content: none; display: none; }
 	.tree .path { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+	.tree .path::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 3px; margin-right: 0.3rem; background: var(--swatch, var(--border)); }
 	.tree .what { color: var(--text-muted); font-size: 0.9rem; }
-	.tree .kit { border-left-color: var(--orange); }
-	.tree .app { border-left-color: var(--green); }
-	.tree .example { border-left-color: var(--purple); }
-	.tree .record { border-left-color: var(--blue-bright); }
-	.tree .gone { border-left-color: var(--border); color: var(--text-muted); }
+	.tree .kit { --swatch: var(--orange); }
+	.tree .app { --swatch: var(--green); }
+	.tree .example { --swatch: var(--purple); }
+	.tree .record { --swatch: var(--blue-bright); }
+	.tree .gone { --swatch: var(--border); color: var(--text-muted); }
 	.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.85rem; color: var(--text-muted); }
 	.legend span::before { content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; margin-right: 0.4rem; vertical-align: -0.05rem; }
 	.legend .kit::before { background: var(--orange); }

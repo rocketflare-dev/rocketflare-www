@@ -304,10 +304,9 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 	}
 	.partner-note {
 		padding: 1.2rem 1.4rem;
-		border: 1px solid var(--border);
-		border-left: 4px solid var(--accent);
+		border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
 		border-radius: 16px;
-		background: var(--card);
+		background: var(--tint);
 	}
 	.partner-note p { margin: 0 0 0.8rem; line-height: 1.55; }
 	.partner-note .partner-links { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1rem 0 0; }
