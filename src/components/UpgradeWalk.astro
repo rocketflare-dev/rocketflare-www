@@ -1,0 +1,102 @@
+---
+/**
+ * An upgrade in two lanes, stage by stage: what the tool does on its own (deterministic) and what
+ * your agent settles with you (judgement). Every stage is visible without a script; with one, Next
+ * and Back step a highlight through them in order, so the hand-offs between the lanes read as a
+ * sequence.
+ *
+ * Props
+ * - `stages`  { lane: 'tool' | 'agent', title, body }[] in order; `code` in a body becomes <code>
+ * - `labels?` the two lanes' names
+ */
+interface Stage {
+	lane: 'tool' | 'agent'
+	title: string
+	body: string
+}
+interface Props {
+	stages: Stage[]
+	labels?: { tool: string; agent: string }
+}
+const { stages, labels = { tool: 'The tool, on its own', agent: 'Your agent, with you' } } = Astro.props
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const html = (s: string) => escape(s).replace(/`([^`]+)`/g, '<code>$1</code>')
+---
+<div class="walk" data-walk>
+	<div class="lanes" aria-hidden="true">
+		<span class="lane-head tool">{labels.tool}</span>
+		<span class="lane-head agent">{labels.agent}</span>
+	</div>
+	<ol class="stages">
+		{stages.map((s, i) => (
+			<li class={`stage ${s.lane}`} style={`grid-row: ${i + 1}`} data-stage={i}>
+				<span class="chip">{s.lane === 'tool' ? labels.tool : labels.agent}</span>
+				<span class="n">{i + 1}</span>
+				<strong>{s.title}</strong>
+				<p set:html={html(s.body)} />
+			</li>
+		))}
+	</ol>
+	<div class="controls">
+		<button type="button" data-prev>Back</button>
+		<span class="count" aria-live="polite" data-count></span>
+		<button type="button" data-next>Next</button>
+	</div>
+</div>
+
+<style>
+	.walk { margin: 1.5rem 0; }
+	.lanes, .stages { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+	.lane-head { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 0.2rem 0.5rem; }
+	.lane-head.tool { color: var(--orange-ink); }
+	.lane-head.agent { color: color-mix(in srgb, var(--blue) var(--ink-mix), var(--text-bright)); grid-column: 2; }
+	.stages { list-style: none; margin: 0; padding: 0; row-gap: 0.6rem; }
+	.stage { position: relative; border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 1rem 0.8rem 2.9rem; background: var(--card); transition: opacity 0.25s, border-color 0.25s, box-shadow 0.25s; }
+	.stage.tool { grid-column: 1; border-left: 4px solid var(--orange); }
+	.stage.agent { grid-column: 2; border-left: 4px solid var(--blue-bright); }
+	.stage strong { display: block; color: var(--text-bright); margin-bottom: 0.2rem; }
+	.stage p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--text-muted); }
+	.n { position: absolute; left: 0.85rem; top: 0.8rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; background: var(--card-alt); color: var(--text-bright); border: 1px solid var(--border-bright); }
+	.chip { display: none; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+	.controls { display: none; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.9rem; }
+	.controls button { font: inherit; font-weight: 600; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid var(--border-bright); background: var(--card); color: var(--text-bright); cursor: pointer; }
+	.controls button:disabled { opacity: 0.45; cursor: default; }
+	.count { font-size: 0.88rem; color: var(--text-muted); min-width: 7rem; text-align: center; }
+	:global(html.js) .controls { display: flex; }
+	:global(html.js) .walk.stepping .stage { opacity: 0.38; }
+	:global(html.js) .walk.stepping .stage.done { opacity: 0.7; }
+	:global(html.js) .walk.stepping .stage.current { opacity: 1; border-color: var(--border-bright); box-shadow: var(--shadow-sm); }
+	@media (max-width: 700px) {
+		.lanes { display: none; }
+		.stages { grid-template-columns: 1fr; }
+		.stage.tool, .stage.agent { grid-column: 1; }
+		.chip { display: block; margin-bottom: 0.15rem; }
+	}
+</style>
+
+<script>
+	// < 40 lines: Next/Back move a highlight through the stages; without a script all show plainly.
+	for (const walk of document.querySelectorAll<HTMLElement>('[data-walk]')) {
+		const stages = [...walk.querySelectorAll<HTMLElement>('[data-stage]')]
+		const prev = walk.querySelector<HTMLButtonElement>('[data-prev]')
+		const next = walk.querySelector<HTMLButtonElement>('[data-next]')
+		const count = walk.querySelector<HTMLElement>('[data-count]')
+		if (!prev || !next || !count) continue
+		let at = -1
+		const show = (i: number) => {
+			at = i
+			walk.classList.toggle('stepping', i >= 0)
+			stages.forEach((s, j) => {
+				s.classList.toggle('current', j === i)
+				s.classList.toggle('done', i >= 0 && j < i)
+			})
+			prev.disabled = i < 0
+			next.textContent = i < 0 ? 'Step through' : i === stages.length - 1 ? 'Show all' : 'Next'
+			count.textContent = i < 0 ? `${stages.length} stages` : `Stage ${i + 1} of ${stages.length}`
+		}
+		next.addEventListener('click', () => show(at === stages.length - 1 ? -1 : at + 1))
+		prev.addEventListener('click', () => show(at - 1))
+		for (const [j, s] of stages.entries()) s.addEventListener('click', () => show(j))
+		show(-1)
+	}
+</script>

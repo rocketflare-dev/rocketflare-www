@@ -235,8 +235,8 @@ export const CONCEPTS: Concept[] = [
 	{
 		slug: 'upgrading',
 		num: '19',
-		title: 'Upgrading: the kit and your app',
-		blurb: 'The kit’s code lives in packages every app starts with byte for byte, so a later release replaces what you never touched and merges what you edited. A 0.x app replants onto 1.0.',
+		title: 'Your app and the kit',
+		blurb: 'The whole kit arrives as source in your repository. Change any of it, send improvements back, and take each release as a git-style merge from the one you are on.',
 		tone: 'orange',
 		icon: 'layers',
 		anchor: '13-the-kit-and-the-app',

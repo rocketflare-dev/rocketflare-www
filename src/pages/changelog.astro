@@ -19,7 +19,6 @@ import ReleaseEntry from '../components/ReleaseEntry.astro'
 import { pageByPath } from '../data/pages'
 import { RELEASES_NEWEST_FIRST } from '../data/releases'
 import {
-	KIT_LOCK_FILE,
 	KIT_MANIFEST_FILE,
 	SKILLS,
 	UPGRADE_CMD,
@@ -54,7 +53,7 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 			<ConceptIcon slot="icon" name="rocket" />
 			<p>
 				From here on, each new release can be merged into an app you have already made your own.
-				See <a href="/concepts/upgrading/">Upgrading</a> for how that works.
+				See <a href="/concepts/upgrading/">Your app and the kit</a> for how that works.
 			</p>
 			<p>
 				Built on 0.x? Move across with the
@@ -68,13 +67,12 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 			<SectionHead
 				eyebrow="First"
 				title="How a release reaches your app"
-				lede="You took a copy and cut it loose, but it still knows which release it came from and what the kit's files looked like when it did."
+				lede="You took a copy and cut it loose, but it still knows which release it came from, and that is enough to work out what you changed."
 			/>
 			<p class="measure">
-				Two files at the root of your app hold that: <code>{KIT_MANIFEST_FILE}</code> names the
-				release and your names, and <code>{KIT_LOCK_FILE}</code> holds a hash of every file the app
-				was born with. Ask your coding agent for <code>{SKILLS.upgrade}</code>, or run it yourself,
-				the plan first:
+				<code>{KIT_MANIFEST_FILE}</code>, at the root of your app, names the release you are on and
+				where the kit lives; the release's own hash of every kit file does the rest. Ask your coding
+				agent for <code>{SKILLS.upgrade}</code>, or run it yourself, the plan first:
 			</p>
 			<Terminal
 				title="zsh"
@@ -83,12 +81,14 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 			/>
 			<p class="measure">
 				Kit code you never touched is replaced. Kit code you edited is merged with the release's
-				change; when the two clash, your file stays as it was and is held, and the next release
-				tries again. Your routes, pages and assembly files are yours: one you never changed is
-				replaced, one you did is left alone with the kit's diff beside it, and a part you deleted
-				stays deleted. It never commits and never runs the gate. Its report lists what is left for
-				you or your agent, and names every hook, workflow and script it replaced, since those run
-				on their own. Git undoes the lot.
+				change, three ways, as git would; a clash is written into the file with git's markers for
+				you or your agent to resolve. Your routes, pages and assembly files are yours: one you never
+				changed is replaced, one you did is merged with the kit's change, and where that clashes it
+				is left as it is with the change offered beside it. A part you deleted stays deleted. It
+				never commits and never runs the gate. Its report lists only the porting steps that apply
+				to your app, and names every hook, workflow and script it replaced, since those run on their
+				own. Git undoes the lot. <a href="/concepts/upgrading/">Your app and the kit</a> shows it
+				file by file.
 			</p>
 			<p class="measure">
 				You do not have to remember to look. Opening Claude Code in your app checks for a newer
@@ -96,11 +96,11 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 				changed and a pointer to <code>{SKILLS.upgrade}</code>. It never starts an upgrade on its
 				own, stays silent offline, and <code>ROCKETFLARE_UPDATE_CHECK=0</code> turns it off.
 			</p>
-			<Callout tone="blue" title="Keep the two files">
+			<Callout tone="blue" title="Keep the record">
 				<ConceptIcon slot="icon" name="link" />
 				<p>
-					Deleting <code>{KIT_MANIFEST_FILE}</code> or <code>{KIT_LOCK_FILE}</code> is the one thing
-					that costs you the upgrade. Neither holds a secret; commit both.
+					Deleting <code>{KIT_MANIFEST_FILE}</code> is the one thing that costs you the upgrade. It
+					holds no secret; commit it.
 				</p>
 			</Callout>
 		</section>

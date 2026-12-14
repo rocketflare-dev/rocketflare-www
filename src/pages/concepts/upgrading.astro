@@ -1,156 +1,335 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
-import { REPLANT_URL } from '../../data/site'
+import DiagramKitApp from '../../components/DiagramKitApp.astro'
+import DiagramLoop from '../../components/DiagramLoop.astro'
+import UpgradeWalk from '../../components/UpgradeWalk.astro'
+import { CONTRIBUTING_URL, KIT_ISSUE_URL, REPLANT_URL } from '../../data/site'
+
+const loop = [
+	{ label: 'You edit a kit file', note: 'today, in your repo' },
+	{ label: 'You propose it', note: 'an issue or a PR' },
+	{ label: 'A release ships it', note: 'a seam for every app' },
+	{ label: 'The upgrade swaps', note: 'your edit for the kit’s' },
+	{ label: 'Your app uses it', note: 'no kit edit left' },
+]
+
+const stages = [
+	{ lane: 'tool', title: 'Check it is safe', body: 'A clean git tree, an app on 1.x, a release newer than yours, the kit’s repository reachable. If any is missing it refuses, says how to fix it, and writes nothing.' },
+	{ lane: 'tool', title: 'Fetch and verify', body: 'Both releases, yours and the target, are checked whole against their own hash lists. A release tag that has moved is refused.' },
+	{ lane: 'tool', title: 'Hand over', body: 'The new release’s own upgrader takes the run from here, so a fix to the upgrader reaches the upgrade that crosses it.' },
+	{ lane: 'tool', title: 'Plan', body: 'Every file gets an outcome, every porting step is checked against your app, and a report is written under `.upgrade/`. Nothing else is touched.' },
+	{ lane: 'agent', title: 'Read the plan with you', body: 'Hooks, workflows and scripts it would replace come first: they run on their own the next time their trigger fires. Nothing is applied until you say so.' },
+	{ lane: 'tool', title: 'Apply', body: 'Writes the files, installs, regenerates what is generated and writes a migration if a table changed. It never runs the migration, never commits and never runs the gate.' },
+	{ lane: 'agent', title: 'Settle what is left', body: 'Resolve each conflict, carry over the suggestions you want, follow the porting steps that apply, judge the kit’s tests over your edits, and read the migration.' },
+	{ lane: 'agent', title: 'Gate and commit', body: '`pnpm gate` green, one commit for the release. Then each plugin, one at a time, the same way.' },
+] as const
 ---
 <ConceptLayout
 	slug="upgrading"
 	source={[
+		'.rocketflare.json',
+		'packages/kit-tools/release.json',
 		'packages/kit-tools/bin/upgrade.mjs',
 		'packages/kit-tools/src/upgrade/package-merge.mjs',
-		'packages/kit-tools/bin/verify.mjs',
-		'packages/kit-tools/release.json',
+		'packages/kit-tools/src/upgrade/step-conditions.mjs',
+		'apps/web/src/kit-checks.ts',
 		'.claude/skills/rf-upgrade/SKILL.md',
-		'docs/REPLANT.md',
 	]}
 >
-	<h2>Two kinds of code in every app</h2>
+	<h2>The whole kit, in your repository</h2>
 	<p>
-		A starter kit you copy and rename usually leaves you a choice on day two: keep up with it and
-		lose your changes, or keep your changes and fall behind. Rocketflare 1.0 splits an app into two
-		kinds of code so that the choice goes away.
+		Rocketflare is not a dependency you install. When you start an app you get every line of the kit
+		as source, in your own repository, with a history of its own. Some of it is the kit’s and some of
+		it is yours, and the line between them is what lets you keep taking the kit’s releases while you
+		change anything you like.
 	</p>
-	<ul>
+	<figure class="figure">
+		<DiagramKitApp kitLines="≈ 200k lines" appLines="≈ 26k lines" describedBy="kit-app-facts" />
+		<figcaption>Releases come in; changes you want in the kit go back as an issue or a pull request.</figcaption>
+	</figure>
+	<ul id="kit-app-facts">
 		<li>
-			<strong>Kit packages.</strong> The kit's own code — the database layer, sign-in, permissions,
-			the AI layer, agents, MCP, the UI kit, the command line and the tooling — lives in
-			<code>packages/kit-*</code>. Every app starts with the same bytes under the same names: the
-			rename never touches a package.
+			<strong>Kit packages</strong>, about 200,000 lines in twelve folders under <code>packages/kit-*</code>:
+			the database layer, sign-in, permissions, the AI layer, agents, MCP, the UI kit, the command
+			line, and the tooling that builds, tests and upgrades an app. Every app starts with the same
+			bytes under the same names.
 		</li>
 		<li>
-			<strong>Scaffold.</strong> Everything else the kit hands you: the routes and pages, the files
-			that assemble the app, the wrangler files, the app's tests, the guidance. It is yours from the
-			first commit. Edit it, rewrite it or delete it without asking anyone.
+			<strong>Your app</strong>, about 26,000 lines to begin with: the routes and pages, the files that
+			put the app together, the configuration, the test harness, the guidance for your coding agent,
+			and every domain and plugin you add. It is yours from the first commit.
+		</li>
+		<li>
+			<strong>One record</strong>, <code>.rocketflare.json</code>, names the release you are on and
+			where the kit lives. With the release’s own list of file hashes, that is all an upgrade needs
+			to tell the kit’s bytes from your edits.
 		</li>
 	</ul>
+	<div class="why">
+		<p>
+			<strong>Why nothing records your edits.</strong> A record of what you changed has to be kept
+			by hand, and a record kept by hand goes stale. Knowing the release you are on is enough: any
+			file that is not that release’s file is one you changed, so the upgrade works it out fresh
+			each time.
+		</p>
+	</div>
+
+	<h2>Why not an npm package?</h2>
 	<p>
-		The routes and pages are thin on purpose. The checks that keep one organisation out of
-		another's data sit in the packages, so rewriting a page cannot quietly drop one.
+		It is the first question most people ask, and a package would be simpler in one way: kit code
+		you never touch would update with a version bump and no merge at all. We weighed it against
+		what real apps on the kit actually do.
+	</p>
+	<div class="compare">
+		<div class="side">
+			<p class="side-head">As a package</p>
+			<ul>
+				<li>The kit’s code sits in <code>node_modules</code>, out of reach.</li>
+				<li>A fix you need waits for us, or for a fork you then maintain.</li>
+				<li>Your coding agent sees type definitions, not the code it calls.</li>
+				<li>Untouched code updates with a version bump.</li>
+			</ul>
+		</div>
+		<div class="side ours">
+			<p class="side-head">As source in your repository</p>
+			<ul>
+				<li>Every line is in your tree: read it, search it, change it.</li>
+				<li>A fix you need lands in today’s commit, and you can send it back.</li>
+				<li>Your agent reads the kit end to end, the same as your own code.</li>
+				<li>Untouched code is replaced whole, so it also updates with no merge.</li>
+			</ul>
+		</div>
+	</div>
+	<p>
+		What a package would save is smaller than it looks. Real apps on the kit edit between none and
+		eleven of its package files, and four of the first nine edit none at all; for them an upgrade
+		already behaves like a version bump. Of roughly a hundred porting steps each of those apps saw
+		across three releases, about a quarter concerned a kit file it had edited. The rest were about
+		its own scaffold and its own decisions, which no package would take away.
 	</p>
 	<div class="why">
 		<p>
-			<strong>Why packages.</strong> Most of what changes in a kit release lands in code an app
-			never edits: MCP, uploads, tracing, the machinery that wires plugins and domains together.
-			Before 1.0 that code was spread through each app's own folders under each app's own names,
-			so every release had to be translated into every app, and every merge was slow. A package
-			keeps the kit's names, so a release can replace what you never touched and merge what you
-			did.
+			<strong>The trade, in one line.</strong> Never edit the kit, and an upgrade is a package bump.
+			Edit it, and you can, at any point, and the cost is a merge you can see.
 		</p>
 	</div>
 
-	<h2>Changing what the kit does</h2>
-	<p>Reach for these in order:</p>
-	<ol>
+	<h2>What lands in your repository</h2>
+	<p>
+		<code>/rf-start</code> clones the kit, cuts its history down to one commit, and renames
+		everything that is yours to your app’s names. The kit packages are never renamed, so they keep
+		the same bytes in every app.
+	</p>
+	<ul class="tree">
+		<li class="kit"><span class="path"><code>packages/kit-*</code></span><span class="what">the kit’s code, twelve packages</span></li>
+		<li class="app"><span class="path"><code>apps/web/src/</code></span><span class="what">routes, pages, assembly, your domains</span></li>
+		<li class="app"><span class="path"><code>apps/cli/</code>, <code>apps/evals/</code></span><span class="what">your command line, your evaluations</span></li>
+		<li class="app"><span class="path"><code>packages/shared/</code></span><span class="what">your contracts</span></li>
+		<li class="app"><span class="path"><code>CLAUDE.md</code>, <code>docs/app/</code></span><span class="what">your guidance, never touched by an upgrade</span></li>
+		<li class="app"><span class="path"><code>KIT.md</code>, <code>docs/CONCEPTS.md</code></span><span class="what">the kit’s guidance, merged on upgrade</span></li>
+		<li class="example"><span class="path"><code>apps/web/src/example-*</code></span><span class="what">examples, gone with <code>pnpm examples remove</code></span></li>
+		<li class="record"><span class="path"><code>.rocketflare.json</code></span><span class="what">the record</span></li>
+		<li class="gone"><span class="path">the kit’s own tests, workflows and release scripts</span><span class="what">removed when your app is born</span></li>
+	</ul>
+	<p class="legend">
+		<span class="kit">kit packages</span>
+		<span class="app">yours</span>
+		<span class="example">examples</span>
+		<span class="record">the record</span>
+		<span class="gone">removed at birth</span>
+	</p>
+
+	<h2>Changing what the kit does: three doors</h2>
+	<p>None of the three is locked. They are in order of what costs you least later:</p>
+	<ol class="doors">
 		<li>
-			<strong>The public API.</strong> Most changes need nothing more: a domain's or a plugin's
-			slots, <code>@rocketflare/kit-sdk</code>, a package's public entries, a config variable, the
-			role matrix, the theme tokens.
+			<strong>The public API</strong>
+			<span>A domain’s or a plugin’s slots, <code>@rocketflare/kit-sdk</code>, config, the role matrix, the theme tokens. Most changes need nothing more.</span>
+			<em>Nothing to merge at upgrade.</em>
 		</li>
 		<li>
-			<strong>The scaffold.</strong> It is already yours. Change a route, a page or the assembly in
-			<code>src/kit.ts</code>, or put a file of your own beside it and wire it in with one line.
+			<strong>The scaffold</strong>
+			<span>A route, a page or <code>src/kit.ts</code> is already yours. Change it, or put a file of your own beside it and wire it in with one line.</span>
+			<em>Merged at upgrade.</em>
 		</li>
-		<li>
-			<strong>The package file itself</strong>, when neither of those carries the change. Edit it
-			in place. There is no command to run and no record to write.
+		<li class="open">
+			<strong>The kit’s file itself</strong>
+			<span>When neither carries the change, edit the package file in place. Nothing to run, nothing to record, nobody to ask.</span>
+			<em>Merged at upgrade.</em>
 		</li>
 	</ol>
 	<p>
-		An edited package file costs you one thing: a merge at each upgrade. The gate's first step,
-		<code>pnpm kit:verify</code>, lists every package file whose bytes differ from the release you
-		are on, so an edit is never invisible. It compares each file with
-		<code>packages/kit-tools/release.json</code>, the hash of every package file as the release
-		shipped it, and with <code>.rocketflare.lock.json</code>, which records what your app was born
-		with. In an app it reports and passes; it fails only when it cannot read the tree. A coding
-		agent working in Claude Code is also paused, once per file, the first time it edits a package
-		file, with a note pointing at the seam that usually fits.
+		The first time your coding agent edits a kit file in a session it gets a short note pointing at
+		the door that usually fits, and the edit goes through. <code>pnpm kit:verify</code>, the first
+		step of your gate, lists every kit file whose bytes differ from your release, so an edit is never
+		invisible. Pin what you changed in your own tests, and run the kit’s tests for that package over
+		it with <code>pnpm test --kit &lt;folder&gt;</code>.
 	</p>
 
-	<h2>An upgrade, file by file</h2>
+	<h2>Changes flow back</h2>
 	<p>
-		<code>pnpm kit:upgrade</code> takes a later 1.x release. Run bare, it only plans: it writes a
-		report under <code>.upgrade/</code> and says exactly what <code>--apply</code> would do. Before
-		anything it checks it can act safely — a clean git tree, the lock readable, a target newer than
-		the app — and refuses, writing nothing, when it cannot. It fetches the kit, checks both
-		releases whole against their own manifests, and hands the run to the target release's own
-		upgrader, so a fix to the upgrader reaches the upgrade that crosses it.
+		The third door is also how the kit gets better. If you needed to edit a kit file, other apps
+		probably will too. Open an <a href={KIT_ISSUE_URL} target="_blank" rel="noopener">issue</a> or send
+		a <a href={CONTRIBUTING_URL} target="_blank" rel="noopener">pull request</a>, whichever suits you.
 	</p>
-	<table id="upgrade-kinds">
+	<figure class="figure">
+		<DiagramLoop steps={loop} describedBy="loop-steps" />
+	</figure>
+	<ol id="loop-steps">
+		<li>You edit a kit file to get what you need now.</li>
+		<li>You propose the change: an issue, or a pull request.</li>
+		<li>A release ships it, usually as a seam every app can use without editing the kit.</li>
+		<li>
+			That release’s porting note carries a step for apps that edited the file. The upgrade takes the
+			kit’s file in place of yours, keeps yours beside the report, and your agent moves what it did
+			onto the new seam.
+		</li>
+		<li>Your app has one kit edit fewer, and so does the next app that needed it.</li>
+	</ol>
+	<p>
+		This is how the kit grows. As the first real apps moved onto the current kit, the kit files they
+		had edited fell from 54 to 2, from 138 to 14 and from 35 to 3, because what they had needed came
+		back as seams.
+	</p>
+
+	<h2>What your gate checks</h2>
+	<p>
+		The kit proves the kit; your gate proves what your app can break. The kit’s own tests run in the
+		kit, over a small app of its own, before every release, so they mean the same thing everywhere.
+		Your gate runs your tests, plus the kit’s checks for real harm:
+	</p>
+	<div class="compare">
+		<div class="side fails">
+			<p class="side-head">Fails your gate</p>
+			<ul>
+				<li>a query that leaves its organisation</li>
+				<li>a table without row-level security</li>
+				<li>a route your roles should not reach</li>
+				<li>Node-only code in the Worker</li>
+				<li>code that breaks one of the two database drivers, where you run both</li>
+			</ul>
+		</div>
+		<div class="side warns">
+			<p class="side-head">Prints a warning</p>
+			<ul>
+				<li>how the kit likes imports and names</li>
+				<li>a colour pair below the kit’s contrast floor</li>
+				<li>a bundle over the kit’s size budget</li>
+				<li>a timestamp or id style the kit would not choose</li>
+			</ul>
+		</div>
+	</div>
+	<p>
+		When your app has a good reason to do something a harm check would stop, the exemption goes in
+		<code>apps/web/src/kit-checks.ts</code> with the reason beside it. An exemption nothing uses
+		fails, so the list stays true.
+	</p>
+	<div class="why">
+		<p>
+			<strong>Why opinions only warn.</strong> A correct app should never fail because it was built
+			differently from how the kit would build it. A number or a style the kit chose is yours to
+			change; only harm, or a real platform limit, stops the gate.
+		</p>
+	</div>
+
+	<h2>An upgrade, stage by stage</h2>
+	<p>
+		Ask your coding agent for <code>/rf-upgrade</code>. Half of an upgrade is a tool that does the
+		same thing every time; the other half is your agent, with you, deciding what a tool cannot.
+	</p>
+	<UpgradeWalk stages={[...stages]} />
+
+	<h3>What happens to each file</h3>
+	<p>
+		Every merge is three ways, as git does it: the release you are on, your file, and the new
+		release.
+	</p>
+	<table>
 		<thead><tr><th>The file</th><th>On upgrade</th></tr></thead>
 		<tbody>
-			<tr><td>Kit package file you never touched</td><td>replaced by the release's file</td></tr>
-			<tr><td>Kit package file you edited</td><td>merged three ways: the release you were on, your file and the new release. A clean merge is written; a clash keeps your file as it is and <strong>holds</strong> it in the lock, and the next upgrade tries the merge again</td></tr>
-			<tr><td>Scaffold you never touched</td><td>replaced by the release's file, in your app's names</td></tr>
-			<tr><td>Scaffold you changed or deleted</td><td>left alone, with the kit's diff written beside the report; deleted stays deleted</td></tr>
-			<tr><td>A new file in the release</td><td>added, unless you already have a file there or it belongs to a part you removed</td></tr>
-			<tr><td>Your assembly, your unit lists, your own guidance</td><td>never written; a kit change to one arrives as a diff in the report</td></tr>
-			<tr><td>The database</td><td>a migration file generated when a table changed; never run against a database</td></tr>
+			<tr><td>Kit file you never touched</td><td>replaced by the release’s file</td></tr>
+			<tr><td>Kit file you edited</td><td>merged; a clash is written into the file with git’s markers, for you and your agent to resolve. A merge that comes out clean but declares a name twice is caught and kept as a clash</td></tr>
+			<tr><td>Scaffold you never touched</td><td>replaced by the release’s file, in your app’s names</td></tr>
+			<tr><td>Scaffold you changed</td><td>merged; where that clashes, your file is left as it is and the kit’s change offered beside it, for you to take what you want</td></tr>
+			<tr><td>A file you deleted</td><td>stays deleted, the kit’s change noted in the report</td></tr>
+			<tr><td>A new file in the release</td><td>added, unless it belongs to a part you removed</td></tr>
+			<tr><td>Your assembly, unit lists and own guidance</td><td>never written; a kit change to one arrives as a diff</td></tr>
+			<tr><td>The database</td><td>a migration file generated when a table changed, never run against a database</td></tr>
 		</tbody>
 	</table>
 	<p>
-		<code>--apply</code> writes the files, the lock last, then installs, formats what it wrote,
-		regenerates what is generated and writes any migration. It never commits and never runs the
-		gate. The report lists what is left for you or your agent — the held files first, then the
-		plugins, then the diffs, then each porting note's steps — and names every hook, workflow and
-		script it replaced, because those run on their own the next time their trigger fires. Read
-		those before you apply. Git undoes the whole thing: the tree was clean when it began.
+		Each release’s porting note says what changed and how to apply it, and every step carries a
+		condition the tool checks against your app: a step about a file you never edited, or a feature
+		you removed, is counted and skipped. Across nine real apps that cut the steps an upgrade left
+		from 76 to between 4 and 18. Where a step is one exact edit to lines that are still the kit’s,
+		the tool makes it.
 	</p>
 	<p>
-		<code>/rf-upgrade</code> drives all of this for a coding agent: the plan, the refusals and
-		their ways out, the apply, each held file settled or given a reason, each diff carried over by
-		hand, and the gate at the end. "Done" means every item settled and the gate green.
-	</p>
-
-	<h2>Plugins and an upgrade</h2>
-	<p>
-		A kit upgrade never writes a plugin's files. A <a href="/concepts/plugins/">plugin</a> is its
-		own package with its own releases, and <code>pnpm plugin upgrade</code> merges it the same way,
-		three ways, holding a clash. What a kit upgrade does is ask of each installed plugin whether it
-		still fits the release: whether the release is inside the plugin's <code>kit</code> range, and
-		whether every name the plugin imports is still published. One that does not fit is an item in
-		the report, by name. Where it cannot tell, it warns rather than refuses.
-	</p>
-
-	<h2>Coming from 0.x: the replant</h2>
-	<p>
-		An app made from a 0.x release does not upgrade to 1.0. Its copy of the kit's code is spread
-		through its own folders, often edited, and merging that against code that has since moved into
-		packages would mean resolving every edit against a file somewhere else. So 1.0 is reached by a
-		<strong>replant</strong> instead: a fresh 1.0 tree is planted in your app's names on a branch of
-		your repository, in a worktree of its own; your own code, settings and migrations are carried
-		onto it; and each edit you made to kit code is made again, one item at a time, through the seam
-		that replaced it or as a direct edit to the package file.
+		Installed <a href="/plugins/">plugins</a> follow the same model one level down: each is its own
+		package with its own releases, and <code>pnpm plugin upgrade</code> merges it the same way. A kit
+		upgrade never writes a plugin’s files; it checks that each one still fits the release and names
+		the ones that do not.
 	</p>
 	<p>
-		It never touches your checkout, your branches or any database but the worktree's own, and it
-		pushes nothing. What it costs depends on how much kit code you edited, and it measures that
-		before writing anything: an app that edited nothing of the kit is under an hour of mostly
-		scripted steps, one with tens of edited files is a day or more. The
-		<a href={REPLANT_URL} target="_blank" rel="noopener">replant guide</a> has the steps and the
-		measurements.
+		Git is the undo. The tree had to be clean to start, and nothing outside it was written but a
+		cache, so <code>git checkout -- . &amp;&amp; git clean -fd</code>, then <code>pnpm install</code>,
+		puts everything back.
 	</p>
-	<p>
-		Until every app has moved, the 0.x line takes security fixes only, and a 0.x app's own upgrader
-		stops at the newest 0.x release and points at the replant. Every 0.x release is still listed
-		under <a href="/changelog/0x/">Previous versions (0.x)</a>.
-	</p>
-
 	<div class="note">
 		<p>
-			<strong>What it does not do yet.</strong> The merge is line by line, so your edit next to a
-			kit change clashes and is held: safe, but noisy. It does not follow a file the release
-			renamed, and it does not run the migration it writes. Releases are not signed: the upgrade
-			proves a release is whole against its own manifest and names its commit, not who published
-			it. The replant has run on scratch copies, not yet on a real app.
+			An app made from a 0.x release reaches the current kit by a
+			<a href={REPLANT_URL} target="_blank" rel="noopener">replant</a>, not an upgrade.
 		</p>
 	</div>
+
+	<h2>What it does not do yet</h2>
+	<ul>
+		<li>It merges line by line, so your edit on the line next to a kit change clashes: safe, but noisy.</li>
+		<li>It does not follow a file the release renamed: the old path goes and the new one arrives.</li>
+		<li>It writes a migration but does not run it; the report tells you to.</li>
+		<li>A clash in a binary file keeps yours and puts the kit’s beside it.</li>
+		<li>Releases are not signed. An upgrade proves a release whole against its own hashes and names its commit, not who published it.</li>
+	</ul>
 </ConceptLayout>
+
+<style>
+	.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 1.4rem 0; }
+	.side { border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.1rem; background: var(--card); }
+	.side ul { margin: 0; padding-left: 1.1rem; }
+	.side li { font-size: 0.94rem; margin: 0.3rem 0; }
+	.side-head { margin: 0 0 0.4rem; font-weight: 700; color: var(--text-bright); }
+	.side.ours { border-color: color-mix(in srgb, var(--orange) 45%, var(--border)); background: var(--tint-orange); }
+	.side.fails { border-left: 4px solid var(--red); }
+	.side.warns { border-left: 4px solid var(--yellow); }
+
+	.tree { list-style: none; padding: 0; margin: 1.2rem 0 0.4rem; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+	.tree li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.55rem 1rem 0.55rem 1.1rem; margin: 0; border-left: 5px solid var(--border-bright); background: var(--card); }
+	.tree li + li { border-top: 1px solid var(--border); }
+	.tree li::before { content: none; display: none; }
+	.tree .path { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+	.tree .what { color: var(--text-muted); font-size: 0.9rem; }
+	.tree .kit { border-left-color: var(--orange); }
+	.tree .app { border-left-color: var(--green); }
+	.tree .example { border-left-color: var(--purple); }
+	.tree .record { border-left-color: var(--blue-bright); }
+	.tree .gone { border-left-color: var(--border); color: var(--text-muted); }
+	.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-size: 0.85rem; color: var(--text-muted); }
+	.legend span::before { content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; margin-right: 0.4rem; vertical-align: -0.05rem; }
+	.legend .kit::before { background: var(--orange); }
+	.legend .app::before { background: var(--green); }
+	.legend .example::before { background: var(--purple); }
+	.legend .record::before { background: var(--blue-bright); }
+	.legend .gone::before { background: var(--border); }
+
+	.doors { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; counter-reset: door; }
+	.doors li { counter-increment: door; position: relative; margin: 0; padding: 2.6rem 1rem 1rem; border: 1px solid var(--border); border-radius: 16px 16px 6px 6px; background: var(--card); display: flex; flex-direction: column; gap: 0.4rem; }
+	.doors li::before { content: counter(door); position: absolute; top: 0.8rem; left: 1rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; background: var(--orange); color: var(--on-orange); }
+	.doors strong { color: var(--text-bright); }
+	.doors span { font-size: 0.92rem; line-height: 1.5; }
+	.doors em { margin-top: auto; font-style: normal; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+	.doors .open { border-style: dashed; border-color: color-mix(in srgb, var(--orange) 55%, var(--border)); }
+
+	@media (max-width: 760px) {
+		.compare, .doors { grid-template-columns: 1fr; }
+	}
+</style>

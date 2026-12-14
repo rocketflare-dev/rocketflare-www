@@ -176,13 +176,12 @@ export const SKILLS = {
 // ---- Staying current ------------------------------------------------------
 
 /**
- * The two files that make an upgrade possible. The record says which kit release and commit the
- * app came from and the names the rename gave it; the lock holds the hash of every file the app
- * was born with, so the upgrade can tell the kit's bytes from the app's edits. Deleting either
- * costs an app the upgrade path (the kit's docs/ADAPTING.md).
+ * The record that keeps a copy connected to the kit: which release and commit the app came from,
+ * where the kit's repository is, and the names the rename gave it. With the release's own
+ * `packages/kit-tools/release.json` (a hash of every kit package file) it is all an upgrade needs
+ * to tell the kit's bytes from the app's edits. Deleting it costs an app the upgrade path.
  */
 export const KIT_MANIFEST_FILE = '.rocketflare.json'
-export const KIT_LOCK_FILE = '.rocketflare.lock.json'
 /** Plans a later 1.x release: writes only under `.upgrade/` and says what `--apply` would do. */
 export const UPGRADE_PLAN_CMD = 'pnpm kit:upgrade'
 /** Applies the plan. The skill above drives both and settles what is left. */
