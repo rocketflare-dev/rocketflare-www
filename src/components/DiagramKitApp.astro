@@ -5,18 +5,14 @@
  * with the one record that keeps the copy connected. Inline SVG, every fill a token.
  *
  * Props
- * - `kitLines`    the kit packages' size, as a short label ("≈ 200k lines")
- * - `appLines`    the scaffold's size at birth ("≈ 26k lines")
  * - `describedBy` id of the list beneath that holds the same facts (aria-describedby)
  * - `title?`      the SVG <title>
  */
 interface Props {
-	kitLines: string
-	appLines: string
 	describedBy: string
 	title?: string
 }
-const { kitLines, appLines, describedBy, title = 'Your repository and the kit’s' } = Astro.props
+const { describedBy, title = 'Your repository and the kit’s' } = Astro.props
 const id = `${describedBy}-svg`
 const W = 640
 const H = 320
@@ -34,17 +30,15 @@ const H = 320
 
 	<rect x="34" y="56" width="336" height="70" rx="12" fill="var(--tint-green)" stroke="var(--green)" stroke-width="1.5" />
 	<text class="label" x="52" y="84">Your app</text>
-	<text class="note" x="52" y="106">scaffold, domains, plugins · yours</text>
-	<text class="size" x="352" y="84" text-anchor="end">{appLines}</text>
+	<text class="note" x="52" y="106">routes, pages, config, domains · yours</text>
 
-	<rect x="34" y="136" width="336" height="150" rx="12" fill="var(--tint-orange)" stroke="var(--orange)" stroke-width="1.5" />
+	<rect x="34" y="136" width="336" height="114" rx="12" fill="var(--tint-orange)" stroke="var(--orange)" stroke-width="1.5" />
 	<text class="label" x="52" y="166">Kit packages</text>
-	<text class="note" x="52" y="188">packages/kit-* · as source</text>
-	<text class="note" x="52" y="208">same bytes in every app</text>
-	<text class="note" x="52" y="228">until you edit one</text>
-	<text class="size" x="352" y="166" text-anchor="end">{kitLines}</text>
-	<rect x="52" y="246" width="190" height="26" rx="8" fill="var(--card)" stroke="var(--border-bright)" />
-	<text class="mono" x="64" y="264">.rocketflare.json</text>
+	<text class="note" x="52" y="188">sign-in, data, AI, agents, MCP, UI</text>
+	<text class="note" x="52" y="208">packages/kit-* · as source</text>
+	<text class="note" x="52" y="228">same in every app until you edit</text>
+	<rect x="34" y="262" width="190" height="28" rx="8" fill="var(--card)" stroke="var(--border-bright)" />
+	<text class="mono" x="48" y="281">.rocketflare.json</text>
 
 	<!-- The kit's repository -->
 	<rect x="480" y="72" width="144" height="176" rx="16" fill="var(--card)" stroke="var(--border-bright)" stroke-width="1.5" />
@@ -69,7 +63,6 @@ const H = 320
 	.frame { fill: var(--text-muted); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 	.label { fill: var(--text-bright); font-size: 16px; font-weight: 600; }
 	.note { fill: var(--text-muted); font-size: 12.5px; }
-	.size { fill: var(--text-bright); font-size: 12.5px; font-weight: 600; }
 	.mono { fill: var(--text-bright); font-family: var(--mono); font-size: 12px; }
 	.arrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 </style>
