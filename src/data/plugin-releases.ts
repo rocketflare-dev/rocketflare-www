@@ -24,10 +24,14 @@ export interface PluginRelease {
 
 export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'analytics': {
-		version: '4.0.0',
-		tag: 'analytics-v4.0.0',
-		kit: '>=1.0.0 <2',
+		version: '4.1.1',
+		tag: 'analytics-v4.1.1',
+		kit: '>=1.2.0 <2',
 		releases: [
+			{ version: '4.1.1', date: '2026-12-14', tag: 'analytics-v4.1.1', noChange: false,
+				html: '<p>Two changes from the kit 1.2 to 1.6.1 audit; nothing an app\'s code calls changes. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v4.1.1/plugins/analytics/docs/upgrades/4.1.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
+			{ version: '4.1.0', date: '2026-12-11', tag: 'analytics-v4.1.0', noChange: false,
+				html: '<p>drizzle-cube moves from 0.12.2 to 0.17.2, which takes its 2 MB MCP App HTML out of the Worker\'s startup graph (0.12.2\'s <code>drizzle-cube/mcp</code> imported it statically; from 0.13.0 the caller passes it in), and drizzle-cube itself now loads on first use, taking about 0.8 MB of code out of every cold start, with the same tools, cubes and routes. The dashboards router, the refresh job, the hourly task and the hooks load on first use too, halving what the plugin adds to startup (about 58 kB of code to 29 kB). This release needs kit 1.2, whose mounts take a router loader and whose slots take <code>lazyHandler</code>. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v4.1.0/plugins/analytics/docs/upgrades/4.1.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'analytics-v4.0.0', noChange: false,
 				html: '<p>analytics is a plugin package on <code>@rocketflare/kit-sdk</code> for kit 1.x: the engine is <code>packages/plugin-analytics/</code> (<code>@rocketflare/plugin-analytics</code>), and the dashboard routes, the three pages, the example dashboard templates, the CLI commands, the assemblies and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.50 to 0.52. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v4.0.0/plugins/analytics/docs/upgrades/4.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.18.0', date: '2026-12-02', tag: 'analytics-v3.18.0', noChange: false,
@@ -87,10 +91,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'web-knowledge': {
-		version: '4.0.0',
-		tag: 'web-knowledge-v4.0.0',
+		version: '4.0.1',
+		tag: 'web-knowledge-v4.0.1',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '4.0.1', date: '2026-12-14', tag: 'web-knowledge-v4.0.1', noChange: false,
+				html: '<p><code>web_search</code> and <code>fetch_page</code> declare a chat <code>label</code>: &quot;Searching the web&quot; and &quot;Reading a web page&quot;. Kit 1.6 showed both by their wire names: its label guess reads no verb in either. <code>label</code> is never sent to the model and has been part of the kit\'s <code>Tool</code> since 1.0. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v4.0.1/plugins/web-knowledge/docs/upgrades/4.0.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'web-knowledge-v4.0.0', noChange: false,
 				html: '<p>web-knowledge is a plugin package on <code>@rocketflare/kit-sdk</code> for kit 1.x: the engine is <code>packages/plugin-web-knowledge/</code> (<code>@rocketflare/plugin-web-knowledge</code>), and the routes, the settings page, the CLI command and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.51 and 0.52. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v4.0.0/plugins/web-knowledge/docs/upgrades/4.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.18.1', date: '2026-12-05', tag: 'web-knowledge-v3.18.1', noChange: false,
@@ -283,10 +289,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'freeagent': {
-		version: '4.0.0',
-		tag: 'freeagent-v4.0.0',
+		version: '4.0.1',
+		tag: 'freeagent-v4.0.1',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '4.0.1', date: '2026-12-14', tag: 'freeagent-v4.0.1', noChange: false,
+				html: '<p>Each of the seven chat tools declares a <code>label</code>, what the kit chat shows a person while it runs (&quot;Searching FreeAgent transactions&quot;, &quot;Preparing a FreeAgent bill&quot;). Kit 1.6 shows a tool without one by a label guessed from its name, which reads only list and search names and showed <code>freeagent_company</code>, <code>freeagent_explain_transaction</code> and <code>freeagent_create_bill</code> as wire names. <code>label</code> is never sent to the model and has been part of the kit\'s <code>Tool</code> since 1.0. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/freeagent-v4.0.1/plugins/freeagent/docs/upgrades/4.0.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'freeagent-v4.0.0', noChange: false,
 				html: '<p>freeagent is a plugin package on <code>@rocketflare/kit-sdk</code> for kit 1.x: the engine is <code>packages/plugin-freeagent/</code> (<code>@rocketflare/plugin-freeagent</code>), and the authed routes, the two pages, the CLI commands and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.48 to 0.52. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/freeagent-v4.0.0/plugins/freeagent/docs/upgrades/4.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.18.0', date: '2026-12-02', tag: 'freeagent-v3.18.0', noChange: false,
@@ -322,10 +330,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'inbox': {
-		version: '4.0.0',
-		tag: 'inbox-v4.0.0',
+		version: '4.0.1',
+		tag: 'inbox-v4.0.1',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '4.0.1', date: '2026-12-14', tag: 'inbox-v4.0.1', noChange: false,
+				html: '<p>Both chat tools declare a <code>label</code>: &quot;Looking up inbox messages&quot; and &quot;Reading an inbox message&quot;. Kit 1.6 guessed &quot;Looking up messages&quot; for the first and showed <code>inbox_get_message</code> by its own name, as its guess only reads a verb after the plugin\'s word. <code>label</code> is never sent to the model and has been part of the kit\'s <code>Tool</code> since 1.0. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/inbox-v4.0.1/plugins/inbox/docs/upgrades/4.0.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'inbox-v4.0.0', noChange: false,
 				html: '<p>inbox is a plugin package on <code>@rocketflare/kit-sdk</code> for kit 1.x: the engine is <code>packages/plugin-inbox/</code> (<code>@rocketflare/plugin-inbox</code>), and the authed routes, the two pages, the CLI commands and the route tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.48 to 0.52. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/inbox-v4.0.0/plugins/inbox/docs/upgrades/4.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.17.0', date: '2026-12-02', tag: 'inbox-v3.17.0', noChange: false,
@@ -359,10 +369,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'guide': {
-		version: '4.0.0',
-		tag: 'guide-v4.0.0',
+		version: '4.0.1',
+		tag: 'guide-v4.0.1',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '4.0.1', date: '2026-12-14', tag: 'guide-v4.0.1', noChange: false,
+				html: '<p><code>search_guide</code> declares a chat <code>label</code>, &quot;Searching the &lt;label&gt;&quot; from the guide\'s configured label (&quot;Searching the User guide&quot;). Kit 1.6 showed it by its wire name: its label guess reads no verb in <code>search_guide</code>. <code>label</code> is never sent to the model and has been part of the kit\'s <code>Tool</code> since 1.0. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/guide-v4.0.1/plugins/guide/docs/upgrades/4.0.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'guide-v4.0.0', noChange: false,
 				html: '<p>guide is a plugin package on <code>@rocketflare/kit-sdk</code> for kit 1.x: the engine is <code>packages/plugin-guide/</code> (<code>@rocketflare/plugin-guide</code>), and the routes, the reader\'s pages, the assembly and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.51 and 0.52. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/guide-v4.0.0/plugins/guide/docs/upgrades/4.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.17.0', date: '2026-12-02', tag: 'guide-v3.17.0', noChange: false,
