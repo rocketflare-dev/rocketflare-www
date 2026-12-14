@@ -216,7 +216,7 @@ const ENTRIES: Omit<Concept, 'num'>[] = [
 	},
 	{
 		slug: 'upgrading',
-		title: 'Your app and the kit',
+		title: 'Owning and upgrading',
 		blurb: 'The whole kit arrives as source in your repository. Change any of it, send improvements back, and take each release as a git-style merge from the one you are on.',
 		tone: 'orange',
 		icon: 'layers',
