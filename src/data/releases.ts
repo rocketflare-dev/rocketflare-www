@@ -78,6 +78,42 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['api', 'docs', 'tests', 'tooling', 'config', 'ui', 'testkit'],
 	},
+	{
+		version: '1.4.0',
+		date: '2026-12-12',
+		summary:
+			'In an app, the kit’s limits now warn and its defaults are yours to change: a design-lint ban or a test that pinned a kit default no longer fails an app that adjusts it. Domains and plugins also reach more of the kit through its public entries.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'shared', 'docs', 'cli', 'config', 'ui', 'testing', 'tooling', 'knowledge', 'plugins', 'database', 'provisioning'],
+	},
+	{
+		version: '1.5.0',
+		date: '2026-12-13',
+		summary:
+			'A privacy fix for every app: a logged error no longer carries a failed query’s values, so names and emails stay out of your logs. A role can now be confined to a few paths for an outside party and is refused everywhere else, including the API, MCP and background runs.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'docs', 'config', 'shared', 'ui', 'tooling'],
+	},
+	{
+		version: '1.6.0',
+		date: '2026-12-14',
+		summary:
+			'Upgrades now merge like git: no lock file or held files, the scaffold you edited is merged rather than frozen, and the report lists only the porting steps that apply to your app, two for an untouched one. The kit tests itself, so your gate runs your own tests plus the kit’s harm checks, and new seams replace most reasons to edit the kit’s code.',
+		breaking: true,
+		migrations: false,
+		areas: ['tooling', 'docs', 'cli', 'api', 'config', 'tests', 'ui'],
+	},
+	{
+		version: '1.6.1',
+		date: '2026-12-14',
+		summary:
+			'Your app’s tests start in about a second per step instead of seventeen, cutting a real app’s run from 83 to 37 seconds. The sign-in page no longer says a link was sent to an address outside your allowed email domains.',
+		breaking: false,
+		migrations: false,
+		areas: ['ui', 'docs', 'config', 'tooling', 'tests'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
