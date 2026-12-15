@@ -114,6 +114,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['ui', 'docs', 'config', 'tooling', 'tests'],
 	},
+	{
+		version: '1.7.0',
+		date: '2026-12-15',
+		summary:
+			'An app that runs without a staging environment can now say so, and the deploy check stops asking for staging ids. A tracing vendor of your own can watch every database query through one option, and size warnings on the UI bundle never fail a build. The docs now describe upgrades as they work today and invite you to send a kit bug back as an issue or pull request.',
+		breaking: false,
+		migrations: false,
+		areas: ['docs', 'config', 'api', 'tooling', 'ui'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
