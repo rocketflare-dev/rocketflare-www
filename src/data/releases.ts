@@ -123,6 +123,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['docs', 'config', 'api', 'tooling', 'ui'],
 	},
+	{
+		version: '1.8.0',
+		date: '2026-12-16',
+		summary:
+			'A tab left open across a release no longer breaks: it offers a refresh with a clear update bar, and a page the release replaced reloads itself instead of showing an error. Plugins and domains can now refuse or prepare for an organisation being deleted, a deployment can limit creating organisations to platform admins, and the test suite holds up on a busy machine.',
+		breaking: false,
+		migrations: false,
+		areas: ['ui', 'api', 'build', 'docs', 'config'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
