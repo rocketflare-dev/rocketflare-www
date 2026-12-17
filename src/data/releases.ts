@@ -132,6 +132,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['ui', 'api', 'build', 'docs', 'config'],
 	},
+	{
+		version: '1.9.0',
+		date: '2026-12-17',
+		summary:
+			'Upgrades get quieter: a change the upgrade already merged into your own file no longer shows up as a step to do, and an app with its own layout can show the update bar too. Plus a batch of small fixes from an issue review: clearer wording, a correct exit code from the command line, and a rename that leaves your design notes alone.',
+		breaking: false,
+		migrations: false,
+		areas: ['cli', 'ui', 'config', 'docs', 'build'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
