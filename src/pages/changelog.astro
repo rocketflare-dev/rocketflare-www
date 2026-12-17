@@ -38,33 +38,40 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 ---
 
 <BaseLayout title={page.title} description={page.description}>
-	<div class="page-hero wrap-narrow">
-		<p class="eyebrow">Releases</p>
-		<h1>Changelog</h1>
-		<p class="lede">
-			What each release of the kit added since 1.0, and how a release reaches the app you have
-			already renamed and made your own.
-		</p>
-	</div>
+	<header class="hero page-hero bg-sky">
+		<div class="wrap hero-grid">
+			<div class="hero-copy">
+				<span class="eyebrow">Releases</span>
+				<h1>Changelog</h1>
+				<p class="lede">
+					What each release of the kit added since 1.0, and how a release reaches the app you have
+					already renamed and made your own.
+				</p>
+			</div>
+			<!-- ================================================ what 1.0 is -->
+			<div class="hero-side">
+				<Callout tone="green" title="1.0 is the first stable release">
+					<ConceptIcon slot="icon" name="rocket" />
+					<p>
+						From here on, each new release can be merged into an app you have already made your own.
+						See <a href="/concepts/upgrading/">Owning and upgrading</a> for how that works.
+					</p>
+					<p>
+						Built on 0.x? Move across with the
+						<a href={REPLANT_URL} target="_blank" rel="noopener">replant guide</a>. Older releases are
+						under <a href="/changelog/0x/">Previous versions (0.x)</a>.
+					</p>
+				</Callout>
+			</div>
+		</div>
+	</header>
 
-	<div class="wrap-narrow cl-body">
-		<!-- ================================================ what 1.0 is -->
-		<Callout tone="green" title="1.0 is the first stable release">
-			<ConceptIcon slot="icon" name="rocket" />
-			<p>
-				From here on, each new release can be merged into an app you have already made your own.
-				See <a href="/concepts/upgrading/">Owning and upgrading</a> for how that works.
-			</p>
-			<p>
-				Built on 0.x? Move across with the
-				<a href={REPLANT_URL} target="_blank" rel="noopener">replant guide</a>. Older releases are
-				under <a href="/changelog/0x/">Previous versions (0.x)</a>.
-			</p>
-		</Callout>
+	<div class="wrap cl-body">
 
 		<!-- ============================================== how to get it -->
 		<section class="how">
 			<SectionHead
+				align="left"
 				eyebrow="First"
 				title="How a release reaches your app"
 				lede="You took a copy and cut it loose, but it still knows which release it came from, and that is enough to work out what you changed."
@@ -108,6 +115,7 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 		<!-- ==================================================== releases -->
 		<section class="releases">
 			<SectionHead
+				align="left"
 				eyebrow="Then"
 				title="The releases"
 				lede="Each one ships a porting note saying what changed and how to apply it. The upgrade puts each note's steps in its report, so the note is the honest description. This list is the index."
@@ -160,16 +168,28 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 		gap: 4rem;
 	}
 
-	/* Every section here is narrow, so the shared left edge has nothing to
-	   line up against and the page reads as pushed to one side. */
-	.page-hero > *,
-	.cl-body > * {
-		margin-inline: auto;
-		width: 100%;
+	/* Blocks and prose run the site's full content width (.wrap), as every other page does; the
+	   section heads keep the site's own head width. */
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+		gap: 3rem;
+		align-items: center;
+	}
+	.hero-side { min-width: 0; }
+	@media (max-width: 960px) {
+		.hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+	}
+
+	.page-hero .lede,
+	.cl-body :global(.section-head),
+	.cl-body :global(.section-head .lede),
+	.cl-body :global(.rel-summary) {
+		max-width: none;
 	}
 
 	.measure {
-		max-width: 68ch;
+		max-width: none;
 		color: var(--text-muted);
 	}
 
