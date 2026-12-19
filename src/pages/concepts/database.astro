@@ -27,6 +27,15 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		scope, because an isolate may be discarded between any two requests and a connection held across
 		that boundary is a leak you cannot see.
 	</p>
+	<p>
+		Because every query is a round trip, the kit counts them. A fact nearly every invocation needs,
+		such as whether the organisation is suspended, which of its units are switched on, its feature
+		flags and which model it uses, is read once and remembered on that invocation's client, so the
+		tenth check costs nothing. A write to one of those facts forgets it at once, and the memory goes
+		with the client: a request, a queue message, a cron tick or a workflow step never sees another's.
+		Reads that do not depend on each other start together, so a chat turn reaches the model after
+		four round trips rather than ten, and an agent's step after three rather than eleven.
+	</p>
 
 	<div class="why">
 		<p>

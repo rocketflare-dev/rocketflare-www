@@ -141,6 +141,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['cli', 'ui', 'config', 'docs', 'build'],
 	},
+	{
+		version: '1.10.0',
+		date: '2026-12-19',
+		summary:
+			'A faster app: each request, job and agent step asks the database fewer questions, a chat reply reaches the model in four round trips instead of ten, and a page starts loading its code while you are still signing in. The sales example is now a real pipeline, with a board you drag leads across, a funnel, and a page for each lead where you edit it and watch the qualify agent work.',
+		breaking: false,
+		migrations: true,
+		areas: ['ui', 'api', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */

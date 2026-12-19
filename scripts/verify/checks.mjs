@@ -5,7 +5,7 @@
  *
  *   node scripts/verify/checks.mjs
  */
-import { launch, open, sleep } from './lib.mjs'
+import { BASE, launch, open, sleep } from './lib.mjs'
 
 const browser = await launch()
 let failures = 0
@@ -24,7 +24,7 @@ for (const width of [1440, 390]) {
 			for (const e of list.getEntries()) window.__lcp.push({ tag: e.element?.tagName, cls: e.element?.className, url: e.url, inHero: !!e.element?.closest('.hero') })
 		}).observe({ type: 'largest-contentful-paint', buffered: true })
 	})
-	await page.goto('http://127.0.0.1:4399/', { waitUntil: 'networkidle0' })
+	await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' })
 	await sleep(500)
 	const lcp = (await page.evaluate(() => window.__lcp)).at(-1)
 	report(!!lcp?.inHero && !lcp.url && ['H1', 'P'].includes(lcp.tag), `LCP@${width} is hero text`, lcp)
