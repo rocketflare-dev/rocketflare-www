@@ -78,9 +78,11 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 	</p>
 	<p>
 		The kit ships two example domains in a fresh copy. <code>example-hr</code> holds leave requests and
-		an approval event. <code>example-sales</code> holds leads, refuses to assign one while its owner is on
-		leave by asking <code>example-hr</code>, releases leads when leave is approved, and has an agent that
-		uses both domains' tools. They exist to be read and deleted (<code>pnpm examples remove</code>), and an upgrade never brings them back.
+		an approval event. <code>example-sales</code> is a small sales pipeline: a board with a column per
+		stage, where a lead moves by dragging its card or from its Move menu, a funnel showing where leads
+		drop out, and a page for each lead where you edit it, reassign it, see its history and run the
+		qualify agent and watch it work. It asks <code>example-hr</code> whether a lead's owner is on leave,
+		and releases their leads when leave is approved. They exist to be read and deleted (<code>pnpm examples remove</code>), and an upgrade never brings them back.
 	</p>
 
 	<h2>One boundary check over every unit</h2>

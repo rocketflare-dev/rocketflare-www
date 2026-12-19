@@ -129,8 +129,18 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		chunk.
 	</p>
 	<p>
-		The constraint is enforced by watching the build output rather than by convention alone: the
-		main bundle has a size it is expected to stay near, and an import that merges an analytics
-		dependency into it is visible immediately.
+		The build checks the shape rather than a byte count: a heavy library in the entry chunk, a second
+		copy of a shared library or a page pulled into start-up is reported at once. The start-up size has
+		a generous ceiling as a tripwire for an accident, and crossing it only warns.
+	</p>
+
+	<h2>A page's code loads alongside the session</h2>
+	<p>
+		Every page but Home is its own lazy chunk. Left alone, a deep link or a refresh would wait for the
+		session, then for the page's code, then for its data. Instead the app matches the address against
+		its route table as it starts and asks for that page's code in the same moment it asks for the
+		session, so the data requests start as soon as the session answers. A link in the side nav starts
+		loading its page when the pointer reaches it or it takes focus, and a page whose code is already
+		in renders straight away, with no loading flash. Plugin and domain routes take part the same way.
 	</p>
 </ConceptLayout>
