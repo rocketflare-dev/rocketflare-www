@@ -38,6 +38,7 @@ export const START_STEPS = [
 	'Held the design conversation: organisations, roles and your words, AI, money, licence, plugins, stages, brand',
 	'Showed the design as pages in your colours',
 	'Renamed the kit to your app',
+	'Pointed you at /rf-build Stage 1, which builds the first stage step by step',
 ]
 
 // ---- Getting a copy -------------------------------------------------------
@@ -168,6 +169,7 @@ export const SKILLS = {
 	start: START_SKILL,
 	setup: '/rf-setup',
 	adapt: '/rf-adapt <slug> "Your App"',
+	build: '/rf-build Stage 1',
 	provision: '/rf-provision',
 	upgrade: '/rf-upgrade',
 	plugin: '/rf-plugin',

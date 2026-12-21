@@ -1,0 +1,133 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import DiagramCascade from '../../components/DiagramCascade.astro'
+
+/** The phases `pnpm map next` walks, each with the check that lets it move on (packages/kit-tools/src/map/map-lib.mjs). */
+const phases = [
+	{ label: 'Setup', detail: 'a new app only: renamed, examples removed' },
+	{ label: 'Chart', detail: 'every rule sits in a ticket' },
+	{ label: 'Contracts', detail: 'the schemas exist and typecheck' },
+	{ label: 'Build', detail: 'every ticket is done' },
+	{ label: 'Integrate', detail: 'the new parts are wired in' },
+	{ label: 'Verify', detail: 'the full gate passed; every rule has a test' },
+	{ label: 'Report', detail: 'what was built, and what was not' },
+]
+---
+<ConceptLayout
+	slug="building"
+	source={[
+		'KIT.md',
+		'.claude/skills/rf-build/SKILL.md',
+		'packages/kit-tools/src/map/map-lib.mjs',
+		'packages/kit-tools/src/map/map-briefs.mjs',
+		'packages/kit-tools/src/map/map-hooks.mjs',
+	]}
+>
+	<h2>Why a build needs a map</h2>
+	<p>
+		Ask a coding agent for a whole feature and it has to hold a lot at once: what you asked for,
+		the rules you mentioned in passing, what it decided on your behalf, which pieces are finished.
+		All of that lives in its context, and context runs out or gets summarised. The rule you gave
+		in your second message is the one that quietly goes missing.
+	</p>
+	<p>
+		Instructions alone do not fix that. A prompt or a skill is advice the agent may follow; a
+		check that runs every time is not. So a build on the kit is driven by a command,
+		<code>pnpm map</code>, that keeps the build on disk and moves it forward only when a check on
+		disk passes. The agent does the work. The command keeps the order and remembers your rules.
+	</p>
+
+	<h2>How a build starts</h2>
+	<p>
+		For a new app, <code>/rf-start</code> sets the copy up and <code>/rf-design</code> settles the
+		design with you, ending in stages, each with a short "Done when" list. Then
+		<code>/rf-build Stage 1</code> starts the first build. Later, asking for a feature ("let members
+		reserve rooms", "change how bookings are approved") starts one the same way. Either way the
+		agent runs <code>pnpm map start</code> with your request in your words, then
+		<code>pnpm map next</code> to find out what to do.
+	</p>
+	<p>
+		A small, clear change, such as a one-line fix or a question, needs neither: the map is for
+		work with several parts.
+	</p>
+
+	<h2>Your rules, numbered, in your words</h2>
+	<p>
+		Every rule you state becomes a numbered line, <code>R1</code>, <code>R2</code> and so on,
+		written as you said it and never paraphrased. A rule from a later answer is added the same
+		way, straight away. A stage's "Done when" checks become rules too, and before building a stage
+		the agent asks you what else it must do, because a design never holds every rule a person has.
+	</p>
+	<p>
+		Each rule is then put into a ticket, the plan cannot move on while any rule is
+		left out, and at the end every rule must point at the test that proves it or say plainly why
+		it was not built.
+	</p>
+
+	<h2>Phases, each with a check</h2>
+	<p>
+		<code>pnpm map next</code> walks a fixed order. It moves to the next phase only when the
+		current one's check passes, and it never offers a later phase's work early:
+	</p>
+	<figure class="figure">
+		<DiagramCascade
+			tiers={phases}
+			arrowLabel="moves on when its check passes"
+			describedBy="build-phases"
+			title="The phases of a build: setup, chart, contracts, build, integrate, verify and report, each moving on only when its check passes"
+		/>
+		<figcaption>
+			Each check reads the checkout, not the agent's word: a file exists, a command passed, a test
+			name is in the file it was said to be in.
+		</figcaption>
+	</figure>
+	<table id="build-phases">
+		<thead><tr><th>Phase</th><th>What it takes to move on</th></tr></thead>
+		<tbody>
+			<tr><td>Setup</td><td>a new app only: the copy is renamed and the kit's examples are removed</td></tr>
+			<tr><td>Chart</td><td>the work is split into tickets, every rule is in one, and a stage build has asked you what else it must do</td></tr>
+			<tr><td>Contracts</td><td>each feature's shared schemas exist and the typecheck passes</td></tr>
+			<tr><td>Build</td><td>every ticket is done, and each ticket's report names a test for each of its rules</td></tr>
+			<tr><td>Integrate</td><td>the new parts are wired into the app and the unit check passes</td></tr>
+			<tr><td>Verify</td><td>the full gate passed on this exact tree, every rule has a test or a reason, and every sentence of your request has been checked off</td></tr>
+			<tr><td>Report</td><td>the report is written: the rules with their tests, what was not built and why, the decisions taken</td></tr>
+		</tbody>
+	</table>
+
+	<h2>Tickets go to helper agents</h2>
+	<p>
+		The main session plans, merges and checks; the pieces go to helper agents, several at once
+		where they do not depend on each other. Each ticket comes with a brief the command writes: the
+		goal, the rules it covers, the files to read and nothing else, and how to finish. Quick
+		questions about the kit go to a small, fast model; building goes to a stronger one; the
+		contracts stay with the main session, because everything else depends on them.
+	</p>
+	<p>
+		A helper's last step is <code>pnpm map done</code> with its report. The command refuses a
+		report that leaves one of its rules without a test or a reason, so "done" cannot be claimed
+		early.
+	</p>
+
+	<div class="why">
+		<p>
+			<strong>Why every sentence is walked at the end.</strong> A rule can hide inside a sentence
+			that did not look like one. Before the report, the agent goes through your request sentence by
+			sentence and says, for each, which rule covers it or that it is not a rule. A sentence that
+			turns out to be a rule with no number is added, built and tested before the build can finish.
+		</p>
+	</div>
+
+	<h2>It survives a new session</h2>
+	<p>
+		The build lives in <code>.rocketflare/build/</code>, outside git: the state, your words, and a
+		report per ticket. Close the session, open another, and the agent is told a build is open and
+		how far it got; <code>pnpm map next</code> picks up where it stopped. There is one open build
+		per checkout. A finished or stopped build moves to <code>.rocketflare/builds/</code>, so you
+		can read later what was asked, decided and built.
+	</p>
+	<p>
+		When nobody will be there between turns, as in a scripted run, the build starts with
+		<code>--unattended</code>: the agent records its own decisions instead of asking, and a hook
+		keeps it working until the checks pass rather than letting it stop halfway.
+	</p>
+</ConceptLayout>

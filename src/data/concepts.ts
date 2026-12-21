@@ -62,6 +62,15 @@ const ENTRIES: Omit<Concept, 'num'>[] = [
 		group: 'foundation',
 	},
 	{
+		slug: 'building',
+		title: 'Building with the map',
+		blurb: 'A build is driven by a command, not a long prompt: your rules numbered in your words, fixed phases each with a check, helper agents on briefs, and done only when every rule has a test.',
+		tone: 'purple',
+		icon: 'map',
+		anchor: '13-the-kit-and-the-app',
+		group: 'foundation',
+	},
+	{
 		slug: 'tenancy',
 		title: 'Tenancy and access',
 		blurb: 'Every row belongs to an organisation, and one schema serves a single tenant or a thousand — changing modes needs no migration.',
