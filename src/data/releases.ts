@@ -150,6 +150,33 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['ui', 'api', 'docs'],
 	},
+	{
+		version: '1.11.0',
+		date: '2026-12-19',
+		summary:
+			'The model pickers are current: new OpenAI, Claude and Fireworks models, offered and priced, and Settings → AI marks a model its vendor no longer offers or is retiring.',
+		breaking: false,
+		migrations: false,
+		areas: ['ai'],
+	},
+	{
+		version: '1.12.0',
+		date: '2026-12-19',
+		summary:
+			'Reasoning is one setting for every model, from Off to Maximum, set for the whole organisation, per agent or per call, and Settings becomes a grouped menu that is quicker to find your way around.',
+		breaking: false,
+		migrations: false,
+		areas: ['ai', 'ui', 'agents'],
+	},
+	{
+		version: '1.13.0',
+		date: '2026-12-21',
+		summary:
+			'Building an app with an agent now follows one map, from the first request to a finished stage: it keeps your rules in your words, hands each piece to a helper agent, and only calls the work done when every rule has a test and every check passes. Agents also say what they saved before they stopped, and the app uses your word for an organisation everywhere, emails and errors included.',
+		breaking: false,
+		migrations: true,
+		areas: ['docs', 'tooling', 'api', 'ai', 'tools', 'rules', 'plugins', 'agents', 'ui', 'database', 'config'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
