@@ -1,0 +1,228 @@
+---
+/**
+ * Integrations (kit:integrations): the concept page. Was /concepts/connectors/, which now 301s here
+ * (worker/index.ts). The overview for buyers is /integrations/, the developer's guide
+ * /integrations/build/. Every claim is checked against the kit's docs/CONCEPTS.md §17,
+ * .claude/rules/kit/integrations.md and packages/kit-integrations/README.md.
+ */
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import DiagramSteps from '../../components/DiagramSteps.astro'
+---
+<ConceptLayout
+	slug="integrations"
+	source={[
+		'packages/kit-integrations/README.md',
+		'packages/kit-integrations/src/define.ts',
+		'packages/kit-integrations/src/client/client.ts',
+		'packages/kit-integrations/src/client/acting.ts',
+		'packages/kit-ui/src/components/integrations/',
+		'.claude/rules/kit/integrations.md',
+	]}
+>
+	<p>
+		An <strong>integration</strong> is an outside service an organisation connects: Microsoft 365, a CRM,
+		an accounting system. A developer declares it once with <code>defineIntegration</code>, and the kit
+		holds everything else: the organisation’s installation of it, the connections under that, their
+		sealed credentials, the sign-in flows, the client every call goes through, whose credential acts,
+		the tools agents use, health and the record. It is on where the deployment lists
+		<code>integrations</code> in <code>FEATURES_ENABLED</code>. The overview is on
+		<a href="/integrations/">Integrations</a>; building one is
+		<a href="/integrations/build/">Build an integration</a>.
+	</p>
+
+	<h2>Logging in is not connecting</h2>
+	<p>
+		The kit already signs people in with Google, Microsoft or an OIDC issuer. That asks one person who
+		they are and keeps nothing else. A connection is a different grant: it lets your app call a service
+		for the organisation, or for one person, whether or not anyone is signed in.
+	</p>
+	<table>
+		<thead><tr><th>Question</th><th>Sign-in</th><th>A connection</th></tr></thead>
+		<tbody>
+			<tr><td>Who grants it</td><td>the person signing in</td><td>an admin for the organisation, or a person for their own account</td></tr>
+			<tr><td>What it reaches</td><td>that person’s profile</td><td>what the service lets the credential do</td></tr>
+			<tr><td>The credential</td><td>none kept</td><td>an API key or OAuth tokens, sealed and bound to the connection’s row</td></tr>
+			<tr><td>Who can read it back</td><td>nobody</td><td>nobody: a response says only whether one is set</td></tr>
+		</tbody>
+	</table>
+
+	<h2>Installations, connections and credentials</h2>
+	<p>
+		An <strong>installation</strong> is one per organisation per integration: on or off, whose OAuth app
+		it uses (the operator’s, or the organisation’s own), its settings and its policy. The policy only
+		narrows what the role matrix allows: a member connects their own account only when the matrix lets
+		them <em>and</em> the installation allows personal connections.
+	</p>
+	<p>
+		A <strong>connection</strong> is an account with a credential, owned by the organisation or by one
+		person. The declaration’s <code>ownership</code> says which (<code>org</code>, <code>user</code> or
+		<code>both</code>), and <code>many</code> allows several per owner, such as two workspaces of one
+		service. A connection is made one of four ways: an API key, OAuth sign-in with authorization code and
+		PKCE, client credentials, or an admin’s consent for a whole vendor tenant. A reconnect replaces the
+		credential in place.
+	</p>
+	<p>
+		A <strong>credential</strong> is sealed with the deployment’s keyring and bound to its row, so a
+		sealed value copied to another row will not open. Each value names the key it was sealed with:
+		rotating means setting the new key beside the previous one, and a nightly job seals everything again
+		under the new key. Nobody reconnects.
+	</p>
+
+	<h2>One client for every call</h2>
+	<p>
+		Code reaches a vendor only through <code>ctx.integrations.client(&lbrace; integration &rbrace;)</code>,
+		in a tool, an agent, an event handler, a job, a schedule, an email or a public route. The client
+		resolves whose connection acts, then handles every call through <code>client.fetch</code>:
+	</p>
+	<figure class="figure">
+		<DiagramSteps
+			steps={['Who acts', 'Pin host', 'Add key', 'Call vendor', 'Record it']}
+			retryFrom={3}
+			retryTo={2}
+			retryLabel="401: refresh once"
+			describedBy="client-call"
+			title="One call through the integration client: who acts, the host pinned, the credential added, the vendor called, the call recorded"
+		/>
+	</figure>
+	<ol id="client-call">
+		<li><strong>Who acts</strong>: the connection is chosen from the context, never from an argument.</li>
+		<li><strong>Pin host</strong>: https on the default port to a host in the declaration’s <code>hosts</code>, or refused before a byte is sent.</li>
+		<li><strong>Add key</strong>: the client attaches the credential itself, overriding anything the caller set. An OAuth token is refreshed ahead of expiry, under a claim row so only one caller refreshes.</li>
+		<li><strong>Call vendor</strong>: redirects are followed by hand, and the credential is dropped on a hop to another host. A 401 refreshes once and retries once; a 429 waits out <code>Retry-After</code> within a cap. Every call has a timeout and a response-size cap.</li>
+		<li><strong>Record it</strong>: a span says which integration and connection, its owner and who it acted as. No URL query, header or secret is ever written.</li>
+	</ol>
+	<p>
+		A vendor SDK takes the same client through <code>client.sdk(factory)</code>, which hands it the
+		pinned <code>fetch</code>, or an <code>accessToken()</code> for an SDK that cannot take one.
+		<code>client.credentials()</code> is the explicit way out, for the rare SDK that needs the raw key;
+		host pinning is then the caller’s job, and a refresh token is never handed out.
+	</p>
+	<div class="why">
+		<p>
+			<strong>Why there is no proxy.</strong> A proxy that injects credentials keeps tokens out of
+			integration code, which matters when that code is untrusted. Here it is not: an integration is
+			reviewed source in your repository, and plugins are not sandboxed. So the kit puts the safety in
+			the client instead. The safe call is the easy one, and the way out has a name you can search for
+			in review.
+		</p>
+	</div>
+
+	<h2>Whose credential acts</h2>
+	<p>
+		The context decides, and no code can pass a user id to pick a credential.
+	</p>
+	<table>
+		<thead><tr><th>Who started it</th><th>The connection used</th></tr></thead>
+		<tbody>
+			<tr><td>A person (chat, an agent run they started, an MCP client)</td><td>their own; the organisation’s only when <code>ownership</code> is <code>both</code>; otherwise <code>not_connected</code>, with a hint worded for the person</td></tr>
+			<tr><td>No one (an event, a schedule, a job)</td><td>the organisation’s only. A person’s token is never borrowed silently</td></tr>
+			<tr><td>A trigger with <code>actAs</code></td><td>the named person’s own, only under their recorded consent for that agent or for every trigger; the run stays a system run with no access of its own</td></tr>
+		</tbody>
+	</table>
+
+	<h2>One audit thread</h2>
+	<p>
+		An integration’s tools are named <code>&lt;id&gt;_&lt;tool&gt;</code> and reach chat, agent runs and the
+		<a href="/concepts/mcp/">MCP server</a> alike; a write is marked as having side effects and waits for
+		approval in a run. Each call writes the same <code>tool.called</code> row as any other tool, which now
+		carries <code>integration</code>, <code>connectionId</code>, <code>connectionOwner</code> and
+		<code>actingAs</code> (<code>person</code>, <code>system:&lt;unit&gt;</code> or
+		<code>act_as:&lt;id&gt;</code>). There is no second audit table to reconcile: the activity log, the
+		run timeline and the trace tell one story.
+	</p>
+
+	<h2>Permissions are rows in the role matrix</h2>
+	<p>
+		Who may do what is two subjects in the role matrix, <code>Integration</code> and
+		<code>IntegrationConnection</code>, asked of the row itself. No service names a role, so an app that
+		changes the cells with <code>withCells</code> or <code>withAppRoles</code> changes every route and
+		screen at once.
+	</p>
+	<table>
+		<thead><tr><th>Role</th><th>By default</th></tr></thead>
+		<tbody>
+			<tr><td>Owner, admin</td><td>manage integrations and every connection</td></tr>
+			<tr><td>Member</td><td>see the integrations, manage their own connections</td></tr>
+			<tr><td>Support</td><td>read</td></tr>
+		</tbody>
+	</table>
+	<p>
+		A row a person may not read answers 404, the same as a row that is not there; one they may read but
+		not change answers 403.
+	</p>
+
+	<h2>Health, notices and the admin’s counts</h2>
+	<p>
+		Every call adds to its connection’s daily counts. An hourly task settles each connection’s state from
+		them, and runs the declaration’s <code>health</code> check only on connections with no traffic in the
+		hour. The states are <code>healthy</code>, <code>degraded</code>, <code>needs_reconnect</code>,
+		<code>error</code> and <code>disconnected</code>, and the screens word them as Connected, Needs
+		attention, Reconnect needed and Turned off.
+	</p>
+	<p>
+		A move is an activity event, and the people who can act on it (the roles that manage the
+		organisation’s connections, or the owner of a personal one) get one in-app notice and one email, at
+		most once a day unless it gets worse. An organisation’s own app secret with an end date is reminded
+		14 and 3 days before. Home shows “Integrations need attention” only when something is wrong, and the
+		platform admin sees counts by state, never a credential. From a terminal,
+		<code>rocketflare integrations list</code>, <code>status</code> and <code>test</code> do the same.
+	</p>
+
+	<h2>When a person leaves</h2>
+	<p>
+		Every way a membership ends (removed, left, synced away by the identity provider, a support role
+		ending) first revokes that person’s own connections at the vendor, through the declaration’s
+		<code>revocationUrl</code> or <code>revoke</code>, then deletes them. Organisation connections they
+		made are flagged for reconnecting. A revocation that fails is noted on the connection and never
+		blocks the removal.
+	</p>
+
+	<h2>Microsoft 365: the connectors and m365 plugins</h2>
+	<p>
+		The <a href="/plugins/m365/">m365</a> plugin declares Microsoft 365 as an integration: the Graph and
+		Entra hosts, Entra admin consent, the app-only client-credentials grant, organisation ownership and a
+		health check that reads the organisation and the permissions still granted. Its consent has two
+		steps: after Entra’s admin consent, the admin signs in once more, and the connection is bound only
+		when that sign-in proves the tenant, the kit’s nonce and an administrator role. The extra step is the
+		declaration’s <code>completeConsent</code>, and the kit signs and checks each step.
+	</p>
+	<p>
+		The <a href="/plugins/connectors/">connectors</a> plugin keeps only the sync: the directory, groups
+		and members’ calendars, resumed from Microsoft’s change tokens every hour. Its tables point at the
+		kit’s connection, and an organisation connected before the move is carried over in place, with no
+		reconnect. Every Entra app adds the kit’s redirect address,
+		<code>&lt;APP_URL&gt;/api/integrations/callback</code>.
+	</p>
+	<div class="why">
+		<p>
+			<strong>Why the admin, not each person, for Microsoft 365.</strong> One consent brings in the whole
+			directory, so every member arrives connected on day one. It is also what Microsoft’s default policy
+			demands: ordinary users can no longer consent to an app reading their mail, calendars or files.
+		</p>
+	</div>
+
+	{/*
+		PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
+		h2 "Webhooks in": per-endpoint and per-app routing, the signature check, the inbox, events that
+		start agent runs, one thread from delivery to tool call.
+	*/}
+	{/*
+		PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
+		h2 "Webhooks out": declared outbound handlers through client.fetch, the delivery log, replay,
+		an admin's on/off per webhook, auto-disable after repeated failures.
+	*/}
+	{/*
+		PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
+		h2 "AI tool connections (MCP)": remote MCP servers an admin adds, the organisation's trust
+		levels, which tools are exposed, never re-exposed through the app's own /mcp.
+	*/}
+
+	<div class="note">
+		<p>
+			Limits worth knowing: revocation at the vendor is best effort and not retried; blocking a member
+			deletes their connections without a call to the vendor, and deleting an organisation revokes none.
+			A vendor’s sign-in must return to the browser that started it. There is no Google Workspace
+			provider yet.
+		</p>
+	</div>
+</ConceptLayout>

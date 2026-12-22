@@ -107,8 +107,9 @@ const installMessages = [
 		a webhook, with no session behind it and a test that refuses one anywhere else; a signed,
 		expiring token for a round trip through somebody else's site; a check of feature flags from a
 		job or a schedule; and knowledge ingested by its upstream id, so syncing the same item again
-		updates it instead of adding a copy. The <a href="/concepts/connectors/">connectors</a> plugin is
-		the first to use all four.
+		updates it instead of adding a copy. A plugin that connects an outside service declares an
+		<a href="/concepts/integrations/">integration</a> instead of its own sign-in, callback and
+		credential store: the kit holds those.
 	</p>
 	<p>
 		A plugin that takes files declares upload targets rather than an upload route. Each target names
@@ -155,7 +156,7 @@ const installMessages = [
 		Skill names are namespaced by the plugin's id like everything else, a name that collides with
 		the kit's own skills or another plugin's is refused, and the check fails a declared skill that
 		is missing, misnamed or has no description. The
-		<a href="/concepts/connectors/">connectors</a> and <a href="/concepts/analytics/">analytics</a>
+		<a href="/plugins/connectors/">connectors</a> and <a href="/concepts/analytics/">analytics</a>
 		plugins ship the first ones.
 	</p>
 

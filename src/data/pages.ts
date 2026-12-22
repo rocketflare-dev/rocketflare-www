@@ -62,6 +62,28 @@ export const PAGES: SitePage[] = [
 		ready: true,
 	},
 	{
+		path: '/integrations/',
+		title: 'Integrations — connect the services your customers already use',
+		nav: 'Integrations',
+		description:
+			'Connect Microsoft 365, a CRM or any service with an API. An admin connects it in Settings, people connect their own accounts, and agents act on it as the right person. Credentials are sealed, every call is pinned to the vendor and recorded, and a broken connection says how to fix it.',
+		audience: 'both',
+		// Between Concepts (5) and Plugins (6).
+		order: 5.5,
+		ready: true,
+	},
+	{
+		path: '/integrations/build/',
+		title: 'Build an integration — the scaffold, a worked example and its tests',
+		nav: 'Build an integration',
+		description:
+			'Add an integration to a Rocketflare app: one command writes the declaration and a test that passes, the client pins every call and attaches the credential, and a fake vendor proves who each call ran as. A CRM with an API key worked through, and Microsoft 365 as the OAuth example.',
+		audience: 'engineer',
+		order: 5.6,
+		ready: true,
+		inNav: false,
+	},
+	{
 		path: '/plugins/',
 		title: 'Plugins — capabilities you copy in, and take back out',
 		nav: 'Plugins',

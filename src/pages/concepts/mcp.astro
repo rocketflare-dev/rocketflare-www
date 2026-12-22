@@ -130,6 +130,8 @@ import Terminal from '../../components/Terminal.astro'
 		plugin lists them in <code>tools</code>, with no route and no authentication of its own, and they
 		appear under the plugin's name in Settings → MCP. The <a href="/concepts/analytics/">analytics
 		plugin</a> offers its cube queries this way, to MCP clients and agent runs but not to chat.
+		An <a href="/concepts/integrations/">integration’s</a> tools are on the list too, and call the
+		outside service with the connected person’s own account, or the organisation’s.
 	</p>
 	<p>
 		From kit 0.47.0 a tool also answers one governance question: can it send your data outside your
@@ -176,6 +178,12 @@ import Terminal from '../../components/Terminal.astro'
 		test sets the app name to "Acme Tools" and fails if "Rocketflare" appears in any response, and
 		<code>pnpm plugin check</code> warns on it in a plugin tool's title or description.
 	</p>
+
+	{/*
+		PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
+		the other direction, the app as an MCP client. Link /concepts/integrations/#… "AI tool
+		connections (MCP)": remote MCP servers an admin adds at the organisation's trust level.
+	*/}
 
 	<div class="note">
 		<p>

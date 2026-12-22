@@ -206,9 +206,11 @@ const ENTRIES: Omit<Concept, 'num'>[] = [
 		group: 'foundation',
 	},
 	{
-		slug: 'connectors',
-		title: 'Connectors',
-		blurb: 'An organisation’s admin connects its Microsoft 365 once, and its directory and calendars sync in on a schedule — a connection for the organisation, not a login for one person.',
+		// Was /concepts/connectors/ (worker/index.ts 301s the old path). The kit's section is still
+		// headed "17. Connectors", so the anchor keeps that slug until the heading changes there.
+		slug: 'integrations',
+		title: 'Integrations',
+		blurb: 'One way to connect any outside service. An admin or a person connects it from Settings, the kit seals the credential and pins every call to the vendor, and agents use it as the right person, with each call on the record.',
 		tone: 'green',
 		icon: 'plug',
 		anchor: '17-connectors',

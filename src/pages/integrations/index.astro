@@ -1,0 +1,574 @@
+---
+/**
+ * Integrations: the overview for builders and buyers. Outcomes and screens first, how a call works
+ * and whose account acts in the middle, and the code last. Every claim is true of kit:integrations
+ * as released (the kit's docs/CONCEPTS.md §17 and .claude/rules/kit/integrations.md); the details
+ * live on /concepts/integrations/ and the developer's guide on /integrations/build/.
+ *
+ * Screenshots are not taken yet: the settings card is being redesigned. Each place one goes is a
+ * TODO(screenshot) comment naming its stem in src/assets/screens/ (see MANIFEST.md there).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import SectionHead from '../../components/SectionHead.astro'
+import ConceptIcon from '../../components/ConceptIcon.astro'
+import Terminal from '../../components/Terminal.astro'
+import DiagramFanout from '../../components/DiagramFanout.astro'
+import DiagramCascade from '../../components/DiagramCascade.astro'
+import { pageByPath } from '../../data/pages'
+
+const page = pageByPath('/integrations/')
+if (!page) throw new Error('Page not in the registry: /integrations/')
+
+const promises = [
+	{
+		label: 'For the admin',
+		title: 'One card, one button',
+		body: 'Each service is a card in Settings with one status in plain words and the one button that fixes it.',
+		href: '#screens',
+	},
+	{
+		label: 'For your agents',
+		title: 'The right person’s access',
+		body: 'Chat, agents and AI clients use the account of the person who asked, or the organisation’s, never someone else’s.',
+		href: '#who-acts',
+	},
+	{
+		label: 'For your developers',
+		title: 'One declaration',
+		body: 'Say which hosts, which sign-in and which tools. Storing, refreshing, recording and watching are already done.',
+		href: '#build',
+	},
+]
+
+const screens = [
+	{
+		icon: 'window',
+		title: 'Settings → Integrations',
+		body: 'An admin sees every service the app can connect, turns each on or off, and connects the organisation’s account. The IDs, the permissions granted and the vendor’s own error sit behind Details, with the option to use the organisation’s own app.',
+	},
+	{
+		icon: 'users',
+		title: 'My connections',
+		body: 'In the user menu. Each person connects their own account where the organisation allows it, sees its status, and disconnects it when they like.',
+	},
+	{
+		icon: 'gauge',
+		title: 'Home: “Integrations need attention”',
+		body: 'A card appears on Home only when a connection is in trouble, and takes the admin to the card that fixes it. When all is well, there is nothing there.',
+	},
+]
+
+const states = [
+	{ word: 'Connected', tone: 'green', says: 'Everything is working.', button: 'Test connection' },
+	{
+		word: 'Needs attention',
+		tone: 'yellow',
+		says: 'Microsoft 365 is not answering as it should. Test the connection to check again. If it keeps failing, reconnect.',
+		button: 'Test connection',
+	},
+	{
+		word: 'Reconnect needed',
+		tone: 'red',
+		says: 'Microsoft 365 stopped accepting our sign-in. Reconnect to keep everything up to date.',
+		button: 'Reconnect',
+	},
+	{ word: 'Turned off', tone: 'blue', says: 'Microsoft 365 is turned off. Connect it again to start using it.', button: 'Connect' },
+]
+
+const flow = [
+	{ term: 'Declaration', text: 'A developer says what the service is: the hosts it may be called on, how it signs in, who may own a connection, how to check it works, and the tools it gives agents.' },
+	{ term: 'Connection', text: 'An admin or a person connects an account. The credential is sealed and stored by the kit, and never shown again.' },
+	{ term: 'The client', text: 'Every call goes through it. It picks whose account acts, adds the credential, and refuses any host the declaration did not name.' },
+	{ term: 'The vendor', text: 'When a token expires, the client refreshes it and retries once. When the vendor says slow down, it waits.' },
+	{ term: 'Alongside every call', text: 'An activity record and a trace span say which connection was used and who it acted as, and a daily count feeds the connection’s health.' },
+]
+
+const safeguards = [
+	{
+		icon: 'lock',
+		title: 'Credentials are sealed',
+		body: 'Every key and token is encrypted and tied to its own row. Keys can be rotated without anyone reconnecting, and no screen, log or AI answer ever shows one.',
+	},
+	{
+		icon: 'globe',
+		title: 'Calls go only where declared',
+		body: 'A call to any host the integration did not name is refused before it is sent. If the vendor redirects elsewhere, the credential stays behind.',
+	},
+	{
+		icon: 'users',
+		title: 'Roles decide who does what',
+		body: 'Owners and admins manage integrations, members connect their own accounts. It is a row in the app’s permissions, so your app can change it.',
+	},
+	{
+		icon: 'gauge',
+		title: 'Health is watched',
+		body: 'Every connection is checked on use, and an idle one hourly. When one breaks, the people who can fix it get one notice and one email, in plain words.',
+	},
+	{
+		icon: 'key',
+		title: 'Leaving closes the door',
+		body: 'When someone leaves the organisation, the app asks each vendor to revoke their own connections, then removes them. Nobody has to remember to do it.',
+	},
+	{
+		icon: 'receipt',
+		title: 'Every call is on the record',
+		body: 'Each tool call names the integration, the connection, its owner and who it acted as, in the same activity log and traces as the rest of the app.',
+	},
+]
+
+const example = `import { apiKeyAuth, defineIntegration } from '@rocketflare/kit-sdk/integrations'
+
+const API = 'https://api.acmecrm.example'
+
+export const acmeCrmIntegration = defineIntegration({
+  id: 'acme-crm',
+  title: 'Acme CRM',
+  description: 'Look up customers and log calls in Acme CRM.',
+  hosts: ['api.acmecrm.example'],
+  auth: [apiKeyAuth({ fields: [{ name: 'apiKey', label: 'API key', secret: true }], place: 'bearer' })],
+  ownership: 'both',
+  health: async client =>
+    (await client.fetch(\`\${API}/me\`)).ok
+      ? { ok: true }
+      : { ok: false, code: 'refused', message: 'Acme CRM did not accept the key.', needsReconnect: true },
+  tools: (_ctx, client) => [findCustomer(client), logCall(client)],
+})`
+---
+<BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
+	<header class="hero page-hero bg-sky">
+		<div class="wrap">
+			<span class="eyebrow">Integrations</span>
+			<h1>Connect the services your customers already use</h1>
+			<p class="lede">
+				Microsoft 365, a CRM, an accounting system: anything with an API. An admin connects it once in
+				Settings, each person can connect their own account, and your agents use it with the right
+				person’s permissions. Every call is recorded, and a connection that breaks says how to fix it.
+			</p>
+			<div class="promises">
+				{promises.map((p) => (
+					<a class="promise" href={p.href}>
+						<span class="promise-label">{p.label}</span>
+						<strong class="promise-title">{p.title}</strong>
+						<span class="promise-body">{p.body}</span>
+					</a>
+				))}
+			</div>
+		</div>
+	</header>
+
+	<section class="block tone-green" id="screens">
+		<div class="wrap">
+			<SectionHead
+				align="left"
+				eyebrow="What people see"
+				title="Plain screens, one button each"
+				lede="Written for the person who runs the organisation, not for an engineer. No screen says OAuth, token or scope: it says what happened and shows the button that fixes it."
+			/>
+			{/* TODO(screenshot): integrations-settings, full width above the three cards, once the card redesign lands. */}
+			<div class="screen-grid">
+				{screens.map((s) => (
+					<article class="screen">
+						<span class="chip"><ConceptIcon name={s.icon} /></span>
+						<h3>{s.title}</h3>
+						<p>{s.body}</p>
+					</article>
+				))}
+			</div>
+			{/* TODO(screenshot): my-connections and home-integrations, side by side under the cards. */}
+
+			<h3 class="states-title">Four words for every state</h3>
+			<ul class="states">
+				{states.map((s) => (
+					<li class={`state tone-${s.tone}`}>
+						<span class="pill">{s.word}</span>
+						<p>{s.says}</p>
+						<span class="button-name">{s.button}</span>
+					</li>
+				))}
+			</ul>
+			<p class="aside">
+				The sentences are the kit’s own, shown here for Microsoft 365, and the same for every service with
+				its name filled in. Your app can reword a vendor’s sign-in errors without touching the screens.
+			</p>
+		</div>
+	</section>
+
+	<section class="block bg-band" id="own-app">
+		<div class="wrap own-row">
+			<div>
+				<span class="eyebrow">Bring your own app</span>
+				<h2>Your app’s sign-in, or the customer’s own</h2>
+			</div>
+			<div class="own-body">
+				<p>
+					A service that signs in with OAuth normally uses one app you register for the whole deployment.
+					A customer whose IT team wants its own can use that instead: behind Details, an admin enters the
+					App ID and secret. The secret is never shown again, only “Saved”, and an optional end date
+					brings reminders 14 and 3 days before it expires.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="block" id="how">
+		<div class="wrap">
+			<SectionHead
+				align="left"
+				eyebrow="How it works"
+				title="From one declaration to the vendor, with the record alongside"
+				lede="Your code never stores a key, picks an account or writes an audit row. It names what it needs, and the kit does the rest the same way for every service."
+			/>
+			<figure class="figure">
+				<DiagramFanout
+					steps={['Declaration', 'Connection', 'The client', 'The vendor']}
+					edges={['connect', 'sealed', 'pinned']}
+					readFrom={3}
+					readTo={2}
+					readLabel="refresh, retry once"
+					fanFrom={2}
+					consumers={['Activity record', 'Trace span', 'Health count']}
+					describedBy="integration-flow"
+					title="An integration: declared once, connected by a person, called through the client, with a record of every call"
+				/>
+			</figure>
+			<dl id="integration-flow" class="flow">
+				{flow.map((f) => (
+					<div>
+						<dt>{f.term}</dt>
+						<dd>{f.text}</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+	</section>
+
+	<section class="block alt" id="who-acts">
+		<div class="wrap who-grid">
+			<div>
+				<SectionHead
+					align="left"
+					eyebrow="Whose account acts"
+					title="The person who asked, or the organisation, never a stranger"
+				/>
+				<p>
+					When someone asks in chat or starts an agent, the call uses <strong>their own connection</strong>.
+					If they have none, and the integration allows both kinds, it falls back to the
+					<strong>organisation’s</strong>. If neither applies, the call answers in plain words that nothing is connected, so the assistant can ask the person to connect.
+				</p>
+				<p>
+					Work nobody asked for, such as a scheduled job or a reaction to an event, uses the organisation’s
+					connection only. A person’s account is never borrowed quietly. An automation may act as a named
+					person only after that person has agreed to it, and that agreement is recorded.
+				</p>
+				<p>
+					The code cannot choose: whose account acts comes from who is asking, never from an argument a
+					model could fill in.
+				</p>
+			</div>
+			<div>
+				<figure class="figure">
+					<DiagramCascade
+						tiers={[
+							{ label: 'Their own connection', detail: 'if they connected one' },
+							{ label: 'The organisation’s', detail: 'only when both are allowed' },
+							{ label: 'Not connected', detail: 'asks them to connect' },
+						]}
+						secondary={[
+							{ label: 'The organisation’s', detail: 'never a person’s' },
+							{ label: 'Not connected', detail: 'nothing is borrowed' },
+						]}
+						primaryTitle="a person asked"
+						secondaryTitle="no one asked"
+						describedBy="who-acts-table"
+						title="Whose account a call uses: the asker's own, then the organisation's; with no asker, only the organisation's"
+					/>
+				</figure>
+				<table id="who-acts-table" class="who-table">
+					<thead><tr><th>Who started it</th><th>Whose account acts</th></tr></thead>
+					<tbody>
+						<tr><td>A person, in chat, an agent or an AI client</td><td>their own; else the organisation’s, when the integration allows both</td></tr>
+						<tr><td>A schedule, a job or an event</td><td>the organisation’s only</td></tr>
+						<tr><td>An automation set to act as a person</td><td>that person’s, only with their recorded agreement</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<section class="block" id="safe">
+		<div class="wrap">
+			<SectionHead
+				align="left"
+				eyebrow="Safe by default"
+				title="What every integration gets without asking"
+				lede="None of this is written per service. A developer who adds a new integration gets all of it the moment it is declared."
+			/>
+			<div class="safe-grid">
+				{safeguards.map((s) => (
+					<article class="safe">
+						<span class="chip"><ConceptIcon name={s.icon} /></span>
+						<h3>{s.title}</h3>
+						<p>{s.body}</p>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+
+	{/*
+		PLACEHOLDER (kit 1.15.0, not built yet — do not publish until it is in the kit):
+		"Webhooks in" block — a service tells the app when something changes, and an agent can react.
+	*/}
+	{/*
+		PLACEHOLDER (kit 1.15.0, not built yet — do not publish until it is in the kit):
+		"Webhooks out" block — the app tells another service when something happens, with a delivery
+		log, replay and an admin on/off switch.
+	*/}
+	{/*
+		PLACEHOLDER (kit 1.15.0, not built yet — do not publish until it is in the kit):
+		"AI tool connections (MCP)" block — an admin adds a remote MCP server at a trust level the
+		organisation sets. Link /concepts/mcp/ for the app's own MCP server.
+	*/}
+
+	<section class="block bg-band" id="m365">
+		<div class="wrap m365">
+			<div>
+				<span class="eyebrow">Already built on it</span>
+				<h2>Microsoft 365</h2>
+				<p>
+					The <a href="/plugins/m365/">m365</a> plugin is Microsoft 365 as an integration. A customer’s
+					admin approves the app once for the whole organisation, from Settings → Integrations, and the
+					<a href="/plugins/connectors/">connectors</a> plugin syncs their directory and members’ Outlook
+					calendars from then on. Test connection checks that the permissions are still granted, and
+					says what to do when they are not.
+				</p>
+				<p>
+					Organisations already connected keep their connection when the plugin moves onto integrations:
+					it is carried over in place, with nobody asked to connect again.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="block" id="build">
+		<div class="wrap build-grid">
+			<div class="build-copy">
+				<SectionHead
+					align="left"
+					audience="engineer"
+					eyebrow="For developers"
+					title="Declare it once"
+				/>
+				<p>
+					One command writes the declaration, a test that passes as written and, for OAuth, the names of
+					the app’s secrets. You fill in what the service is and what the app does with it.
+				</p>
+				<p>
+					Calls go through <code>client.fetch</code>. A vendor’s own SDK takes the same client through
+					<code>client.sdk</code>, and the test kit’s fake vendor fails a test the moment a call goes to a
+					host you did not declare.
+				</p>
+				<p>
+					There is no proxy in between: integration code is reviewed like the rest of the app, so the
+					client’s job is to make the safe call the easy one.
+				</p>
+				<a class="btn btn-primary" href="/integrations/build/">Build an integration <span aria-hidden="true">→</span></a>
+			</div>
+			<div class="build-code">
+				<Terminal
+					title="zsh — your app"
+					lines={[
+						{ cmd: 'pnpm integration new acme-crm --auth apikey --in crm' },
+						{ out: 'apps/web/src/crm/integrations/acme-crm.ts', muted: true },
+						{ out: 'apps/web/tests/crm/config/acme-crm-integration.test.ts', muted: true },
+						{ cmd: 'pnpm test config' },
+						{ out: 'acme-crm integration: 4 tests passed', ok: true },
+					]}
+				/>
+				<pre><code>{example}</code></pre>
+			</div>
+		</div>
+	</section>
+
+	<section class="block next">
+		<div class="wrap next-row">
+			<div>
+				<h2>Read how it works</h2>
+				<p>
+					The <a href="/concepts/integrations/">integrations concept</a> covers connections, the client, the
+					record, permissions and health in detail. AI clients can also reach your app the other way, through
+					its own <a href="/concepts/mcp/">MCP server</a>, and an integration’s tools are offered there too.
+				</p>
+			</div>
+			<a class="btn btn-ghost" href="/concepts/integrations/">How integrations work <span aria-hidden="true">→</span></a>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.hero { border-bottom: 1px solid var(--border); }
+	.hero .lede { max-width: 70ch; }
+	.block { padding: 4.5rem 0; }
+	.block.alt { background: var(--card-alt); border-block: 1px solid var(--border); }
+
+	/* ---------------------------------------------------------- promises -- */
+	.promises {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.2rem;
+		margin-top: 2.4rem;
+	}
+	.promise {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		padding: 1.4rem 1.5rem;
+		border: 1px solid var(--border-bright);
+		border-radius: 18px;
+		background: var(--card);
+		box-shadow: var(--shadow-sm);
+		color: var(--text);
+		transition: transform 0.18s ease, border-color 0.18s ease;
+	}
+	.promise:hover { text-decoration: none; transform: translateY(-3px); border-color: var(--blue); }
+	.promise-label {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+	.promise-title { font-size: 1.3rem; line-height: 1.25; color: var(--text-bright); }
+	.promise-body { font-size: 0.93rem; color: var(--text-muted); }
+
+	/* ------------------------------------------------------------- chips -- */
+	.chip {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 13px;
+		background: var(--tint);
+		color: var(--accent);
+	}
+
+	/* ----------------------------------------------------------- screens -- */
+	.screen-grid, .safe-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.2rem;
+	}
+	.screen, .safe {
+		padding: 1.5rem;
+		border: 1px solid var(--border);
+		border-radius: 18px;
+		background: var(--card);
+		box-shadow: var(--shadow-sm);
+	}
+	.screen h3, .safe h3 { margin: 0.9rem 0 0.35rem; font-size: 1.1rem; }
+	.screen p, .safe p { color: var(--text-muted); font-size: 0.93rem; margin: 0; }
+	.safe { --accent: var(--green); --tint: var(--tint-green); }
+
+	.states-title { margin: 3rem 0 1rem; font-size: 1.2rem; }
+	.states {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1rem;
+	}
+	.state {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		padding: 1.2rem 1.3rem;
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		background: var(--card);
+	}
+	.pill {
+		align-self: flex-start;
+		padding: 0.2rem 0.7rem;
+		border-radius: 999px;
+		background: var(--tint);
+		color: var(--accent-ink);
+		font-size: 0.82rem;
+		font-weight: 700;
+	}
+	.state p { margin: 0; font-size: 0.9rem; color: var(--text); }
+	.button-name {
+		margin-top: auto;
+		align-self: flex-start;
+		padding: 0.3rem 0.8rem;
+		border: 1px solid var(--border-bright);
+		border-radius: 9px;
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--text-bright);
+	}
+	.aside { margin: 1.2rem 0 0; color: var(--text-muted); font-size: 0.93rem; max-width: 70ch; }
+
+	/* ----------------------------------------------------------- own app -- */
+	.own-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 3rem; align-items: center; }
+	.own-row h2 { margin: 0.4rem 0 0; }
+	.own-body p { margin: 0; color: var(--band-muted); font-size: 1.05rem; }
+
+	/* -------------------------------------------------------------- flow -- */
+	.figure { margin: 0 0 1.5rem; }
+	.flow {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		gap: 1.2rem 1.6rem;
+		margin: 0;
+	}
+	.flow dt { font-weight: 700; color: var(--text-bright); margin-bottom: 0.25rem; }
+	.flow dd { margin: 0; color: var(--text-muted); font-size: 0.93rem; }
+
+	/* ----------------------------------------------------------- who acts -- */
+	.who-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; align-items: start; }
+	.who-grid p { color: var(--text); }
+	.who-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+	.who-table th {
+		text-align: left;
+		font-size: 0.74rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+		border-bottom: 2px solid var(--border);
+		padding: 0.5rem 0.6rem;
+	}
+	.who-table td { border-bottom: 1px solid var(--border); padding: 0.55rem 0.6rem; vertical-align: top; }
+
+	/* -------------------------------------------------------------- m365 -- */
+	.m365 { max-width: 860px; }
+	.m365 h2 { margin: 0.4rem 0 0.8rem; }
+	.m365 p { color: var(--band-muted); }
+	.m365 a { color: var(--band-ink); text-decoration: underline; }
+
+	/* ------------------------------------------------------------- build -- */
+	.build-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 3rem; align-items: start; }
+	.build-copy p { color: var(--text); }
+	.build-copy .btn { margin-top: 0.6rem; }
+	.build-code { display: grid; gap: 1rem; min-width: 0; }
+
+	/* -------------------------------------------------------------- next -- */
+	.next { padding-top: 1rem; padding-bottom: 5rem; }
+	.next-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; }
+	.next h2 { margin-bottom: 0.3rem; }
+	.next p { color: var(--text-muted); margin: 0; max-width: 70ch; }
+
+	@media (max-width: 1000px) {
+		.states { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.who-grid, .build-grid { grid-template-columns: minmax(0, 1fr); }
+	}
+	@media (max-width: 860px) {
+		.promises, .screen-grid, .safe-grid, .own-row { grid-template-columns: minmax(0, 1fr); }
+		.own-row { gap: 1rem; }
+	}
+	@media (max-width: 560px) {
+		.states { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

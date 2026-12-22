@@ -241,6 +241,7 @@ const built = [
 			'Upload your documents, get answers with sources',
 			'Search by meaning, not just by keyword',
 			'Use the app from Claude or ChatGPT, as yourself',
+			'Agents that use your connected services, as the person who asked',
 		],
 	},
 	{
@@ -266,6 +267,7 @@ const built = [
 			'Long jobs run in the background, and pages update live',
 			'One command to staging, one to production',
 			'A command line and API keys for automation',
+			'Connect any service with an API from Settings, keys kept sealed',
 			'Tests that fail if one customer could ever see another’s data',
 		],
 	},
@@ -552,7 +554,7 @@ const faqLd = {
 					<a href="/partners/">Talk to a partner <span aria-hidden="true">→</span></a>
 				</article>
 			</div>
-			<p class="built-more reveal"><a href="/tour/">Take the full tour <span aria-hidden="true">→</span></a></p>
+			<p class="built-more reveal"><a href="/tour/">Take the full tour <span aria-hidden="true">→</span></a> <a href="/integrations/">How integrations work <span aria-hidden="true">→</span></a></p>
 		</div>
 	</section>
 
@@ -1007,7 +1009,7 @@ const faqLd = {
 		color: var(--accent-ink, var(--accent));
 		background: var(--tint);
 	}
-	.built-more { text-align: center; margin: 2.2rem 0 0; font-weight: 600; }
+	.built-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 2rem; margin: 2.2rem 0 0; font-weight: 600; }
 
 	.chip {
 		flex: none;

@@ -15,6 +15,9 @@
  *    an hour via `cf.cacheTtl`, so there is no KV namespace to provision: a colo
  *    makes at most 24 upstream calls a day.
  *
+ * 3. Moved pages. A path in `MOVED` answers a 301 to its new home, so a link
+ *    to a renamed page keeps working (the static build has no redirect file).
+ *
  * Everything else falls through to the static assets.
  */
 
@@ -23,6 +26,21 @@ const CACHE_SECONDS = 3600
 
 /** The one host this site answers on; everything else redirects to it. */
 const CANONICAL_HOST = 'rocketflare.dev'
+
+/** Old path → new path, for a page that was renamed. Both with a trailing slash. */
+const MOVED: Record<string, string> = {
+	'/concepts/connectors/': '/concepts/integrations/',
+}
+
+/** A 301 to a renamed page's new path, query intact; null when the path did not move. */
+export function movedRedirect(url: URL): Response | null {
+	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
+	const to = MOVED[path]
+	if (!to) return null
+	const target = new URL(url)
+	target.pathname = to
+	return Response.redirect(target.toString(), 301)
+}
 
 interface Env {
 	ASSETS: Fetcher
@@ -102,6 +120,9 @@ export default {
 
 		const redirect = canonicalRedirect(url, request.headers)
 		if (redirect) return redirect
+
+		const moved = movedRedirect(url)
+		if (moved) return moved
 
 		if (url.pathname === '/api/github-stars') {
 			if (request.method !== 'GET' && request.method !== 'HEAD') {
