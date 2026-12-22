@@ -4,7 +4,7 @@
  *
  * **Every line must be something the kit's own docs state**, at the ref the security docs are
  * synced from (`src/content/security/*.md` frontmatter): docs/CONCEPTS.md (its sections and their
- * Known gaps), docs/THREAT-MODEL.md, docs/RLS.md, docs/DEPLOY.md, docs/SECURITY-AUDIT.md,
+ * Known gaps), docs/THREAT-MODEL.md, docs/RLS.md, docs/DEPLOY.md, .claude/skills/rf-security/guide.md,
  * SECURITY.md, the CLAUDE.md Non-Negotiables and .claude/rules/*.md. Claim nothing they do not.
  * When the kit changes one of these, change the line here in the same commit as the re-sync.
  *

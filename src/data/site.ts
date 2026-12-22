@@ -61,11 +61,11 @@ export const PLUGIN_REQUEST_URL = 'https://github.com/rocketflare-dev/rocketflar
 export const PLUGINS_GITHUB_URL = 'https://github.com/rocketflare-dev/rocketflare-plugins'
 
 /**
- * The kit release whose security docs (docs/THREAT-MODEL.md, docs/SECURITY-AUDIT.md, SECURITY.md)
+ * The kit release whose security docs (docs/THREAT-MODEL.md, .claude/skills/rf-security/guide.md, SECURITY.md)
  * `npm run sync:security` vendors by default. They render at /security/<doc>/ and are never linked
  * on GitHub. Move the tag, re-sync and commit when a later release changes them.
  */
-export const SECURITY_DOCS_TAG = '1.7.0'
+export const SECURITY_DOCS_TAG = '1.14.0'
 /** GitHub private vulnerability reporting, one form per repository. */
 export const REPORT_KIT_VULN_URL = `${GITHUB_URL}/security/advisories/new`
 export const REPORT_PLUGINS_VULN_URL = `${PLUGINS_GITHUB_URL}/security/advisories/new`
