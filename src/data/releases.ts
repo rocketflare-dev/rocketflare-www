@@ -177,6 +177,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['docs', 'tooling', 'api', 'ai', 'tools', 'rules', 'plugins', 'agents', 'ui', 'database', 'config'],
 	},
+	{
+		version: '1.14.0',
+		date: '2026-12-22',
+		summary:
+			'The examples now live in their own package, so a new app starts clean and adds back only the ones it wants. Your domains can give MCP clients their own slash commands, run their own model loops on your chat model under the same budget, and send mail with a reply-to and unsubscribe headers, and someone who signed up before your workspace was open now gets in on their next sign-in.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'docs', 'ui', 'shared', 'cli', 'db'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
