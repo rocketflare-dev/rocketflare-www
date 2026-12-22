@@ -1,27 +1,27 @@
 ---
 /**
- * Build an integration: the developer's guide. The scaffold, a CRM with an API key worked through,
- * calling the vendor, SDKs, who acts, tests with the fake vendor, Microsoft 365 as the OAuth example,
- * running it, and the rules. Checked against the kit's .claude/rules/kit/integrations.md,
+ * Build an integration: the developer's guide. /rf-integrate, the scaffold, a CRM with an API key
+ * worked through, calling the vendor, SDKs, who acts, tests with the fake vendor, Microsoft 365 as the
+ * OAuth example, webhooks both ways, MCP, running it, and the rules. Checked against the kit's
+ * .claude/skills/rf-integrate/SKILL.md, .claude/rules/kit/integrations.md,
  * packages/kit-tools/src/integrations/new-integration.mjs, packages/kit-integrations/src/define.ts,
  * packages/kit-testkit/src/integrations.ts and the m365 plugin's src/integration.ts.
  */
 import CodeBlock from '../../components/CodeBlock.astro'
-import BaseLayout from '../../layouts/BaseLayout.astro'
+import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
 import Terminal from '../../components/Terminal.astro'
-import { pageByPath } from '../../data/pages'
-
-const page = pageByPath('/integrations/build/')
-if (!page) throw new Error('Page not in the registry: /integrations/build/')
 
 const toc = [
-	{ id: 'scaffold', label: 'Start from the scaffold' },
+	{ id: 'skill', label: 'Start with /rf-integrate' },
+	{ id: 'scaffold', label: 'The scaffold' },
 	{ id: 'declare', label: 'Declare it: a CRM with an API key' },
 	{ id: 'call', label: 'Call the vendor' },
 	{ id: 'sdk', label: 'Vendor SDKs' },
 	{ id: 'who-acts', label: 'Whose account acts' },
 	{ id: 'test', label: 'Test it' },
 	{ id: 'oauth', label: 'OAuth: Microsoft 365' },
+	{ id: 'webhooks', label: 'Webhooks, in and out' },
+	{ id: 'mcp', label: 'An MCP server' },
 	{ id: 'run', label: 'Run it' },
 	{ id: 'rules', label: 'The rules' },
 ]
@@ -134,21 +134,13 @@ const m365 = `export const m365Integration = defineIntegration({
   async health(client) { /* reads the organisation, checks the permissions are still granted */ },
 })`
 ---
-<BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
-	<header class="hero page-hero bg-sky">
-		<div class="wrap">
-			<span class="eyebrow">Integrations · for developers</span>
-			<h1>Build an integration</h1>
-			<p class="lede">
-				One command writes the declaration and a test that passes. You say which hosts the service is on,
-				how it signs in and what the app does with it. Storing the credential, refreshing it, pinning
-				every call, choosing whose account acts, recording each call and watching its health are already
-				done.
-			</p>
-		</div>
-	</header>
-
-	<div class="wrap-narrow guide tone-green">
+<IntegrationsLayout
+	path="/integrations/build/"
+	eyebrow="Integrations · for developers"
+	heading="Build an integration"
+	lede="Ask your coding agent with /rf-integrate, or run one command yourself. You say which hosts the service is on, how it signs in and what the app does with it. Storing the credential, refreshing it, pinning every call, choosing whose account acts, recording each call and watching its health are already done."
+>
+	<div class="guide">
 		<nav class="toc" aria-label="On this page">
 			<span class="toc-title">On this page</span>
 			<ol>
@@ -156,15 +148,34 @@ const m365 = `export const m365Integration = defineIntegration({
 			</ol>
 		</nav>
 
-		<h2 id="scaffold">Start from the scaffold</h2>
+		<h2 id="skill">Start with /rf-integrate</h2>
+		<p>
+			In a copy of the kit, <code>/rf-integrate</code> is the skill your coding agent runs to connect a vendor. It
+			first checks whether a published plugin already connects it. Then it researches before it writes anything,
+			from the vendor’s own documentation, read at the time:
+		</p>
+		<ol>
+			<li><strong>What the app needs</strong>, listed with you: each read, each write, each event to react to, and for whom.</li>
+			<li><strong>The vendor’s MCP server, tool by tool, against that list</strong>: does each action exist, on the right account, with the fields the app needs; are its read-only markings honest; its rate limits, its sign-in and its address.</li>
+			<li><strong>The API and the SDK the same way</strong>, including whether the SDK runs on Cloudflare Workers.</li>
+			<li><strong>A written comparison</strong> in <code>docs/features/&lt;vendor&gt;-integration.md</code>, with a recommendation: an <a href="/integrations/ai-tools/">AI tool connection</a>, a <a href="/integrations/mcp-in-code/">declared MCP integration or direct calls</a>, a declared API integration, or a mix. Events always need the vendor’s webhooks, because MCP has no push.</li>
+		</ol>
+		<p>
+			Once you have chosen, it settles whose account acts, how it signs in, the address, the webhooks and which
+			writes may skip a person’s yes (none by default), one question at a time. It then builds through
+			<code>pnpm map</code>, tests with the fake vendor, connects it locally and checks the diff against the
+			rules below.
+		</p>
+
+		<h2 id="scaffold">The scaffold</h2>
 		<p>
 			An integration lives in the domain or plugin that owns the work. Name the unit with
-			<code>--in</code>, and pick <code>apikey</code> or <code>oauth2</code>:
+			<code>--in</code>, pick <code>apikey</code> or <code>oauth2</code>, and give the title and the API host:
 		</p>
 		<Terminal
 			title="zsh — your app"
 			lines={[
-				{ cmd: 'pnpm integration new acme-crm --auth apikey --in crm' },
+				{ cmd: 'pnpm integration new acme-crm --auth apikey --in crm --title "Acme CRM" --host api.acmecrm.example' },
 				{ out: 'apps/web/src/crm/integrations/acme-crm.ts', muted: true },
 				{ out: 'apps/web/tests/crm/config/acme-crm-integration.test.ts', muted: true },
 				{ out: "List it in apps/web/src/crm: add `integrations: [acmeCrmIntegration]` to the unit (import it from './integrations/acme-crm')." },
@@ -174,9 +185,20 @@ const m365 = `export const m365Integration = defineIntegration({
 			The declaration comes with <code>hosts</code>, its sign-in, a <code>health</code> check, one read tool
 			and one write tool that waits for approval, and every TODO marked. The test runs against a fake
 			vendor and passes as written. With <code>--auth oauth2</code> it also writes the names of the
-			operator’s two app secrets as config, and a commented block for them in
-			<code>apps/web/.dev.vars.example</code>.
+			operator’s two app secrets as config, to spread into the unit’s shared config, and a commented block for
+			them in <code>apps/web/.dev.vars.example</code>.
 		</p>
+		<p>
+			A vendor that needs a domain of its own takes <code>--new-domain</code>, which also writes the domain and
+			its line in the app’s two unit lists. <code>--login-host</code> names the sign-in host when it differs from
+			the API’s:
+		</p>
+		<Terminal
+			title="zsh — your app"
+			lines={[
+				{ cmd: 'pnpm integration new helpdesk --new-domain --auth oauth2 --login-host login.helpdesk.example --host api.helpdesk.example' },
+			]}
+		/>
 
 		<h2 id="declare">Declare it: a CRM with an API key</h2>
 		<p>
@@ -283,12 +305,19 @@ const m365 = `export const m365Integration = defineIntegration({
 		<Terminal
 			title="zsh — your app"
 			lines={[
-				{ cmd: 'rocketflare integrations status' },
-				{ cmd: 'rocketflare integrations list --owner org' },
-				{ cmd: 'rocketflare integrations test <connectionId>' },
+				{ cmd: 'pnpm cli integrations connect acme-crm --enable --key-file ./acme.key' },
+				{ cmd: 'pnpm cli integrations status' },
+				{ cmd: 'pnpm cli integrations list --owner org' },
+				{ cmd: 'pnpm cli integrations test <connectionId>' },
+				{ cmd: 'pnpm cli integrations endpoints' },
 			]}
 			expect="test exits 1 when the connection is not working"
 		/>
+		<p>
+			<code>connect</code> takes an API key from standard input or <code>--key-file</code>, never as an argument;
+			<code>--enable</code> turns the integration on first. <code>endpoints</code> lists the addresses that receive
+			updates.
+		</p>
 
 		<h2 id="rules">The rules</h2>
 		<ol class="rules">
@@ -307,36 +336,28 @@ const m365 = `export const m365Integration = defineIntegration({
 			your coding agent whenever it opens an integration file.
 		</p>
 
-		{/*
-			PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
-			h2 "Webhooks in": declaring webhooks (verify, handshake, toEvents, subscribe/renew), the two
-			routing modes, and testing with deliverWebhook.
-		*/}
-		{/*
-			PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
-			h2 "Webhooks out": declaring outbound handlers with on('<event>'), the signing helper, the
-			delivery log and replay, and the rule for events about restricted rows.
-		*/}
-		{/*
-			PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
-			h2 "AI tool connections (MCP)": adding a remote MCP server, trust levels, exposing its tools.
-		*/}
+		<h2 id="webhooks">Webhooks, in and out</h2>
+		<p>Both are part of the declaration, never a route, subscriber or job of your own.</p>
+		<ul>
+			<li><strong>In</strong>: <code>events</code> and <code>webhooks: defineWebhooks(events, &lbrace; mode, toEvents, … &rbrace;)</code>, in <code>endpoint</code> mode (an address per connection, which <code>subscribe</code> can register for you) or <code>app</code> mode (one address for your vendor app). <code>toEvents</code> only maps a delivery to the events you declared. The worked example, Microsoft 365 mail, is on <a href="/integrations/webhooks-in/">Updates from a service</a>.</li>
+			<li><strong>Out</strong>: <code>outbound: &lbrace; key: on(event, title, handler, &lbrace; target &rbrace;) &rbrace;</code>. The handler sends through <code>ctx.client.fetch</code>, picks the fields the receiver may see, and signs with <code>standardWebhooks.sign</code> when the receiver expects it. The example is on <a href="/integrations/webhooks-out/">Sending to a service</a>.</li>
+			<li><strong>Tests</strong>: <code>deliverWebhook</code> sends a signed or badly signed delivery through the real route, and <code>runQueuedJobs</code> follows it, or an outbound send, through the real queue consumer.</li>
+		</ul>
 
-		<div class="next">
-			<p>
-				How the parts fit together: <a href="/concepts/integrations/">the integrations concept</a>. What an
-				admin sees: <a href="/integrations/">Integrations</a>.
-			</p>
-		</div>
+		<h2 id="mcp">An MCP server</h2>
+		<p>
+			Pick by who decides that a tool runs. Reviewed code calling a tool at a fixed step uses
+			<code>ctx.integrations.mcp(target).callTool(name, args)</code>, with no approval. An app that ships a
+			vendor’s MCP server for every organisation edits the scaffold to <code>kind: 'mcp'</code> and names the tools
+			it relies on, each with its approval. A server one organisation wants is an AI tool connection its admin
+			adds, with no code: never wrap one in a declaration. All three are on
+			<a href="/integrations/mcp-in-code/">MCP in your own code</a>.
+		</p>
+
 	</div>
-</BaseLayout>
+</IntegrationsLayout>
 
 <style>
-	.hero { border-bottom: 1px solid var(--border); }
-	.hero .lede { max-width: 70ch; }
-	.guide { padding-top: 3rem; padding-bottom: 5rem; }
-	.guide > * { min-width: 0; }
-
 	.toc {
 		padding: 1.1rem 1.3rem;
 		border: 1px solid var(--border);
@@ -355,43 +376,9 @@ const m365 = `export const m365Integration = defineIntegration({
 	}
 	.toc ol { margin: 0; padding-left: 1.3rem; columns: 2; column-gap: 2rem; }
 	.toc li { margin-bottom: 0.3rem; break-inside: avoid; }
-
-	h2 { font-size: 1.6rem; margin-top: 3rem; margin-bottom: 0.7rem; scroll-margin-top: 5rem; }
-	p { color: var(--text); }
-	pre { margin: 1.2rem 0; }
-	ul { list-style: none; padding-left: 0; margin: 0 0 1.2rem; }
-	ul > li { position: relative; padding-left: 1.4rem; margin-bottom: 0.6rem; }
-	ul > li::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 0.62em;
-		width: 7px;
-		height: 7px;
-		border-radius: 2px;
-		background: var(--accent);
-		transform: rotate(45deg);
-	}
-	.rules { padding-left: 1.3rem; }
 	.rules li { margin-bottom: 0.5rem; }
-
-	table { width: 100%; border-collapse: collapse; margin: 1.4rem 0; font-size: 0.92rem; }
-	th {
-		text-align: left;
-		font-size: 0.74rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--text-muted);
-		border-bottom: 2px solid var(--border);
-		padding: 0.5rem 0.7rem;
-	}
-	td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.7rem; vertical-align: top; }
-
-	.next { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-	.next p { color: var(--text-muted); margin: 0; }
 
 	@media (max-width: 640px) {
 		.toc ol { columns: 1; }
-		table { display: block; overflow-x: auto; }
 	}
 </style>

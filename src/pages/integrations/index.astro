@@ -1,7 +1,8 @@
 ---
 /**
- * Integrations: the overview for builders and buyers. Why it matters and the problems it solves first, how a call works
- * and whose account acts in the middle, and the code last. Every claim is true of kit:integrations
+ * Integrations: the overview for builders and buyers. Why it matters, the kinds of integration (one
+ * card per sub-page, from src/data/integrations.ts), the problems it solves, how a call works and whose
+ * account acts in the middle, and the code last. Every claim is true of kit:integrations
  * as released (the kit's docs/CONCEPTS.md §17 and .claude/rules/kit/integrations.md); the details
  * live on /concepts/integrations/ and the developer's guide on /integrations/build/.
  *
@@ -15,7 +16,9 @@ import ConceptIcon from '../../components/ConceptIcon.astro'
 import Terminal from '../../components/Terminal.astro'
 import DiagramFanout from '../../components/DiagramFanout.astro'
 import DiagramCascade from '../../components/DiagramCascade.astro'
+import IntegrationsNav from '../../components/IntegrationsNav.astro'
 import { pageByPath } from '../../data/pages'
+import { INTEGRATION_KINDS } from '../../data/integrations'
 
 const page = pageByPath('/integrations/')
 if (!page) throw new Error('Page not in the registry: /integrations/')
@@ -112,6 +115,7 @@ export const acmeCrmIntegration = defineIntegration({
 <BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
 	<header class="hero page-hero bg-sky">
 		<div class="wrap">
+			<IntegrationsNav current="/integrations/" variant="bar" />
 			<span class="eyebrow">Integrations</span>
 			<h1>Agents that work in every system your customers use</h1>
 			<p class="lede">
@@ -152,7 +156,28 @@ export const acmeCrmIntegration = defineIntegration({
 		</div>
 	</section>
 
-	<section class="block" id="solved">
+	<section class="block" id="kinds">
+		<div class="wrap">
+			<SectionHead
+				align="left"
+				eyebrow="Kinds of integration"
+				title="Connect, call, listen, send, and ask first"
+				lede="Each has a page of its own: what it is, what an admin sees, what a developer writes and the safeguards."
+			/>
+			<div class="kinds">
+				{INTEGRATION_KINDS.map((k) => (
+					<a class={`kind tone-${k.tone}`} href={k.path}>
+						<span class="chip"><ConceptIcon name={k.icon} /></span>
+						<strong class="kind-title">{k.card}</strong>
+						<span class="kind-body">{k.blurb}</span>
+						<span class="kind-more" aria-hidden="true">Read more →</span>
+					</a>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<section class="block alt" id="solved">
 		<div class="wrap">
 			<SectionHead
 				align="left"
@@ -260,21 +285,6 @@ export const acmeCrmIntegration = defineIntegration({
 			</div>
 		</div>
 	</section>
-
-	{/*
-		PLACEHOLDER (kit 1.15.0, not built yet — do not publish until it is in the kit):
-		"Webhooks in" block — a service tells the app when something changes, and an agent can react.
-	*/}
-	{/*
-		PLACEHOLDER (kit 1.15.0, not built yet — do not publish until it is in the kit):
-		"Webhooks out" block — the app tells another service when something happens, with a delivery
-		log, replay and an admin on/off switch.
-	*/}
-	{/*
-		PLACEHOLDER (kit 1.15.0, not built yet — do not publish until it is in the kit):
-		"AI tool connections (MCP)" block — an admin adds a remote MCP server at a trust level the
-		organisation sets. Link /concepts/mcp/ for the app's own MCP server.
-	*/}
 
 	<section class="block bg-band" id="m365">
 		<div class="wrap m365">
@@ -400,6 +410,31 @@ export const acmeCrmIntegration = defineIntegration({
 		color: var(--accent);
 	}
 
+	/* ------------------------------------------------------------- kinds -- */
+	.page-hero :global(.inav.bar) { margin-bottom: 1.8rem; }
+	.kinds {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.2rem;
+	}
+	.kind {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding: 1.5rem;
+		border: 1px solid var(--border);
+		border-radius: 18px;
+		background: var(--card);
+		box-shadow: var(--shadow-sm);
+		color: var(--text);
+		transition: transform 0.18s ease, border-color 0.18s ease;
+	}
+	.kind:hover { text-decoration: none; transform: translateY(-3px); border-color: var(--accent); }
+	.kind .chip { margin-bottom: 0.4rem; }
+	.kind-title { font-size: 1.15rem; color: var(--text-bright); }
+	.kind-body { font-size: 0.93rem; color: var(--text-muted); flex: 1; }
+	.kind-more { font-size: 0.88rem; font-weight: 600; color: var(--accent-ink); }
+
 	/* ------------------------------------------------------------ solved -- */
 	.safe-grid {
 		display: grid;
@@ -479,10 +514,11 @@ export const acmeCrmIntegration = defineIntegration({
 
 	@media (max-width: 1000px) {
 		.who-grid, .build-grid { grid-template-columns: minmax(0, 1fr); }
+		.kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	}
 	@media (max-width: 860px) {
 		.flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-		.promises, .safe-grid, .own-row { grid-template-columns: minmax(0, 1fr); }
+		.promises, .safe-grid, .own-row, .kinds { grid-template-columns: minmax(0, 1fr); }
 		.own-row { gap: 1rem; }
 	}
 	@media (max-width: 560px) {

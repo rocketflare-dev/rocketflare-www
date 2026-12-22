@@ -1,0 +1,122 @@
+---
+/**
+ * MCP in your own code: direct calls (`ctx.integrations.mcp`) and a declared MCP integration
+ * (`defineIntegration({ kind: 'mcp' })`). Checked against the kit's .claude/rules/kit/integrations.md
+ * ("MCP servers: three kinds of use"), docs/CONCEPTS.md §17, docs/kit-sdk/integrations.md
+ * (IntegrationMcp, McpIntegrationDeclaration) and docs/upgrades/unreleased/integrations-core.md on
+ * the 1.15.0 MCP branch.
+ */
+import CodeBlock from '../../components/CodeBlock.astro'
+import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
+
+const direct = `// An event handler: when a contract is signed, open an onboarding ticket.
+// Reviewed code decides that the tool runs, so nobody is asked.
+const tickets = ctx.integrations.mcp('acme-tickets')
+const result = await tickets.callTool('create_ticket', {
+  title: \`Onboard \${customer.name}\`,
+})
+// The result is the server's word: hand it to a model only as untrusted data.`
+
+const declared = `import { defineIntegration, oauth2Auth } from '@rocketflare/kit-sdk/integrations'
+
+export const acmeTickets = defineIntegration({
+  kind: 'mcp',
+  id: 'acme-tickets',
+  title: 'Acme Tickets',
+  description: 'Find and open tickets in Acme Tickets.',
+  url: 'https://mcp.acmetickets.example/mcp',
+  hosts: ['mcp.acmetickets.example'],
+  auth: [oauth2Auth({ discover: true, scopes: [], pkce: true, flows: ['auth_code'] })],
+  ownership: 'user',
+  tools: [
+    { name: 'search_tickets' },                 // read-only on the server: runs without asking
+    { name: 'create_ticket', approval: 'ask' }, // a person approves each one
+  ],
+})`
+---
+<IntegrationsLayout
+	path="/integrations/mcp-in-code/"
+	eyebrow="Integrations · for developers"
+	heading="MCP in your own code"
+	lede="An admin can add any MCP server with no code. When your app depends on a vendor’s MCP server, a developer can use it from code instead: call its tools from a workflow, or ship the vendor with the app for every customer."
+>
+	<div class="lead-box">
+		<p>
+			<strong>Use it when</strong> a step of a workflow should always happen (open a ticket when a contract is
+			signed), or when every customer of your app needs the same vendor, with the same tools, set up the same
+			way. For a server one organisation wants to try, an <a href="/integrations/ai-tools/">AI tool connection</a>
+			is simpler.
+		</p>
+	</div>
+
+	<h2 id="three-ways">Three ways to use an MCP server</h2>
+	<p>Pick by who decides that a tool runs:</p>
+	<table>
+		<thead><tr><th>Who decides</th><th>How</th><th>Approval</th></tr></thead>
+		<tbody>
+			<tr><td>Your code, at a fixed step</td><td>a direct call from a job, an event, a schedule or a tool</td><td>none: the code was reviewed</td></tr>
+			<tr><td>The model, from tools your app ships</td><td>a declared MCP integration</td><td>set in code, per tool</td></tr>
+			<tr><td>The model, from tools an admin added</td><td><a href="/integrations/ai-tools/">an AI tool connection</a></td><td>set by the admin, per tool</td></tr>
+		</tbody>
+	</table>
+	<p>
+		All three sit under the organisation’s MCP setting (<span class="ui">Off</span> refuses everything) and the
+		integration’s on/off switch, and each call writes one entry on the activity record saying whom it ran as.
+	</p>
+
+	<h2 id="direct">Direct calls from a workflow</h2>
+	<p>
+		<code>ctx.integrations.mcp(target)</code> takes a declared MCP integration’s id or the short name an admin
+		gave an AI tool connection, and answers <code>listTools()</code> and <code>callTool(name, args)</code>. It
+		works in a tool, an agent, an event handler, a job and a schedule; a job or a schedule also passes the
+		organisation, <code>&lbrace; tenantId &rbrace;</code>.
+	</p>
+	<CodeBlock code={direct} />
+	<p>
+		No one is asked, and an admin’s per-tool choices on an AI tool connection do not apply: they decide what the
+		<em>model</em> is offered, and this is reviewed code. What still applies: the organisation’s setting, the
+		switch, whose account acts, and the tool being one the server lists.
+	</p>
+
+	<h2 id="declared">Ship the vendor: a declared MCP integration</h2>
+	<p>
+		<code>defineIntegration(&lbrace; kind: 'mcp' &rbrace;)</code> makes a vendor’s MCP server an ordinary
+		integration: a card in Settings, a switch, connections for the organisation or each person, and health. The
+		tools you name reach the model as <code>acme-tickets_search_tickets</code> and so on, with the server’s own
+		descriptions, and the approval you set:
+	</p>
+	<CodeBlock code={declared} />
+	<table>
+		<thead><tr><th><code>approval</code></th><th>What happens when the model uses the tool</th></tr></thead>
+		<tbody>
+			<tr><td>left out</td><td>it runs without asking only if the server marks the tool read-only; otherwise a person approves it</td></tr>
+			<tr><td><code>'ask'</code></td><td>a person approves each use</td></tr>
+			<tr><td><code>'never'</code></td><td>it runs without asking: a reviewed choice for that one tool, listed on the card under <span class="ui">Details</span> as <span class="ui">Used without asking in:</span></td></tr>
+		</tbody>
+	</table>
+	<p>
+		When the organisation’s setting is <span class="ui">On, every tool asks first</span>, every model call to a
+		declared tool asks, <code>'never'</code> included. A server that offers sign-in declares
+		<code>oauth2Auth(&lbrace; discover: true, … &rbrace;)</code>: the sign-in is found from the server itself,
+		with no endpoint written down and no app to register. A server at an address each customer hosts takes
+		<code>baseUrl</code> and <code>path</code> in place of <code>url</code>, and the admin enters the address.
+	</p>
+
+	<h2 id="admin">What an admin sees</h2>
+	<p>
+		For a declared MCP integration, the same card as any <a href="/integrations/services/">connected service</a>:
+		one status, one button, <span class="ui">Test connection</span>. Its health check opens a session and lists
+		the tools; if the server stops offering a tool your code named, the card says
+		<span class="ui">Acme Tickets no longer offers create_ticket.</span> A direct call has nothing of its own on
+		screen: it appears on the activity record.
+	</p>
+
+	<h2 id="safeguards">The safeguards</h2>
+	<ul>
+		<li><strong>The organisation’s setting and the switch win</strong> over code: with either off, a direct call is refused.</li>
+		<li><strong>Whose account acts comes from the context</strong>, never an argument. An automation may act as a named person only on a declared integration, and only with that person’s recorded agreement.</li>
+		<li><strong>Every call is recorded before it runs</strong>, marked as direct when code made it, with the connection, its owner and whom it acted for.</li>
+		<li><strong>The server’s answers are data.</strong> Code that hands a result to a model passes it as untrusted content.</li>
+		<li><strong>A named tool cannot disappear quietly.</strong> If the server drops it, the integration needs attention, with that sentence on its card.</li>
+	</ul>
+</IntegrationsLayout>

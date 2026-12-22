@@ -74,6 +74,7 @@ scripts prove the mechanics, not the taste.
 | `astro.config.mjs` | `site`, the sitemap filter, the two font families (Fonts API) |
 | `src/layouts/BaseLayout.astro` | **every token**, both themes, the global utilities, the theme boot script |
 | `src/layouts/ConceptLayout.astro` | the concept page shell (sidebar, prose styles, pager) |
+| `src/layouts/IntegrationsLayout.astro` | a page of the Integrations section (hero, `IntegrationsNav` sidebar, prose, Read next, pager) |
 | `src/data/pages.ts` | the page registry — nav, footer, llms.txt and the sitemap filter read it |
 | `src/data/concepts.ts` | the concept list; `CONCEPT_COUNT`, `numberWord()` |
 | `src/data/site.ts` | every external URL |
@@ -86,6 +87,7 @@ scripts prove the mechanics, not the taste.
 | `src/pages/404.astro` | the not-found page, served with a 404 status for any path with no asset (`not_found_handling: "404-page"` in `wrangler.jsonc`). Its canvas sky is a port of Rocketflare Launch's sign-in rocket — the one script over the 40-line rule, accepted because the page is decorative and works without it. `noindex`, not in `pages.ts`; the sitemap drops 404 pages itself |
 | `src/pages/launch.astro` | the Rocketflare Launch overview for prospective users and investors: a scrolling deck (arrow keys, dots, prints one slide per page) with no masthead — the site nav is hidden and a lone logo at the top links home. Snap only on screens a slide fits (≥ 1000 × 700); a Next link ends every slide. Shared by link only — `noindex`, not in `pages.ts`, in `SITEMAP_EXCLUDED_PATHS`. Every claim must be true of Launch as built; its frames are the `launch-*` rows in `src/assets/screens/MANIFEST.md` |
 | `src/pages/concepts/*` | one page per subsystem, plus the index |
+| `src/pages/integrations/*` | the Integrations overview, one page per kind of integration and the developer's guide. A new page is a row in `pages.ts` (`inNav: false`, `inFooter: false`) and one in `src/data/integrations.ts`, which orders the section's nav (`IntegrationsNav.astro`) and the overview's cards. Every claim is true of the kit's integration docs (`docs/CONCEPTS.md` §17, `.claude/rules/kit/integrations.md`) |
 | `src/pages/llms.txt.ts` | the llms.txt map, generated from `pages.ts` + `concepts.ts` |
 | `src/components/SectionHead.astro` | eyebrow / h2 / lede, optional audience tag |
 | `src/components/Callout.astro` | boxed aside with an icon chip (`tone`, `title`, `icon` slot) |

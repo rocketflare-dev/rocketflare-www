@@ -1,0 +1,92 @@
+---
+/**
+ * The Integrations section's own navigation, from src/data/integrations.ts. `side` is the sidebar
+ * of a section page (IntegrationsLayout, and /integrations/build/); `bar` is a row of links under
+ * the overview's hero. The current page is marked with aria-current.
+ */
+import ConceptIcon from './ConceptIcon.astro'
+import { INTEGRATION_SECTION } from '../data/integrations'
+
+interface Props {
+	current: string
+	variant?: 'side' | 'bar'
+}
+const { current, variant = 'side' } = Astro.props
+---
+<nav class:list={['inav', variant]} aria-label="Integrations">
+	{variant === 'side' && <p class="inav-head">Integrations</p>}
+	<ul>
+		{INTEGRATION_SECTION.map((p) => (
+			<li class={`tone-${p.tone}`}>
+				<a href={p.path} aria-current={p.path === current ? 'page' : undefined}>
+					<span class="inav-icon"><ConceptIcon name={p.icon} /></span>
+					<span>{p.nav}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+</nav>
+
+<style>
+	.inav ul { list-style: none; margin: 0; padding: 0; }
+	.inav li { margin: 0; padding: 0; }
+	.inav li::before { content: none; }
+	.inav a {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--text-muted);
+		font-size: 0.9rem;
+		line-height: 1.35;
+	}
+	.inav a:hover { color: var(--text-bright); text-decoration: none; }
+	.inav-icon {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 26px;
+		height: 26px;
+		border-radius: 8px;
+		background: var(--tint);
+		color: var(--accent);
+	}
+	.inav-icon :global(svg) { width: 15px; height: 15px; }
+	.inav a[aria-current='page'] { color: var(--accent-ink); font-weight: 600; }
+
+	/* ------------------------------------------------------------- side -- */
+	.inav-head {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+		margin-bottom: 0.7rem;
+	}
+	.side ul { display: flex; flex-direction: column; border-left: 2px solid var(--border); }
+	.side a { padding: 0.4rem 0.9rem; border-left: 2px solid transparent; margin-left: -2px; }
+	.side a[aria-current='page'] { border-left-color: var(--accent); }
+
+	/* -------------------------------------------------------------- bar -- */
+	.bar ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+	.bar a {
+		padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--card);
+	}
+	.bar a:hover { border-color: var(--accent); }
+	.bar a[aria-current='page'] { border-color: var(--accent); }
+
+	@media (max-width: 900px) {
+		.side ul { flex-direction: row; flex-wrap: wrap; gap: 0.5rem; border-left: none; }
+		.side a {
+			padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			margin-left: 0;
+			background: var(--card);
+		}
+		.side a[aria-current='page'] { border-color: var(--accent); }
+	}
+</style>

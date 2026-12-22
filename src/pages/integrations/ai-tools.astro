@@ -1,0 +1,138 @@
+---
+/**
+ * AI tool connections: a remote MCP server an admin adds at run time. Checked against the kit's
+ * docs/CONCEPTS.md §17, .claude/rules/kit/integrations.md ("MCP servers: three kinds of use"),
+ * docs/upgrades/unreleased/integrations-core.md, packages/kit-ui/src/display/mcp.ts (the words on
+ * screen) and scripts/mcp-conformance{.mjs,-baseline.yml}, on the 1.15.0 MCP branch.
+ */
+import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
+---
+<IntegrationsLayout
+	path="/integrations/ai-tools/"
+	heading="AI tool connections"
+	lede="Many services now publish an MCP server: a ready-made set of tools an AI assistant can use. An admin adds one in Settings, with no code, and decides tool by tool what the assistant may do without asking."
+>
+	<div class="lead-box">
+		<p>
+			<strong>Use it when</strong> a service your organisation already uses offers an MCP server, and you want
+			the assistant and your agents to use its tools today. Nobody writes code, and each organisation decides
+			for itself which tools to trust.
+		</p>
+	</div>
+
+	<h2 id="what">What it is</h2>
+	<p>
+		MCP, the Model Context Protocol, is the open standard AI assistants use to call tools in other systems.
+		On screen the app never says MCP: an admin adds an <strong>AI tool connection</strong>. Its tools then
+		reach the assistant in chat and your agent runs, under the rules below. They are never passed on to AI
+		clients that connect to your app’s own <a href="/concepts/mcp/">MCP server</a>.
+	</p>
+
+	<h2 id="admin">What an admin sees</h2>
+	<p>
+		Under <span class="ui">Settings → Integrations</span>, the item <span class="ui">AI tool connections</span>
+		holds two things:
+	</p>
+	<ul>
+		<li>
+			<strong>The organisation’s setting</strong>, which is <span class="ui">Off</span> until an admin chooses:
+			<span class="ui">Off</span>, <span class="ui">On, every tool asks first</span>, or <span class="ui">On</span>.
+		</li>
+		<li>
+			<strong><span class="ui">Add an AI tool connection</span></strong>: the server’s address, a short name
+			agents know its tools by, and how it signs in: <span class="ui">No sign-in</span>,
+			<span class="ui">A key</span>, or <span class="ui">Sign in with the service</span>. A service that
+			offers sign-in is found from its own address; there is nothing to register first.
+		</li>
+	</ul>
+	<p>
+		Each connection is then its own item, headed by the service’s logo, its name and
+		<span class="ui">AI tool connection · its domain</span>. Its card works like any other integration’s:
+		one status, <span class="ui">Test connection</span>, <span class="ui">Connect</span> or
+		<span class="ui">Reconnect</span>, <span class="ui">Turn off</span> and <span class="ui">Remove</span>.
+		Below it are the tools, in two groups: <span class="ui">Read-only tools</span> and
+		<span class="ui">Tools that change things</span>. Each tool has one choice:
+	</p>
+	<table>
+		<thead><tr><th>Choice</th><th>What agents do</th></tr></thead>
+		<tbody>
+			<tr><td><span class="ui">Always allow</span></td><td>use it without asking anyone</td></tr>
+			<tr><td><span class="ui">Needs approval</span></td><td>ask a person before each use</td></tr>
+			<tr><td><span class="ui">Off</span></td><td>never use it</td></tr>
+		</tbody>
+	</table>
+	<p>
+		A tool the service marks as read-only starts as <span class="ui">Always allow</span>; every other tool
+		starts as <span class="ui">Needs approval</span>. Each group’s heading sets all its tools at once and shows
+		<span class="ui">Mixed</span> when they differ. Setting a tool that changes things to
+		<span class="ui">Always allow</span> asks for confirmation first, in a sentence that says the AI could
+		then change data in the service without asking anyone. <span class="ui">Check for new tools</span>
+		fetches the list again.
+	</p>
+	{/* TODO(screenshot): integrations-ai-tools, one AI tool connection's page: logo header, the card, both tool groups. */}
+
+	<h2 id="setting">The organisation’s setting over each tool</h2>
+	<p>The organisation’s setting is laid over each tool’s choice, and the stricter of the two applies:</p>
+	<table>
+		<thead><tr><th>Organisation’s setting</th><th>A tool set to Always allow</th><th>Needs approval</th><th>Off</th></tr></thead>
+		<tbody>
+			<tr><td><span class="ui">Off</span></td><td>not offered</td><td>not offered</td><td>not offered</td></tr>
+			<tr><td><span class="ui">On, every tool asks first</span></td><td>asks first</td><td>asks first</td><td>not offered</td></tr>
+			<tr><td><span class="ui">On</span></td><td>runs</td><td>asks first</td><td>not offered</td></tr>
+		</tbody>
+	</table>
+
+	<h2 id="people">What each person sees</h2>
+	<p>
+		A connection that takes a personal account appears under <span class="ui">My connections</span>, where
+		each person signs in with their own account. There they can make the tools stricter for themselves: a tool
+		the admin set to <span class="ui">Always allow</span> can become <span class="ui">Needs approval</span> or
+		<span class="ui">Off</span> for their own account, never looser than the admin chose. What applies to a call
+		is the strictest of the organisation’s setting, the admin’s choice and the person’s. Personal choices apply
+		only to that person’s own connection, never to the organisation’s.
+	</p>
+	<p>
+		Home’s <span class="ui">Connect your accounts</span> lists the accounts agents would use for that person
+		and that they have not connected yet, or that need reconnecting, with the logo, a plain reason and one
+		button. The account menu’s <span class="ui">My connections</span> shows the count.
+	</p>
+
+	<h2 id="who-acts">Whose account acts</h2>
+	<p>
+		The same rule as every integration. When a person asks, the call uses their own connection, else the
+		organisation’s where the server allows it. When nobody asked, or an automation acts for a person, it
+		uses the organisation’s connection only. Every call is one entry on the activity record, saying which
+		connection was used and whom it acted for.
+	</p>
+
+	<h2 id="code">What a developer writes</h2>
+	<p>
+		Nothing. An AI tool connection is added at run time by each organisation. If your app should ship a
+		vendor’s MCP server for every customer, or call its tools from a workflow, see
+		<a href="/integrations/mcp-in-code/">MCP in your own code</a>.
+	</p>
+
+	<h2 id="safeguards">The safeguards</h2>
+	<ul>
+		<li><strong>Off until someone decides.</strong> The organisation’s setting starts <span class="ui">Off</span>, so nothing is offered to agents until an admin turns it on.</li>
+		<li><strong>The rules are read before every call</strong>, so a tool turned off stops at the next call, not the next deploy.</li>
+		<li><strong>What the server says is treated as data.</strong> A tool’s result is marked as coming from the server and capped in size; its input schema is checked before the tool is offered.</li>
+		<li><strong>Calls stay on the server’s host.</strong> Every request goes through the same pinned client as any integration, and every address it finds must be a public one.</li>
+		<li><strong>The logo is fetched by the app’s server, never your browser</strong>: a small PNG, ICO, WebP or JPEG, checked by its first bytes. SVG is refused. It appears on the card, the sidebar and the chat cards.</li>
+		<li><strong>Writes ask in chat.</strong> A tool that needs approval shows the person an <a href="/integrations/approvals/">approval card</a> before it runs.</li>
+	</ul>
+
+	<h2 id="standard">The latest MCP revision, tested with the official suite</h2>
+	<p>
+		The app speaks MCP 2026-07-28 and falls back to the 2025 revisions for servers that have not moved yet. It is
+		tested with the official MCP conformance suite. The scenarios it does not take part in are listed in the
+		kit with a reason each: it lists and calls tools only (no resources, prompts, sampling or questions put to
+		the person mid-call), and optional extensions such as DPoP are not used.
+	</p>
+	<div class="note">
+		<p>
+			The app’s command-line tool has no command to add an AI tool connection: an admin adds it in Settings,
+			where the choices above are made with it.
+		</p>
+	</div>
+</IntegrationsLayout>
