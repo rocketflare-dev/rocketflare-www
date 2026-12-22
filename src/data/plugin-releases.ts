@@ -24,10 +24,12 @@ export interface PluginRelease {
 
 export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 	'analytics': {
-		version: '4.1.1',
-		tag: 'analytics-v4.1.1',
-		kit: '>=1.2.0 <2',
+		version: '4.2.0',
+		tag: 'analytics-v4.2.0',
+		kit: '>=1.14.0 <2',
 		releases: [
+			{ version: '4.2.0', date: '2026-12-22', tag: 'analytics-v4.2.0', noChange: false,
+				html: '<p>Notebooks: drizzle-cube\'s agentic notebook, answered by the organisation\'s own chat model and saved per person. This release needs kit 1.14, whose <code>openChat</code> (<code>@rocketflare/kit-sdk/chat</code>) hands a library\'s model loop the organisation\'s chat model and meters it. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v4.2.0/plugins/analytics/docs/upgrades/4.2.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.1.1', date: '2026-12-14', tag: 'analytics-v4.1.1', noChange: false,
 				html: '<p>Two changes from the kit 1.2 to 1.6.1 audit; nothing an app\'s code calls changes. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/analytics-v4.1.1/plugins/analytics/docs/upgrades/4.1.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.1.0', date: '2026-12-11', tag: 'analytics-v4.1.0', noChange: false,
@@ -330,10 +332,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'inbox': {
-		version: '4.0.1',
-		tag: 'inbox-v4.0.1',
+		version: '4.1.0',
+		tag: 'inbox-v4.1.0',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '4.1.0', date: '2026-12-22', tag: 'inbox-v4.1.0', noChange: false,
+				html: '<p><code>forgetInboxMessagesFrom(ctx, tenantId, address, storage)</code>, exported from <code>./server</code> behind the kill switch like the readers, forgets every message from one address in one organisation: its knowledge documents, its rows (attachments cascade) and its stored objects. It is for a unit that erases a person on request, which until now could not reach the mail inbox kept of them. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/inbox-v4.1.0/plugins/inbox/docs/upgrades/4.1.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.1', date: '2026-12-14', tag: 'inbox-v4.0.1', noChange: false,
 				html: '<p>Both chat tools declare a <code>label</code>: &quot;Looking up inbox messages&quot; and &quot;Reading an inbox message&quot;. Kit 1.6 guessed &quot;Looking up messages&quot; for the first and showed <code>inbox_get_message</code> by its own name, as its guess only reads a verb after the plugin\'s word. <code>label</code> is never sent to the model and has been part of the kit\'s <code>Tool</code> since 1.0. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/inbox-v4.0.1/plugins/inbox/docs/upgrades/4.0.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'inbox-v4.0.0', noChange: false,
@@ -400,10 +404,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'global-search': {
-		version: '4.0.0',
-		tag: 'global-search-v4.0.0',
+		version: '4.1.0',
+		tag: 'global-search-v4.1.0',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '4.1.0', date: '2026-12-22', tag: 'global-search-v4.1.0', noChange: false,
+				html: '<p>A search provider may declare <code>claimsSources</code>: the knowledge-base <code>documents.source</code> values it shows as its own records. A unit that indexes its records into knowledge, so chat and agents find them, was found twice in ⌘K and on the Search page: once as the record and once as its knowledge copy under Documents. The built-in documents provider now leaves out every document whose source an installed provider claims; the knowledge copy stays for chat and agents. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/global-search-v4.1.0/plugins/global-search/docs/upgrades/4.1.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'global-search-v4.0.0', noChange: false,
 				html: '<p>global-search is a plugin package on <code>@rocketflare/kit-sdk</code> for kit 1.x: the engine is <code>packages/plugin-global-search/</code> (<code>@rocketflare/plugin-global-search</code>), and the route, the two pages and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.51 and 0.52. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/global-search-v4.0.0/plugins/global-search/docs/upgrades/4.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.15.0', date: '2026-12-02', tag: 'global-search-v3.15.0', noChange: false,

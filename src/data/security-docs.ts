@@ -29,11 +29,11 @@ export const SECURITY_DOCS: SecurityDoc[] = [
 	},
 	{
 		slug: 'audit',
-		path: 'docs/SECURITY-AUDIT.md',
+		path: '.claude/skills/rf-security/guide.md',
 		title: 'Security audit',
 		label: 'Security audit',
 		description:
-			'How /rf-security audits a Rocketflare app: the modes and their cost, how hunters, verifiers, critics and reviewers work, the sandbox proofs run in, where the results go, and what a run does not prove.',
+			'How to run /rf-security on a Rocketflare app: what it needs first, the modes and their cost, how to read what it finds, what a run does not prove, and how often to run it.',
 	},
 	{
 		slug: 'policy',

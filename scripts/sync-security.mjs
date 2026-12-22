@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copy the kit's three security documents — docs/THREAT-MODEL.md, docs/SECURITY-AUDIT.md and
+ * Copy the kit's three security documents — docs/THREAT-MODEL.md, .claude/skills/rf-security/guide.md and
  * SECURITY.md — into `src/content/security/<slug>.md`, which /security/<slug>/ renders.
  *
  *   node scripts/sync-security.mjs [--ref <git ref>] [--kit <checkout>] [--check]
