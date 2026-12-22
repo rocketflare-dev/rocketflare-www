@@ -213,7 +213,7 @@ const ENTRIES: Omit<Concept, 'num'>[] = [
 		blurb: 'One way to connect any outside service. An admin or a person connects it from Settings, the kit seals the credential and pins every call to the vendor, and agents use it as the right person, with each call on the record.',
 		tone: 'green',
 		icon: 'plug',
-		anchor: '17-connectors',
+		anchor: '17-integrations',
 		group: 'product',
 	},
 	{
