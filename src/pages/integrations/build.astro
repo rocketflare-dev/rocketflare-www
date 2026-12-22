@@ -6,6 +6,7 @@
  * packages/kit-tools/src/integrations/new-integration.mjs, packages/kit-integrations/src/define.ts,
  * packages/kit-testkit/src/integrations.ts and the m365 plugin's src/integration.ts.
  */
+import CodeBlock from '../../components/CodeBlock.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Terminal from '../../components/Terminal.astro'
 import { pageByPath } from '../../data/pages'
@@ -181,7 +182,7 @@ const m365 = `export const m365Integration = defineIntegration({
 		<p>
 			The scaffold, filled in for a CRM a person or the organisation connects with an API key:
 		</p>
-		<pre><code>{declaration}</code></pre>
+		<CodeBlock code={declaration} />
 		<table>
 			<thead><tr><th>Field</th><th>What it means</th></tr></thead>
 			<tbody>
@@ -205,7 +206,7 @@ const m365 = `export const m365Integration = defineIntegration({
 			Inside a tool, use the <code>client</code> the declaration is handed. Anywhere else (an agent, an
 			event handler, a job, a schedule, an email, a public route) ask the context for one:
 		</p>
-		<pre><code>{fromJob}</code></pre>
+		<CodeBlock code={fromJob} />
 		<p>
 			<code>client.fetch</code> pins the hosts, attaches the credential, drops it on a redirect to another
 			host, refreshes once on a 401, waits out a 429, and records who it ran as. A bare
@@ -223,7 +224,7 @@ const m365 = `export const m365Integration = defineIntegration({
 			An SDK takes the client through <code>client.sdk</code>. Hand it the <code>fetch</code> hook, so it
 			keeps the host pinning, retries and spans:
 		</p>
-		<pre><code>{sdk}</code></pre>
+		<CodeBlock code={sdk} />
 		<ul>
 			<li>An SDK that cannot take a <code>fetch</code> gets the <code>accessToken()</code> hook instead, and loses the client’s retries and per-call spans.</li>
 			<li><code>client.credentials()</code> returns the raw key for anything else. Host pinning is then yours, and a refresh token is never among the fields.</li>
@@ -248,7 +249,7 @@ const m365 = `export const m365Integration = defineIntegration({
 		<p>
 			<code>@testkit/integrations</code> has what a test needs, and never the real vendor:
 		</p>
-		<pre><code>{test}</code></pre>
+		<CodeBlock code={test} />
 		<table>
 			<thead><tr><th>Helper</th><th>What it does</th></tr></thead>
 			<tbody>
@@ -263,7 +264,7 @@ const m365 = `export const m365Integration = defineIntegration({
 		<p>
 			The <a href="/plugins/m365/">m365</a> plugin is the real OAuth example. Its declaration, shortened:
 		</p>
-		<pre><code>{m365}</code></pre>
+		<CodeBlock code={m365} />
 		<ul>
 			<li><strong>Secrets are names.</strong> <code>operatorApp</code> names the two secrets of the app every organisation uses; their values go in <code>.dev.vars</code> and <code>pnpm provision</code>, never a toml or a test. Without them, an organisation can still bring its own app.</li>
 			<li><strong>One callback.</strong> Register <code>&lt;APP_URL&gt;/api/integrations/callback</code> with every vendor app, once per environment. Every sign-in and consent returns there, with its state signed and bound to the organisation, the person and the installation.</li>

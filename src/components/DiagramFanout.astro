@@ -65,8 +65,9 @@ const b = mid(readTo)
 		</g>
 	))}
 
-	<path d={`M${a} ${top - 4} C${a} ${top - ARC + 6} ${b} ${top - ARC + 6} ${b} ${top - 8}`} fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="6 5" marker-end={`url(#${id}-r)`} />
-	{readLabel && <text class="loop" fill="var(--orange)" x={(a + b) / 2} y={top - ARC + 30} text-anchor="middle">{readLabel}</text>}
+	<path d={`M${a} ${top - 4} C${a} ${top - ARC + 24} ${b} ${top - ARC + 24} ${b} ${top - 8}`} fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="6 5" marker-end={`url(#${id}-r)`} />
+	{/* The label sits above the arc's peak (about top - 0.75 * ARC + 17), never on it. */}
+	{readLabel && <text class="loop" fill="var(--orange)" x={(a + b) / 2} y={top - ARC + 12} text-anchor="middle">{readLabel}</text>}
 
 	<path d={`M${mid(fanFrom)} ${top + BOXH + 4} V${bus} M${busFrom} ${bus} H${busTo}`} fill="none" stroke="var(--blue-bright)" stroke-width="2.5" />
 	{consumers.map((c, j) => (

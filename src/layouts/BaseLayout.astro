@@ -258,6 +258,13 @@ const siteLd = { '@context': 'https://schema.org', '@graph': graph }
 		--terminal-text: #D7E6F5;
 		--terminal-prompt: #4FB3D4;
 		--terminal-ok: #6FD6A5;
+		/* Syntax colours inside a code block (the block is dark in both themes) */
+		--code-keyword: #F2A6C8;
+		--code-string: #9BE3B4;
+		--code-function: #8FCBF2;
+		--code-constant: #F7C97A;
+		--code-comment: #8BA4BD;
+		--code-punct: #A9BFD6;
 
 		/* Chat bubbles: the person is orange, the agent is blue */
 		--bubble-user: #FCEBDA;
@@ -341,6 +348,12 @@ const siteLd = { '@context': 'https://schema.org', '@graph': graph }
 		--terminal-text: #C7DCF0;
 		--terminal-prompt: #7FD6EE;
 		--terminal-ok: #6FD6A5;
+		--code-keyword: #F5B3D1;
+		--code-string: #A6E8BE;
+		--code-function: #9BD3F5;
+		--code-constant: #F9D28C;
+		--code-comment: #7F97AF;
+		--code-punct: #9FB5CC;
 
 		--bubble-user: #3B2A16;
 		--bubble-agent: #1B3454;
@@ -412,6 +425,20 @@ const siteLd = { '@context': 'https://schema.org', '@graph': graph }
 		margin: 0;
 	}
 	pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+	/* Highlighted code (Astro's <Code theme="css-variables">, via CodeBlock.astro): token colours from the palette above */
+	.astro-code {
+		--astro-code-foreground: var(--code-text);
+		--astro-code-background: var(--code-bg);
+		--astro-code-token-keyword: var(--code-keyword);
+		--astro-code-token-string: var(--code-string);
+		--astro-code-token-string-expression: var(--code-string);
+		--astro-code-token-function: var(--code-function);
+		--astro-code-token-constant: var(--code-constant);
+		--astro-code-token-parameter: var(--code-text);
+		--astro-code-token-comment: var(--code-comment);
+		--astro-code-token-punctuation: var(--code-punct);
+		--astro-code-token-link: var(--code-function);
+	}
 
 	:focus-visible {
 		outline: 3px solid var(--orange);
