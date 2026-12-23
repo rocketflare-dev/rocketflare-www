@@ -107,6 +107,17 @@ export const RUNS: Run[] = [
 		confirmed: { high: 0, medium: 3, low: 10 },
 		fixedIn: ['1.0.0'],
 	},
+	{
+		id: 'run-7',
+		date: '2026-12-23',
+		commit: '2d558a2',
+		repo: 'rocketflare',
+		scope: 'Every kit change from 1.0.0 to 1.15.0: the integrations foundation, chat tool approvals, confined roles and the internal dispatch relay',
+		coverageUnits: 70,
+		agentCalls: 43,
+		confirmed: { high: 0, medium: 2, low: 7 },
+		fixedIn: ['1.15.1'],
+	},
 ]
 
 /** How many findings both run 1 and run 2 confirmed (counted once in `FIXED`). */
@@ -131,6 +142,7 @@ export const FIXED: Fixed[] = [
 	{ release: '0.40.0', repo: 'rocketflare', high: 0, medium: 0, low: 9, hardening: 2 },
 	{ release: '0.41.0', repo: 'rocketflare', high: 0, medium: 0, low: 6, hardening: 5 },
 	{ release: '1.0.0', repo: 'rocketflare', high: 0, medium: 3, low: 10, hardening: 0 },
+	{ release: '1.15.1', repo: 'rocketflare', high: 0, medium: 2, low: 7, hardening: 3 },
 ]
 
 /** Which repository cut each release named here. A release missing here fails the build. */
@@ -140,6 +152,7 @@ const RELEASE_REPO: Record<string, Repo> = {
 	'0.40.0': 'rocketflare',
 	'0.41.0': 'rocketflare',
 	'1.0.0': 'rocketflare',
+	'1.15.1': 'rocketflare',
 	'3.9.0': 'rocketflare-plugins',
 	'3.12.0': 'rocketflare-plugins',
 }
@@ -179,6 +192,13 @@ export const sumFixed = (list: Fixed[]): FixedTotals => {
  * Each round has its own page at `/security/track-record/<slug>/`, with its counts by release.
  */
 export const ROUNDS = [
+	{
+		slug: 'run-7',
+		title: 'Run 7',
+		summary: 'A run over every kit change from 1.0.0 to 1.15.0: the integrations foundation, chat tool approvals, confined roles and the internal dispatch relay.',
+		runIds: ['run-7'],
+		releases: ['1.15.1'],
+	},
 	{
 		slug: 'run-6',
 		title: 'Run 6',
