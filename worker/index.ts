@@ -17,6 +17,8 @@
  *
  * 3. Moved pages. A path in `MOVED` answers a 301 to its new home, so a link
  *    to a renamed page keeps working (the static build has no redirect file).
+ *    A page's markdown twin (`/concepts/ai.md`, scripts/md-twins.mjs) moves
+ *    with it, to the new page's twin.
  *
  * Everything else falls through to the static assets.
  */
@@ -29,16 +31,52 @@ const CANONICAL_HOST = 'rocketflare.dev'
 
 /** Old path → new path, for a page that was renamed. Both with a trailing slash. */
 const MOVED: Record<string, string> = {
-	'/concepts/connectors/': '/concepts/integrations/',
+	// /concepts/ and /integrations/ became one section, /capabilities/ (src/data/concepts.ts).
+	'/concepts/': '/capabilities/',
+	'/concepts/agent-first/': '/capabilities/agent-first/',
+	'/concepts/building/': '/capabilities/building/',
+	'/concepts/domains/': '/capabilities/domains/',
+	'/concepts/plugins/': '/capabilities/plugins/',
+	'/concepts/upgrading/': '/capabilities/upgrading/',
+	'/concepts/tenancy/': '/capabilities/tenancy/',
+	'/concepts/auth/': '/capabilities/auth/',
+	'/concepts/feature-flags/': '/capabilities/feature-flags/',
+	'/concepts/api/': '/capabilities/api/',
+	'/concepts/database/': '/capabilities/database/',
+	'/concepts/background-work/': '/capabilities/background-work/',
+	'/concepts/email-and-files/': '/capabilities/email-and-files/',
+	'/concepts/ui/': '/capabilities/ui/',
+	'/concepts/contracts/': '/capabilities/contracts/',
+	'/concepts/cli/': '/capabilities/cli/',
+	'/concepts/deployment/': '/capabilities/deployment/',
+	'/concepts/ai/': '/capabilities/ai/',
+	'/concepts/mcp/': '/capabilities/mcp/',
+	'/concepts/analytics/': '/capabilities/analytics/',
+	'/concepts/integrations/': '/capabilities/integrations/',
+	'/concepts/connectors/': '/capabilities/integrations/',
+	'/integrations/': '/capabilities/integrations/',
+	'/integrations/services/': '/capabilities/integrations/services/',
+	'/integrations/ai-tools/': '/capabilities/integrations/ai-tools/',
+	'/integrations/mcp-in-code/': '/capabilities/integrations/mcp-in-code/',
+	'/integrations/webhooks-in/': '/capabilities/integrations/webhooks-in/',
+	'/integrations/webhooks-out/': '/capabilities/integrations/webhooks-out/',
+	'/integrations/approvals/': '/capabilities/integrations/approvals/',
+	'/integrations/build/': '/capabilities/integrations/build/',
 }
 
-/** A 301 to a renamed page's new path, query intact; null when the path did not move. */
+/**
+ * A 301 to a renamed page's new path, query intact; null when the path did not move. A markdown
+ * twin goes to the new page's twin: `/concepts/ai.md` → `/capabilities/ai.md`, `/concepts.md` →
+ * `/capabilities.md`.
+ */
 export function movedRedirect(url: URL): Response | null {
-	const path = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`
+	const md = url.pathname.endsWith('.md')
+	const page = md ? `${url.pathname.slice(0, -3)}/` : url.pathname
+	const path = page.endsWith('/') ? page : `${page}/`
 	const to = MOVED[path]
 	if (!to) return null
 	const target = new URL(url)
-	target.pathname = to
+	target.pathname = md ? `${to.slice(0, -1)}.md` : to
 	return Response.redirect(target.toString(), 301)
 }
 
