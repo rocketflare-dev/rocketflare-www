@@ -73,7 +73,7 @@ scripts prove the mechanics, not the taste.
 |---|---|
 | `astro.config.mjs` | `site`, the sitemap filter, the two font families (Fonts API) |
 | `src/layouts/BaseLayout.astro` | **every token**, both themes, the global utilities, the theme boot script |
-| `src/layouts/ConceptLayout.astro` | the shell of every /capabilities/ page: hero, the grouped left nav, prose styles, Read next for an Integrations page, pager, and an "On this page" rail built from the page's h2/h3 (a heading with no id gets one from its text; one a page set is kept; under three h2s, no rail). Both rails are sticky under the site nav and scroll on their own. From 1360px the grid is three columns with the prose centred between equal rails; below that "On this page" goes first (a page with its own in-page contents, like the build guide, hides it from 1360px), and the left nav at 900px |
+| `src/layouts/ConceptLayout.astro` | the shell of every /capabilities/ page: the page's header (crumb, kicker, icon, h1, lede) at the top of the centre column, the grouped left nav, prose styles, Read next for an Integrations page, pager, and an "On this page" rail built from the page's h2/h3 (a heading with no id gets one from its text; one a page set is kept; under three h2s, no rail). Both rails are sticky under the site nav and scroll on their own; the left nav keeps the scroll position the reader left it at from page to page (sessionStorage, restored by an inline script before first paint, the one other `is:inline` script) and never scrolls itself. From 1360px the grid is three columns with the prose centred between equal rails; below that "On this page" goes first (a page with its own in-page contents, like the build guide, hides it from 1360px), and the left nav at 900px |
 | `src/data/pages.ts` | the page registry — nav, footer, llms.txt and the sitemap filter read it |
 | `src/data/concepts.ts` | the Capabilities list: groups, order, numbering, paths, the Integrations pages' longer titles; `CONCEPT_COUNT`, `numberWord()` |
 | `src/data/site.ts` | every external URL |
@@ -94,7 +94,7 @@ scripts prove the mechanics, not the taste.
 | `src/components/AgentChat.astro` | you/agent bubbles, optional ✔ checklist, CSS-only stagger |
 | `src/components/Tabs.astro` | tab strip over named slots; stacked without JS |
 | `src/components/Screenshot.astro` | day + night `<Picture>` pair in a browser frame |
-| `src/components/Diagram{Stack,Cascade,Steps,Parity,Sequence}.astro` | inline-SVG diagrams |
+| `src/components/Diagram*.astro`, `diagram-text.ts` | inline-SVG diagrams. Steps, Fanout and Cascade size their pills from the label (`textWidth` in `diagram-text.ts`) and carry a second, stacked drawing that a container query swaps in below 600px; Sequence keeps a minimum width and scrolls in its own region. Arrowheads are `markerUnits="userSpaceOnUse"`, `ARROW` units, tip on the line's end |
 | `src/components/ConceptIcon.astro` | the icon set (add a glyph before using a new name) |
 | `src/components/{SkyScene,CloudDivider,LogoMark,Nav,Footer,GitHubStars}.astro` | the shell |
 | `src/assets/screens/` | screenshot sources + `MANIFEST.md` |

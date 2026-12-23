@@ -138,25 +138,6 @@ const articleLd = {
 	jsonLd={articleLd}
 >
 	<div class={`concept tone-${c.tone}`}>
-		<header class="concept-hero page-hero">
-			<div class="wrap concept-frame">
-				<div class="hero-copy">
-					<a class="crumb" href={groupHead ? groupHead.path : '/capabilities/'}>
-						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-						{groupHead ? groupHead.title : 'All capabilities'}
-					</a>
-					<div class="concept-title">
-						<span class="chip"><ConceptIcon name={c.icon} /></span>
-						<div>
-							<span class="eyebrow">{c.num} — {group?.title}{audience && ` · ${audience}`}</span>
-							<h1>{c.title}</h1>
-						</div>
-					</div>
-					<p class="lede">{lede ?? c.blurb}</p>
-				</div>
-			</div>
-		</header>
-
 		<div class="wrap concept-frame concept-body">
 			<aside class="side" aria-label="Capabilities pages">
 				<p class="side-head">Capabilities</p>
@@ -177,8 +158,26 @@ const articleLd = {
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
 				</a>
 			</aside>
+			{/* Before first paint: the left nav keeps the scroll position the reader left it at on the
+			    last capability page, so moving between pages never moves the list. No position saved
+			    (a first visit) is the top. Inline because a module script runs after the first paint. */}
+			<script is:inline>(function(){var s=document.currentScript.previousElementSibling,k='rf-capabilities-nav';try{var v=sessionStorage.getItem(k);if(v!==null)s.scrollTop=+v;addEventListener('pagehide',function(){sessionStorage.setItem(k,String(s.scrollTop))})}catch(e){}})()</script>
 
 			<article class="prose">
+				<header class="concept-head">
+					<a class="crumb" href={groupHead ? groupHead.path : '/capabilities/'}>
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+						{groupHead ? groupHead.title : 'All capabilities'}
+					</a>
+					<div class="concept-title">
+						<span class="chip"><ConceptIcon name={c.icon} /></span>
+						<div>
+							<span class="eyebrow">{c.num} — {group?.title}{audience && ` · ${audience}`}</span>
+							<h1>{c.title}</h1>
+						</div>
+					</div>
+					<p class="lede">{lede ?? c.blurb}</p>
+				</header>
 				<Fragment set:html={body} />
 
 				{source.length > 0 && (
@@ -239,12 +238,6 @@ const articleLd = {
 </BaseLayout>
 
 <script>
-	// The left nav opens on the current page: the list scrolls on its own, and a page near the end
-	// would otherwise start out of sight.
-	const side = document.querySelector<HTMLElement>('.concept .side')
-	const current = side?.querySelector<HTMLElement>('.side-link.current')
-	if (side && current) side.scrollTop = current.offsetTop - side.clientHeight / 2
-
 	// "On this page" marks the section being read: the last heading above the top quarter of the
 	// window. Without a script the rail is plain links.
 	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-link')]
@@ -270,14 +263,13 @@ const articleLd = {
 
 <style>
 	/* --accent / --tint come from the global .tone-* classes in BaseLayout. */
-	.concept-hero {
-		position: relative;
-		background:
-			radial-gradient(1100px 420px at 15% -30%, var(--tint), transparent 70%),
-			linear-gradient(180deg, var(--sky-top), var(--bg));
+	/* The page's header sits at the top of the centre column, so the left nav runs from the top of
+	   the body, directly under the site nav. */
+	.concept-head {
+		padding-bottom: 2rem;
+		margin-bottom: 2.4rem;
 		border-bottom: 1px solid var(--border);
 	}
-	/* Width, h1 and lede come from the global .page-hero (BaseLayout). */
 	.crumb {
 		display: inline-flex;
 		align-items: center;
@@ -289,8 +281,7 @@ const articleLd = {
 	}
 	.crumb:hover { color: var(--accent); text-decoration: none; }
 	.concept-title { display: flex; gap: 1.1rem; align-items: center; }
-	/* Beats the global .page-hero h1 margin: the chip row sets the spacing. */
-	.concept-hero .concept-title h1 { margin: 0; }
+	.concept-head h1 { margin: 0; font-size: clamp(2rem, 4vw, 2.9rem); }
 	.chip {
 		flex: none;
 		display: inline-flex;
@@ -306,13 +297,13 @@ const articleLd = {
 	}
 	.chip :global(svg) { width: 28px; height: 28px; }
 	.eyebrow { color: var(--accent-ink); }
-	.concept-hero .lede { margin-top: 1.2rem; }
+	.prose .concept-head .lede { margin: 1.2rem 0 0; max-width: 62ch; font-size: var(--step-1); color: var(--text-muted); }
 
 	.concept-body {
 		display: grid;
 		grid-template-columns: 250px minmax(0, 1fr);
 		gap: 3rem;
-		padding-top: 3rem;
+		padding-top: 2rem;
 		padding-bottom: 5rem;
 		align-items: start;
 	}
@@ -345,7 +336,6 @@ const articleLd = {
 	.toc-link[aria-current] { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
 	.toc-link :global(code) { font-size: 0.92em; }
 	@media (min-width: 1360px) {
-		/* The hero and the body share this frame, so the header's left edge is the left nav's. */
 		.concept-frame { max-width: calc(2 * var(--rail) + 2 * var(--rail-gap) + 74ch + 3rem); }
 		.concept-body {
 			grid-template-columns: var(--rail) minmax(0, 74ch) var(--rail);
@@ -562,7 +552,7 @@ const articleLd = {
 
 	@media (max-width: 900px) {
 		.concept-body { grid-template-columns: 1fr; gap: 2rem; }
-		.side { position: static; max-height: none; overflow: visible; padding-bottom: 0; }
+		.side { position: static; max-height: none; overflow: visible; padding-bottom: 0; order: 2; }
 		.side nav { display: none; }
 	}
 	@media (max-width: 640px) {
