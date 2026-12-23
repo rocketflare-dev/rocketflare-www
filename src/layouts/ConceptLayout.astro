@@ -140,7 +140,6 @@ const articleLd = {
 	<div class={`concept tone-${c.tone}`}>
 		<div class="wrap concept-frame concept-body">
 			<aside class="side" aria-label="Capabilities pages">
-				<p class="side-head">Capabilities</p>
 				<nav aria-label="Capabilities">
 					{CONCEPT_GROUPS.map((g) => (
 						<div class="side-group">
@@ -303,21 +302,23 @@ const articleLd = {
 		display: grid;
 		grid-template-columns: 250px minmax(0, 1fr);
 		gap: 3rem;
-		padding-top: 2rem;
+		padding-top: var(--body-top);
 		padding-bottom: 5rem;
 		align-items: start;
 	}
-	/* Both rails sit under the sticky site nav and scroll on their own, so the left list is reachable
-	   wherever the reader is in the article. */
-	.concept { --rail: 220px; --rail-gap: 2.5rem; }
+	/* Both rails stick exactly where they start (the site nav's height plus the body's top padding),
+	   so their box is the same at the top of the page and after scrolling, and they fill the window
+	   from there. The left list is sized to fit a 1280×800 window whole; its own scroll is only for
+	   shorter windows. */
+	.concept { --rail: 220px; --rail-gap: 2.5rem; --site-nav-h: 4.2rem; --body-top: 1.25rem; }
 	.side, .toc-rail {
 		position: sticky;
-		top: 5.5rem;
-		max-height: calc(100vh - 6.5rem);
+		top: calc(var(--site-nav-h) + var(--body-top));
+		max-height: calc(100vh - var(--site-nav-h) - var(--body-top) - 0.5rem);
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
-		padding-bottom: 1rem;
+		padding-bottom: 0.5rem;
 	}
 	/* "On this page" needs a third column: it shows only where the prose can stay centred between two
 	   equal rails, and it is the first thing to go on a narrower screen. */
@@ -352,11 +353,11 @@ const articleLd = {
 		color: var(--text-muted);
 		margin-bottom: 0.7rem;
 	}
-	.side nav { display: flex; flex-direction: column; gap: 0.9rem; border-left: 2px solid var(--border); }
+	.side nav { display: flex; flex-direction: column; gap: 0.35rem; border-left: 2px solid var(--border); }
 	.side-group { display: flex; flex-direction: column; }
 	.side-group-head {
-		padding: 0 0.9rem 0.25rem;
-		font-size: 0.68rem;
+		padding: 0 0.8rem 0.1rem;
+		font-size: 0.64rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -364,23 +365,23 @@ const articleLd = {
 	}
 	.side-link {
 		display: flex;
-		gap: 0.5rem;
-		padding: 0.4rem 0.9rem;
-		font-size: 0.9rem;
-		line-height: 1.4;
+		gap: 0.45rem;
+		padding: 0.03rem 0.8rem;
+		font-size: 0.8rem;
+		line-height: 1.25;
 		color: var(--text-muted);
 		border-left: 2px solid transparent;
 		margin-left: -2px;
 	}
 	.side-link:hover { color: var(--text-bright); text-decoration: none; }
-	.side-num { flex: none; font-family: var(--mono); font-size: 0.76rem; padding-top: 0.15em; }
+	.side-num { flex: none; font-family: var(--mono); font-size: 0.68rem; padding-top: 0.2em; }
 	.side-link.current { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
 	.side-ref {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		margin-top: 1.4rem;
-		font-size: 0.86rem;
+		margin-top: 0.6rem;
+		font-size: 0.78rem;
 		font-weight: 600;
 		color: var(--accent-ink);
 	}
