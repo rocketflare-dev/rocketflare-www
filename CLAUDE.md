@@ -48,9 +48,9 @@ installed Google Chrome headless with a throwaway profile, and read `BASE` / `CH
 environment if the defaults are wrong). All three exit 1 on a miss:
 
 ```bash
-node scripts/verify/lighthouse.mjs   # mobile + desktop on /, /tour/, /get-started/, /who-is-it-for/, /changelog/, /concepts/auth/
+node scripts/verify/lighthouse.mjs   # mobile + desktop on /, /tour/, /get-started/, /who-is-it-for/, /changelog/, /capabilities/auth/
                                      # → one row per run, ≥ 95 in every category; failing audits listed under it
-node scripts/verify/axe.mjs          # axe in BOTH themes on those + /concepts/ — the contrast gate (Lighthouse only sees day)
+node scripts/verify/axe.mjs          # axe in BOTH themes on those + /capabilities/ — the contrast gate (Lighthouse only sees day)
 node scripts/verify/checks.mjs       # everything else, one ok/FAIL line each:
 ```
 
@@ -73,10 +73,9 @@ scripts prove the mechanics, not the taste.
 |---|---|
 | `astro.config.mjs` | `site`, the sitemap filter, the two font families (Fonts API) |
 | `src/layouts/BaseLayout.astro` | **every token**, both themes, the global utilities, the theme boot script |
-| `src/layouts/ConceptLayout.astro` | the concept page shell (sidebar, prose styles, pager) |
-| `src/layouts/IntegrationsLayout.astro` | a page of the Integrations section (hero, `IntegrationsNav` sidebar, prose, Read next, pager) |
+| `src/layouts/ConceptLayout.astro` | the shell of every /capabilities/ page (hero, grouped sidebar, prose styles, Read next for an Integrations page, pager) |
 | `src/data/pages.ts` | the page registry — nav, footer, llms.txt and the sitemap filter read it |
-| `src/data/concepts.ts` | the concept list; `CONCEPT_COUNT`, `numberWord()` |
+| `src/data/concepts.ts` | the Capabilities list: groups, order, numbering, paths, the Integrations pages' longer titles; `CONCEPT_COUNT`, `numberWord()` |
 | `src/data/site.ts` | every external URL |
 | `src/pages/index.astro` | the landing page |
 | `src/pages/{tour,get-started,who-is-it-for}.astro` | the tour, Get started (literals from `src/data/get-started.ts`), who it's for |
@@ -86,8 +85,7 @@ scripts prove the mechanics, not the taste.
 | `src/pages/og.astro` | the 1200×630 template `public/og-image.png` is captured from (noindex, not in the registry) |
 | `src/pages/404.astro` | the not-found page, served with a 404 status for any path with no asset (`not_found_handling: "404-page"` in `wrangler.jsonc`). Its canvas sky is a port of Rocketflare Launch's sign-in rocket — the one script over the 40-line rule, accepted because the page is decorative and works without it. `noindex`, not in `pages.ts`; the sitemap drops 404 pages itself |
 | `src/pages/launch.astro` | the Rocketflare Launch overview for prospective users and investors: a scrolling deck (arrow keys, dots, prints one slide per page) with no masthead — the site nav is hidden and a lone logo at the top links home. Snap only on screens a slide fits (≥ 1000 × 700); a Next link ends every slide. Shared by link only — `noindex`, not in `pages.ts`, in `SITEMAP_EXCLUDED_PATHS`. Every claim must be true of Launch as built; its frames are the `launch-*` rows in `src/assets/screens/MANIFEST.md` |
-| `src/pages/concepts/*` | one page per subsystem, plus the index |
-| `src/pages/integrations/*` | the Integrations overview, one page per kind of integration and the developer's guide. A new page is a row in `pages.ts` (`inNav: false`, `inFooter: false`) and one in `src/data/integrations.ts`, which orders the section's nav (`IntegrationsNav.astro`) and the overview's cards. Every claim is true of the kit's integration docs (`docs/CONCEPTS.md` §17, `.claude/rules/kit/integrations.md`) |
+| `src/pages/capabilities/*` | /capabilities/: the index, one page per subsystem, and under `integrations/` the Integrations overview, one page per kind of integration and the developer's guide. Every page is an entry in `src/data/concepts.ts`, not a row in `pages.ts`. The Integrations pages' claims are true of the kit's integration docs (`docs/CONCEPTS.md` §17, `.claude/rules/kit/integrations.md`). Was /concepts/ and /integrations/: `MOVED` in `worker/index.ts` 301s every old path and its `.md` twin, so a page that moves or is renamed adds a row there |
 | `src/pages/llms.txt.ts` | the llms.txt map, generated from `pages.ts` + `concepts.ts` |
 | `src/components/SectionHead.astro` | eyebrow / h2 / lede, optional audience tag |
 | `src/components/Callout.astro` | boxed aside with an icon chip (`tone`, `title`, `icon` slot) |
@@ -101,7 +99,7 @@ scripts prove the mechanics, not the taste.
 | `src/components/{SkyScene,CloudDivider,LogoMark,Nav,Footer,GitHubStars}.astro` | the shell |
 | `src/assets/screens/` | screenshot sources + `MANIFEST.md` |
 | `public/` | `favicon.svg` (3-fill mark) + PNGs, `logo.svg` (full mark), `og-image.png`, `site.webmanifest` |
-| `worker/index.ts` | the only server code |
+| `worker/index.ts` | the only server code: the canonical host, `/api/github-stars`, and `MOVED` (301s for renamed pages and their `.md` twins) |
 | `scripts/verify/{lighthouse,axe,checks,og}.mjs` | the release pass ("The full pass" above) and the OG capture; `lib.mjs` is the shared headless-Chrome launcher |
 | `.github/workflows/deploy.yml` | main → deploy; PR → build + preview version |
 
@@ -161,10 +159,11 @@ sitemap, still linked) + `src/pages/<slug>.astro`. Flip `ready` when the content
 `astro.config.mjs` imports `SITEMAP_EXCLUDED_PATHS` from it — a `.ts` import from an `.mjs` file, which works
 because Astro bundles its config with esbuild before evaluating it; plain Node could not load it.
 
-### Adding a concept page (+ diagram)
-1. Entry in `src/data/concepts.ts` (slug, num, title, blurb, tone, icon, `docs/CONCEPTS.md` anchor).
-   Counts in copy derive from `CONCEPT_COUNT` — never type "thirteen".
-2. `src/pages/concepts/<slug>.astro` with `ConceptLayout`; copy `tenancy.astro`'s shape: `<h2>`
+### Adding a capability page (+ diagram)
+1. Entry in `src/data/concepts.ts` (slug, title, blurb, tone, icon, group, `docs/CONCEPTS.md` anchor; the
+   number and path are worked out). One anchor belongs to one page: `sync:security` maps it there, so a
+   page that shares a section uses `referenceAnchor`. Counts in copy derive from `CONCEPT_COUNT` — never type "thirteen".
+2. `src/pages/capabilities/<slug>.astro` with `ConceptLayout`; copy `tenancy.astro`'s shape: `<h2>`
    sections, `<div class="why">` for a decision, `<div class="note">` for a caveat, `source={[…]}`.
 3. A diagram is one of the `Diagram*` components with a data table or list beneath it; pass the
    table's id as `describedBy` (it becomes `aria-describedby`, and the `<title>` id derives from it —
