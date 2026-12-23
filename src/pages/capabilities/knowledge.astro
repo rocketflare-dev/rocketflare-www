@@ -1,0 +1,58 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+---
+<ConceptLayout
+	slug="knowledge"
+	source={[
+		'packages/kit-ai/README.md',
+		'packages/shared/src/ai/',
+	]}
+>
+	<p>
+		Upload a document or paste text, and within seconds it can be found by meaning and by exact
+		words, by people in the search box and by every agent. Below: <a href="#knowledge">the three
+		knowledge tools every agent gets</a>, and <a href="#search">how documents are ingested and
+		searched</a>.
+	</p>
+
+	<h2 id="knowledge">The three knowledge tools every agent gets</h2>
+	<p>
+		Three tools come attached to every run, all bound to that run's tenant: search the knowledge
+		base, fetch a document as a window of characters, and list what is indexed. Search returns whole
+		passages grouped by document, each located inside it — passage <em>n</em> of so many, and the
+		character offset to hand straight back to the fetch tool.
+	</p>
+	<p>
+		The governing principle is that a tool answer is JSON the model can act on. A dense search
+		always returns its nearest neighbours, so every non-empty answer carries a note telling the model
+		to judge relevance for itself rather than assume it. An organisation with nothing indexed gets a
+		description of what does exist and a hint, not an empty list. An unknown document id gets the
+		documents that do exist. A missing embeddings provider gets a named error and a hint. There is
+		never a bare "nothing found", because a dead end with no next move is where a tool loop starts
+		guessing.
+	</p>
+
+	<h2 id="search">Document ingest and hybrid search</h2>
+	<p>
+		Text arrives two ways and takes one path. Pasted text and text-like uploads are chunked
+		paragraph-aware and indexed. Binary uploads — PDF, Office, OpenDocument, HTML — keep the original
+		in object storage and enqueue a conversion job that turns them into Markdown through the same
+		Workers AI binding, then runs the same indexing. Everything that could fail with a 503 is checked
+		before anything is written, so a missing provider never leaves an orphan row.
+	</p>
+	<p>
+		Retrieval is hybrid: a dense cosine search over an approximate-nearest-neighbour index, and a
+		lexical search over a text-search vector, each contributing a pool of candidates that are fused
+		by reciprocal rank fusion. Every hit reports both of its ranks and its position inside the
+		document, so a person or an agent can jump to the passage rather than to the file.
+	</p>
+
+	<div class="note">
+		<p>
+			The vectors are ordinary rows in Postgres, under the same tenant predicate and the same
+			row-level-security policy as everything else — not a separate vector service. That means one
+			database to back up, one place isolation is enforced, and a join between a chunk and its
+			document that is just a join.
+		</p>
+	</div>
+</ConceptLayout>

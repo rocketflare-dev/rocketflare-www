@@ -17,7 +17,7 @@
  *
  * 3. Moved pages. A path in `MOVED` answers a 301 to its new home, so a link
  *    to a renamed page keeps working (the static build has no redirect file).
- *    A page's markdown twin (`/concepts/ai.md`, scripts/md-twins.mjs) moves
+ *    A page's markdown twin (`/concepts/tenancy.md`, scripts/md-twins.mjs) moves
  *    with it, to the new page's twin.
  *
  * Everything else falls through to the static assets.
@@ -49,7 +49,7 @@ const MOVED: Record<string, string> = {
 	'/concepts/contracts/': '/capabilities/contracts/',
 	'/concepts/cli/': '/capabilities/cli/',
 	'/concepts/deployment/': '/capabilities/deployment/',
-	'/concepts/ai/': '/capabilities/ai/',
+	'/concepts/ai/': '/capabilities/chat/',
 	'/concepts/mcp/': '/capabilities/mcp/',
 	'/concepts/analytics/': '/capabilities/analytics/',
 	'/concepts/integrations/': '/capabilities/integrations/',
@@ -62,11 +62,14 @@ const MOVED: Record<string, string> = {
 	'/integrations/webhooks-out/': '/capabilities/integrations/webhooks-out/',
 	'/integrations/approvals/': '/capabilities/integrations/approvals/',
 	'/integrations/build/': '/capabilities/integrations/build/',
+	// The AI layer split into Chat, Agents, Knowledge and search, Tracing, Evals and AI foundations;
+	// Chat opens by naming the rest.
+	'/capabilities/ai/': '/capabilities/chat/',
 }
 
 /**
  * A 301 to a renamed page's new path, query intact; null when the path did not move. A markdown
- * twin goes to the new page's twin: `/concepts/ai.md` → `/capabilities/ai.md`, `/concepts.md` →
+ * twin goes to the new page's twin: `/concepts/tenancy.md` → `/capabilities/tenancy.md`, `/concepts.md` →
  * `/capabilities.md`.
  */
 export function movedRedirect(url: URL): Response | null {

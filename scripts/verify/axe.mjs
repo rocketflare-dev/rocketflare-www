@@ -3,7 +3,7 @@
  * Expect "clean" on every line; exits 1 otherwise.
  *
  *   node scripts/verify/axe.mjs                 # the default page set
- *   node scripts/verify/axe.mjs /capabilities/ai/   # a subset
+ *   node scripts/verify/axe.mjs /capabilities/chat/   # a subset
  */
 import { AXE, launch, open } from './lib.mjs'
 

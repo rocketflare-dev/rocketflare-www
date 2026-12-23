@@ -24,7 +24,7 @@ const EXTRA_SOURCES: Record<string, string[]> = {
 	'/compare/': ['src/data/comparisons.ts'],
 }
 
-/** `/capabilities/ai/` → the two places Astro would look for that route's source. */
+/** `/capabilities/chat/` → the two places Astro would look for that route's source. */
 function candidateSources(pathname: string): string[] {
 	const slug = pathname.replace(/^\/|\/$/g, '')
 	if (slug === '') return ['src/pages/index.astro']

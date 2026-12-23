@@ -1,0 +1,149 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+---
+<ConceptLayout
+	slug="agents"
+	source={[
+		'apps/web/src/api/services/agents/',
+		'packages/kit-platform-cloudflare/src/agent-run.ts',
+		'packages/kit-ai/README.md',
+	]}
+>
+	<p>
+		An agent takes on a whole task. It runs in the background as a durable workflow that can be
+		watched step by step, can stop and wait for a person, and leaves a record of everything it
+		decided and did. Below: <a href="#agents">how a run works</a>, <a href="#volume">running many at
+		once within budgets</a>, <a href="#autonomy">autonomy tiers and limits</a>, and
+		<a href="#trifecta">the combination of tools the kit refuses</a>.
+	</p>
+
+	<h2 id="agents">Agents run on durable workflows; routes only enqueue</h2>
+	<p>
+		An agent is a registry entry: a key, an input and output schema shared with the client, a prompt
+		key, and a function to run. Starting one is a request that validates the input, inserts a queued
+		row, creates a durable workflow instance whose id <em>is</em> the row id, and answers 202. No
+		route ever calls an agent's run function.
+	</p>
+	<p>
+		The workflow is three steps — claim, execute, finish — each opening and closing its own database
+		client. The claim is the row itself: an update that only matches a queued or running status and
+		returns the row. Every terminal write carries the same condition, so a settled run is never
+		rewritten and a retried step simply re-claims. Exclusivity is a partial unique index over a slot
+		each run holds: one per organisation for an exclusive agent, one per caller-chosen key, or none
+		at all for an agent that may run many times at once. A second request for a taken slot gets the
+		existing run back rather than a race.
+	</p>
+
+	<div class="why">
+		<p>
+			<strong>Why the database row is the claim.</strong> The runtime is many short-lived isolates.
+			An in-memory lock, a counter or a map of active runs is a fiction there — it is per-isolate,
+			and there may be a hundred of them. A conditional update against a row is the only thing that
+			means the same to every isolate, and it survives a retry, a redeploy and a cold start.
+		</p>
+	</div>
+
+	<p>
+		Progress is durable: each step, tool call and chunk of text becomes a numbered event row, and a
+		nudge over the websocket tells any open viewer to re-read. Cancellation is cooperative — a
+		request marks the row and the run checks between turns — and reads reconcile, asking the workflow
+		engine about any run that still claims to be active and settling it if the engine has never
+		heard of it. An hourly sweep settles the runs nobody reads, so a lost run is closed within the
+		hour even if no one opens it.
+	</p>
+
+	<h2 id="volume">Agents at volume: batches, fan-out, budgets and policies</h2>
+	<p>
+		A non-exclusive agent can be started in batches of up to a hundred inputs in one request, which
+		becomes one workflow call, and inside a run it can fan out over a list of items a few at a time.
+		Each item gets its own namespace for the run's durable keys, so a retried step replays the items
+		that already finished instead of paying for them twice.
+	</p>
+	<p>
+		Every model call and decision a run makes writes its own usage row carrying the run's id, as
+		the call returns — so a cancelled or failed run still accounts for every turn it paid for, and a
+		run page can say what that run cost. A budget per run, per agent and per organisation per day is
+		checked before each call, and a run that reaches one stops with a reason a person can act on.
+		From kit 0.48.0 the check is a chain, run then agent then <a href="/capabilities/domains/">domain</a>
+		then organisation, an admin can lower an agent's or a domain's ceiling but never raise it, and the
+		kit's chat can be capped per organisation and per person per day.
+	</p>
+	<p>
+		An agent can also declare a policy for its tool loop: how many turns, tool calls and seconds of
+		active time it may use, and how many failing calls in a row it tolerates. The limits count across
+		retries, and time spent waiting on a person does not count. When a run runs out, the policy
+		decides: make one forced call for a final answer over what it has found so far, or fail with
+		the reason. A separate authorisation hook can refuse a tool call by rule before it runs or before
+		anyone is asked to approve it.
+	</p>
+
+	<div class="why">
+		<p>
+			<strong>Why the limits live in the loop.</strong> What happens when an agent runs out of road
+			used to be one example agent's private code. Every agent hits the same failure modes — a model
+			that answers in prose instead of calling its final tool, a tool that keeps erroring — so the
+			loop owns the answer, and an agent states its limits instead of re-implementing them.
+		</p>
+	</div>
+
+	<p>
+		Changing an agent is checked against its history before it ships: a replay script runs the
+		agent's current code over its settled runs, answering every recorded decision, effect and human
+		answer from the database, and reports which outputs would change — read-only, with no model
+		calls unless asked for.
+	</p>
+
+	<h2 id="autonomy">Accountable agents: an audit record, autonomy tiers and limits</h2>
+	<p>
+		From kit 0.49.0 every settled run, decision, tool call, approval and admin change to what agents
+		may do is written to an audit record, kept 190 days by default. A tool call is recorded before its
+		handler runs, with whether the tool can send data out and digests of its arguments and result,
+		and a call whose record cannot be written does not run. The record outlives the run, the
+		transcript and the account; deleting the organisation removes it. An organisation's admin exports
+		it as NDJSON from the API or with <code>rocketflare agents audit export</code>.
+	</p>
+	<p>
+		Each set of tools an agent is given has an autonomy tier, computed from the tools' own answers:
+		<code>suggest</code> when every tool only reads, <code>approve</code> when every tool that writes
+		or sends data out needs a person's approval, <code>act</code> otherwise. An agent can declare the
+		highest tier it may run at, and an organisation's admin can lower it for an agent or a whole
+		domain: at <code>approve</code> every write asks a person first, at <code>suggest</code> such a
+		loop is refused before its first turn. From kit 0.51.0 the same limit reaches chat and MCP: a
+		limited unit's tools that write or send data out stay listed there but refuse each call, because
+		neither can stop to ask a person. Every tool must say whether it can send data out; the
+		<a href="/capabilities/mcp/">MCP page</a> has how that answer is given.
+	</p>
+
+	<h2 id="trifecta">The trifecta is refused</h2>
+	<p>
+		A tool set that reads organisation content into a model and can also send data out is how a
+		planted instruction in a document becomes a leak. From kit 0.51.0 such a set is refused, not
+		warned about: the gate and <code>pnpm plugin check</code> fail it, an agent run holding it stops
+		before its first turn, and in chat the offending tool answers with a refusal the model can
+		explain. Each tool that sends data out answers it in one of three ways.
+	</p>
+	<ul>
+		<li>
+			<strong>A person approves it</strong> (<code>requiresApproval</code>): an agent run asks first,
+			and chat, which cannot ask, does not offer it.
+		</li>
+		<li>
+			<strong>A source rule</strong> (<code>egressGuard</code>), for a tool that requests a URL. The
+			kit, not the tool, checks every call: the exact URL runs without asking only when the person
+			wrote it or a search the organisation contracted returned it in the same run or conversation.
+			A link inside a page the agent read never counts, so a hostile page cannot lead it on letter by
+			letter, and neither does the model's own text or another tool's answer. Any other URL asks a
+			person once in an agent run and is refused in chat and over MCP. A URL that carries a key, a
+			token or a long opaque value is refused wherever it came from.
+		</li>
+		<li>
+			<strong>A recorded acceptance</strong> (<code>egressAccepted</code>), for a tool that sends
+			only to a party the organisation chose, such as its own search provider. The reason is written
+			in the code and shown beside the tool in the inventory.
+		</li>
+	</ul>
+	<p>
+		The <a href="/plugins/web-knowledge/">web-knowledge plugin</a> uses both: its search records why
+		the query may go to the configured provider, and its page reader carries the source rule.
+	</p>
+</ConceptLayout>

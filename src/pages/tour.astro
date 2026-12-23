@@ -185,7 +185,7 @@ const stops: Stop[] = [
 			'Chat, agents and search are ready on a fresh workspace with nothing configured: Workers AI is the floor. The settings page shows exactly which model will answer and where that choice came from.',
 			'Add an Anthropic key, or let each organisation bring its own provider, and it ranks above the floor — test the connection before you save.',
 		],
-		concepts: ['ai'],
+		concepts: ['ai-foundations'],
 		shot: {
 			light: settingsAiLight,
 			dark: settingsAiDark,
@@ -208,7 +208,7 @@ const stops: Stop[] = [
 			'The reply streams in as it is written, the thread is saved, and each turn shows what it cost in tokens. Come back tomorrow and the conversation is still there.',
 			'Threads are private to the person who started them — an admin in the same organisation cannot open yours.',
 		],
-		concepts: ['ai'],
+		concepts: ['chat'],
 		shot: {
 			light: chatLight,
 			dark: chatDark,
@@ -227,7 +227,7 @@ const stops: Stop[] = [
 			'Start an agent and it gets a page of its own — every step on a timeline that fills as it happens, not on a refresh. This one is <code>research-topic</code>: the timeline shows it searching the knowledge base and reading two documents, the answer sits beside it, and the artifacts it produced are a tab away.',
 			'A run that stalls can be cancelled; a second request while one is already running for the organisation gets that run back instead of starting another.',
 		],
-		concepts: ['background-work'],
+		concepts: ['agents', 'background-work'],
 		shot: {
 			light: agentsRunLight,
 			dark: agentsRunDark,
@@ -245,7 +245,7 @@ const stops: Stop[] = [
 			'An agent can pause mid-run and wait for a person — approve, choose, or fill in a form — then carry on from where it stopped. The run suspends durably: it costs nothing while it waits, survives a deploy, and holds its place for as long as you give it.',
 			'Here <code>summarize-text</code> has written its summary and is asking before it puts it in the knowledge base. Declining stops the run rather than answering it, because a refusal to act is not an answer.',
 		],
-		concepts: ['background-work', 'ai', 'integrations/approvals'],
+		concepts: ['agents', 'background-work', 'integrations/approvals'],
 		shot: {
 			light: agentsApprovalLight,
 			dark: agentsApprovalDark,
@@ -264,7 +264,7 @@ const stops: Stop[] = [
 			'Upload PDFs, Word and Excel files, HTML, Markdown or plain text — or paste text — and each row goes Indexing → Indexed within seconds. The original is kept and downloadable.',
 			'Behind the row, the text is split into passages and embedded, so search and every agent can find it. Documents belong to the organisation that uploaded them and to nobody else.',
 		],
-		concepts: ['ai', 'email-and-files'],
+		concepts: ['knowledge', 'email-and-files'],
 		shot: {
 			light: documentsLight,
 			dark: documentsDark,
@@ -287,7 +287,7 @@ const stops: Stop[] = [
 			'One box searches by meaning and by exact words at once and fuses the two rankings into one order, with the matching words highlighted. A phrase from a PDF you uploaded a minute ago is already findable.',
 			'Each passage says which document it came from and where in it, so a reader — or an agent — can jump straight to the spot.',
 		],
-		concepts: ['ai'],
+		concepts: ['knowledge'],
 		shot: {
 			light: searchLight,
 			dark: searchDark,
@@ -305,7 +305,7 @@ const stops: Stop[] = [
 			'Ask <code>research-topic</code> a question and it searches the knowledge base itself, reads what it needs and answers in Markdown with sources. This is the agentic example: a tool loop over the same search you just used.',
 			'Citations are checked against the documents the tools actually returned, so an invented one is dropped rather than shown.',
 		],
-		concepts: ['ai'],
+		concepts: ['agents', 'knowledge'],
 		shot: {
 			light: agentsResearchLight,
 			dark: agentsResearchDark,
@@ -354,7 +354,7 @@ const stops: Stop[] = [
 			'Every model call is a row: which feature, which provider and model, how many tokens in and out, what it cost. The last thirty days add up at the top.',
 			'Prices live in one table in the repo and are frozen onto each row when it is written; a model the table does not know is counted as unpriced, never guessed.',
 		],
-		concepts: ['ai'],
+		concepts: ['ai-foundations'],
 		shot: {
 			light: usageLight,
 			dark: usageDark,
@@ -372,7 +372,7 @@ const stops: Stop[] = [
 			'Every chat turn, agent run and AI job is recorded as a tree of spans: each model call with its tokens and latency, each tool call with its arguments and result, each retrieval and embedding beneath the tool that asked for it. It lands in Postgres with zero configuration, so <code>rocketflare traces show &lt;run id&gt;</code> works on a laptop with no account anywhere.',
 			'The same record can go to the observability tool you already use, such as Langfuse, and one switch keeps prompts and answers out of it.',
 		],
-		concepts: ['ai'],
+		concepts: ['tracing'],
 		callout: {
 			tone: 'blue',
 			title: 'Written for the agent debugging it',
@@ -387,7 +387,7 @@ const stops: Stop[] = [
 		body: [
 			'Changing a prompt or switching models should not be a matter of trying three questions and hoping. <code>pnpm eval</code> runs suites of cases against the real chat route and the real agent runtime, and prints a score, the tokens, the cost and the time for every case.',
 		],
-		concepts: ['ai'],
+		concepts: ['evals'],
 		callout: {
 			tone: 'green',
 			title: 'Your agent writes and runs them',
