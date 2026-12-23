@@ -47,7 +47,7 @@ const arrow = (i: number) => {
 <svg class="diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
 	<title id={`${id}-title`}>{title}</title>
 	<defs>
-		<marker id={`${id}-m`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
+		<marker id={`${id}-m`} viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
 	</defs>
 
 	{steps.map((_, i) => {

@@ -1,7 +1,11 @@
 ---
 /**
- * A left-to-right pipeline with labelled edges, a dashed path read back from the last step to
- * one before it, and a row of consumers fanned out under one step.
+ * A pipeline with labelled edges, a dashed path read back from one step to an earlier one, and
+ * the consumers fanned out under one step.
+ *
+ * Two drawings of the same diagram: left to right, each pill as wide as its label, and a vertical
+ * stack that replaces it when the column is narrower than 600px (a container query). Only one is
+ * ever displayed, so only one is in the accessibility tree.
  *
  * Props
  * - `steps`        short labels, in order (three words or fewer each)
@@ -14,6 +18,8 @@
  * - `describedBy`  id of the list beneath (aria-describedby)
  * - `title?`       the SVG <title>
  */
+import { ARROW, textWidth } from './diagram-text'
+
 interface Props {
 	steps: string[]
 	edges?: string[]
@@ -28,60 +34,135 @@ interface Props {
 const { steps, edges = [], readFrom = steps.length - 1, readTo = 1, readLabel, fanFrom = readTo, consumers, describedBy, title = 'A pipeline and what reads from it' } = Astro.props
 const id = `${describedBy}-svg`
 
+const LABEL = 14.5
+const EDGE = 11.5
+const LOOP_TEXT = 11.5
 const PAD = 16
-const BOX = 170
-const BOXH = 50
-const GAPX = 64
-const ARC = 56
+const BOXH = 48
 const n = steps.length
-const W = PAD * 2 + n * BOX + (n - 1) * GAPX
-const top = PAD + ARC
-const x = (i: number) => PAD + i * (BOX + GAPX)
-const mid = (i: number) => x(i) + BOX / 2
-const bus = top + BOXH + 44
-const rowY = bus + 40
-const H = rowY + BOXH + PAD
 const m = consumers.length
-const rowW = m * BOX + (m - 1) * GAPX
-const cx = (j: number) => (W - rowW) / 2 + j * (BOX + GAPX)
-const busFrom = Math.min(cx(0) + BOX / 2, mid(fanFrom))
-const busTo = Math.max(cx(m - 1) + BOX / 2, mid(fanFrom))
+const pill = (s: string) => Math.max(110, textWidth(s, LABEL) + 40)
+const labelW = readLabel ? textWidth(readLabel.toUpperCase(), LOOP_TEXT) + readLabel.length * LOOP_TEXT * 0.1 : 0
+
+// ---- left to right ------------------------------------------------------------------------
+const edgeW = Math.max(0, ...edges.map((e) => textWidth(e, EDGE) * 1.1))
+const GAP = Math.max(48, Math.ceil(edgeW) + 16)
+const widths = steps.map(pill)
+const xs = widths.map((_, i) => PAD + widths.slice(0, i).reduce((a, w) => a + w + GAP, 0))
+const rowW = xs[n - 1] + widths[n - 1] - PAD
+const cWidths = consumers.map(pill)
+const CGAP = 40
+const cRowW = cWidths.reduce((a, w) => a + w, 0) + (m - 1) * CGAP
+const W = PAD * 2 + Math.max(rowW, cRowW)
+const ARC = 58
+const top = PAD + ARC
+const mid = (i: number) => xs[i] + widths[i] / 2
+const cy = top + BOXH / 2
+const bus = top + BOXH + 30
+const rowY = bus + 30
+const H = rowY + BOXH + PAD
+const cxs = cWidths.map((_, j) => (W - cRowW) / 2 + cWidths.slice(0, j).reduce((a, w) => a + w + CGAP, 0))
+const cmid = (j: number) => cxs[j] + cWidths[j] / 2
+const busFrom = Math.min(cmid(0), mid(fanFrom))
+const busTo = Math.max(cmid(m - 1), mid(fanFrom))
 const a = mid(readFrom)
 const b = mid(readTo)
+
+// ---- stacked ------------------------------------------------------------------------------
+const VW = 340
+const VBOXH = 44
+const VGAP = 30
+const LANE = 22 // left lane for the line to the consumers
+const GUTTER = 44 // right gutter for the dashed path and its label
+const vx = PAD + LANE
+const vBoxW = VW - vx - PAD - GUTTER
+const vy = (i: number) => PAD + i * (VBOXH + VGAP)
+const vRight = vx + vBoxW
+const vcx = vx + 14
+const vcW = vBoxW - 14
+const vcy = (j: number) => vy(n - 1) + VBOXH + 34 + j * (40 + 12)
+const vFrom = vy(readFrom) + VBOXH / 2
+const vTo = vy(readTo) + VBOXH / 2
+const vLoopMid = (vFrom + vTo) / 2
+const half = labelW / 2
+const vShift = readLabel ? Math.max(0, half + 4 - vLoopMid) : 0
+const VH = vShift + vcy(m - 1) + 40 + PAD
+const vLabelY = Math.min(vLoopMid + vShift, VH - half - 4)
+const vLabelX = vRight + 38
+const laneX = PAD + 6
 ---
-<svg class="diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
-	<title id={`${id}-title`}>{title}</title>
-	<defs>
-		<marker id={`${id}-m`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
-		<marker id={`${id}-r`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
-	</defs>
+<div class="dg">
+	<svg class="diagram dg-h" viewBox={`0 0 ${W} ${H}`} style={`max-width: ${Math.round(W * 1.1)}px`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
+		<title id={`${id}-title`}>{title}</title>
+		<defs>
+			<marker id={`${id}-m`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW} markerHeight={ARROW} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
+			<marker id={`${id}-r`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW - 2} markerHeight={ARROW - 2} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
+		</defs>
 
-	{steps.map((s, i) => (
-		<g>
-			<rect x={x(i)} y={top} width={BOX} height={BOXH} rx="25" fill="var(--card)" stroke={i === fanFrom ? 'var(--orange)' : 'var(--border-bright)'} stroke-width={i === fanFrom ? 2 : 1.5} />
-			<text class="label" x={mid(i)} y={top + BOXH / 2 + 5} text-anchor="middle">{s}</text>
-			{i < n - 1 && <line x1={x(i) + BOX + 4} y1={top + BOXH / 2} x2={x(i + 1) - 10} y2={top + BOXH / 2} stroke="var(--blue-bright)" stroke-width="2.5" marker-end={`url(#${id}-m)`} />}
-			{i < n - 1 && edges[i] && <text class="edge" x={x(i) + BOX + GAPX / 2} y={top + BOXH / 2 + 20} text-anchor="middle">{edges[i]}</text>}
+		{steps.map((s, i) => (
+			<g>
+				<rect x={xs[i]} y={top} width={widths[i]} height={BOXH} rx={BOXH / 2} fill="var(--card)" stroke={i === fanFrom ? 'var(--orange)' : 'var(--border-bright)'} stroke-width={i === fanFrom ? 2 : 1.5} />
+				<text class="label" x={mid(i)} y={cy + 5} text-anchor="middle">{s}</text>
+				{i < n - 1 && <line x1={xs[i] + widths[i] + 6} y1={cy} x2={xs[i + 1] - 6} y2={cy} stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-m)`} />}
+				{i < n - 1 && edges[i] && <text class="edge" x={xs[i] + widths[i] + GAP / 2} y={cy + 22} text-anchor="middle">{edges[i]}</text>}
+			</g>
+		))}
+
+		{/* The dashed path ends straight down onto its target's top edge. */}
+		<path d={`M${a} ${top - 2} C${a} ${top - 40} ${b} ${top - 40} ${b} ${top - 2}`} fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 4" marker-end={`url(#${id}-r)`} />
+		{readLabel && <text class="loop" x={(a + b) / 2} y={top - 44} text-anchor="middle">{readLabel}</text>}
+
+		<path d={`M${mid(fanFrom)} ${top + BOXH + 2} V${bus} M${busFrom} ${bus} H${busTo}`} fill="none" stroke="var(--blue-bright)" stroke-width="2" />
+		{consumers.map((c, j) => (
+			<g>
+				<line x1={cmid(j)} y1={bus} x2={cmid(j)} y2={rowY - 4} stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-m)`} />
+				<rect x={cxs[j]} y={rowY} width={cWidths[j]} height={BOXH} rx={BOXH / 2} fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
+				<text class="label" x={cmid(j)} y={rowY + BOXH / 2 + 5} text-anchor="middle">{c}</text>
+			</g>
+		))}
+	</svg>
+
+	<svg class="diagram dg-v" viewBox={`0 0 ${VW} ${VH}`} role="img" aria-labelledby={`${id}-vtitle`} aria-describedby={describedBy}>
+		<title id={`${id}-vtitle`}>{title}</title>
+		<defs>
+			<marker id={`${id}-vm`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW} markerHeight={ARROW} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
+			<marker id={`${id}-vr`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW - 2} markerHeight={ARROW - 2} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
+		</defs>
+		<g transform={`translate(0 ${vShift})`}>
+			{steps.map((s, i) => (
+				<g>
+					<rect x={vx} y={vy(i)} width={vBoxW} height={VBOXH} rx={VBOXH / 2} fill="var(--card)" stroke={i === fanFrom ? 'var(--orange)' : 'var(--border-bright)'} stroke-width={i === fanFrom ? 2 : 1.5} />
+					<text class="label" x={vx + vBoxW / 2} y={vy(i) + VBOXH / 2 + 5} text-anchor="middle">{s}</text>
+					{i < n - 1 && <line x1={vx + vBoxW / 2} y1={vy(i) + VBOXH + 4} x2={vx + vBoxW / 2} y2={vy(i + 1) - 4} stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-vm)`} />}
+					{i < n - 1 && edges[i] && <text class="edge" x={vx + vBoxW / 2 + 10} y={vy(i) + VBOXH + VGAP / 2 + 4}>{edges[i]}</text>}
+				</g>
+			))}
+			<path d={`M${vRight + 2} ${vFrom} C${vRight + 34} ${vFrom} ${vRight + 34} ${vTo} ${vRight + 2} ${vTo}`} fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 4" marker-end={`url(#${id}-vr)`} />
+			{/* From the left edge of the step the consumers hang from, down the left lane to each. */}
+			<path d={`M${vx - 2} ${vy(fanFrom) + VBOXH / 2} H${laneX} V${vcy(m - 1) + 20}`} fill="none" stroke="var(--blue-bright)" stroke-width="2" />
+			{consumers.map((c, j) => (
+				<g>
+					<line x1={laneX} y1={vcy(j) + 20} x2={vcx - 4} y2={vcy(j) + 20} stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-vm)`} />
+					<rect x={vcx} y={vcy(j)} width={vcW} height="40" rx="20" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
+					<text class="label" x={vcx + vcW / 2} y={vcy(j) + 25} text-anchor="middle">{c}</text>
+				</g>
+			))}
 		</g>
-	))}
-
-	<path d={`M${a} ${top - 4} C${a} ${top - ARC + 24} ${b} ${top - ARC + 24} ${b} ${top - 8}`} fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="6 5" marker-end={`url(#${id}-r)`} />
-	{/* The label sits above the arc's peak (about top - 0.75 * ARC + 17), never on it. */}
-	{readLabel && <text class="loop" fill="var(--orange)" x={(a + b) / 2} y={top - ARC + 12} text-anchor="middle">{readLabel}</text>}
-
-	<path d={`M${mid(fanFrom)} ${top + BOXH + 4} V${bus} M${busFrom} ${bus} H${busTo}`} fill="none" stroke="var(--blue-bright)" stroke-width="2.5" />
-	{consumers.map((c, j) => (
-		<g>
-			<line x1={cx(j) + BOX / 2} y1={bus} x2={cx(j) + BOX / 2} y2={rowY - 8} stroke="var(--blue-bright)" stroke-width="2.5" marker-end={`url(#${id}-m)`} />
-			<rect x={cx(j)} y={rowY} width={BOX} height={BOXH} rx="25" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
-			<text class="label" x={cx(j) + BOX / 2} y={rowY + BOXH / 2 + 5} text-anchor="middle">{c}</text>
-		</g>
-	))}
-</svg>
+		{readLabel && <text class="loop" x={vLabelX} y={vLabelY + 4} text-anchor="middle" transform={`rotate(-90 ${vLabelX} ${vLabelY})`}>{readLabel}</text>}
+	</svg>
+</div>
 
 <style>
+	.dg { container-type: inline-size; }
 	.diagram { display: block; width: 100%; height: auto; font-family: var(--sans); }
+	/* Never drawn larger than about its own size. */
+	.dg-h { margin-inline: auto; }
+	.dg-v { display: none; max-width: 420px; margin-inline: auto; }
+	@container (max-width: 600px) {
+		.dg-h { display: none; }
+		.dg-v { display: block; }
+	}
 	.label { fill: var(--text-bright); font-size: 14.5px; font-weight: 600; }
 	.edge { fill: var(--text-muted); font-size: 11.5px; font-family: var(--mono); }
-	.loop { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+	.loop { fill: var(--orange-ink); font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 </style>

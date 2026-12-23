@@ -1,7 +1,12 @@
 ---
 /**
- * A left-to-right pipeline of steps, optionally with a retry loop drawn back
- * from one step to an earlier one, and a note beneath.
+ * A pipeline of steps, optionally with a retry loop drawn back from one step to an earlier one
+ * (or to itself), and a note beneath.
+ *
+ * Two drawings of the same diagram: left to right, each pill as wide as its label, and a vertical
+ * stack that replaces it when the column is narrower than 600px (a container query), so the
+ * labels never shrink to unreadable. Only one is ever displayed, so only one is in the
+ * accessibility tree.
  *
  * Props
  * - `steps`        short labels, in order (three words or fewer each)
@@ -12,6 +17,8 @@
  * - `describedBy`  id of the ordered list beneath (aria-describedby)
  * - `title?`       the SVG <title>
  */
+import { ARROW, textWidth, wrapText } from './diagram-text'
+
 interface Props {
 	steps: string[]
 	retryFrom?: number
@@ -23,53 +30,132 @@ interface Props {
 }
 const { steps, retryFrom, retryTo = retryFrom, retryLabel = 'retry', note, describedBy, title = 'A sequence of steps' } = Astro.props
 const id = `${describedBy}-svg`
-
-const PAD = 16
-const BOX = 150
-const BOXH = 50
-const GAPX = 40
-const LOOP = retryFrom !== undefined ? 60 : 0
-const n = steps.length
-const W = PAD * 2 + n * BOX + (n - 1) * GAPX
-const top = PAD + LOOP
-const H = top + BOXH + (note ? 36 : 0) + PAD
-const x = (i: number) => PAD + i * (BOX + GAPX)
 const hasLoop = retryFrom !== undefined && retryTo !== undefined
-const loopFrom = hasLoop ? x(retryFrom!) + BOX / 2 : 0
-const loopTo = hasLoop ? x(retryTo!) + BOX / 2 + (retryFrom === retryTo ? 40 : 0) : 0
-const loopStart = retryFrom === retryTo ? loopFrom - 40 : loopFrom
+const self = hasLoop && retryFrom === retryTo
+
+const LABEL = 14.5
+const LOOP_TEXT = 11.5
+const NOTE = 12.5
+const PAD = 16
+const BOXH = 48
+const NUM = 40 // a label starts after the number badge
+const n = steps.length
+// Uppercase, with letter-spacing 0.1em.
+const loopLabelW = textWidth(retryLabel.toUpperCase(), LOOP_TEXT) + retryLabel.length * LOOP_TEXT * 0.1
+
+// ---- left to right ------------------------------------------------------------------------
+const GAP = 40
+const widths = steps.map((s) => Math.max(96, NUM + textWidth(s, LABEL) + 20))
+const xs = widths.map((_, i) => PAD + widths.slice(0, i).reduce((a, w) => a + w + GAP, 0))
+const LOOP = hasLoop ? 58 : 0
+const top = PAD + LOOP
+const W = PAD + xs[n - 1] + widths[n - 1]
+const H = top + BOXH + (note ? 40 : 0) + PAD
+const mid = (i: number) => xs[i] + widths[i] / 2
+const cy = top + BOXH / 2
+let loopPath = ''
+let loopLabelX = 0
+if (hasLoop) {
+	// The curve ends straight down onto the target's top edge, so its arrowhead points into it.
+	const a = self ? mid(retryFrom!) - 26 : mid(retryFrom!)
+	const b = self ? mid(retryFrom!) + 26 : mid(retryTo!)
+	const lift = self ? 34 : 40
+	loopPath = `M${a} ${top - 2} C${a} ${top - lift} ${b} ${top - lift} ${b} ${top - 2}`
+	loopLabelX = (a + b) / 2
+}
+
+// ---- stacked ------------------------------------------------------------------------------
+const VW = 340
+const VGAP = 30
+const VBOXH = 44
+const GUTTER = hasLoop ? 44 : 0
+const vBoxW = VW - PAD * 2 - GUTTER
+const vy = (i: number) => PAD + i * (VBOXH + VGAP)
+const vRight = PAD + vBoxW
+const noteLines = note ? wrapText(note, NOTE, VW - PAD * 2) : []
+const vRowsEnd = vy(n - 1) + VBOXH
+let vLoopPath = ''
+let vLoopMid = 0
+if (hasLoop) {
+	// Out of the right edge of the step it starts from, back into the right edge of its target.
+	const from = vy(retryFrom!) + VBOXH / 2
+	const to = vy(retryTo!) + VBOXH / 2
+	vLoopPath = self
+		? `M${vRight + 2} ${from - 12} C${vRight + 30} ${from - 12} ${vRight + 30} ${from + 12} ${vRight + 2} ${from + 12}`
+		: `M${vRight + 2} ${from} C${vRight + 34} ${from} ${vRight + 34} ${to} ${vRight + 2} ${to}`
+	vLoopMid = (from + to) / 2
+}
+// The loop's label runs up the gutter, centred on the loop and kept inside the drawing.
+const half = loopLabelW / 2
+const vShift = hasLoop ? Math.max(0, half + 4 - vLoopMid) : 0
+const VH = vShift + vRowsEnd + (noteLines.length ? 14 + noteLines.length * 18 : 0) + PAD
+const vLabelY = hasLoop ? Math.min(vLoopMid + vShift, VH - half - 4) : 0
+const vLabelX = vRight + 38
 ---
-<svg class="diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
-	<title id={`${id}-title`}>{title}</title>
-	<defs>
-		<marker id={`${id}-m`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
-		<marker id={`${id}-r`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
-	</defs>
+<div class="dg">
+	<svg class="diagram dg-h" viewBox={`0 0 ${W} ${H}`} style={`max-width: ${Math.round(W * 1.1)}px`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
+		<title id={`${id}-title`}>{title}</title>
+		<defs>
+			<marker id={`${id}-m`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW} markerHeight={ARROW} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
+			<marker id={`${id}-r`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW - 2} markerHeight={ARROW - 2} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
+		</defs>
+		{steps.map((s, i) => (
+			<g>
+				<rect x={xs[i]} y={top} width={widths[i]} height={BOXH} rx={BOXH / 2} fill="var(--card)" stroke="var(--border-bright)" stroke-width="1.5" />
+				<circle cx={xs[i] + 22} cy={cy} r="10" fill="var(--blue-bright)" />
+				<text class="num" x={xs[i] + 22} y={cy + 4} text-anchor="middle">{i + 1}</text>
+				<text class="label" x={xs[i] + NUM} y={cy + 5}>{s}</text>
+				{i < n - 1 && <line x1={xs[i] + widths[i] + 6} y1={cy} x2={xs[i + 1] - 6} y2={cy} stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-m)`} />}
+			</g>
+		))}
+		{hasLoop && (
+			<g>
+				<path d={loopPath} fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 4" marker-end={`url(#${id}-r)`} />
+				<text class="loop" x={loopLabelX} y={top - (self ? 40 : 44)} text-anchor="middle">{retryLabel}</text>
+			</g>
+		)}
+		{note && <text class="note" x={W / 2} y={top + BOXH + 28} text-anchor="middle">{note}</text>}
+	</svg>
 
-	{steps.map((s, i) => (
-		<g>
-			<rect x={x(i)} y={top} width={BOX} height={BOXH} rx="25" fill="var(--card)" stroke="var(--border-bright)" stroke-width="1.5" />
-			<circle cx={x(i) + 24} cy={top + BOXH / 2} r="10" fill="var(--blue-bright)" />
-			<text class="num" x={x(i) + 24} y={top + BOXH / 2 + 4} text-anchor="middle">{i + 1}</text>
-			<text class="label" x={x(i) + 42} y={top + BOXH / 2 + 5}>{s}</text>
-			{i < n - 1 && <line x1={x(i) + BOX + 4} y1={top + BOXH / 2} x2={x(i + 1) - 10} y2={top + BOXH / 2} stroke="var(--blue-bright)" stroke-width="2.5" marker-end={`url(#${id}-m)`} />}
+	<svg class="diagram dg-v" viewBox={`0 0 ${VW} ${VH}`} role="img" aria-labelledby={`${id}-vtitle`} aria-describedby={describedBy}>
+		<title id={`${id}-vtitle`}>{title}</title>
+		<defs>
+			<marker id={`${id}-vm`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW} markerHeight={ARROW} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
+			<marker id={`${id}-vr`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW - 2} markerHeight={ARROW - 2} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
+		</defs>
+		<g transform={`translate(0 ${vShift})`}>
+			{steps.map((s, i) => (
+				<g>
+					<rect x={PAD} y={vy(i)} width={vBoxW} height={VBOXH} rx={VBOXH / 2} fill="var(--card)" stroke="var(--border-bright)" stroke-width="1.5" />
+					<circle cx={PAD + 22} cy={vy(i) + VBOXH / 2} r="10" fill="var(--blue-bright)" />
+					<text class="num" x={PAD + 22} y={vy(i) + VBOXH / 2 + 4} text-anchor="middle">{i + 1}</text>
+					<text class="label" x={PAD + NUM} y={vy(i) + VBOXH / 2 + 5}>{s}</text>
+					{i < n - 1 && <line x1={PAD + 22} y1={vy(i) + VBOXH + 4} x2={PAD + 22} y2={vy(i + 1) - 4} stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-vm)`} />}
+				</g>
+			))}
+			{hasLoop && <path d={vLoopPath} fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 4" marker-end={`url(#${id}-vr)`} />}
+			{noteLines.map((line, k) => (
+				<text class="note" x={VW / 2} y={vRowsEnd + 28 + k * 18} text-anchor="middle">{line}</text>
+			))}
 		</g>
-	))}
-
-	{hasLoop && (
-		<g>
-			<path d={`M${loopStart} ${top} C${loopStart} ${top - LOOP + 30} ${loopTo} ${top - LOOP + 30} ${loopTo} ${top - 6}`} fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="6 5" marker-end={`url(#${id}-r)`} />
-			<text class="loop" fill="var(--orange)" x={(loopStart + loopTo) / 2} y={top - LOOP + 12} text-anchor="middle">{retryLabel}</text>
-		</g>
-	)}
-
-	{note && <text class="note" x={W / 2} y={top + BOXH + 26} text-anchor="middle">{note}</text>}
-</svg>
+		{hasLoop && (
+			<text class="loop" x={vLabelX} y={vLabelY + 4} text-anchor="middle" transform={`rotate(-90 ${vLabelX} ${vLabelY})`}>{retryLabel}</text>
+		)}
+	</svg>
+</div>
 
 <style>
+	.dg { container-type: inline-size; }
 	.diagram { display: block; width: 100%; height: auto; font-family: var(--sans); }
+	/* Never drawn larger than about its own size: a short pipeline does not blow up to the column. */
+	.dg-h { margin-inline: auto; }
+	.dg-v { display: none; max-width: 420px; margin-inline: auto; }
+	@container (max-width: 600px) {
+		.dg-h { display: none; }
+		.dg-v { display: block; }
+	}
 	.label { fill: var(--text-bright); font-size: 14.5px; font-weight: 600; }
 	.num { fill: var(--on-accent); font-size: 11px; font-weight: 800; }
 	.note { fill: var(--text-muted); font-size: 12.5px; }
-	.loop { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+	.loop { fill: var(--orange-ink); font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 </style>

@@ -37,8 +37,8 @@ const rightX = W - PAD - ARROW / 2 + 10
 <svg class="diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
 	<title id={`${id}-title`}>{title}</title>
 	<defs>
-		<marker id={`${id}-req`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
-		<marker id={`${id}-res`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
+		<marker id={`${id}-req`} viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
+		<marker id={`${id}-res`} viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
 	</defs>
 
 	<line x1={leftX} y1={PAD} x2={leftX} y2={H - PAD - 6} stroke="var(--orange)" stroke-width="2.5" marker-end={`url(#${id}-req)`} />
