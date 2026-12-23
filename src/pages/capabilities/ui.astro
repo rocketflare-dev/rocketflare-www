@@ -12,7 +12,15 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		'packages/kit-ui/src/streams/internal/websocketStore.ts',
 	]}
 >
-	<h2>Design tokens instead of raw colours</h2>
+	<p>
+		The browser app is one React shell your pages slot into: <a href="#tokens">your brand in one
+		block of tokens</a>, with a light and a dark theme, <a href="#guard">one guard</a> that hides a
+		page and its navigation link from anyone who may not use it, <a href="#data">a data layer</a>
+		that holds what the server said and nothing else, and <a href="#loading">a first load kept
+		small</a>.
+	</p>
+
+	<h2 id="tokens">Design tokens instead of raw colours</h2>
 	<p>
 		The stylesheet defines two themes, and the brand values for both live in one block at the top of
 		one file. Below them sit semantic tokens — surfaces, borders, text, shape, motion — and a small
@@ -62,7 +70,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</tbody>
 	</table>
 
-	<h2>One guard primitive for pages and navigation alike</h2>
+	<h2 id="guard">One guard primitive for pages and navigation alike</h2>
 	<p>
 		There is a single guard primitive. Coarse role guards and fine ability guards are compositions
 		of it, not parallel implementations — and a navigation item uses the same guard as the page it
@@ -84,7 +92,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		recurse through every level, so a child the reader cannot open is never shown.
 	</p>
 
-	<h2>The data layer: one client, one hook per resource</h2>
+	<h2 id="data">The data layer: one client, one hook per resource</h2>
 	<p>
 		All HTTP goes through one client that sends credentials, turns the shared error envelope into a
 		typed error, and optionally parses the response with a zod schema — the same schema the server
@@ -121,7 +129,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>Keeping heavy dependencies out of the main bundle</h2>
+	<h2 id="loading">Keeping heavy dependencies out of the main bundle</h2>
 	<p>
 		Heavy dependencies ship in lazy chunks and are imported by path from the pages that need them,
 		never from the shared component barrel that the shell loads eagerly. Markdown rendering lives

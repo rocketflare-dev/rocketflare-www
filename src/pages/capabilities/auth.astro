@@ -15,34 +15,17 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		'packages/kit-sdk/src/identity.ts',
 	]}
 >
-	<h2>Sessions are database rows, not tokens</h2>
 	<p>
-		A signed-in browser holds one cookie, <code>__Host-session</code>, whose value points at a row in
-		<code>user_sessions</code>. The row has a thirty-day sliding lifetime; the cookie is
-		<code>HttpOnly</code>, <code>SameSite=Lax</code>, carries no <code>Domain</code>, and is
-		<code>Secure</code> everywhere except local development. The <code>__Host-</code> prefix is what
-		makes the browser refuse a cookie that tries to widen its own scope.
-	</p>
-	<p>
-		Every request resolves session, user, membership and abilities in one <code>LATERAL</code> query,
-		then does its bookkeeping — touching <code>last_used</code>, sweeping expired rows — inside
-		<code>waitUntil</code>, so the work happens after the response has already gone out. The second
-		strategy is a bearer <code>Authorization</code> header carrying a hashed tenant API key, checked
-		for expiry and soft revocation. Both strategies converge on the same authenticated context, so
-		nothing downstream knows or cares which one was used.
+		People sign in with <a href="#magic-links">a magic link</a> that needs nothing configured, with
+		<a href="#oauth">Google, Microsoft or any OIDC issuer</a>, or through
+		<a href="#sso">their company’s single sign-on</a>, which can also
+		<a href="#idp-orgs">own organisations and roles</a>. Scripts use <a href="#sessions">tenant API
+		keys</a>, the CLI <a href="#cli-login">signs in through the browser</a>, and a plugin can
+		<a href="#plugins">add a way to sign in</a> of its own. Further down: how sessions are stored
+		and what protects every kind of credential.
 	</p>
 
-	<div class="why">
-		<p>
-			<strong>Why rows rather than a self-contained token.</strong> A JWT cannot be revoked without
-			building the very lookup table it was meant to avoid. Sessions in Postgres mean "log out
-			everywhere" is a <code>DELETE</code>, a suspended tenant takes effect on the next request, and
-			there is one place to look when somebody asks who was signed in. The cost is a query per
-			request, which is the same query already fetching the membership and abilities.
-		</p>
-	</div>
-
-	<h2>Magic links: signing in with nothing configured</h2>
+	<h2 id="magic-links">Magic links: signing in with nothing configured</h2>
 	<p>
 		A magic link carries 256 random bits — an unguessable token, not a signed one — valid for
 		fifteen minutes, usable once, and stored as a SHA-256 hash rather than in the clear, so a copy of
@@ -65,7 +48,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		address in the URL does nothing.
 	</p>
 
-	<h2>OAuth: Google, Microsoft and any OIDC issuer from one provider registry</h2>
+	<h2 id="oauth">OAuth: Google, Microsoft and any OIDC issuer from one provider registry</h2>
 	<p>
 		Rather than a file per provider, there is one generic pair of routes —
 		<code>/auth/:provider</code> and <code>/auth/:provider/callback</code> — over a list of provider
@@ -87,7 +70,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		unique, so the same external account cannot be attached to two people.
 	</p>
 
-	<h2>Single sign-on with your own identity provider</h2>
+	<h2 id="sso">Single sign-on with your own identity provider</h2>
 	<p>
 		Set <code>OIDC_ISSUER</code> and <code>OIDC_CLIENT_ID</code> — plus
 		<code>OIDC_CLIENT_SECRET</code> unless the client is public — and an <code>oidc</code> provider
@@ -120,7 +103,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>Organisations and roles from your identity provider</h2>
+	<h2 id="idp-orgs">Organisations and roles from your identity provider</h2>
 	<p>
 		With <code>OIDC_MANAGED_TENANCY=true</code> the issuer, not the app, decides who belongs where.
 		Its <code>id_token</code> lists the person's organisations in an <code>orgs</code> claim — an
@@ -148,7 +131,34 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>An identity seam for plugins</h2>
+	<h2 id="sessions">Sessions are database rows, not tokens</h2>
+	<p>
+		A signed-in browser holds one cookie, <code>__Host-session</code>, whose value points at a row in
+		<code>user_sessions</code>. The row has a thirty-day sliding lifetime; the cookie is
+		<code>HttpOnly</code>, <code>SameSite=Lax</code>, carries no <code>Domain</code>, and is
+		<code>Secure</code> everywhere except local development. The <code>__Host-</code> prefix is what
+		makes the browser refuse a cookie that tries to widen its own scope.
+	</p>
+	<p>
+		Every request resolves session, user, membership and abilities in one <code>LATERAL</code> query,
+		then does its bookkeeping — touching <code>last_used</code>, sweeping expired rows — inside
+		<code>waitUntil</code>, so the work happens after the response has already gone out. The second
+		strategy is a bearer <code>Authorization</code> header carrying a hashed tenant API key, checked
+		for expiry and soft revocation. Both strategies converge on the same authenticated context, so
+		nothing downstream knows or cares which one was used.
+	</p>
+
+	<div class="why">
+		<p>
+			<strong>Why rows rather than a self-contained token.</strong> A JWT cannot be revoked without
+			building the very lookup table it was meant to avoid. Sessions in Postgres mean "log out
+			everywhere" is a <code>DELETE</code>, a suspended tenant takes effect on the next request, and
+			there is one place to look when somebody asks who was signed in. The cost is a query per
+			request, which is the same query already fetching the membership and abilities.
+		</p>
+	</div>
+
+	<h2 id="plugins">An identity seam for plugins</h2>
 	<p>
 		Some sign-in belongs in a plugin rather than the kit: a SAML connection per customer, a
 		directory pushing users over SCIM. The kit gives plugins the parts that would otherwise mean
@@ -213,7 +223,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>The CLI login handoff: browser to terminal</h2>
+	<h2 id="cli-login">The CLI login handoff: browser to terminal</h2>
 	<p>
 		<code>GET /auth/cli</code> is the single bridge between a browser session and a terminal. It takes
 		a <code>redirect_uri</code>, and that URI must be exactly

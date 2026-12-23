@@ -26,6 +26,14 @@ const middleware = [
 		'packages/kit-core/src/http/router.ts',
 	]}
 >
+	<p>
+		Every request reaches one application in one Worker, and every route does the same four things:
+		<a href="#route">validate, authorise, query, return</a>, behind
+		<a href="#middleware">a middleware stack in a fixed order</a>. Errors and lists have
+		<a href="#errors">one shape</a> everywhere, and long work is
+		<a href="#long-work">handed off, never run in the request</a>.
+	</p>
+
 	<h2>One Worker: fetch, queue and scheduled in one entry point</h2>
 	<p>
 		<code>apps/web/src/worker.ts</code> is the entry point and exports three handlers —
@@ -68,7 +76,7 @@ const middleware = [
 		<code>NODE_ENV</code> is a Node concept and stays in the test scripts where it belongs.
 	</p>
 
-	<h2>The middleware order, layer by layer</h2>
+	<h2 id="middleware">The middleware order, layer by layer</h2>
 	<p>
 		Each layer sits where it does because of what has to be true before it runs, and what must still
 		be catchable after it.
@@ -108,7 +116,7 @@ const middleware = [
 		</p>
 	</div>
 
-	<h2>What a route does: validate, authorise, query, return</h2>
+	<h2 id="route">What a route does: validate, authorise, query, return</h2>
 	<p>
 		A route reads its authenticated context through one helper, authorises with one ability check,
 		runs a tenant-filtered query, and returns. Bodies, query strings and parameters are validated
@@ -121,7 +129,7 @@ const middleware = [
 		envelope stays identical across a hundred endpoints.
 	</p>
 
-	<h2>The error envelope and the pagination shape</h2>
+	<h2 id="errors">The error envelope and the pagination shape</h2>
 	<p>
 		Every failure, including a validation failure, comes back in the same form, and successful bodies
 		are bare — no <code>data</code> wrapper to unwrap:
@@ -134,7 +142,7 @@ const middleware = [
 		the same fields the server wrote.
 	</p>
 
-	<h2>Long work never runs inside a request</h2>
+	<h2 id="long-work">Long work never runs inside a request</h2>
 	<p>
 		A route enqueues a job or creates a workflow instance and answers immediately. Side effects that
 		may outlive the response — sending mail, flushing traces, nudging a socket, closing the database

@@ -29,7 +29,305 @@ const embeddingTiers = [
 		'packages/shared/src/ai/',
 	]}
 >
-	<h2>How a model is chosen: three tiers, one resolver</h2>
+	<p>
+		The AI layer is what lets the app answer and act. It gives every organisation
+		<a href="#chat">chat</a> over its own data, <a href="#agents">agents</a> that run as durable
+		workflows and can be watched step by step, <a href="#volume">runs at volume</a> with budgets and
+		policies, <a href="#accountable">an audit record and autonomy tiers</a> that decide when a person
+		approves first, <a href="#knowledge">knowledge tools</a> and <a href="#search">hybrid search</a>
+		over uploaded documents, <a href="#tracing">a trace of every run</a> and
+		<a href="#evals">evals</a> that show whether a change made the answers worse. Underneath, one
+		resolver <a href="#models">chooses the model</a>: Workers AI with no key at all, or Anthropic,
+		OpenAI and compatible providers, per deployment or per organisation.
+	</p>
+
+	<h2 id="chat">Chat: persisted conversations, streamed to the browser</h2>
+	<p>
+		Conversations and messages are ordinary rows. Ownership is enforced as a filter on every query,
+		so another member's thread — an administrator's included — is a 404 rather than a permission
+		error. Creating a conversation resolves the client first, so a tenant with no provider gets its
+		503 before any row exists, and the provider and model are frozen onto the conversation.
+	</p>
+	<p>
+		Sending a message does everything that can fail as ordinary JSON <em>before</em> the stream
+		opens: resolve the client, resolve the prompt, load the recent turns, insert the user's message.
+		Only then does it start emitting frames.
+	</p>
+
+	<div class="why">
+		<p>
+			<strong>Why the ordering matters.</strong> Once the first byte of a stream has gone out, the
+			response status is settled. A failure after that point can only be an error frame inside a
+			200, which every client then has to handle as a special case. Doing the fallible work first
+			means the common failures — no provider, bad input, no permission — arrive as the same error
+			envelope as everywhere else in the API.
+		</p>
+	</div>
+
+	<p>
+		Inside the stream there is one more subtlety worth knowing: the request's database client is
+		closed the moment the response object is returned, which is before the stream body runs. So
+		everything written during the stream — the assistant message, the conversation's timestamp, the
+		auto-generated title, the usage row — happens on a second client opened for the stream and
+		closed with it, and all of it is awaited rather than deferred.
+	</p>
+
+	<h2 id="agents">Agents run on durable workflows; routes only enqueue</h2>
+	<p>
+		An agent is a registry entry: a key, an input and output schema shared with the client, a prompt
+		key, and a function to run. Starting one is a request that validates the input, inserts a queued
+		row, creates a durable workflow instance whose id <em>is</em> the row id, and answers 202. No
+		route ever calls an agent's run function.
+	</p>
+	<p>
+		The workflow is three steps — claim, execute, finish — each opening and closing its own database
+		client. The claim is the row itself: an update that only matches a queued or running status and
+		returns the row. Every terminal write carries the same condition, so a settled run is never
+		rewritten and a retried step simply re-claims. Exclusivity is a partial unique index over a slot
+		each run holds: one per organisation for an exclusive agent, one per caller-chosen key, or none
+		at all for an agent that may run many times at once. A second request for a taken slot gets the
+		existing run back rather than a race.
+	</p>
+
+	<div class="why">
+		<p>
+			<strong>Why the database row is the claim.</strong> The runtime is many short-lived isolates.
+			An in-memory lock, a counter or a map of active runs is a fiction there — it is per-isolate,
+			and there may be a hundred of them. A conditional update against a row is the only thing that
+			means the same to every isolate, and it survives a retry, a redeploy and a cold start.
+		</p>
+	</div>
+
+	<p>
+		Progress is durable: each step, tool call and chunk of text becomes a numbered event row, and a
+		nudge over the websocket tells any open viewer to re-read. Cancellation is cooperative — a
+		request marks the row and the run checks between turns — and reads reconcile, asking the workflow
+		engine about any run that still claims to be active and settling it if the engine has never
+		heard of it. An hourly sweep settles the runs nobody reads, so a lost run is closed within the
+		hour even if no one opens it.
+	</p>
+
+	<h2 id="volume">Agents at volume: batches, fan-out, budgets and policies</h2>
+	<p>
+		A non-exclusive agent can be started in batches of up to a hundred inputs in one request, which
+		becomes one workflow call, and inside a run it can fan out over a list of items a few at a time.
+		Each item gets its own namespace for the run's durable keys, so a retried step replays the items
+		that already finished instead of paying for them twice.
+	</p>
+	<p>
+		Every model call and decision a run makes writes its own usage row carrying the run's id, as
+		the call returns — so a cancelled or failed run still accounts for every turn it paid for, and a
+		run page can say what that run cost. A budget per run, per agent and per organisation per day is
+		checked before each call, and a run that reaches one stops with a reason a person can act on.
+		From kit 0.48.0 the check is a chain, run then agent then <a href="/capabilities/domains/">domain</a>
+		then organisation, an admin can lower an agent's or a domain's ceiling but never raise it, and the
+		kit's chat can be capped per organisation and per person per day.
+	</p>
+	<p>
+		An agent can also declare a policy for its tool loop: how many turns, tool calls and seconds of
+		active time it may use, and how many failing calls in a row it tolerates. The limits count across
+		retries, and time spent waiting on a person does not count. When a run runs out, the policy
+		decides: make one forced call for a final answer over what it has found so far, or fail with
+		the reason. A separate authorisation hook can refuse a tool call by rule before it runs or before
+		anyone is asked to approve it.
+	</p>
+
+	<div class="why">
+		<p>
+			<strong>Why the limits live in the loop.</strong> What happens when an agent runs out of road
+			used to be one example agent's private code. Every agent hits the same failure modes — a model
+			that answers in prose instead of calling its final tool, a tool that keeps erroring — so the
+			loop owns the answer, and an agent states its limits instead of re-implementing them.
+		</p>
+	</div>
+
+	<p>
+		Changing an agent is checked against its history before it ships: a replay script runs the
+		agent's current code over its settled runs, answering every recorded decision, effect and human
+		answer from the database, and reports which outputs would change — read-only, with no model
+		calls unless asked for.
+	</p>
+
+	<h2 id="accountable">Accountable agents: an audit record, autonomy tiers and limits</h2>
+	<p>
+		From kit 0.49.0 every settled run, decision, tool call, approval and admin change to what agents
+		may do is written to an audit record, kept 190 days by default. A tool call is recorded before its
+		handler runs, with whether the tool can send data out and digests of its arguments and result,
+		and a call whose record cannot be written does not run. The record outlives the run, the
+		transcript and the account; deleting the organisation removes it. An organisation's admin exports
+		it as NDJSON from the API or with <code>rocketflare agents audit export</code>.
+	</p>
+	<p>
+		Each set of tools an agent is given has an autonomy tier, computed from the tools' own answers:
+		<code>suggest</code> when every tool only reads, <code>approve</code> when every tool that writes
+		or sends data out needs a person's approval, <code>act</code> otherwise. An agent can declare the
+		highest tier it may run at, and an organisation's admin can lower it for an agent or a whole
+		domain: at <code>approve</code> every write asks a person first, at <code>suggest</code> such a
+		loop is refused before its first turn. From kit 0.51.0 the same limit reaches chat and MCP: a
+		limited unit's tools that write or send data out stay listed there but refuse each call, because
+		neither can stop to ask a person. Every tool must say whether it can send data out; the
+		<a href="/capabilities/mcp/">MCP page</a> has how that answer is given.
+	</p>
+
+	<h2>The trifecta is refused</h2>
+	<p>
+		A tool set that reads organisation content into a model and can also send data out is how a
+		planted instruction in a document becomes a leak. From kit 0.51.0 such a set is refused, not
+		warned about: the gate and <code>pnpm plugin check</code> fail it, an agent run holding it stops
+		before its first turn, and in chat the offending tool answers with a refusal the model can
+		explain. Each tool that sends data out answers it in one of three ways.
+	</p>
+	<ul>
+		<li>
+			<strong>A person approves it</strong> (<code>requiresApproval</code>): an agent run asks first,
+			and chat, which cannot ask, does not offer it.
+		</li>
+		<li>
+			<strong>A source rule</strong> (<code>egressGuard</code>), for a tool that requests a URL. The
+			kit, not the tool, checks every call: the exact URL runs without asking only when the person
+			wrote it or a search the organisation contracted returned it in the same run or conversation.
+			A link inside a page the agent read never counts, so a hostile page cannot lead it on letter by
+			letter, and neither does the model's own text or another tool's answer. Any other URL asks a
+			person once in an agent run and is refused in chat and over MCP. A URL that carries a key, a
+			token or a long opaque value is refused wherever it came from.
+		</li>
+		<li>
+			<strong>A recorded acceptance</strong> (<code>egressAccepted</code>), for a tool that sends
+			only to a party the organisation chose, such as its own search provider. The reason is written
+			in the code and shown beside the tool in the inventory.
+		</li>
+	</ul>
+	<p>
+		The <a href="/plugins/web-knowledge/">web-knowledge plugin</a> uses both: its search records why
+		the query may go to the configured provider, and its page reader carries the source rule.
+	</p>
+
+	<h2 id="knowledge">The three knowledge tools every agent gets</h2>
+	<p>
+		Three tools come attached to every run, all bound to that run's tenant: search the knowledge
+		base, fetch a document as a window of characters, and list what is indexed. Search returns whole
+		passages grouped by document, each located inside it — passage <em>n</em> of so many, and the
+		character offset to hand straight back to the fetch tool.
+	</p>
+	<p>
+		The governing principle is that a tool answer is JSON the model can act on. A dense search
+		always returns its nearest neighbours, so every non-empty answer carries a note telling the model
+		to judge relevance for itself rather than assume it. An organisation with nothing indexed gets a
+		description of what does exist and a hint, not an empty list. An unknown document id gets the
+		documents that do exist. A missing embeddings provider gets a named error and a hint. There is
+		never a bare "nothing found", because a dead end with no next move is where a tool loop starts
+		guessing.
+	</p>
+
+	<h2 id="search">Document ingest, hybrid search and the usage ledger</h2>
+	<p>
+		Text arrives two ways and takes one path. Pasted text and text-like uploads are chunked
+		paragraph-aware and indexed. Binary uploads — PDF, Office, OpenDocument, HTML — keep the original
+		in object storage and enqueue a conversion job that turns them into Markdown through the same
+		Workers AI binding, then runs the same indexing. Everything that could fail with a 503 is checked
+		before anything is written, so a missing provider never leaves an orphan row.
+	</p>
+	<p>
+		Retrieval is hybrid: a dense cosine search over an approximate-nearest-neighbour index, and a
+		lexical search over a text-search vector, each contributing a pool of candidates that are fused
+		by reciprocal rank fusion. Every hit reports both of its ranks and its position inside the
+		document, so a person or an agent can jump to the passage rather than to the file.
+	</p>
+
+	<div class="note">
+		<p>
+			The vectors are ordinary rows in Postgres, under the same tenant predicate and the same
+			row-level-security policy as everything else — not a separate vector service. That means one
+			database to back up, one place isolation is enforced, and a join between a chunk and its
+			document that is just a join.
+		</p>
+	</div>
+
+	<p>
+		Every model call writes one usage row: the feature, the provider, the model, the token counts,
+		and a cost. The cost is computed at write time from a single price table and frozen onto the
+		row, so correcting a rate later cannot rewrite history. A model the table does not know is
+		recorded as unpriced rather than guessed at, and the summary counts those calls separately so a
+		partial total says that it is one.
+	</p>
+
+	<h2 id="tracing">Tracing: a span tree for every run, in Postgres and in any OTLP backend</h2>
+	<p>
+		Every chat turn, agent run and AI job is recorded as a tree of spans. The root is the agent or
+		the chat turn; beneath it sit each model call with its tokens, latency and finish reason, each
+		tool call with its arguments and result, and — under the tool that asked for them — the
+		retrieval and the embeddings request. Nothing is instrumented by hand: tools are traced by the
+		one function that runs them, and retrieval and embeddings nest under whatever span is active.
+	</p>
+	<p>
+		An agent run executes as several separate Workflow steps, so its trace id is derived from the run
+		id rather than carried between them. Every step computes the same id and lands in one trace, and
+		each attempt is a child of a root that is written once the run has settled.
+	</p>
+	<p>
+		Spans always land in a tenant-scoped table, pruned nightly after fourteen days, so
+		<code>rocketflare traces show</code> works with no account anywhere. The same spans are exported
+		as OpenTelemetry using the GenAI semantic conventions, over plain <code>fetch</code> with no SDK,
+		to Langfuse, Arize Phoenix or any OTLP endpoint. A preset fills in authentication, so existing
+		Langfuse keys keep working with no new secret, and Phoenix gets the protobuf encoding it
+		requires.
+	</p>
+	<div class="why">
+		<p>
+			<strong>Why a copy in Postgres.</strong> So an agent can debug a run from a terminal
+			without a vendor API or its credentials — read the failing span, the tool's arguments and its
+			answer — and so traces work on a laptop before anyone has picked a backend. Content capture is
+			one switch: turn it off and prompts, completions and tool input and output leave both the
+			export and the table, while the shape, the timings and the token counts stay.
+		</p>
+	</div>
+
+	<h2 id="evals">Evals: cases, judges and a baseline, run against the real code</h2>
+	<p>
+		<code>pnpm eval</code> runs suites of cases against the chat route and the agent runtime
+		themselves, in-process, rather than against a copy of the prompt in a notebook. A chat case
+		drives the real route; an agent case runs the same enqueue, claim, execute and finish steps the
+		workflow does, inline. Each case gets an organisation of its own with its documents ingested
+		first, so retrieval can only find what the case put there. The suites live in their own
+		workspace package on vitest-evals, and never run in the gate: a model having a bad afternoon must
+		not block a merge.
+	</p>
+	<p>
+		A case is one line of JSON that carries its own expectations — the tools it should call and in
+		what order, words the answer must contain, a rubric in plain language, a reference answer — and a
+		judge only scores the cases that declare something for it. The deterministic judges (trajectory,
+		contains, schema, budget) are free and never flaky. The model judges score a rubric, check every
+		claim against the passages retrieval actually returned, and compare with a reference. The judge
+		resolves through the same resolver as everything else, so it can be pinned per organisation or
+		overridden on the command line, and its calls are priced in the usage ledger.
+	</p>
+	<p>
+		Every run is a JSON file stamped with the commit, the models and a hash of each prompt. A good run
+		becomes a committed baseline, and <code>pnpm eval --compare</code> lists every case and judge
+		that dropped and exits 1, which is what an optional CI workflow runs on a labelled pull request. A
+		local report UI walks the transcripts and each judge’s reasoning. <code>--provider</code> and
+		<code>--model</code> put the same suite on another model, so comparing two is a run on each and
+		a diff of score, cost and latency.
+	</p>
+	<p>
+		Real traffic feeds it. Thumbs on a chat reply or an agent’s output are stored per organisation and
+		written into that answer’s trace. An admin lists the thumbs-down from the CLI, and
+		<code>rocketflare evals promote</code> drafts a case from one — the question, the earlier turns,
+		the passages retrieved, the tools called and the answer somebody disliked — after warning that
+		it is about to copy tenant data into the repository.
+	</p>
+	<div class="why">
+		<p>
+			<strong>Why in the kit, and why a skill.</strong> Evals are only useful if they run against
+			the code that ships, so they have to know how the kit resolves models, scopes tenants and runs
+			agents. The <code>/rf-evals</code> skill lets a coding agent do the whole loop — scaffold a
+			suite, run it, explain a failure from the judges’ reasons, try a prompt change and prove it
+			helped — and it stops for a person before it rewrites an expected answer or refreshes a
+			baseline, because a baseline is a claim about quality.
+		</p>
+	</div>
+
+	<h2 id="models">How a model is chosen: three tiers, one resolver</h2>
 	<p>
 		Everything model-shaped in the kit — the chat box, the agents, the embeddings behind search —
 		goes through a single pair of functions that resolve a client. They are the only readers of the
@@ -93,7 +391,7 @@ const embeddingTiers = [
 		</p>
 	</div>
 
-	<h2>Workers AI as the zero-key default, and what it costs</h2>
+	<h2 id="workers-ai">Workers AI as the zero-key default, and what it costs</h2>
 	<p>
 		Because both environment configurations declare the Workers AI binding, chat and agents work on
 		a freshly cloned workspace with nothing configured — no account signup, no key, no credit card
@@ -127,7 +425,7 @@ const embeddingTiers = [
 		</p>
 	</div>
 
-	<h2>Supported providers: Anthropic, OpenAI and compatible APIs</h2>
+	<h2 id="providers">Supported providers: Anthropic, OpenAI and compatible APIs</h2>
 	<p>
 		The shipped adapters cover Anthropic, an Anthropic-compatible mode for services that speak the
 		same wire format behind a bearer token, OpenAI, an OpenAI-compatible mode that works against any
@@ -164,7 +462,7 @@ const embeddingTiers = [
 		</p>
 	</div>
 
-	<h2>Prompts live in code; a tenant override is a row</h2>
+	<h2 id="prompts">Prompts live in code; a tenant override is a row</h2>
 	<p>
 		Every system prompt lives in a registry in the source — a key, a title, a description, its
 		variables and its default text. Nothing hard-codes a prompt string into a route or an agent. A
@@ -177,290 +475,4 @@ const embeddingTiers = [
 		quietly removing half the instruction. Adding a prompt is one registry entry and no migration;
 		the per-agent model assignments key off the same registry.
 	</p>
-
-	<h2>Chat: persisted conversations, streamed to the browser</h2>
-	<p>
-		Conversations and messages are ordinary rows. Ownership is enforced as a filter on every query,
-		so another member's thread — an administrator's included — is a 404 rather than a permission
-		error. Creating a conversation resolves the client first, so a tenant with no provider gets its
-		503 before any row exists, and the provider and model are frozen onto the conversation.
-	</p>
-	<p>
-		Sending a message does everything that can fail as ordinary JSON <em>before</em> the stream
-		opens: resolve the client, resolve the prompt, load the recent turns, insert the user's message.
-		Only then does it start emitting frames.
-	</p>
-
-	<div class="why">
-		<p>
-			<strong>Why the ordering matters.</strong> Once the first byte of a stream has gone out, the
-			response status is settled. A failure after that point can only be an error frame inside a
-			200, which every client then has to handle as a special case. Doing the fallible work first
-			means the common failures — no provider, bad input, no permission — arrive as the same error
-			envelope as everywhere else in the API.
-		</p>
-	</div>
-
-	<p>
-		Inside the stream there is one more subtlety worth knowing: the request's database client is
-		closed the moment the response object is returned, which is before the stream body runs. So
-		everything written during the stream — the assistant message, the conversation's timestamp, the
-		auto-generated title, the usage row — happens on a second client opened for the stream and
-		closed with it, and all of it is awaited rather than deferred.
-	</p>
-
-	<h2>Agents run on durable workflows; routes only enqueue</h2>
-	<p>
-		An agent is a registry entry: a key, an input and output schema shared with the client, a prompt
-		key, and a function to run. Starting one is a request that validates the input, inserts a queued
-		row, creates a durable workflow instance whose id <em>is</em> the row id, and answers 202. No
-		route ever calls an agent's run function.
-	</p>
-	<p>
-		The workflow is three steps — claim, execute, finish — each opening and closing its own database
-		client. The claim is the row itself: an update that only matches a queued or running status and
-		returns the row. Every terminal write carries the same condition, so a settled run is never
-		rewritten and a retried step simply re-claims. Exclusivity is a partial unique index over a slot
-		each run holds: one per organisation for an exclusive agent, one per caller-chosen key, or none
-		at all for an agent that may run many times at once. A second request for a taken slot gets the
-		existing run back rather than a race.
-	</p>
-
-	<div class="why">
-		<p>
-			<strong>Why the database row is the claim.</strong> The runtime is many short-lived isolates.
-			An in-memory lock, a counter or a map of active runs is a fiction there — it is per-isolate,
-			and there may be a hundred of them. A conditional update against a row is the only thing that
-			means the same to every isolate, and it survives a retry, a redeploy and a cold start.
-		</p>
-	</div>
-
-	<p>
-		Progress is durable: each step, tool call and chunk of text becomes a numbered event row, and a
-		nudge over the websocket tells any open viewer to re-read. Cancellation is cooperative — a
-		request marks the row and the run checks between turns — and reads reconcile, asking the workflow
-		engine about any run that still claims to be active and settling it if the engine has never
-		heard of it. An hourly sweep settles the runs nobody reads, so a lost run is closed within the
-		hour even if no one opens it.
-	</p>
-
-	<h2>Agents at volume: batches, fan-out, budgets and policies</h2>
-	<p>
-		A non-exclusive agent can be started in batches of up to a hundred inputs in one request, which
-		becomes one workflow call, and inside a run it can fan out over a list of items a few at a time.
-		Each item gets its own namespace for the run's durable keys, so a retried step replays the items
-		that already finished instead of paying for them twice.
-	</p>
-	<p>
-		Every model call and decision a run makes writes its own usage row carrying the run's id, as
-		the call returns — so a cancelled or failed run still accounts for every turn it paid for, and a
-		run page can say what that run cost. A budget per run, per agent and per organisation per day is
-		checked before each call, and a run that reaches one stops with a reason a person can act on.
-		From kit 0.48.0 the check is a chain, run then agent then <a href="/capabilities/domains/">domain</a>
-		then organisation, an admin can lower an agent's or a domain's ceiling but never raise it, and the
-		kit's chat can be capped per organisation and per person per day.
-	</p>
-	<p>
-		An agent can also declare a policy for its tool loop: how many turns, tool calls and seconds of
-		active time it may use, and how many failing calls in a row it tolerates. The limits count across
-		retries, and time spent waiting on a person does not count. When a run runs out, the policy
-		decides: make one forced call for a final answer over what it has found so far, or fail with
-		the reason. A separate authorisation hook can refuse a tool call by rule before it runs or before
-		anyone is asked to approve it.
-	</p>
-
-	<div class="why">
-		<p>
-			<strong>Why the limits live in the loop.</strong> What happens when an agent runs out of road
-			used to be one example agent's private code. Every agent hits the same failure modes — a model
-			that answers in prose instead of calling its final tool, a tool that keeps erroring — so the
-			loop owns the answer, and an agent states its limits instead of re-implementing them.
-		</p>
-	</div>
-
-	<p>
-		Changing an agent is checked against its history before it ships: a replay script runs the
-		agent's current code over its settled runs, answering every recorded decision, effect and human
-		answer from the database, and reports which outputs would change — read-only, with no model
-		calls unless asked for.
-	</p>
-
-	<h2>Accountable agents: an audit record, autonomy tiers and limits</h2>
-	<p>
-		From kit 0.49.0 every settled run, decision, tool call, approval and admin change to what agents
-		may do is written to an audit record, kept 190 days by default. A tool call is recorded before its
-		handler runs, with whether the tool can send data out and digests of its arguments and result,
-		and a call whose record cannot be written does not run. The record outlives the run, the
-		transcript and the account; deleting the organisation removes it. An organisation's admin exports
-		it as NDJSON from the API or with <code>rocketflare agents audit export</code>.
-	</p>
-	<p>
-		Each set of tools an agent is given has an autonomy tier, computed from the tools' own answers:
-		<code>suggest</code> when every tool only reads, <code>approve</code> when every tool that writes
-		or sends data out needs a person's approval, <code>act</code> otherwise. An agent can declare the
-		highest tier it may run at, and an organisation's admin can lower it for an agent or a whole
-		domain: at <code>approve</code> every write asks a person first, at <code>suggest</code> such a
-		loop is refused before its first turn. From kit 0.51.0 the same limit reaches chat and MCP: a
-		limited unit's tools that write or send data out stay listed there but refuse each call, because
-		neither can stop to ask a person. Every tool must say whether it can send data out; the
-		<a href="/capabilities/mcp/">MCP page</a> has how that answer is given.
-	</p>
-
-	<h2>The trifecta is refused</h2>
-	<p>
-		A tool set that reads organisation content into a model and can also send data out is how a
-		planted instruction in a document becomes a leak. From kit 0.51.0 such a set is refused, not
-		warned about: the gate and <code>pnpm plugin check</code> fail it, an agent run holding it stops
-		before its first turn, and in chat the offending tool answers with a refusal the model can
-		explain. Each tool that sends data out answers it in one of three ways.
-	</p>
-	<ul>
-		<li>
-			<strong>A person approves it</strong> (<code>requiresApproval</code>): an agent run asks first,
-			and chat, which cannot ask, does not offer it.
-		</li>
-		<li>
-			<strong>A source rule</strong> (<code>egressGuard</code>), for a tool that requests a URL. The
-			kit, not the tool, checks every call: the exact URL runs without asking only when the person
-			wrote it or a search the organisation contracted returned it in the same run or conversation.
-			A link inside a page the agent read never counts, so a hostile page cannot lead it on letter by
-			letter, and neither does the model's own text or another tool's answer. Any other URL asks a
-			person once in an agent run and is refused in chat and over MCP. A URL that carries a key, a
-			token or a long opaque value is refused wherever it came from.
-		</li>
-		<li>
-			<strong>A recorded acceptance</strong> (<code>egressAccepted</code>), for a tool that sends
-			only to a party the organisation chose, such as its own search provider. The reason is written
-			in the code and shown beside the tool in the inventory.
-		</li>
-	</ul>
-	<p>
-		The <a href="/plugins/web-knowledge/">web-knowledge plugin</a> uses both: its search records why
-		the query may go to the configured provider, and its page reader carries the source rule.
-	</p>
-
-	<h2>The three knowledge tools every agent gets</h2>
-	<p>
-		Three tools come attached to every run, all bound to that run's tenant: search the knowledge
-		base, fetch a document as a window of characters, and list what is indexed. Search returns whole
-		passages grouped by document, each located inside it — passage <em>n</em> of so many, and the
-		character offset to hand straight back to the fetch tool.
-	</p>
-	<p>
-		The governing principle is that a tool answer is JSON the model can act on. A dense search
-		always returns its nearest neighbours, so every non-empty answer carries a note telling the model
-		to judge relevance for itself rather than assume it. An organisation with nothing indexed gets a
-		description of what does exist and a hint, not an empty list. An unknown document id gets the
-		documents that do exist. A missing embeddings provider gets a named error and a hint. There is
-		never a bare "nothing found", because a dead end with no next move is where a tool loop starts
-		guessing.
-	</p>
-
-	<h2>Document ingest, hybrid search and the usage ledger</h2>
-	<p>
-		Text arrives two ways and takes one path. Pasted text and text-like uploads are chunked
-		paragraph-aware and indexed. Binary uploads — PDF, Office, OpenDocument, HTML — keep the original
-		in object storage and enqueue a conversion job that turns them into Markdown through the same
-		Workers AI binding, then runs the same indexing. Everything that could fail with a 503 is checked
-		before anything is written, so a missing provider never leaves an orphan row.
-	</p>
-	<p>
-		Retrieval is hybrid: a dense cosine search over an approximate-nearest-neighbour index, and a
-		lexical search over a text-search vector, each contributing a pool of candidates that are fused
-		by reciprocal rank fusion. Every hit reports both of its ranks and its position inside the
-		document, so a person or an agent can jump to the passage rather than to the file.
-	</p>
-
-	<div class="note">
-		<p>
-			The vectors are ordinary rows in Postgres, under the same tenant predicate and the same
-			row-level-security policy as everything else — not a separate vector service. That means one
-			database to back up, one place isolation is enforced, and a join between a chunk and its
-			document that is just a join.
-		</p>
-	</div>
-
-	<p>
-		Every model call writes one usage row: the feature, the provider, the model, the token counts,
-		and a cost. The cost is computed at write time from a single price table and frozen onto the
-		row, so correcting a rate later cannot rewrite history. A model the table does not know is
-		recorded as unpriced rather than guessed at, and the summary counts those calls separately so a
-		partial total says that it is one.
-	</p>
-
-	<h2>Tracing: a span tree for every run, in Postgres and in any OTLP backend</h2>
-	<p>
-		Every chat turn, agent run and AI job is recorded as a tree of spans. The root is the agent or
-		the chat turn; beneath it sit each model call with its tokens, latency and finish reason, each
-		tool call with its arguments and result, and — under the tool that asked for them — the
-		retrieval and the embeddings request. Nothing is instrumented by hand: tools are traced by the
-		one function that runs them, and retrieval and embeddings nest under whatever span is active.
-	</p>
-	<p>
-		An agent run executes as several separate Workflow steps, so its trace id is derived from the run
-		id rather than carried between them. Every step computes the same id and lands in one trace, and
-		each attempt is a child of a root that is written once the run has settled.
-	</p>
-	<p>
-		Spans always land in a tenant-scoped table, pruned nightly after fourteen days, so
-		<code>rocketflare traces show</code> works with no account anywhere. The same spans are exported
-		as OpenTelemetry using the GenAI semantic conventions, over plain <code>fetch</code> with no SDK,
-		to Langfuse, Arize Phoenix or any OTLP endpoint. A preset fills in authentication, so existing
-		Langfuse keys keep working with no new secret, and Phoenix gets the protobuf encoding it
-		requires.
-	</p>
-	<div class="why">
-		<p>
-			<strong>Why a copy in Postgres.</strong> So an agent can debug a run from a terminal
-			without a vendor API or its credentials — read the failing span, the tool's arguments and its
-			answer — and so traces work on a laptop before anyone has picked a backend. Content capture is
-			one switch: turn it off and prompts, completions and tool input and output leave both the
-			export and the table, while the shape, the timings and the token counts stay.
-		</p>
-	</div>
-
-	<h2>Evals: cases, judges and a baseline, run against the real code</h2>
-	<p>
-		<code>pnpm eval</code> runs suites of cases against the chat route and the agent runtime
-		themselves, in-process, rather than against a copy of the prompt in a notebook. A chat case
-		drives the real route; an agent case runs the same enqueue, claim, execute and finish steps the
-		workflow does, inline. Each case gets an organisation of its own with its documents ingested
-		first, so retrieval can only find what the case put there. The suites live in their own
-		workspace package on vitest-evals, and never run in the gate: a model having a bad afternoon must
-		not block a merge.
-	</p>
-	<p>
-		A case is one line of JSON that carries its own expectations — the tools it should call and in
-		what order, words the answer must contain, a rubric in plain language, a reference answer — and a
-		judge only scores the cases that declare something for it. The deterministic judges (trajectory,
-		contains, schema, budget) are free and never flaky. The model judges score a rubric, check every
-		claim against the passages retrieval actually returned, and compare with a reference. The judge
-		resolves through the same resolver as everything else, so it can be pinned per organisation or
-		overridden on the command line, and its calls are priced in the usage ledger.
-	</p>
-	<p>
-		Every run is a JSON file stamped with the commit, the models and a hash of each prompt. A good run
-		becomes a committed baseline, and <code>pnpm eval --compare</code> lists every case and judge
-		that dropped and exits 1, which is what an optional CI workflow runs on a labelled pull request. A
-		local report UI walks the transcripts and each judge’s reasoning. <code>--provider</code> and
-		<code>--model</code> put the same suite on another model, so comparing two is a run on each and
-		a diff of score, cost and latency.
-	</p>
-	<p>
-		Real traffic feeds it. Thumbs on a chat reply or an agent’s output are stored per organisation and
-		written into that answer’s trace. An admin lists the thumbs-down from the CLI, and
-		<code>rocketflare evals promote</code> drafts a case from one — the question, the earlier turns,
-		the passages retrieved, the tools called and the answer somebody disliked — after warning that
-		it is about to copy tenant data into the repository.
-	</p>
-	<div class="why">
-		<p>
-			<strong>Why in the kit, and why a skill.</strong> Evals are only useful if they run against
-			the code that ships, so they have to know how the kit resolves models, scopes tenants and runs
-			agents. The <code>/rf-evals</code> skill lets a coding agent do the whole loop — scaffold a
-			suite, run it, explain a failure from the judges’ reasons, try a prompt change and prove it
-			helped — and it stops for a person before it rewrites an expected answer or refreshes a
-			baseline, because a baseline is a claim about quality.
-		</p>
-	</div>
 </ConceptLayout>
