@@ -161,7 +161,7 @@ const siteLd = { '@context': 'https://schema.org', '@graph': graph }
 </head>
 <body>
 	<a href="#main" class="skip-link">Skip to content</a>
-	<Nav />
+	<Nav><slot name="nav-start" slot="start" /></Nav>
 	<main id="main">
 		<slot />
 	</main>

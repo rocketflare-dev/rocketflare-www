@@ -12,6 +12,8 @@ const mainPages = NAV_PAGES.filter((p) => p.path !== PARTNERS_PATH)
 const partners = NAV_PAGES.find((p) => p.path === PARTNERS_PATH)
 ---
 <nav class="site-nav" aria-label="Site">
+	{/* A page may put a control before the logo: a capability page's menu, on narrow screens. */}
+	<slot name="start" />
 	<a href="/" class="nav-logo">
 		<LogoMark size={30} /> Rocketflare
 	</a>

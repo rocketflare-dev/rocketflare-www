@@ -136,6 +136,49 @@ const articleLd = {
 	ogType="article"
 	jsonLd={articleLd}
 >
+	{/* Narrow screens, where the left nav is hidden: a menu before the logo opens the same list in a
+	    drawer. Without a script it is a plain link to the index. */}
+	<Fragment slot="nav-start">
+		<a class="cap-menu cap-menu-link" href="/capabilities/" aria-label="All capabilities"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="21" y2="17"/></svg></a>
+		<button type="button" class="icon-btn cap-menu cap-menu-btn" aria-label="Capabilities menu" aria-controls="cap-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="21" y2="17"/></svg></button>
+	</Fragment>
+
+	<dialog id="cap-drawer" class={`cap-drawer tone-${c.tone}`} aria-label="Capabilities">
+		<div class="cap-drawer-inner">
+			<div class="cap-drawer-head">
+				<a class="cap-drawer-title" href="/capabilities/">All capabilities</a>
+				<button type="button" class="icon-btn cap-close" aria-label="Close the capabilities menu">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+				</button>
+			</div>
+			{toc.length > 0 && (
+				<nav class="cap-drawer-section" aria-label="On this page (menu)">
+					<p class="side-head">On this page</p>
+					<div class="toc-nav">
+						{toc.map((t) => (
+							<a href={`#${t.id}`} class:list={['toc-link', t.level === 3 && 'sub']} set:html={t.label} />
+						))}
+					</div>
+				</nav>
+			)}
+			<nav class="cap-drawer-section" aria-label="Capabilities (menu)">
+				<p class="side-head">Capabilities</p>
+				<div class="side-list">
+					{CONCEPT_GROUPS.map((g) => (
+						<div class="side-group">
+							<span class="side-group-head">{g.title}</span>
+							{conceptsInGroup(g.key).map((x) => (
+								<a href={x.path} class:list={['side-link', x.slug === slug && 'current']} aria-current={x.slug === slug ? 'page' : undefined}>
+									<span class="side-num">{x.num}</span> {x.title}
+								</a>
+							))}
+						</div>
+					))}
+				</div>
+			</nav>
+		</div>
+	</dialog>
+
 	<div class={`concept tone-${c.tone}`}>
 		<div class="wrap concept-frame concept-body">
 			<aside class="side" aria-label="Capabilities pages">
@@ -234,9 +277,24 @@ const articleLd = {
 </BaseLayout>
 
 <script>
+	// The drawer is a modal <dialog>: the page behind is inert (focus stays inside) and Escape closes
+	// it. A click on the backdrop, the close button or a link closes it too.
+	const menu = document.querySelector<HTMLButtonElement>('.cap-menu-btn')
+	const drawer = document.getElementById('cap-drawer')
+	if (menu && drawer instanceof HTMLDialogElement) {
+		menu.addEventListener('click', () => {
+			drawer.showModal()
+			menu.setAttribute('aria-expanded', 'true')
+		})
+		drawer.addEventListener('close', () => menu.setAttribute('aria-expanded', 'false'))
+		drawer.addEventListener('click', (e) => {
+			if (e.target === drawer || (e.target as Element).closest('a, .cap-close')) drawer.close()
+		})
+	}
+
 	// "On this page" marks the section being read: the last heading above the top quarter of the
 	// window. Without a script the rail is plain links.
-	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-link')]
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-rail .toc-link')]
 	const heads = links
 		.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
 		.filter((h): h is HTMLElement => h !== null)
@@ -353,7 +411,7 @@ const articleLd = {
 		color: var(--text-muted);
 		margin-bottom: 0.7rem;
 	}
-	.side nav { display: flex; flex-direction: column; gap: 0.8rem; border-left: 2px solid var(--border); }
+	.side nav, .side-list { display: flex; flex-direction: column; gap: 0.8rem; border-left: 2px solid var(--border); }
 	.side-group { display: flex; flex-direction: column; }
 	.side-group-head {
 		padding: 0 0.9rem 0.25rem;
@@ -559,4 +617,45 @@ const articleLd = {
 	@media (max-width: 640px) {
 		.prose :global(table) { display: block; overflow-x: auto; }
 	}
+
+	/* -------------------------------------------- the narrow-screen menu and its drawer --- */
+	.cap-menu { display: none; }
+	@media (max-width: 900px) {
+		:global(html.js) .cap-menu-btn, :global(html:not(.js)) .cap-menu-link { display: inline-flex; }
+	}
+	.cap-menu-link {
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		color: var(--text-bright);
+	}
+	.cap-drawer {
+		position: fixed;
+		inset: 0 auto 0 0;
+		width: min(340px, 88vw);
+		height: 100dvh;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-right: 1px solid var(--border);
+		background: var(--bg);
+		color: var(--text);
+		box-shadow: var(--shadow);
+	}
+	.cap-drawer[open] { animation: cap-slide 0.22s ease-out both; }
+	.cap-drawer::backdrop { background: color-mix(in srgb, var(--text-bright) 35%, transparent); }
+	@keyframes cap-slide { from { transform: translateX(-100%); } to { transform: none; } }
+	/* The page behind does not scroll while the drawer is open. */
+	:global(html:has(.cap-drawer[open])) { overflow: hidden; }
+	.cap-drawer-inner { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0.8rem 1rem 2rem; }
+	.cap-drawer-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 1rem;
+	}
+	.cap-drawer-title { font-weight: 700; color: var(--text-bright); }
+	.cap-drawer-section + .cap-drawer-section { margin-top: 1.6rem; }
 </style>
