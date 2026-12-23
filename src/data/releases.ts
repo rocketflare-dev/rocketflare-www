@@ -186,6 +186,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'docs', 'ui', 'shared', 'cli', 'db'],
 	},
+	{
+		version: '1.15.0',
+		date: '2026-12-23',
+		summary:
+			'Your agents can now work in the other systems your customers use: connect a service with an API key or a sign-in, for the whole organisation or for each person, add remote MCP servers with a choice per tool, and send and receive webhooks. Chat now asks before a tool that changes something runs, and carries on once you approve.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'database', 'config', 'ui', 'security', 'plugins', 'roles', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
