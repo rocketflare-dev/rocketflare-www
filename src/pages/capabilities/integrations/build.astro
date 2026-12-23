@@ -380,4 +380,8 @@ const m365 = `export const m365Integration = defineIntegration({
 	@media (max-width: 640px) {
 		.toc ol { columns: 1; }
 	}
+	/* From this width ConceptLayout shows its own "On this page" rail (the same breakpoint there). */
+	@media (min-width: 1360px) {
+		.toc { display: none; }
+	}
 </style>

@@ -73,7 +73,7 @@ scripts prove the mechanics, not the taste.
 |---|---|
 | `astro.config.mjs` | `site`, the sitemap filter, the two font families (Fonts API) |
 | `src/layouts/BaseLayout.astro` | **every token**, both themes, the global utilities, the theme boot script |
-| `src/layouts/ConceptLayout.astro` | the shell of every /capabilities/ page (hero, grouped sidebar, prose styles, Read next for an Integrations page, pager) |
+| `src/layouts/ConceptLayout.astro` | the shell of every /capabilities/ page: hero, the grouped left nav, prose styles, Read next for an Integrations page, pager, and an "On this page" rail built from the page's h2/h3 (a heading with no id gets one from its text; one a page set is kept; under three h2s, no rail). Both rails are sticky under the site nav and scroll on their own. From 1360px the grid is three columns with the prose centred between equal rails; below that "On this page" goes first (a page with its own in-page contents, like the build guide, hides it from 1360px), and the left nav at 900px |
 | `src/data/pages.ts` | the page registry — nav, footer, llms.txt and the sitemap filter read it |
 | `src/data/concepts.ts` | the Capabilities list: groups, order, numbering, paths, the Integrations pages' longer titles; `CONCEPT_COUNT`, `numberWord()` |
 | `src/data/site.ts` | every external URL |

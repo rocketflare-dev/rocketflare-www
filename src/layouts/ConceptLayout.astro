@@ -63,6 +63,35 @@ const readNext =
 		: [])
 
 /**
+ * "On this page": the page's h2s and h3s, read from the rendered body. A heading without an id gets
+ * one from its text; an id a page already set (an anchor someone may link to) is kept. Fewer than
+ * three sections and the rail is left out.
+ */
+const rendered = await Astro.slots.render('default')
+const usedIds = new Set([...rendered.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
+const slugify = (html: string) =>
+	html
+		.replace(/<[^>]+>/g, '')
+		.replace(/&[#a-z0-9]+;/gi, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '')
+const toc: { id: string; label: string; level: number }[] = []
+const body = rendered.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g, (_all, level: string, attrs: string, inner: string) => {
+	let id = attrs.match(/\sid="([^"]+)"/)?.[1]
+	if (!id) {
+		const base = slugify(inner) || 'section'
+		id = base
+		for (let n = 2; usedIds.has(id); n++) id = `${base}-${n}`
+		usedIds.add(id)
+		attrs = ` id="${id}"${attrs}`
+	}
+	toc.push({ id, label: inner.replace(/<[^>]+>/g, '').trim(), level: Number(level) })
+	return `<h${level}${attrs}>${inner}</h${level}>`
+})
+const showToc = toc.filter((t) => t.level === 2).length >= 3
+
+/**
  * A capability page is an article about one subsystem, two levels down (an
  * Integrations page three). Both facts are worth stating: the TechArticle is
  * what an answer engine quotes, and the BreadcrumbList is what puts
@@ -110,7 +139,7 @@ const articleLd = {
 >
 	<div class={`concept tone-${c.tone}`}>
 		<header class="concept-hero page-hero">
-			<div class="wrap">
+			<div class="wrap concept-frame">
 				<div class="hero-copy">
 					<a class="crumb" href={groupHead ? groupHead.path : '/capabilities/'}>
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -128,7 +157,7 @@ const articleLd = {
 			</div>
 		</header>
 
-		<div class="wrap concept-body">
+		<div class="wrap concept-frame concept-body">
 			<aside class="side">
 				<p class="side-head">Capabilities</p>
 				<nav aria-label="Capabilities">
@@ -150,7 +179,7 @@ const articleLd = {
 			</aside>
 
 			<article class="prose">
-				<slot />
+				<Fragment set:html={body} />
 
 				{source.length > 0 && (
 					<div class="source-box">
@@ -194,9 +223,50 @@ const articleLd = {
 					)}
 				</nav>
 			</article>
+
+			{showToc && (
+				<aside class="toc-rail">
+					<p class="side-head">On this page</p>
+					<nav class="toc-nav" aria-label="On this page">
+						{toc.map((t) => (
+							<a href={`#${t.id}`} class:list={['toc-link', t.level === 3 && 'sub']} set:html={t.label} />
+						))}
+					</nav>
+				</aside>
+			)}
 		</div>
 	</div>
 </BaseLayout>
+
+<script>
+	// The left nav opens on the current page: the list scrolls on its own, and a page near the end
+	// would otherwise start out of sight.
+	const side = document.querySelector<HTMLElement>('.concept .side')
+	const current = side?.querySelector<HTMLElement>('.side-link.current')
+	if (side && current) side.scrollTop = current.offsetTop - side.clientHeight / 2
+
+	// "On this page" marks the section being read: the last heading above the top quarter of the
+	// window. Without a script the rail is plain links.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-link')]
+	const heads = links
+		.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+		.filter((h): h is HTMLElement => h !== null)
+	let queued = false
+	const mark = () => {
+		queued = false
+		let at = 0
+		heads.forEach((h, i) => {
+			if (h.getBoundingClientRect().top < innerHeight * 0.25) at = i
+		})
+		links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')))
+	}
+	if (heads.length === links.length && links.length > 0) {
+		addEventListener('scroll', () => {
+			if (!queued) (queued = true), requestAnimationFrame(mark)
+		}, { passive: true })
+		mark()
+	}
+</script>
 
 <style>
 	/* --accent / --tint come from the global .tone-* classes in BaseLayout. */
@@ -246,7 +316,44 @@ const articleLd = {
 		padding-bottom: 5rem;
 		align-items: start;
 	}
-	.side { position: sticky; top: 5.5rem; }
+	/* Both rails sit under the sticky site nav and scroll on their own, so the left list is reachable
+	   wherever the reader is in the article. */
+	.concept { --rail: 220px; --rail-gap: 2.5rem; }
+	.side, .toc-rail {
+		position: sticky;
+		top: 5.5rem;
+		max-height: calc(100vh - 6.5rem);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		padding-bottom: 1rem;
+	}
+	/* "On this page" needs a third column: it shows only where the prose can stay centred between two
+	   equal rails, and it is the first thing to go on a narrower screen. */
+	.toc-rail { display: none; }
+	.toc-nav { display: flex; flex-direction: column; border-left: 2px solid var(--border); }
+	.toc-link {
+		padding: 0.3rem 0.9rem;
+		font-size: 0.84rem;
+		line-height: 1.4;
+		color: var(--text-muted);
+		border-left: 2px solid transparent;
+		margin-left: -2px;
+	}
+	.toc-link.sub { padding-left: 1.7rem; font-size: 0.8rem; }
+	.toc-link:hover { color: var(--text-bright); text-decoration: none; }
+	.toc-link[aria-current] { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
+	.toc-link :global(code) { font-size: 0.92em; }
+	@media (min-width: 1360px) {
+		.concept-frame { max-width: calc(2 * var(--rail) + 2 * var(--rail-gap) + 74ch + 3rem); }
+		.concept-body {
+			grid-template-columns: var(--rail) minmax(0, 74ch) var(--rail);
+			gap: var(--rail-gap);
+			justify-content: center;
+		}
+		.concept-hero .hero-copy { margin-left: calc(var(--rail) + var(--rail-gap)); }
+		.toc-rail { display: block; }
+	}
 	.side-head {
 		font-size: 0.72rem;
 		font-weight: 700;
@@ -455,7 +562,7 @@ const articleLd = {
 
 	@media (max-width: 900px) {
 		.concept-body { grid-template-columns: 1fr; gap: 2rem; }
-		.side { position: static; }
+		.side { position: static; max-height: none; overflow: visible; padding-bottom: 0; }
 		.side nav { display: none; }
 	}
 	@media (max-width: 640px) {
