@@ -64,8 +64,8 @@ const readNext =
 
 /**
  * "On this page": the page's h2s and h3s, read from the rendered body. A heading without an id gets
- * one from its text; an id a page already set (an anchor someone may link to) is kept. Fewer than
- * three sections and the rail is left out.
+ * one from its text; an id a page already set (an anchor someone may link to) is kept. Every page
+ * has the rail, even with one section, so the centre column sits in the same place on every page.
  */
 const rendered = await Astro.slots.render('default')
 const usedIds = new Set([...rendered.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
@@ -89,7 +89,6 @@ const body = rendered.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g, (_all, level
 	toc.push({ id, label: inner.replace(/<[^>]+>/g, '').trim(), level: Number(level) })
 	return `<h${level}${attrs}>${inner}</h${level}>`
 })
-const showToc = toc.filter((t) => t.level === 2).length >= 3
 
 /**
  * A capability page is an article about one subsystem, two levels down (an
@@ -222,16 +221,14 @@ const articleLd = {
 				</nav>
 			</article>
 
-			{showToc && (
-				<aside class="toc-rail" aria-label="Sections of this page">
-					<p class="side-head">On this page</p>
-					<nav class="toc-nav" aria-label="On this page">
-						{toc.map((t) => (
-							<a href={`#${t.id}`} class:list={['toc-link', t.level === 3 && 'sub']} set:html={t.label} />
-						))}
-					</nav>
-				</aside>
-			)}
+			<aside class="toc-rail" aria-label="Sections of this page">
+				<p class="side-head">On this page</p>
+				<nav class="toc-nav" aria-label="On this page">
+					{toc.map((t) => (
+						<a href={`#${t.id}`} class:list={['toc-link', t.level === 3 && 'sub']} set:html={t.label} />
+					))}
+				</nav>
+			</aside>
 		</div>
 	</div>
 </BaseLayout>
@@ -308,8 +305,8 @@ const articleLd = {
 	}
 	/* Both rails stick exactly where they start (the site nav's height plus the body's top padding),
 	   so their box is the same at the top of the page and after scrolling, and they fill the window
-	   from there. The left list is sized to fit a 1280×800 window whole; its own scroll is only for
-	   shorter windows. */
+	   from there. Readable sizes come first: on a tall window the whole list shows, on a shorter one
+	   it scrolls on its own. */
 	.concept { --rail: 220px; --rail-gap: 2.5rem; --site-nav-h: 4.2rem; --body-top: 1.25rem; }
 	.side, .toc-rail {
 		position: sticky;
@@ -322,9 +319,10 @@ const articleLd = {
 	}
 	/* "On this page" needs a third column: it shows only where the prose can stay centred between two
 	   equal rails, and it is the first thing to go on a narrower screen. */
-	.toc-rail { display: none; }
+	.toc-rail { display: none; min-width: 0; padding-right: 0.5rem; }
 	.toc-nav { display: flex; flex-direction: column; border-left: 2px solid var(--border); }
 	.toc-link {
+		overflow-wrap: anywhere;
 		padding: 0.3rem 0.9rem;
 		font-size: 0.84rem;
 		line-height: 1.4;
@@ -339,7 +337,9 @@ const articleLd = {
 	@media (min-width: 1360px) {
 		.concept-frame { max-width: calc(2 * var(--rail) + 2 * var(--rail-gap) + 74ch + 3rem); }
 		.concept-body {
-			grid-template-columns: var(--rail) minmax(0, 74ch) var(--rail);
+			/* Every track can give way, so the right rail can never be pushed past the window's edge,
+			   whatever the font's ch or a classic scrollbar take from the width. */
+			grid-template-columns: minmax(0, var(--rail)) minmax(0, 74ch) minmax(0, var(--rail));
 			gap: var(--rail-gap);
 			justify-content: center;
 		}
@@ -353,11 +353,11 @@ const articleLd = {
 		color: var(--text-muted);
 		margin-bottom: 0.7rem;
 	}
-	.side nav { display: flex; flex-direction: column; gap: 0.35rem; border-left: 2px solid var(--border); }
+	.side nav { display: flex; flex-direction: column; gap: 0.8rem; border-left: 2px solid var(--border); }
 	.side-group { display: flex; flex-direction: column; }
 	.side-group-head {
-		padding: 0 0.8rem 0.1rem;
-		font-size: 0.64rem;
+		padding: 0 0.9rem 0.25rem;
+		font-size: 0.68rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -365,23 +365,23 @@ const articleLd = {
 	}
 	.side-link {
 		display: flex;
-		gap: 0.45rem;
-		padding: 0.03rem 0.8rem;
-		font-size: 0.8rem;
-		line-height: 1.25;
+		gap: 0.5rem;
+		padding: 0.3rem 0.9rem;
+		font-size: 0.9rem;
+		line-height: 1.4;
 		color: var(--text-muted);
 		border-left: 2px solid transparent;
 		margin-left: -2px;
 	}
 	.side-link:hover { color: var(--text-bright); text-decoration: none; }
-	.side-num { flex: none; font-family: var(--mono); font-size: 0.68rem; padding-top: 0.2em; }
+	.side-num { flex: none; font-family: var(--mono); font-size: 0.76rem; padding-top: 0.15em; }
 	.side-link.current { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
 	.side-ref {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		margin-top: 0.6rem;
-		font-size: 0.78rem;
+		margin-top: 1.2rem;
+		font-size: 0.86rem;
 		font-weight: 600;
 		color: var(--accent-ink);
 	}
