@@ -27,7 +27,7 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		Analytics gives each organisation dashboards over its own data, and an Explore page for its
 		own questions: <a href="#semantic">a semantic layer</a> defines each measure once,
 		<a href="#scoping">every query is scoped to the organisation</a>,
-		<a href="#facts">summary tables are rebuilt hourly</a>, <a href="#templates">dashboards start
+		<a href="#summary-tables">summary tables are rebuilt hourly</a>, <a href="#templates">dashboards start
 		from templates</a> kept as code, and <a href="#mcp">AI clients can query the same measures</a>.
 		It is a plugin you <a href="#plugin">add in one command</a>.
 	</p>
@@ -130,7 +130,7 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		</p>
 	</div>
 
-	<h2 id="facts">Fact tables: plain tables rebuilt hourly per tenant</h2>
+	<h2 id="summary-tables">Fact tables: plain tables rebuilt hourly per tenant</h2>
 	<p>
 		Aggregates that would be expensive to compute on every dashboard load are pre-built into fact
 		tables, rebuilt per tenant by an hourly cron. One ships —

@@ -158,7 +158,7 @@ const articleLd = {
 		</header>
 
 		<div class="wrap concept-frame concept-body">
-			<aside class="side">
+			<aside class="side" aria-label="Capabilities pages">
 				<p class="side-head">Capabilities</p>
 				<nav aria-label="Capabilities">
 					{CONCEPT_GROUPS.map((g) => (
@@ -225,7 +225,7 @@ const articleLd = {
 			</article>
 
 			{showToc && (
-				<aside class="toc-rail">
+				<aside class="toc-rail" aria-label="Sections of this page">
 					<p class="side-head">On this page</p>
 					<nav class="toc-nav" aria-label="On this page">
 						{toc.map((t) => (
@@ -345,13 +345,13 @@ const articleLd = {
 	.toc-link[aria-current] { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
 	.toc-link :global(code) { font-size: 0.92em; }
 	@media (min-width: 1360px) {
+		/* The hero and the body share this frame, so the header's left edge is the left nav's. */
 		.concept-frame { max-width: calc(2 * var(--rail) + 2 * var(--rail-gap) + 74ch + 3rem); }
 		.concept-body {
 			grid-template-columns: var(--rail) minmax(0, 74ch) var(--rail);
 			gap: var(--rail-gap);
 			justify-content: center;
 		}
-		.concept-hero .hero-copy { margin-left: calc(var(--rail) + var(--rail-gap)); }
 		.toc-rail { display: block; }
 	}
 	.side-head {
