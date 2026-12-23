@@ -1,0 +1,137 @@
+---
+/**
+ * Connect a service: a declared integration. Plain words for buyers first, then what an admin and a
+ * person see, then the declaration, then the safeguards. Checked against the kit's docs/CONCEPTS.md
+ * §17, .claude/rules/kit/integrations.md and docs/upgrades/unreleased/integrations-core.md on the
+ * 1.15.0 integration branches.
+ */
+import CodeBlock from '../../../components/CodeBlock.astro'
+import Terminal from '../../../components/Terminal.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+
+const declaration = `import { apiKeyAuth, defineIntegration } from '@rocketflare/kit-sdk/integrations'
+
+const API = 'https://api.acmecrm.example'
+
+export const acmeCrmIntegration = defineIntegration({
+  id: 'acme-crm',
+  title: 'Acme CRM',
+  description: 'Look up customers and log calls in Acme CRM.',
+  hosts: ['api.acmecrm.example'],
+  auth: [apiKeyAuth({ fields: [{ name: 'apiKey', label: 'API key', secret: true }], place: 'bearer' })],
+  ownership: 'both', // the organisation's account, each person's, or both
+  health: async client =>
+    (await client.fetch(\`\${API}/me\`)).ok
+      ? { ok: true }
+      : { ok: false, code: 'refused', message: 'Acme CRM did not accept the key.', needsReconnect: true },
+  tools: (_ctx, client) => [findCustomer(client), logCall(client)],
+})`
+
+const selfHosted = `defineIntegration({
+  id: 'helpdesk',
+  title: 'Helpdesk',
+  baseUrl: { by: 'admin', label: 'Your Helpdesk address' },
+  hosts: [],
+  // ...auth, ownership, health and tools as usual
+})`
+---
+<ConceptLayout
+	slug="integrations/services"
+	lede="A CRM, a calendar, an accounting package or a ticketing system: any service with an API becomes something the assistant and your agents can read and act in, using the right person’s access."
+>
+	<div class="lead-box">
+		<p>
+			<strong>Use it when</strong> the app needs another system’s records: look a customer up, book a
+			meeting, log a call, raise an invoice. A developer adds the service once; each organisation that uses
+			your app connects its own account, and people connect theirs.
+		</p>
+	</div>
+
+	<h2 id="what">What it is</h2>
+	<p>
+		A connected service is an integration your app declares in code. It says where the service lives, how
+		it signs in, whose account it uses and what agents can do with it. The kit does the rest the same way
+		for every service: it keeps the key, makes each call, chooses whose account acts, records what was done
+		and watches that the connection still works.
+	</p>
+	<p>It covers the ways services sign in and the ways organisations buy them:</p>
+	<ul>
+		<li><strong>An API key</strong> the admin pastes in, or <strong>a sign-in</strong> with the service (OAuth): a person signing in, an admin approving the app for the whole organisation, or the app’s own credentials.</li>
+		<li><strong>The organisation’s account, each person’s, or both.</strong> A shared mailbox is the organisation’s; a calendar is usually each person’s.</li>
+		<li><strong>Your app, or the organisation’s own.</strong> By default everyone signs in through the app you registered with the vendor. An organisation whose IT team wants its own registered app can use that instead.</li>
+		<li><strong>A fixed address, or one the admin enters.</strong> For a vendor each customer hosts for itself, the admin types their own address on the card before connecting.</li>
+	</ul>
+
+	<h2 id="admin">What an admin and a person see</h2>
+	<p>
+		Each service is its own item under <span class="ui">Settings → Integrations</span>, with its logo and a
+		dot when it needs attention. The card shows one status and one button:
+	</p>
+	<table>
+		<thead><tr><th>Status</th><th>What it means</th><th>The button</th></tr></thead>
+		<tbody>
+			<tr><td><span class="ui">Not connected</span></td><td>nobody has connected it yet</td><td><span class="ui">Connect</span></td></tr>
+			<tr><td><span class="ui">Connected</span></td><td>working</td><td><span class="ui">Test connection</span></td></tr>
+			<tr><td><span class="ui">Needs attention</span></td><td>calls are failing, or the service is not sending updates yet</td><td><span class="ui">Test connection</span></td></tr>
+			<tr><td><span class="ui">Reconnect needed</span></td><td>the key or sign-in no longer works</td><td><span class="ui">Reconnect</span></td></tr>
+			<tr><td><span class="ui">Turned off</span></td><td>switched off for the organisation</td><td><span class="ui">Connect</span></td></tr>
+		</tbody>
+	</table>
+	<p>
+		A key is write-only: the form shows <span class="ui">Saved</span>, never the value. IDs, the permissions
+		granted and the vendor’s own error message wait behind <span class="ui">Details</span>. A service with an
+		address the admin enters says <span class="ui">Enter the address first</span> and offers no Connect until
+		it is saved.
+	</p>
+	<p>
+		People link their own accounts under <span class="ui">My connections</span> in the account menu, one
+		service at a time. Home’s <span class="ui">Connect your accounts</span> lists the accounts agents would
+		use for them that they have not connected yet, or that need reconnecting, each with a Connect button.
+		When a connection breaks, Home tells the people who can fix it, in plain words.
+	</p>
+	{/* TODO(screenshot): integrations-services-card, the integration card in Settings, Connected, with Details closed. */}
+
+	<h2 id="who-acts">Whose account acts</h2>
+	<p>
+		When someone asks in chat or starts an agent, the call uses their own connection; if they have none and
+		the service allows both kinds, the organisation’s. Work nobody asked for, such as a schedule or a reaction
+		to an event, uses the organisation’s connection only. An automation may act as a named person only after
+		that person has agreed to it, and the agreement is recorded. The code cannot choose: it comes from who is
+		asking, never from an argument a model could fill in. The <a href="/capabilities/integrations/#who-acts">overview</a>
+		has the full table.
+	</p>
+
+	<h2 id="code">What a developer writes</h2>
+	<p>
+		One declaration in the domain or plugin that owns the work. <code>hosts</code> is every host the service
+		is called on, <code>health</code> is the cheapest call that proves the key works, and <code>tools</code>
+		are what agents can do, offered as <code>acme-crm_find_customer</code> and so on.
+	</p>
+	<CodeBlock code={declaration} />
+	<p>For a vendor each customer hosts, the admin’s address replaces the fixed host:</p>
+	<CodeBlock code={selfHosted} />
+	<p>
+		The address an admin enters must be https on a public host, with no port, user name or fragment, and calls
+		are pinned to it. An API-key service can also be connected from the command line, with the key read from
+		standard input or a file, never typed as an argument:
+	</p>
+	<Terminal
+		title="zsh — your app"
+		lines={[
+			{ cmd: 'pnpm cli integrations connect acme-crm --enable --key-file ./acme.key' },
+			{ cmd: 'pnpm cli integrations test <connectionId>' },
+		]}
+		expect="test exits 1 when the connection is not working"
+	/>
+
+	<h2 id="safeguards">The safeguards</h2>
+	<ul>
+		<li><strong>Calls go only where they were declared.</strong> Any host not in <code>hosts</code> is refused before the request leaves, and a redirect to another host leaves the credential behind.</li>
+		<li><strong>Keys never surface.</strong> They are sealed by the kit and rotated without a reconnect. No screen, log, AI answer or integration code sees one.</li>
+		<li><strong>Every call is on the record</strong>: the same activity record and trace as the rest of the app, naming the service, the connection and who it acted for.</li>
+		<li><strong>A write waits for a person.</strong> A tool that changes something asks first; in chat that is an <a href="/capabilities/integrations/approvals/">approval card</a>.</li>
+		<li><strong>Health is watched.</strong> Tokens refresh before they expire, a busy vendor is waited for, and an idle connection is checked hourly.</li>
+		<li><strong>Access ends with the person.</strong> When someone leaves the organisation, the app asks each vendor to revoke their connections, then removes them.</li>
+		<li><strong>Roles decide who may connect what</strong>, as rows in the app’s permissions, never a role name in code.</li>
+	</ul>
+</ConceptLayout>

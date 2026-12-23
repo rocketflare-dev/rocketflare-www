@@ -1,0 +1,15 @@
+---
+/**
+ * A highlighted code block. Astro's <Code> runs Shiki at build time, so no script ships; the
+ * css-variables theme leaves every colour to the --code-* tokens in BaseLayout (both themes).
+ */
+import { Code } from 'astro:components'
+
+interface Props {
+	code: string
+	lang?: 'ts' | 'tsx' | 'js' | 'json' | 'toml' | 'sh'
+}
+
+const { code, lang = 'ts' } = Astro.props
+---
+<Code code={code} lang={lang} theme="css-variables" />

@@ -1,0 +1,112 @@
+---
+/**
+ * Sending to a service: outbound webhooks. Checked against the kit's .claude/rules/kit/integrations.md
+ * ("Sending webhooks"), docs/CONCEPTS.md §17, docs/upgrades/unreleased/integrations-core.md,
+ * docs/kit-sdk/integrations.md (on, IntegrationOutboundContext) and
+ * packages/kit-testkit/src/fixtures/outbound-vendor.ts, on the 1.15.0 outbound branch.
+ */
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DiagramSteps from '../../../components/DiagramSteps.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+
+const declaration = `import { defineIntegration, noAuth, on } from '@rocketflare/kit-sdk/integrations'
+
+export const teamChat = defineIntegration({
+  id: 'team-chat',
+  title: 'Team chat',
+  description: 'Posts to a channel when an order is placed.',
+  hosts: [],
+  baseUrl: { by: 'admin', label: 'Incoming webhook address' },
+  auth: [noAuth],
+  ownership: 'org',
+  outbound: {
+    order_placed: on('shop.order_placed', 'When an order is placed', async (event, ctx) => {
+      const { orderId, total } = event.payload as OrderPlaced
+      // Only what the channel may see: an id and a few facts, never the whole row.
+      await ctx.client.fetch(ctx.client.baseUrl!, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: \`Order \${orderId} placed: \${total}\` }),
+      })
+    }, { target: 'admin' }),
+  },
+})`
+
+const signed = `const body = JSON.stringify({ id: event.id, type: event.name, data: { orderId } })
+// The same id on every retry and every Replay, so the receiver can drop a repeat.
+const headers = await standardWebhooks.sign(secret, ctx.deliveryId, new Date(), body)`
+---
+<ConceptLayout
+	slug="integrations/webhooks-out"
+	lede="The other direction: when something happens in your app, it tells another system. A new order posts to the team’s chat channel, a signed contract updates the CRM. Your developers decide what can be sent; each organisation’s admin decides whether it is."
+>
+	<div class="lead-box">
+		<p>
+			<strong>Use it when</strong> another system should hear about something as it happens in your app.
+			Developers call these outbound webhooks; on screen they are <span class="ui">Sends to</span> the service.
+		</p>
+	</div>
+
+	<h2 id="what">How a send works</h2>
+	<figure class="figure">
+		<DiagramSteps
+			steps={['Something happens', 'Admin turned it on', 'The app sends', 'Logged']}
+			retryFrom={2}
+			retryLabel="retried"
+			describedBy="outbound-steps"
+			title="A send: an event in the app, only if an admin turned it on, sent and retried, then logged"
+		/>
+	</figure>
+	<ol id="outbound-steps">
+		<li><strong>Something happens</strong> in the app, such as an order being placed.</li>
+		<li><strong>The app checks the switch.</strong> Nothing is sent until an admin of that organisation turns the send on.</li>
+		<li><strong>It sends</strong>, once for each of the organisation’s connections to the service. A failure is tried again with growing waits, up to four tries; a request the service rejects as wrong fails at once.</li>
+		<li><strong>The send is logged</strong>, with a fingerprint of what went out but never the contents.</li>
+	</ol>
+
+	<h2 id="admin">What an admin sees</h2>
+	<p>
+		The admin does not create sends or invent addresses: the developer declared each one. Under
+		<span class="ui">Details</span> on the integration’s card, <span class="ui">Sends to</span> the service shows:
+	</p>
+	<ul>
+		<li><strong>A switch per send</strong>, such as <span class="ui">When an order is placed</span>, with On or Off beside it. Each starts Off.</li>
+		<li><strong><span class="ui">Recent sends</span></strong>: whether each went through, with <strong>Replay</strong> to send one again.</li>
+		<li><strong><span class="ui">Turn on again</span></strong>, after the app turned a send off by itself.</li>
+	</ul>
+	<p>
+		The app turns a send off by itself after a run of failed deliveries in a row (ten unless the deployment sets
+		another number), records why, and tells the admins once. One delivery that goes through resets the count.
+	</p>
+	<p>
+		When a send goes to an address the admin chooses, the admin enters it on the card: a full incoming-webhook
+		address from Slack or Microsoft Teams works as entered, path and query included. To watch test deliveries
+		arrive, point it at an address from a tool such as Svix Play. Only people who manage the integration see more
+		than the address’s host, because some services put their token in it.
+	</p>
+	{/* TODO(screenshot): integrations-webhooks-out, "Sends to <Vendor>" open under Details: one switch On, Recent sends with Replay. */}
+
+	<h2 id="code">What a developer writes</h2>
+	<p>
+		Each send is one line of the integration’s declaration: the event it follows, the title the admin sees
+		beside the switch, and a handler that makes the request. The handler sends through the integration’s
+		client, which is pinned to the declared hosts or, as here, to the address the admin entered and nothing
+		else.
+	</p>
+	<CodeBlock code={declaration} />
+	<p>
+		For a receiver that expects Standard Webhooks,
+		sign the exact body you send with the kit’s helper, using the delivery’s id:
+	</p>
+	<CodeBlock code={signed} />
+
+	<h2 id="safeguards">The safeguards</h2>
+	<ul>
+		<li><strong>Off until an admin turns it on</strong>, per organisation and per send. An app that declares sends changes nothing until then.</li>
+		<li><strong>No address of the model’s or the event’s choosing.</strong> A send can reach only the declared hosts, or the one address the admin entered: https, a public host, no port or user name.</li>
+		<li><strong>Only what the receiver may see.</strong> A handler runs as the app, not as a person, so it picks the fields to send, ids and a few facts, never a whole record.</li>
+		<li><strong>Sent once per event.</strong> Each event and connection has one delivery, so an event delivered twice inside the app still sends once; retries and Replay reuse its id so the receiver can drop a repeat.</li>
+		<li><strong>The log holds no contents.</strong> It keeps a fingerprint of what went out and a reason in fixed words, and is deleted after the app’s retention period.</li>
+		<li><strong>The organisation’s, not a person’s.</strong> An integration of people’s own accounts sends nothing. Sends are not batched, and their order is not guaranteed.</li>
+	</ul>
+</ConceptLayout>

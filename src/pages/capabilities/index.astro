@@ -4,22 +4,26 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import ConceptIcon from '../../components/ConceptIcon.astro'
 import CloudDivider from '../../components/CloudDivider.astro'
 import { CONCEPT_COUNT, CONCEPT_GROUPS, conceptsInGroup, numberWord } from '../../data/concepts'
+import { pageByPath } from '../../data/pages'
 import { CONCEPTS_URL } from '../../data/site'
 
-const title = 'Concepts — how a multi-tenant SaaS on Cloudflare Workers fits together'
+const page = pageByPath('/capabilities/')
+if (!page) throw new Error('Page not in the registry: /capabilities/')
+const title = page.title
 const description =
-	`${numberWord(CONCEPT_COUNT, { capital: true })} concepts, one page each: tenancy, auth, the API shell, Postgres, background work, storage, the UI, analytics, the AI agent layer, the MCP server, deployment, the CLI, shared contracts, plugins and app domains — what each does in Rocketflare, the invariant it protects, and the decision behind it.`
+	`${numberWord(CONCEPT_COUNT, { capital: true })} pages, one per capability: tenancy, auth, the API shell, Postgres, background work, storage, the UI, the AI agent layer, the MCP server, analytics, deployment, the CLI, shared contracts, plugins, app domains, and every kind of integration — how each works in Rocketflare, the invariant it protects, and the decision behind it.`
 ---
 <BaseLayout title={title} description={description}>
 	<header class="index-hero page-hero">
 		<div class="wrap">
 			<div class="hero-copy">
-			<span class="eyebrow">Concepts</span>
+			<span class="eyebrow">Capabilities</span>
 			<h1>What it is, and why it is that way</h1>
 			<p class="lede">
-				Every subsystem in the kit gets a page: what it does today, the invariant it protects, and
-				the reasoning that produced it. Read them in order for the tour, or jump to the one you are
-				about to change. The full reference lives in
+				Every subsystem in the kit, and every kind of integration, gets a page: how it works today,
+				the invariant it protects, and the reasoning that produced it. Read them in order, or jump to
+				the one you are about to change. For what it all makes possible, without the detail, take
+				<a href="/tour/">the tour</a>. The full reference lives in
 				<a href={CONCEPTS_URL} target="_blank" rel="noopener">docs/CONCEPTS.md</a> in the repo.
 			</p>
 			</div>
@@ -37,7 +41,7 @@ const description =
 					</div>
 					<div class="index-grid">
 						{conceptsInGroup(g.key).map((c) => (
-							<a class={`ccard tone-${c.tone} reveal`} href={`/concepts/${c.slug}/`}>
+							<a class={`ccard tone-${c.tone} reveal`} href={c.path}>
 								<span class="ccard-top">
 									<span class="chip"><ConceptIcon name={c.icon} /></span>
 									<span class="ccard-num" data-num={c.num} aria-hidden="true"></span>
@@ -54,7 +58,7 @@ const description =
 	<section class="compare-strip">
 		<div class="wrap">
 			<h2>How these decisions compare</h2>
-			<p>Each comparison page sets these concepts against the products people usually weigh them against.</p>
+			<p>Each comparison page sets these decisions against the products people usually weigh them against.</p>
 			<ul>
 				{COMPARISONS.map((c) => (
 					<li><a href={`/compare/${c.slug}/`}>{c.category}</a></li>

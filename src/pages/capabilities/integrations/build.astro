@@ -1,0 +1,387 @@
+---
+/**
+ * Build an integration: the developer's guide. /rf-integrate, the scaffold, a CRM with an API key
+ * worked through, calling the vendor, SDKs, who acts, tests with the fake vendor, Microsoft 365 as the
+ * OAuth example, webhooks both ways, MCP, running it, and the rules. Checked against the kit's
+ * .claude/skills/rf-integrate/SKILL.md, .claude/rules/kit/integrations.md,
+ * packages/kit-tools/src/integrations/new-integration.mjs, packages/kit-integrations/src/define.ts,
+ * packages/kit-testkit/src/integrations.ts and the m365 plugin's src/integration.ts.
+ */
+import CodeBlock from '../../../components/CodeBlock.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+import Terminal from '../../../components/Terminal.astro'
+
+const toc = [
+	{ id: 'skill', label: 'Start with /rf-integrate' },
+	{ id: 'scaffold', label: 'The scaffold' },
+	{ id: 'declare', label: 'Declare it: a CRM with an API key' },
+	{ id: 'call', label: 'Call the vendor' },
+	{ id: 'sdk', label: 'Vendor SDKs' },
+	{ id: 'who-acts', label: 'Whose account acts' },
+	{ id: 'test', label: 'Test it' },
+	{ id: 'oauth', label: 'OAuth: Microsoft 365' },
+	{ id: 'webhooks', label: 'Webhooks, in and out' },
+	{ id: 'mcp', label: 'An MCP server' },
+	{ id: 'run', label: 'Run it' },
+	{ id: 'rules', label: 'The rules' },
+]
+
+const declaration = `import type { Tool } from '@rocketflare/kit-sdk/ai'
+import { apiKeyAuth, defineIntegration, type IntegrationClient } from '@rocketflare/kit-sdk/integrations'
+import { z } from 'zod'
+
+/** The one place the vendor's address is written, so every call stays pinned. */
+const API = 'https://api.acmecrm.example'
+
+export const acmeCrmIntegration = defineIntegration({
+  id: 'acme-crm',
+  title: 'Acme CRM',
+  description: 'Look up customers and log calls in Acme CRM.',
+  hosts: ['api.acmecrm.example'],
+  auth: [
+    apiKeyAuth({
+      fields: [
+        { name: 'apiKey', label: 'API key', secret: true, help: 'In Acme CRM, open Settings, then API keys.' },
+      ],
+      place: 'bearer',
+    }),
+  ],
+  ownership: 'both',
+  permissions: ['Can read customers in Acme CRM', 'Can log calls in Acme CRM, after someone approves'],
+
+  health: async client => {
+    const res = await client.fetch(\`\${API}/me\`)
+    if (res.ok) return { ok: true }
+    if (res.status === 401 || res.status === 403) {
+      return { ok: false, code: 'refused', message: 'Acme CRM did not accept the key.', needsReconnect: true }
+    }
+    return { ok: false, code: \`status_\${res.status}\`, message: 'Acme CRM did not answer as expected.' }
+  },
+
+  tools: (_ctx, client: IntegrationClient) => [
+    {
+      name: 'find_customer', // offered as acme-crm_find_customer
+      description: 'Find customers in Acme CRM by name',
+      schema: z.object({ name: z.string().min(1).max(200) }),
+      egress: true,
+      handler: async ({ name }) => {
+        const res = await client.fetch(\`\${API}/customers?name=\${encodeURIComponent(name)}\`)
+        return JSON.stringify({ status: res.status, customers: res.ok ? await res.json() : [] })
+      },
+    } satisfies Tool<{ name: string }>,
+    {
+      name: 'log_call',
+      description: 'Log a call against a customer in Acme CRM',
+      schema: z.object({ customerId: z.string(), note: z.string().min(1).max(2000) }),
+      egress: true,
+      sideEffects: true,
+      requiresApproval: true, // a write waits for a person
+      handler: async input => {
+        const res = await client.fetch(\`\${API}/calls\`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(input),
+        })
+        return JSON.stringify({ status: res.status })
+      },
+    } satisfies Tool<{ customerId: string; note: string }>,
+  ],
+})`
+
+const fromJob = `// In a job: the organisation comes with the call, the connection from the context.
+const crm = await ctx.integrations.client({ integration: 'acme-crm', tenantId })
+const res = await crm.fetch('https://api.acmecrm.example/customers?updated_since=' + since)`
+
+const sdk = `const octokit = client.sdk(hooks => new Octokit({ request: { fetch: hooks.fetch } }))`
+
+const test = `import { fakeVendor } from '@testkit/integrations'
+import { describe, expect, it } from 'vitest'
+import { acmeCrmIntegration } from '@/crm/integrations/acme-crm'
+
+const vendor = () =>
+  fakeVendor({
+    hosts: acmeCrmIntegration.hosts,
+    routes: { 'GET /me': { id: 'u1' }, 'POST /calls': { id: 'k1' } },
+  })
+
+describe('acme-crm integration', () => {
+  it('health is ok when Acme CRM answers', async () => {
+    const v = vendor()
+    expect(await acmeCrmIntegration.health?.(v.client('system:probe'))).toEqual({ ok: true })
+    expect(v.calls.map(c => [c.method, c.url.pathname, c.ranAs])).toEqual([['GET', '/me', 'system:probe']])
+  })
+})`
+
+const m365 = `export const m365Integration = defineIntegration({
+  id: 'm365',
+  title: 'Microsoft 365',
+  hosts: ['graph.microsoft.com', 'login.microsoftonline.com'],
+  auth: [
+    oauth2Auth({
+      authorizeUrl: 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize',
+      tokenUrl: 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token',
+      scopes: ['https://graph.microsoft.com/.default'],
+      pkce: true,
+      flows: ['admin_consent', 'client_credentials'],
+      adminConsentUrl: 'https://login.microsoftonline.com/organizations/v2.0/adminconsent',
+      clientCredentialsScope: 'https://graph.microsoft.com/.default',
+      operatorApp: { clientIdKey: 'M365_CLIENT_ID', clientSecretKey: 'M365_CLIENT_SECRET' },
+    }),
+  ],
+  ownership: 'org',
+  async completeConsent({ params, exchange, nonce, continuation }) { /* proves the admin's consent */ },
+  onConnected: (ctx, connection) => startFirstSync(ctx, connection),
+  async health(client) { /* reads the organisation, checks the permissions are still granted */ },
+})`
+---
+<ConceptLayout
+	slug="integrations/build"
+	audience="for developers"
+	lede="Ask your coding agent with /rf-integrate, or run one command yourself. You say which hosts the service is on, how it signs in and what the app does with it. Storing the credential, refreshing it, pinning every call, choosing whose account acts, recording each call and watching its health are already done."
+>
+	<div class="guide">
+		<nav class="toc" aria-label="On this page">
+			<span class="toc-title">On this page</span>
+			<ol>
+				{toc.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}
+			</ol>
+		</nav>
+
+		<h2 id="skill">Start with /rf-integrate</h2>
+		<p>
+			In a copy of the kit, <code>/rf-integrate</code> is the skill your coding agent runs to connect a vendor. It
+			first checks whether a published plugin already connects it. Then it researches before it writes anything,
+			from the vendor’s own documentation, read at the time:
+		</p>
+		<ol>
+			<li><strong>What the app needs</strong>, listed with you: each read, each write, each event to react to, and for whom.</li>
+			<li><strong>The vendor’s MCP server, tool by tool, against that list</strong>: does each action exist, on the right account, with the fields the app needs; are its read-only markings honest; its rate limits, its sign-in and its address.</li>
+			<li><strong>The API and the SDK the same way</strong>, including whether the SDK runs on Cloudflare Workers.</li>
+			<li><strong>A written comparison</strong> in <code>docs/features/&lt;vendor&gt;-integration.md</code>, with a recommendation: an <a href="/capabilities/integrations/ai-tools/">AI tool connection</a>, a <a href="/capabilities/integrations/mcp-in-code/">declared MCP integration or direct calls</a>, a declared API integration, or a mix. Events always need the vendor’s webhooks, because MCP has no push.</li>
+		</ol>
+		<p>
+			Once you have chosen, it settles whose account acts, how it signs in, the address, the webhooks and which
+			writes may skip a person’s yes (none by default), one question at a time. It then builds through
+			<code>pnpm map</code>, tests with the fake vendor, connects it locally and checks the diff against the
+			rules below.
+		</p>
+
+		<h2 id="scaffold">The scaffold</h2>
+		<p>
+			An integration lives in the domain or plugin that owns the work. Name the unit with
+			<code>--in</code>, pick <code>apikey</code> or <code>oauth2</code>, and give the title and the API host:
+		</p>
+		<Terminal
+			title="zsh — your app"
+			lines={[
+				{ cmd: 'pnpm integration new acme-crm --auth apikey --in crm --title "Acme CRM" --host api.acmecrm.example' },
+				{ out: 'apps/web/src/crm/integrations/acme-crm.ts', muted: true },
+				{ out: 'apps/web/tests/crm/config/acme-crm-integration.test.ts', muted: true },
+				{ out: "List it in apps/web/src/crm: add `integrations: [acmeCrmIntegration]` to the unit (import it from './integrations/acme-crm')." },
+			]}
+		/>
+		<p>
+			The declaration comes with <code>hosts</code>, its sign-in, a <code>health</code> check, one read tool
+			and one write tool that waits for approval, and every TODO marked. The test runs against a fake
+			vendor and passes as written. With <code>--auth oauth2</code> it also writes the names of the
+			operator’s two app secrets as config, to spread into the unit’s shared config, and a commented block for
+			them in <code>apps/web/.dev.vars.example</code>.
+		</p>
+		<p>
+			A vendor that needs a domain of its own takes <code>--new-domain</code>, which also writes the domain and
+			its line in the app’s two unit lists. <code>--login-host</code> names the sign-in host when it differs from
+			the API’s:
+		</p>
+		<Terminal
+			title="zsh — your app"
+			lines={[
+				{ cmd: 'pnpm integration new helpdesk --new-domain --auth oauth2 --login-host login.helpdesk.example --host api.helpdesk.example' },
+			]}
+		/>
+
+		<h2 id="declare">Declare it: a CRM with an API key</h2>
+		<p>
+			The scaffold, filled in for a CRM a person or the organisation connects with an API key:
+		</p>
+		<CodeBlock code={declaration} />
+		<table>
+			<thead><tr><th>Field</th><th>What it means</th></tr></thead>
+			<tbody>
+				<tr><td><code>hosts</code></td><td>every host the vendor is called on, bare names. Any other host is refused at run time; a wildcard is refused at start-up</td></tr>
+				<tr><td><code>auth</code></td><td><code>apiKeyAuth</code> (a form; the key goes as a bearer token, a header or a query parameter), <code>oauth2Auth</code>, or <code>noAuth</code></td></tr>
+				<tr><td><code>ownership</code></td><td><code>org</code>, <code>user</code> or <code>both</code>; <code>many: true</code> allows several connections per owner</td></tr>
+				<tr><td><code>permissions</code></td><td>plain sentences shown on the card</td></tr>
+				<tr><td><code>health</code></td><td>runs when a connection is made, from Test connection, and hourly for an idle one. <code>needsReconnect</code> shows Reconnect needed</td></tr>
+				<tr><td><code>tools</code></td><td>ordinary tools, offered as <code>&lt;id&gt;_&lt;tool&gt;</code> to chat, agent runs and MCP</td></tr>
+				<tr><td><code>revoke</code>, <code>onConnected</code></td><td>optional: revoke at the vendor on disconnect, and start the first sync after a connect</td></tr>
+			</tbody>
+		</table>
+		<p>
+			<code>defineIntegration</code> checks the declaration when the app starts and names every problem
+			at once: a bad id, no hosts, a token address off the host list, PKCE turned off. Then list it in the
+			unit’s <code>integrations</code> slot.
+		</p>
+
+		<h2 id="call">Call the vendor</h2>
+		<p>
+			Inside a tool, use the <code>client</code> the declaration is handed. Anywhere else (an agent, an
+			event handler, a job, a schedule, an email, a public route) ask the context for one:
+		</p>
+		<CodeBlock code={fromJob} />
+		<p>
+			<code>client.fetch</code> pins the hosts, attaches the credential, drops it on a redirect to another
+			host, refreshes once on a 401, waits out a 429, and records who it ran as. A bare
+			<code>fetch</code> skips all of that, and sends the credential wherever the URL says. A URL or path
+			a model supplies is joined to the integration’s own base, never used whole.
+		</p>
+		<p>
+			Never store a token or read the vault: no column, no log line, no tool result. State of your own,
+			such as a sync cursor, goes in your unit’s table with a foreign key to the connection that cascades
+			on delete.
+		</p>
+
+		<h2 id="sdk">Vendor SDKs</h2>
+		<p>
+			An SDK takes the client through <code>client.sdk</code>. Hand it the <code>fetch</code> hook, so it
+			keeps the host pinning, retries and spans:
+		</p>
+		<CodeBlock code={sdk} />
+		<ul>
+			<li>An SDK that cannot take a <code>fetch</code> gets the <code>accessToken()</code> hook instead, and loses the client’s retries and per-call spans.</li>
+			<li><code>client.credentials()</code> returns the raw key for anything else. Host pinning is then yours, and a refresh token is never among the fields.</li>
+			<li>An SDK must run on Cloudflare Workers. Load it with <code>import()</code> inside the handler, never at the top of a file: a Node-only SDK stops the Worker at deploy, and a heavy one slows every cold start. Prove it with <code>pnpm dev</code>, not only the tests. If it does not run, use its types with <code>client.fetch</code>.</li>
+		</ul>
+
+		<h2 id="who-acts">Whose account acts</h2>
+		<p>
+			The context decides, never an argument, so there is nothing to pass:
+		</p>
+		<ul>
+			<li><strong>Someone asked</strong> (chat, an agent run, an MCP client): their own connection; the organisation’s as the fallback only for <code>both</code>. For <code>user</code> alone, a missing connection answers <code>not_connected</code>.</li>
+			<li><strong>No one asked</strong> (an event, a schedule, a job): the organisation’s connection only. A person’s token is never borrowed silently.</li>
+			<li><strong><code>actAs</code></strong> on <code>eventTrigger</code> or <code>eventBinding</code> names a person, and works only with that person’s recorded consent for the agent. The run stays a system run with no access of its own.</li>
+		</ul>
+		<p>
+			Every call through an integration’s tool lands on the existing <code>tool.called</code> row with the
+			integration, the connection, its owner and who it acted as. Write no second audit row.
+		</p>
+
+		<h2 id="test">Test it</h2>
+		<p>
+			<code>@testkit/integrations</code> has what a test needs, and never the real vendor:
+		</p>
+		<CodeBlock code={test} />
+		<table>
+			<thead><tr><th>Helper</th><th>What it does</th></tr></thead>
+			<tbody>
+				<tr><td><code>fakeVendor</code></td><td>answers the routes you give it, fails the test at once on a host not in <code>hosts</code>, and records each call with who it ran as</td></tr>
+				<tr><td><code>connectAs</code></td><td>makes a connection for a person or the organisation without a sign-in</td></tr>
+				<tr><td><code>tenantIsolationCases</code></td><td>proves another organisation cannot read the connection, and a member cannot use another member’s</td></tr>
+				<tr><td><code>overMcpCases</code></td><td>proves the tools over the real MCP server</td></tr>
+			</tbody>
+		</table>
+
+		<h2 id="oauth">OAuth: Microsoft 365</h2>
+		<p>
+			The <a href="/plugins/m365/">m365</a> plugin is the real OAuth example. Its declaration, shortened:
+		</p>
+		<CodeBlock code={m365} />
+		<ul>
+			<li><strong>Secrets are names.</strong> <code>operatorApp</code> names the two secrets of the app every organisation uses; their values go in <code>.dev.vars</code> and <code>pnpm provision</code>, never a toml or a test. Without them, an organisation can still bring its own app.</li>
+			<li><strong>One callback.</strong> Register <code>&lt;APP_URL&gt;/api/integrations/callback</code> with every vendor app, once per environment. Every sign-in and consent returns there, with its state signed and bound to the organisation, the person and the installation.</li>
+			<li><strong>Consent in more than one step.</strong> Entra’s admin-consent redirect is only a claim, so <code>completeConsent</code> answers <code>&lbrace; continue: &lbrace; url, state &rbrace; &rbrace;</code> and the admin signs in once more. The kit signs that step (same organisation, person and installation, five minutes, single use), calls the hook again with the same nonce, and binds nothing until the hook returns a result.</li>
+			<li><strong>App-only tokens.</strong> With <code>client_credentials</code> and <code>admin_consent</code>, the kit mints and re-mints the token from the installation. The plugin never writes a credential.</li>
+			<li><strong>First sync.</strong> <code>onConnected</code> runs after a connect or reconnect, as the person who connected, and only enqueues a job with ids.</li>
+			<li><strong>Revoke.</strong> Declare <code>revocationUrl</code> for a vendor with a standard revocation endpoint, or <code>revoke</code> for one without. Disconnecting calls it, best effort.</li>
+		</ul>
+
+		<h2 id="run">Run it</h2>
+		<ul>
+			<li>Add <code>integrations</code> to <code>FEATURES_ENABLED</code> in both tomls where the app ships it. Until then, every integrations route and screen stays dark.</li>
+			<li>Who sees the screens is the <code>Integration</code> and <code>IntegrationConnection</code> cells of the role matrix; change them with <code>withCells</code> or <code>withAppRoles</code>, never a role name in code.</li>
+			<li>To rotate the encryption key, put the old value in <code>OAUTH_ENCRYPTION_KEY_PREVIOUS</code>, set the new one and deploy. The nightly job seals everything again; drop the previous key once it reports nothing failed.</li>
+		</ul>
+		<Terminal
+			title="zsh — your app"
+			lines={[
+				{ cmd: 'pnpm cli integrations connect acme-crm --enable --key-file ./acme.key' },
+				{ cmd: 'pnpm cli integrations status' },
+				{ cmd: 'pnpm cli integrations list --owner org' },
+				{ cmd: 'pnpm cli integrations test <connectionId>' },
+				{ cmd: 'pnpm cli integrations endpoints' },
+			]}
+			expect="test exits 1 when the connection is not working"
+		/>
+		<p>
+			<code>connect</code> takes an API key from standard input or <code>--key-file</code>, never as an argument;
+			<code>--enable</code> turns the integration on first. <code>endpoints</code> lists the addresses that receive
+			updates.
+		</p>
+
+		<h2 id="rules">The rules</h2>
+		<ol class="rules">
+			<li>Declare with <code>defineIntegration</code>. Never a table, route, token column or crypto of your own.</li>
+			<li>List every host in <code>hosts</code>, and no more than you need.</li>
+			<li>Reach the vendor only through the client. No bare <code>fetch</code>.</li>
+			<li>Never store, log or return a credential. A form shows “Saved”, never the value.</li>
+			<li>An SDK goes through <code>client.sdk</code>, runs on Workers and loads inside the handler.</li>
+			<li>Never pass a user id to pick a credential. The context decides.</li>
+			<li>A write is <code>sideEffects</code> and needs approval.</li>
+			<li>Screens say what happened and what to do, in plain words. Reword a vendor’s sign-in error with <code>errorWords</code>.</li>
+			<li>Test with the fake vendor, prove another organisation cannot read the connection, and never put a real key in a test.</li>
+		</ol>
+		<p>
+			A copy of the kit carries these in <code>.claude/rules/kit/integrations.md</code>, which loads for
+			your coding agent whenever it opens an integration file.
+		</p>
+
+		<h2 id="webhooks">Webhooks, in and out</h2>
+		<p>Both are part of the declaration, never a route, subscriber or job of your own.</p>
+		<ul>
+			<li><strong>In</strong>: <code>events</code> and <code>webhooks: defineWebhooks(events, &lbrace; mode, toEvents, … &rbrace;)</code>, in <code>endpoint</code> mode (an address per connection, which <code>subscribe</code> can register for you) or <code>app</code> mode (one address for your vendor app). <code>toEvents</code> only maps a delivery to the events you declared. The worked example, Microsoft 365 mail, is on <a href="/capabilities/integrations/webhooks-in/">Updates from a service</a>.</li>
+			<li><strong>Out</strong>: <code>outbound: &lbrace; key: on(event, title, handler, &lbrace; target &rbrace;) &rbrace;</code>. The handler sends through <code>ctx.client.fetch</code>, picks the fields the receiver may see, and signs with <code>standardWebhooks.sign</code> when the receiver expects it. The example is on <a href="/capabilities/integrations/webhooks-out/">Sending to a service</a>.</li>
+			<li><strong>Tests</strong>: <code>deliverWebhook</code> sends a signed or badly signed delivery through the real route, and <code>runQueuedJobs</code> follows it, or an outbound send, through the real queue consumer.</li>
+		</ul>
+
+		<h2 id="mcp">An MCP server</h2>
+		<p>
+			Pick by who decides that a tool runs. Reviewed code calling a tool at a fixed step uses
+			<code>ctx.integrations.mcp(target).callTool(name, args)</code>, with no approval. An app that ships a
+			vendor’s MCP server for every organisation edits the scaffold to <code>kind: 'mcp'</code> and names the tools
+			it relies on, each with its approval. A server one organisation wants is an AI tool connection its admin
+			adds, with no code: never wrap one in a declaration. All three are on
+			<a href="/capabilities/integrations/mcp-in-code/">MCP in your own code</a>.
+		</p>
+
+	</div>
+</ConceptLayout>
+
+<style>
+	.toc {
+		padding: 1.1rem 1.3rem;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+		background: var(--card-alt);
+		margin-bottom: 2rem;
+	}
+	.toc-title {
+		display: block;
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+		margin-bottom: 0.5rem;
+	}
+	.toc ol { margin: 0; padding-left: 1.3rem; columns: 2; column-gap: 2rem; }
+	.toc li { margin-bottom: 0.3rem; break-inside: avoid; }
+	.rules li { margin-bottom: 0.5rem; }
+
+	@media (max-width: 640px) {
+		.toc ol { columns: 1; }
+	}
+	/* From this width ConceptLayout shows its own "On this page" rail (the same breakpoint there). */
+	@media (min-width: 1360px) {
+		.toc { display: none; }
+	}
+</style>

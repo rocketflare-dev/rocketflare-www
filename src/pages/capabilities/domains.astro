@@ -28,7 +28,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 	</p>
 	<p>
 		The rule for where code goes is one sentence. A domain holds this app's own concepts and logic:
-		its orders, its leave requests, the rules for approving them. A <a href="/concepts/plugins/">plugin</a>
+		its orders, its leave requests, the rules for approving them. A <a href="/capabilities/plugins/">plugin</a>
 		is a reusable capability that works across domains and across apps: single sign-on, analytics, a
 		CMS, a connector to an outside system.
 	</p>
@@ -41,7 +41,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		domains. The difference is how they arrive.
 	</p>
 	<table>
-		<thead><tr><th></th><th>Domain</th><th>Plugin</th></tr></thead>
+		<thead><tr><td></td><th>Domain</th><th>Plugin</th></tr></thead>
 		<tbody>
 			<tr><td>Holds</td><td>this app's own process</td><td>a capability other apps want too</td></tr>
 			<tr><td>Lives</td><td>in place, under <code>apps/web/src/&lt;id&gt;/</code></td><td>in its own git repository, copied in as <code>packages/plugin-&lt;id&gt;/</code></td></tr>

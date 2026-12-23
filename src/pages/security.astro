@@ -25,9 +25,9 @@ import { conceptBySlug } from '../data/concepts'
 const page = pageByPath('/security/')
 if (!page) throw new Error('Page not in the registry: /security/')
 
-/** A posture link's label: the concept or security doc it points at. */
+/** A posture link's label: the capability page or security doc it points at. */
 function linkLabel(href: string): string {
-	const concept = href.match(/^\/concepts\/([a-z-]+)\/$/)?.[1]
+	const concept = href.match(/^\/capabilities\/([a-z/-]+)\/$/)?.[1]
 	if (concept) return conceptBySlug(concept)?.title ?? concept
 	const doc = SECURITY_DOCS.find((d) => securityDocPath(d.slug) === href)
 	if (doc) return doc.label

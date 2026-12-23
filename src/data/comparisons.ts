@@ -175,8 +175,11 @@ export const FOOTER_COMPARISONS = COMPARISONS.filter((c) => c.slug !== 'build-yo
 
 /** Concept page → the comparison a reader of it is most likely weighing. */
 export const COMPARE_FOR_CONCEPT: Record<string, string> = {
-	ai: 'agentic-workflow-platforms',
-	connectors: 'agentic-workflow-platforms',
+	chat: 'agentic-workflow-platforms',
+	agents: 'agentic-workflow-platforms',
+	knowledge: 'agentic-workflow-platforms',
+	evals: 'agentic-workflow-platforms',
+	integrations: 'agentic-workflow-platforms',
 	tenancy: 'saas-starter-kits',
 	auth: 'saas-starter-kits',
 	'background-work': 'agentic-workflow-platforms',

@@ -1,0 +1,96 @@
+---
+/**
+ * Approvals in chat: the Approve / Cancel card. Checked against the kit's
+ * docs/upgrades/unreleased/chat-tool-approvals.md, docs/CONCEPTS.md (chat), .claude/rules/kit/tools.md
+ * and .claude/rules/kit/integrations.md ("Tools"), on the 1.15.0 MCP branch.
+ */
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DiagramSequence from '../../../components/DiagramSequence.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+
+const tool = `{
+  name: 'log_call',
+  description: 'Log a call against a customer in Acme CRM',
+  schema: z.object({ customerId: z.string(), note: z.string().min(1).max(2000) }),
+  egress: true,
+  sideEffects: true,
+  requiresApproval: true, // chat shows the card; the handler runs only on Approve
+  handler: async input => { /* client.fetch(...) */ },
+}`
+---
+<ConceptLayout
+	slug="integrations/approvals"
+	lede="Before the assistant changes anything in another system, it asks. The person sees exactly what it will send, and chooses Approve or Cancel. Then the assistant carries on from the answer by itself."
+>
+	<div class="lead-box">
+		<p>
+			<strong>Why it matters:</strong> reading a customer record is harmless; logging a call, sending an email
+			or closing a ticket is not. Every tool that changes something asks a person first, unless someone chose,
+			tool by tool, to let it run.
+		</p>
+	</div>
+
+	<h2 id="what">What the person sees</h2>
+	<p>
+		The person asks the assistant for something, say “log that I called Dana about the renewal”. Instead of acting,
+		the assistant shows a card in the conversation with what the tool will do and the details it will send
+		(and, for an AI tool connection, the service’s logo), and two buttons: <span class="ui">Approve</span> and <span class="ui">Cancel</span>.
+	</p>
+	<p>Once they answer, the card says what happened, in plain words:</p>
+	<ul>
+		<li><span class="ui">Approved: logged the call with Dana</span>, with the tool’s own short summary when it gives one</li>
+		<li><span class="ui">Approved, but it did not work: …</span> and the reason</li>
+		<li><span class="ui">Declined.</span></li>
+	</ul>
+	<p>
+		Then the assistant goes on by itself and replies from the outcome. The person does not have to type “ok,
+		go on”.
+	</p>
+	{/* TODO(screenshot): integrations-approval-card, a chat approval card before and after Approve. */}
+	<figure class="figure">
+		<DiagramSequence
+			actors={['Person', 'Assistant', 'The app', 'The service']}
+			messages={[
+				{ from: 0, to: 1, label: 'asks' },
+				{ from: 1, to: 2, label: 'wants a write' },
+				{ from: 2, to: 0, label: 'Approve or Cancel?' },
+				{ from: 0, to: 2, label: 'Approve' },
+				{ from: 2, to: 2, label: 'checks again' },
+				{ from: 2, to: 3, label: 'runs once, as them' },
+				{ from: 1, to: 0, label: 'carries on' },
+			]}
+			describedBy="approval-steps"
+			title="An approval in chat: the assistant wants a write, the person approves, the app checks again and runs it once as them, and the assistant carries on"
+		/>
+	</figure>
+	<ol id="approval-steps">
+		<li>The person asks the assistant for something.</li>
+		<li>The assistant chooses a tool that changes something. The call is held, not run.</li>
+		<li>The app shows the person the card.</li>
+		<li>The person chooses Approve.</li>
+		<li>The app checks the tool again, as it stands now.</li>
+		<li>It runs the call once, as that person.</li>
+		<li>The assistant replies from the outcome, without a new message from the person.</li>
+	</ol>
+
+	<h2 id="checked">What is checked on Approve</h2>
+	<ul>
+		<li><strong>The right person, in time.</strong> Only the person who was asked can answer, in their own conversation, before the card expires (ten minutes unless the deployment sets another time) and before they write again. A card answers once.</li>
+		<li><strong>The tool is still allowed.</strong> The app rebuilds the tool for that person: if it is no longer offered or no longer needs approval (the organisation’s setting, the tool’s choice or the agent’s limits changed), Approve is refused.</li>
+		<li><strong>Nothing was changed in between.</strong> The details shown are the details sent: if the stored request changed, Approve is refused.</li>
+		<li><strong>It runs once, as them</strong>, on one entry of the activity record that names the approval and who approved it, inside a trace that says who asked and who approved. Carrying on afterwards never runs the call again.</li>
+	</ul>
+
+	<h2 id="where">Where it applies</h2>
+	<p>
+		Every tool that asks first: a <a href="/capabilities/integrations/services/">connected service’s</a> write, a tool of an
+		<a href="/capabilities/integrations/ai-tools/">AI tool connection</a> set to <span class="ui">Needs approval</span>, a
+		<a href="/capabilities/integrations/mcp-in-code/">declared MCP tool</a> set to ask, and any tool of the app’s own that is
+		marked as needing approval. In an agent run, the same tools wait for a person’s approval inside the run.
+		Tools that ask first are never offered to AI clients through the app’s own MCP server.
+	</p>
+
+	<h2 id="code">What a developer writes</h2>
+	<p>One flag on the tool. The handler never asks for itself:</p>
+	<CodeBlock code={tool} />
+</ConceptLayout>

@@ -93,11 +93,11 @@ export const PAGES: SitePage[] = [
 		ready: true,
 	},
 	{
-		path: '/concepts/',
-		title: 'How it works — the parts of a multi-tenant SaaS, explained',
-		nav: 'Concepts',
+		path: '/capabilities/',
+		title: 'Capabilities — how a multi-tenant agentic app on Cloudflare Workers actually works',
+		nav: 'Capabilities',
 		description:
-			'One short page per part of the app — teams, sign-in, files, background jobs, AI, dashboards — what it does, and the decision behind it. Written to be read before you build on it.',
+			'One page per part of the app — teams, sign-in, files, background jobs, AI, dashboards, the MCP server and integrations with the services your customers use — how it works, and the decision behind it. Written to be read before you build on it.',
 		audience: 'engineer',
 		order: 5,
 		ready: true,

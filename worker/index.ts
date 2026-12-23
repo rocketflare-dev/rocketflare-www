@@ -15,6 +15,11 @@
  *    an hour via `cf.cacheTtl`, so there is no KV namespace to provision: a colo
  *    makes at most 24 upstream calls a day.
  *
+ * 3. Moved pages. A path in `MOVED` answers a 301 to its new home, so a link
+ *    to a renamed page keeps working (the static build has no redirect file).
+ *    A page's markdown twin (`/concepts/tenancy.md`, scripts/md-twins.mjs) moves
+ *    with it, to the new page's twin.
+ *
  * Everything else falls through to the static assets.
  */
 
@@ -23,6 +28,60 @@ const CACHE_SECONDS = 3600
 
 /** The one host this site answers on; everything else redirects to it. */
 const CANONICAL_HOST = 'rocketflare.dev'
+
+/** Old path → new path, for a page that was renamed. Both with a trailing slash. */
+const MOVED: Record<string, string> = {
+	// /concepts/ and /integrations/ became one section, /capabilities/ (src/data/concepts.ts).
+	'/concepts/': '/capabilities/',
+	'/concepts/agent-first/': '/capabilities/agent-first/',
+	'/concepts/building/': '/capabilities/building/',
+	'/concepts/domains/': '/capabilities/domains/',
+	'/concepts/plugins/': '/capabilities/plugins/',
+	'/concepts/upgrading/': '/capabilities/upgrading/',
+	'/concepts/tenancy/': '/capabilities/tenancy/',
+	'/concepts/auth/': '/capabilities/auth/',
+	'/concepts/feature-flags/': '/capabilities/feature-flags/',
+	'/concepts/api/': '/capabilities/api/',
+	'/concepts/database/': '/capabilities/database/',
+	'/concepts/background-work/': '/capabilities/background-work/',
+	'/concepts/email-and-files/': '/capabilities/email-and-files/',
+	'/concepts/ui/': '/capabilities/ui/',
+	'/concepts/contracts/': '/capabilities/contracts/',
+	'/concepts/cli/': '/capabilities/cli/',
+	'/concepts/deployment/': '/capabilities/deployment/',
+	'/concepts/ai/': '/capabilities/chat/',
+	'/concepts/mcp/': '/capabilities/mcp/',
+	'/concepts/analytics/': '/capabilities/analytics/',
+	'/concepts/integrations/': '/capabilities/integrations/',
+	'/concepts/connectors/': '/capabilities/integrations/',
+	'/integrations/': '/capabilities/integrations/',
+	'/integrations/services/': '/capabilities/integrations/services/',
+	'/integrations/ai-tools/': '/capabilities/integrations/ai-tools/',
+	'/integrations/mcp-in-code/': '/capabilities/integrations/mcp-in-code/',
+	'/integrations/webhooks-in/': '/capabilities/integrations/webhooks-in/',
+	'/integrations/webhooks-out/': '/capabilities/integrations/webhooks-out/',
+	'/integrations/approvals/': '/capabilities/integrations/approvals/',
+	'/integrations/build/': '/capabilities/integrations/build/',
+	// The AI layer split into Chat, Agents, Knowledge and search, Tracing, Evals and AI foundations;
+	// Chat opens by naming the rest.
+	'/capabilities/ai/': '/capabilities/chat/',
+}
+
+/**
+ * A 301 to a renamed page's new path, query intact; null when the path did not move. A markdown
+ * twin goes to the new page's twin: `/concepts/tenancy.md` → `/capabilities/tenancy.md`, `/concepts.md` →
+ * `/capabilities.md`.
+ */
+export function movedRedirect(url: URL): Response | null {
+	const md = url.pathname.endsWith('.md')
+	const page = md ? `${url.pathname.slice(0, -3)}/` : url.pathname
+	const path = page.endsWith('/') ? page : `${page}/`
+	const to = MOVED[path]
+	if (!to) return null
+	const target = new URL(url)
+	target.pathname = md ? `${to.slice(0, -1)}.md` : to
+	return Response.redirect(target.toString(), 301)
+}
 
 interface Env {
 	ASSETS: Fetcher
@@ -102,6 +161,9 @@ export default {
 
 		const redirect = canonicalRedirect(url, request.headers)
 		if (redirect) return redirect
+
+		const moved = movedRedirect(url)
+		if (moved) return moved
 
 		if (url.pathname === '/api/github-stars') {
 			if (request.method !== 'GET' && request.method !== 'HEAD') {

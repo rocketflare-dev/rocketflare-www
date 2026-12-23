@@ -15,7 +15,14 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		'packages/kit-contracts/src/files.ts',
 	]}
 >
-	<h2>Email: one fetch call to Resend, no SDK</h2>
+	<p>
+		The app sends the mail it needs, such as magic links and invitations, through
+		<a href="#email">Resend</a>, and <a href="#no-key">logs each message instead of failing</a>
+		while no provider is set up. Files people upload <a href="#uploads">go straight to storage</a>
+		on R2, and <a href="#files-table">each organisation can download only its own</a>.
+	</p>
+
+	<h2 id="email">Email: one fetch call to Resend, no SDK</h2>
 	<p>
 		Sending mail is one function over plain <code>fetch</code> against Resend's HTTP API. There is no
 		vendor SDK in the bundle, because the whole surface being used is a single POST with a JSON body
@@ -28,7 +35,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		the branding come from configuration, so changing them is not a code change.
 	</p>
 
-	<h2>With no API key, mail is logged rather than failed</h2>
+	<h2 id="no-key">With no API key, mail is logged rather than failed</h2>
 	<p>
 		With no mail provider configured, a message is not an error. It is written to the log — loudly,
 		with any link printed on its own line — and reported as delivered-false. Nothing throws, nothing
@@ -77,7 +84,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		gets in.
 	</p>
 
-	<h2>Uploads: ask, put, confirm</h2>
+	<h2 id="uploads">Uploads: ask, put, confirm</h2>
 	<p>
 		An upload takes three requests. The client first asks <code>POST /api/uploads</code> for a
 		place to put the file, naming the kind of upload, the file's name, type and size. Every check
@@ -118,7 +125,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>The files table is the only thing the browser can name</h2>
+	<h2 id="files-table">The files table is the only thing the browser can name</h2>
 	<p>
 		A <code>files</code> table records id, tenant, uploader, scope, key, filename, content type,
 		size and creation time. Rows are immutable: there is no <code>updated_at</code>, because a file

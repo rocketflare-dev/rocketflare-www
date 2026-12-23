@@ -1,0 +1,51 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+---
+<ConceptLayout
+	slug="chat"
+	source={[
+		'packages/kit-ai/README.md',
+		'packages/shared/src/ai/',
+	]}
+>
+	<p>
+		Every person in an organisation can ask a question and watch the answer stream in, drawn from
+		the organisation’s own documents, with the conversation saved for next time and private to the
+		person who started it. When the assistant wants to change something in another system, it asks
+		first: <a href="/capabilities/integrations/approvals/">Approvals in chat</a>. Beside chat are
+		<a href="/capabilities/agents/">agents</a>, <a href="/capabilities/knowledge/">knowledge and
+		search</a>, <a href="/capabilities/tracing/">tracing</a> and <a href="/capabilities/evals/">evals</a>;
+		<a href="/capabilities/ai-foundations/">AI foundations</a> covers how the model is chosen.
+	</p>
+
+	<h2 id="chat">Chat: persisted conversations, streamed to the browser</h2>
+	<p>
+		Conversations and messages are ordinary rows. Ownership is enforced as a filter on every query,
+		so another member's thread — an administrator's included — is a 404 rather than a permission
+		error. Creating a conversation resolves the client first, so a tenant with no provider gets its
+		503 before any row exists, and the provider and model are frozen onto the conversation.
+	</p>
+	<p>
+		Sending a message does everything that can fail as ordinary JSON <em>before</em> the stream
+		opens: resolve the client, resolve the prompt, load the recent turns, insert the user's message.
+		Only then does it start emitting frames.
+	</p>
+
+	<div class="why">
+		<p>
+			<strong>Why the ordering matters.</strong> Once the first byte of a stream has gone out, the
+			response status is settled. A failure after that point can only be an error frame inside a
+			200, which every client then has to handle as a special case. Doing the fallible work first
+			means the common failures — no provider, bad input, no permission — arrive as the same error
+			envelope as everywhere else in the API.
+		</p>
+	</div>
+
+	<p>
+		Inside the stream there is one more subtlety worth knowing: the request's database client is
+		closed the moment the response object is returned, which is before the stream body runs. So
+		everything written during the stream — the assistant message, the conversation's timestamp, the
+		auto-generated title, the usage row — happens on a second client opened for the stream and
+		closed with it, and all of it is awaited rather than deferred.
+	</p>
+</ConceptLayout>

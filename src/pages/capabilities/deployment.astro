@@ -34,7 +34,15 @@ const differ = [
 		'packages/kit-tools/src/database/migrate.ts',
 	]}
 >
-	<h2>Two environments, two wrangler files</h2>
+	<p>
+		The app runs on Cloudflare in <a href="#environments">staging and production</a>, kept alike by
+		<a href="#parity">a test</a>. A release ships to staging when you
+		<a href="#releases">push a tag</a> and to production when you publish it, and
+		<a href="#secrets">every kind of secret has one place</a> to live. The rest of the page is the
+		hazards worth knowing before the first deploy.
+	</p>
+
+	<h2 id="environments">Two environments, two wrangler files</h2>
 	<p>
 		Staging and production are two standalone wrangler files — <code>wrangler.staging.toml</code>
 		and <code>wrangler.toml</code> — rather than one file with an environment section layered on
@@ -52,7 +60,7 @@ const differ = [
 		</p>
 	</div>
 
-	<h2>The parity test that holds both files together</h2>
+	<h2 id="parity">The parity test that holds both files together</h2>
 	<p>
 		<code>wrangler-parity.test.ts</code> runs in the ordinary test suite on every commit and reads
 		both files relative to the package rather than the working directory, so it behaves the same
@@ -134,7 +142,7 @@ const differ = [
 		step draws a fresh budget, which is usually the better fix.
 	</p>
 
-	<h2>Releases: push a tag to ship staging, publish to ship production</h2>
+	<h2 id="releases">Releases: push a tag to ship staging, publish to ship production</h2>
 	<p>
 		The git tag must equal the <code>version</code> in the <em>root</em> <code>package.json</code>;
 		the deploy job fails if it does not. One tag ships the web app and the CLI together, so the
@@ -150,7 +158,7 @@ const differ = [
 		own release refuses a tag without one: an app takes a later kit release with
 		<code>pnpm kit:upgrade</code>, which puts each note's steps in its report, so a release with no
 		note would be a change no app is told about. The <a href="/changelog/">changelog</a> is the
-		list, and <a href="/concepts/upgrading/">Owning and upgrading</a> says how a release is merged.
+		list, and <a href="/capabilities/upgrading/">Owning and upgrading</a> says how a release is merged.
 	</p>
 	<p>
 		Publishing the GitHub release is the promotion gate. Production does not re-run the full gate;
@@ -164,7 +172,7 @@ const differ = [
 		dance again.
 	</p>
 
-	<h2>Where each kind of secret lives</h2>
+	<h2 id="secrets">Where each kind of secret lives</h2>
 	<table>
 		<thead><tr><th>Kind</th><th>Home</th></tr></thead>
 		<tbody>

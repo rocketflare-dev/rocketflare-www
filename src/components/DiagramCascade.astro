@@ -4,6 +4,11 @@
  * page with an arrow along the left, and optionally a second, shorter chain
  * beside it (chat beside embeddings).
  *
+ * Two drawings of the same diagram: the wide one (the chains side by side), and a narrow one that
+ * replaces it when the column is under 600px (a container query): the chains one above the other,
+ * a detail too long for its row wrapped onto a second line. Only one is ever displayed, so only
+ * one is in the accessibility tree.
+ *
  * Props
  * - `tiers`           { label, detail? }[] in the order they are tried
  * - `secondary?`      a second chain, drawn narrower on the right
@@ -12,6 +17,8 @@
  * - `describedBy`     id of the data table beneath (aria-describedby)
  * - `title?`          the SVG <title>
  */
+import { ARROW, wrapText } from './diagram-text'
+
 interface Tier {
 	label: string
 	detail?: string
@@ -36,63 +43,103 @@ const {
 } = Astro.props
 const id = `${describedBy}-svg`
 
-const W = 640
 const PAD = 16
-const ROW = 54
 const GAP = 8
-const STEP = 14
-const TOP = PAD + (primaryTitle || secondaryTitle ? 26 : 0)
-const rows = Math.max(tiers.length, secondary?.length ?? 0)
-const H = TOP + rows * (ROW + GAP) - GAP + PAD
+const DETAIL = 12
+const CAPTION = 26
 const arrowX = 34
 const col1X = 64
-const col1W = secondary ? 296 : W - col1X - PAD
-const col2X = col1X + col1W + 20
-const col2W = W - col2X - PAD
-const y = (i: number) => TOP + i * (ROW + GAP)
 
-const column = (list: Tier[], x: number, w: number, tone: string) =>
-	list.map((t, i) => ({
-		...t,
-		x: x + i * STEP,
-		y: y(i),
-		w: w - i * STEP,
-		tone,
-		last: i === list.length - 1,
-	}))
-const cols = [column(tiers, col1X, col1W, 'var(--orange)')]
-if (secondary) cols.push(column(secondary, col2X, col2W, 'var(--blue-bright)'))
+interface Box { label: string; lines: string[]; x: number; y: number; w: number; h: number; tone: string; last: boolean; n: number }
+interface Drawing { W: number; H: number; boxes: Box[]; captions: { text: string; x: number; y: number }[]; arrowTo: number; arrowTop: number }
+
+/** Lays out one chain from `top`: each row as tall as its wrapped detail. */
+function chain(list: Tier[], x: number, w: number, top: number, step: number, tone: string): Box[] {
+	let y = top
+	return list.map((t, i) => {
+		const bw = w - i * step
+		const lines = t.detail ? wrapText(t.detail, DETAIL, bw - 40 - 12) : []
+		const h = Math.max(54, 32 + lines.length * 16)
+		const box = { label: t.label, lines, x: x + i * step, y, w: bw, h, tone, last: i === list.length - 1, n: i + 1 }
+		y += h + GAP
+		return box
+	})
+}
+const bottom = (boxes: Box[]) => Math.max(...boxes.map((b) => b.y + b.h))
+
+function wide(): Drawing {
+	const W = 640
+	const top = PAD + (primaryTitle || secondaryTitle ? CAPTION : 0)
+	const col1W = secondary ? 296 : W - col1X - PAD
+	const col2X = col1X + col1W + 20
+	const first = chain(tiers, col1X, col1W, top, 14, 'var(--orange)')
+	const second = secondary ? chain(secondary, col2X, W - col2X - PAD, top, 14, 'var(--blue-bright)') : []
+	const captions = [
+		...(primaryTitle ? [{ text: primaryTitle, x: col1X, y: PAD + 12 }] : []),
+		...(secondary && secondaryTitle ? [{ text: secondaryTitle, x: col2X, y: PAD + 12 }] : []),
+	]
+	const boxes = [...first, ...second]
+	return { W, H: bottom(boxes) + PAD, boxes, captions, arrowTop: top, arrowTo: bottom(first) - 6 }
+}
+
+function narrow(): Drawing {
+	const W = 340
+	const w = W - col1X - PAD
+	const top = PAD + (primaryTitle ? CAPTION : 0)
+	const first = chain(tiers, col1X, w, top, 8, 'var(--orange)')
+	const captions = primaryTitle ? [{ text: primaryTitle, x: col1X, y: PAD + 12 }] : []
+	let second: Box[] = []
+	if (secondary) {
+		const y2 = bottom(first) + 24
+		if (secondaryTitle) captions.push({ text: secondaryTitle, x: col1X, y: y2 + 12 })
+		second = chain(secondary, col1X, w, y2 + (secondaryTitle ? CAPTION : 0), 8, 'var(--blue-bright)')
+	}
+	const boxes = [...first, ...second]
+	return { W, H: bottom(boxes) + PAD, boxes, captions, arrowTop: top, arrowTo: bottom(first) - 6 }
+}
+
+const drawings = [
+	{ cls: 'dg-h', suffix: '', d: wide() },
+	{ cls: 'dg-v', suffix: '-v', d: narrow() },
+]
 ---
-<svg class="diagram" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
-	<title id={`${id}-title`}>{title}</title>
-	<defs>
-		<marker id={`${id}-m`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
-	</defs>
+<div class="dg">
+	{drawings.map(({ cls, suffix, d }) => (
+		<svg class={`diagram ${cls}`} viewBox={`0 0 ${d.W} ${d.H}`} role="img" aria-labelledby={`${id}${suffix}-title`} aria-describedby={describedBy}>
+			<title id={`${id}${suffix}-title`}>{title}</title>
+			<defs>
+				<marker id={`${id}${suffix}-m`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW} markerHeight={ARROW} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--orange)" /></marker>
+			</defs>
 
-	{primaryTitle && <text class="caption" x={col1X} y={PAD + 12}>{primaryTitle}</text>}
-	{secondary && secondaryTitle && <text class="caption" x={col2X} y={PAD + 12}>{secondaryTitle}</text>}
+			{d.captions.map((c) => <text class="caption" x={c.x} y={c.y}>{c.text}</text>)}
 
-	<line x1={arrowX} y1={TOP} x2={arrowX} y2={y(tiers.length - 1) + ROW - 6} stroke="var(--orange)" stroke-width="2.5" marker-end={`url(#${id}-m)`} />
-	<text class="arrow-label" fill="var(--orange)" transform={`translate(${arrowX - 14} ${TOP + (y(tiers.length - 1) + ROW - TOP) / 2}) rotate(-90)`} text-anchor="middle">{arrowLabel}</text>
+			<line x1={arrowX} y1={d.arrowTop} x2={arrowX} y2={d.arrowTo} stroke="var(--orange)" stroke-width="2" marker-end={`url(#${id}${suffix}-m)`} />
+			<text class="arrow-label" transform={`translate(${arrowX - 12} ${(d.arrowTop + d.arrowTo) / 2}) rotate(-90)`} text-anchor="middle">{arrowLabel}</text>
 
-	{cols.map((list) =>
-		list.map((t, i) => (
-			<g>
-				<rect x={t.x} y={t.y} width={t.w} height={ROW} rx="11" fill={t.last ? 'var(--card-alt)' : 'var(--card)'} stroke={t.last ? 'var(--border)' : 'var(--border-bright)'} stroke-width="1.5" stroke-dasharray={t.last ? '4 4' : undefined} />
-				<circle cx={t.x + 20} cy={t.y + ROW / 2} r="10" fill={t.tone} />
-				<text class="num" x={t.x + 20} y={t.y + ROW / 2 + 4} text-anchor="middle">{i + 1}</text>
-				<text class="label" x={t.x + 40} y={t.y + (t.detail ? 23 : 32)}>{t.label}</text>
-				{t.detail && <text class="note" x={t.x + 40} y={t.y + 41}>{t.detail}</text>}
-			</g>
-		)),
-	)}
-</svg>
+			{d.boxes.map((t) => (
+				<g>
+					<rect x={t.x} y={t.y} width={t.w} height={t.h} rx="11" fill={t.last ? 'var(--card-alt)' : 'var(--card)'} stroke={t.last ? 'var(--border)' : 'var(--border-bright)'} stroke-width="1.5" stroke-dasharray={t.last ? '4 4' : undefined} />
+					<circle cx={t.x + 20} cy={t.y + t.h / 2} r="10" fill={t.tone} />
+					<text class="num" x={t.x + 20} y={t.y + t.h / 2 + 4} text-anchor="middle">{t.n}</text>
+					<text class="label" x={t.x + 40} y={t.lines.length ? t.y + 23 : t.y + t.h / 2 + 5}>{t.label}</text>
+					{t.lines.map((line, k) => <text class="note" x={t.x + 40} y={t.y + 41 + k * 16}>{line}</text>)}
+				</g>
+			))}
+		</svg>
+	))}
+</div>
 
 <style>
+	.dg { container-type: inline-size; }
 	.diagram { display: block; width: 100%; height: auto; font-family: var(--sans); }
+	.dg-v { display: none; max-width: 420px; margin-inline: auto; }
+	@container (max-width: 600px) {
+		.dg-h { display: none; }
+		.dg-v { display: block; }
+	}
 	.label { fill: var(--text-bright); font-size: 14.5px; font-weight: 600; }
 	.note { fill: var(--text-muted); font-size: 12px; }
 	.num { fill: var(--on-accent); font-size: 11px; font-weight: 800; }
 	.caption { fill: var(--text-muted); font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-	.arrow-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+	.arrow-label { fill: var(--orange-ink); font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 </style>

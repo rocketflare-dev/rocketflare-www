@@ -11,7 +11,16 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		'packages/kit-core/src/permissions/internal/access.ts',
 	]}
 >
-	<h2>One schema for one organisation or a thousand</h2>
+	<p>
+		Every customer company is an organisation with its own members, data and settings. Tenancy
+		decides <a href="#signup">how people join</a> (invite-only, approval or open),
+		<a href="#roles">what each role may do</a> and <a href="#groups">which rows a group can see</a>,
+		keeps <a href="#isolation">each organisation’s data out of every other’s reach</a>, and lets
+		platform staff <a href="#admin">help a customer from one admin area</a>. The same app
+		<a href="#modes">serves one organisation or a thousand</a>, with no migration between the two.
+	</p>
+
+	<h2 id="modes">One schema for one organisation or a thousand</h2>
 	<p>
 		Every row of domain data belongs to a tenant, and the schema is identical whether the app runs
 		for a single organisation or a thousand. <code>TENANCY_MODE</code> is configuration, not a fork
@@ -39,7 +48,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>Sign-up modes: invite-only, approval or open</h2>
+	<h2 id="signup">Sign-up modes: invite-only, approval or open</h2>
 	<p>
 		<code>SIGNUP_MODE</code> decides what happens when somebody who was never invited signs in.
 		Invite-only is the default.
@@ -63,7 +72,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		which is what stops someone who just lost their last organisation from being stranded.
 	</p>
 
-	<h2>Roles and permissions: owner, admin, member, support</h2>
+	<h2 id="roles">Roles and permissions: owner, admin, member, support</h2>
 	<p>
 		A membership carries one of <code>owner</code>, <code>admin</code> or <code>member</code>. A
 		fourth role, <code>support</code>, can only be minted from the admin area, is excluded from
@@ -84,7 +93,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		</p>
 	</div>
 
-	<h2>Groups: which rows a person can see</h2>
+	<h2 id="groups">Groups: which rows a person can see</h2>
 	<p>
 		A role says what kind of thing you may do. A group says which rows you may see. An organisation
 		declares group <em>types</em> — Department, Region, Client — each holding groups, each holding
@@ -128,14 +137,14 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		<p>
 			A membership change is a nudge to the people it moved, so somebody who loses a group watches
 			the content disappear rather than clicking into a 404. Organisations and roles can come from
-			the identity provider (<a href="/concepts/auth/">IdP-managed tenancy</a>), but groups are
+			the identity provider (<a href="/capabilities/auth/">IdP-managed tenancy</a>), but groups are
 			still the app's own: the OIDC sign-in reads a <code>groups</code> claim without mapping it.
 			The open kit speaks neither SAML nor SCIM; both come with the commercial
 			<a href="/plugins/sso/">single sign-on plugin</a>, available to partners.
 		</p>
 	</div>
 
-	<h2>Tenant isolation: a predicate you cannot forget quietly</h2>
+	<h2 id="isolation">Tenant isolation: a predicate you cannot forget quietly</h2>
 	<p>
 		Every domain query filters by the tenant id taken from the authenticated context — never from
 		anything the client sent. That predicate is also what keeps the composite indexes selective, so
@@ -154,7 +163,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		tested.
 	</p>
 
-	<h2>The admin area, and entering a customer's organisation</h2>
+	<h2 id="admin">The admin area, and entering a customer's organisation</h2>
 	<p>
 		Everything cross-tenant lives behind one global-admin middleware, so the blast radius of that
 		capability is one file. When an admin enters a customer's organisation to help them, the app

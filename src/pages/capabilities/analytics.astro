@@ -23,7 +23,16 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		label: 'The plugin on GitHub',
 	}}
 >
-	<h2>Shipped as the analytics plugin, added in one command</h2>
+	<p>
+		Analytics gives each organisation dashboards over its own data, and an Explore page for its
+		own questions: <a href="#semantic">a semantic layer</a> defines each measure once,
+		<a href="#scoping">every query is scoped to the organisation</a>,
+		<a href="#summary-tables">summary tables are rebuilt hourly</a>, <a href="#templates">dashboards start
+		from templates</a> kept as code, and <a href="#mcp">AI clients can query the same measures</a>.
+		It is a plugin you <a href="#plugin">add in one command</a>.
+	</p>
+
+	<h2 id="plugin">Shipped as the analytics plugin, added in one command</h2>
 	<p>
 		Analytics is not part of the kit. From kit 0.6.0 it is the <strong>analytics plugin</strong> —
 		a repository of its own, copied into your app like any other
@@ -46,13 +55,13 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		dependency on this one and hands them to it.
 	</p>
 
-	<h2>A semantic layer inside the same Worker</h2>
+	<h2 id="semantic">A semantic layer inside the same Worker</h2>
 	<p>
 		Analytics is <a href="https://try.drizzle-cube.dev" target="_blank" rel="noopener">drizzle-cube</a> mounted inside the same Worker as the rest of the API, behind the same
 		authentication. The query API is mounted at <code>/cubejs-api</code>, and every request runs the
 		app's own auth middleware first, then checks that the caller may read analytics, then builds the
 		security context from the session. The same layer also answers AI clients, as three read-only
-		tools offered through the app's <a href="/concepts/mcp/">MCP server</a>.
+		tools offered through the app's <a href="/capabilities/mcp/">MCP server</a>.
 	</p>
 	<p>
 		A cube is a TypeScript definition over the Drizzle schema: a base query, a set of measures and a
@@ -71,7 +80,7 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		</p>
 	</div>
 
-	<h2>Tenant scoping: every cube filters on the tenant id</h2>
+	<h2 id="scoping">Tenant scoping: every cube filters on the tenant id</h2>
 	<p>
 		This is the invariant the whole section rests on: a cube's base query filters by the tenant id
 		taken from the security context, which in turn comes from the authenticated session. For a
@@ -121,7 +130,7 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		</p>
 	</div>
 
-	<h2>Fact tables: plain tables rebuilt hourly per tenant</h2>
+	<h2 id="summary-tables">Fact tables: plain tables rebuilt hourly per tenant</h2>
 	<p>
 		Aggregates that would be expensive to compute on every dashboard load are pre-built into fact
 		tables, rebuilt per tenant by an hourly cron. One ships —
@@ -164,7 +173,7 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		work. An admin-level endpoint reads the same freshness calculation the check does.
 	</p>
 
-	<h2>Dashboard templates are TypeScript, copied per tenant</h2>
+	<h2 id="templates">Dashboard templates are TypeScript, copied per tenant</h2>
 	<p>
 		A dashboard template is a typed configuration object in the repository — rows whose widths sum
 		to a twelve-column grid, groups for a strip of headline numbers, and portlets whose queries are
@@ -194,12 +203,12 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		from a template is refused, because the next read would simply create it again.
 	</p>
 
-	<h2>MCP tools: the same cubes, for an AI client</h2>
+	<h2 id="mcp">MCP tools: the same cubes, for an AI client</h2>
 	<p>
 		The plugin has no MCP endpoint of its own. It offers drizzle-cube's own MCP tools as three tools
 		of the app: <code>analytics_discover</code> to find the cubes and their members,
 		<code>analytics_validate</code> to check a query, and <code>analytics_load</code> to run it. They
-		reach clients through the kit's <a href="/concepts/mcp/">MCP server</a>, and agent runs through the
+		reach clients through the kit's <a href="/capabilities/mcp/">MCP server</a>, and agent runs through the
 		same tool list, but not the chat panel. All three are read-only, so they are listed under the
 		default read-only exposure.
 	</p>

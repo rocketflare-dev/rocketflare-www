@@ -23,18 +23,21 @@ export interface PostureGroup {
 	items: PostureItem[]
 }
 
-const AUTH = '/concepts/auth/'
-const TENANCY = '/concepts/tenancy/'
-const DATABASE = '/concepts/database/'
-const API = '/concepts/api/'
-const FILES = '/concepts/email-and-files/'
-const AI = '/concepts/ai/'
-const PLUGINS = '/concepts/plugins/'
-const DEPLOYMENT = '/concepts/deployment/'
-const CLI = '/concepts/cli/'
-const CONTRACTS = '/concepts/contracts/'
-const FLAGS = '/concepts/feature-flags/'
-const BACKGROUND = '/concepts/background-work/'
+const AUTH = '/capabilities/auth/'
+const TENANCY = '/capabilities/tenancy/'
+const DATABASE = '/capabilities/database/'
+const API = '/capabilities/api/'
+const FILES = '/capabilities/email-and-files/'
+const AI_FOUNDATIONS = '/capabilities/ai-foundations/'
+const CHAT = '/capabilities/chat/'
+const AGENTS = '/capabilities/agents/'
+const TRACING = '/capabilities/tracing/'
+const PLUGINS = '/capabilities/plugins/'
+const DEPLOYMENT = '/capabilities/deployment/'
+const CLI = '/capabilities/cli/'
+const CONTRACTS = '/capabilities/contracts/'
+const FLAGS = '/capabilities/feature-flags/'
+const BACKGROUND = '/capabilities/background-work/'
 const THREAT_MODEL = '/security/threat-model/'
 const AUDIT = '/security/audit/'
 
@@ -120,9 +123,9 @@ export const POSTURE: PostureGroup[] = [
 		icon: 'database',
 		tone: 'cyan',
 		items: [
-			{ text: 'Tenant AI keys, OAuth tokens and plugin credentials are encrypted with AES-GCM under the deployment’s key.', href: AI },
-			{ text: 'A stored credential is never returned or logged: the API answers whether one is set. Errors have secrets redacted.', href: AI },
-			{ text: 'A stored AI key stays with the provider and base URL it was entered for. Changing either needs the key again.', href: AI },
+			{ text: 'Tenant AI keys, OAuth tokens and plugin credentials are encrypted with AES-GCM under the deployment’s key.', href: AI_FOUNDATIONS },
+			{ text: 'A stored credential is never returned or logged: the API answers whether one is set. Errors have secrets redacted.', href: AI_FOUNDATIONS },
+			{ text: 'A stored AI key stays with the provider and base URL it was entered for. Changing either needs the key again.', href: AI_FOUNDATIONS },
 			{ text: 'Files are stored under the organisation’s own prefix, and another organisation’s file answers 404.', href: FILES },
 			{ text: 'Downloads stream through the Worker, which applies the organisation and visibility checks, and the browser can only name a file by its database row.', href: FILES },
 			{ text: 'An upload’s URL is signed for the type and size it declared and lasts 10 minutes. Confirming the upload checks the stored object’s size and type again; a mismatch is refused and the object deleted.', href: FILES },
@@ -138,19 +141,19 @@ export const POSTURE: PostureGroup[] = [
 		icon: 'sparkles',
 		tone: 'yellow',
 		items: [
-			{ text: 'One resolver is the only place model credentials are decrypted, and they never leave the server.', href: AI },
+			{ text: 'One resolver is the only place model credentials are decrypted, and they never leave the server.', href: AI_FOUNDATIONS },
 			{ text: 'Tools run with the access of the person asking, read when the tool runs. The model never chooses an organisation.', href: THREAT_MODEL },
-			{ text: 'The server owns the chat transcript. The client sends only the new message, and tools sent by the client are refused.', href: AI },
-			{ text: 'A tool that needs approval runs only in an agent run, never in chat, and an approval runs exactly the call the person was shown: that tool, those arguments or their edit, once.', href: AI },
-			{ text: 'A tool can be refused by rule before it runs, and the model is told why.', href: AI },
-			{ text: 'A tool set that reads organisation content into a model and can send data out with nothing answering for it is refused: by the gate, by the plugin check, before an agent run’s first turn and in chat.', href: AI },
-			{ text: 'A tool that fetches the web requests, without asking, only the exact address the person wrote or the organisation’s search returned. A link inside a fetched page never counts, any other address needs a person’s approval in an agent run and is refused in chat and over MCP, and an address carrying a key or token is always refused.', href: AI },
-			{ text: 'Model output renders as Markdown with raw HTML off and links opened with `noopener`. Images show as links, so a model or document cannot make the browser fetch anything.', href: AI },
-			{ text: 'Run details go to the people who may see that run, never over the organisation-wide socket.', href: AI },
-			{ text: 'Thumbs feedback is accepted only on an answer the person can read. Another member’s thread is a 404, for admins too.', href: AI },
-			{ text: 'Agent runs can be capped by tokens and cost per run, by a daily cost per organisation and by the number active at once. Every model call in a run is metered as it returns.', href: AI },
-			{ text: 'While a cost cap applies to a model the deployment pays for, a call to a model with no known price is refused before it is made.', href: AI },
-			{ text: 'Traces record prompts and completions only when the operator turns that on. Only admins can read traces, and they are kept 14 days by default.', href: AI },
+			{ text: 'The server owns the chat transcript. The client sends only the new message, and tools sent by the client are refused.', href: CHAT },
+			{ text: 'A tool that needs approval runs only in an agent run, never in chat, and an approval runs exactly the call the person was shown: that tool, those arguments or their edit, once.', href: AGENTS },
+			{ text: 'A tool can be refused by rule before it runs, and the model is told why.', href: AGENTS },
+			{ text: 'A tool set that reads organisation content into a model and can send data out with nothing answering for it is refused: by the gate, by the plugin check, before an agent run’s first turn and in chat.', href: AGENTS },
+			{ text: 'A tool that fetches the web requests, without asking, only the exact address the person wrote or the organisation’s search returned. A link inside a fetched page never counts, any other address needs a person’s approval in an agent run and is refused in chat and over MCP, and an address carrying a key or token is always refused.', href: AGENTS },
+			{ text: 'Model output renders as Markdown with raw HTML off and links opened with `noopener`. Images show as links, so a model or document cannot make the browser fetch anything.', href: CHAT },
+			{ text: 'Run details go to the people who may see that run, never over the organisation-wide socket.', href: AGENTS },
+			{ text: 'Thumbs feedback is accepted only on an answer the person can read. Another member’s thread is a 404, for admins too.', href: CHAT },
+			{ text: 'Agent runs can be capped by tokens and cost per run, by a daily cost per organisation and by the number active at once. Every model call in a run is metered as it returns.', href: AGENTS },
+			{ text: 'While a cost cap applies to a model the deployment pays for, a call to a model with no known price is refused before it is made.', href: AGENTS },
+			{ text: 'Traces record prompts and completions only when the operator turns that on. Only admins can read traces, and they are kept 14 days by default.', href: TRACING },
 		],
 	},
 	{

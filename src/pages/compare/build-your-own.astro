@@ -12,7 +12,7 @@ import { conceptBySlug } from '../../data/concepts'
 const conceptHref = (slug: string) => {
 	const c = conceptBySlug(slug)
 	if (!c) throw new Error(`Unknown concept slug: ${slug}`)
-	return `/concepts/${c.slug}/`
+	return `/capabilities/${c.slug}/`
 }
 
 /** The platform work, and the part of it people underestimate. */
@@ -40,7 +40,7 @@ const work = [
 	{
 		title: 'An AI layer that is not a demo',
 		trap: 'Streaming a reply is a day. Persisting it, keeping a thread inside a context window, letting an agent stop and ask a person, knowing what it all cost, and knowing whether this week’s prompt is worse than last week’s, is not.',
-		slug: 'ai',
+		slug: 'agents',
 	},
 	{
 		title: 'Dashboards',
@@ -48,9 +48,9 @@ const work = [
 		slug: 'analytics',
 	},
 	{
-		title: 'Connecting a customer’s Microsoft 365',
-		trap: 'Admin consent is a redirect. Keeping a change token per calendar, backing off when Microsoft throttles you, starting over when a token expires, and making sure nobody reads a colleague’s calendar — that is the quarter.',
-		slug: 'connectors',
+		title: 'Connecting the services your customers use',
+		trap: 'The first API key is a form field. Then it needs encrypting, rotating, refreshing, revoking when someone leaves, recording on every call and checking it still works, for every service — that is the quarter.',
+		slug: 'integrations',
 	},
 ]
 

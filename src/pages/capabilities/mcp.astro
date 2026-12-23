@@ -35,7 +35,7 @@ import Terminal from '../../components/Terminal.astro'
 
 	<h2>Off until the deployment ships it and an organisation turns it on</h2>
 	<p>
-		The server is behind the environment-gated <code>mcp</code> <a href="/concepts/feature-flags/">feature
+		The server is behind the environment-gated <code>mcp</code> <a href="/capabilities/feature-flags/">feature
 		flag</a>. Until a deployment lists <code>mcp</code> in <code>FEATURES_ENABLED</code>, every MCP and
 		OAuth path answers 404. Once it ships, each organisation's owners and admins still have to turn it
 		on, at Settings → MCP, where the rest of the controls live:
@@ -126,10 +126,12 @@ import Terminal from '../../components/Terminal.astro'
 		offered over MCP.
 	</p>
 	<p>
-		So a <a href="/concepts/plugins/">plugin's</a> tools reach MCP clients with no extra wiring: the
+		So a <a href="/capabilities/plugins/">plugin's</a> tools reach MCP clients with no extra wiring: the
 		plugin lists them in <code>tools</code>, with no route and no authentication of its own, and they
-		appear under the plugin's name in Settings → MCP. The <a href="/concepts/analytics/">analytics
+		appear under the plugin's name in Settings → MCP. The <a href="/capabilities/analytics/">analytics
 		plugin</a> offers its cube queries this way, to MCP clients and agent runs but not to chat.
+		An <a href="/capabilities/integrations/">integration’s</a> tools are on the list too, and call the
+		outside service with the connected person’s own account, or the organisation’s.
 	</p>
 	<p>
 		From kit 0.47.0 a tool also answers one governance question: can it send your data outside your
@@ -175,6 +177,12 @@ import Terminal from '../../components/Terminal.astro'
 		organisation's name: the server's name, its instructions, the consent page and every error. A
 		test sets the app name to "Acme Tools" and fails if "Rocketflare" appears in any response, and
 		<code>pnpm plugin check</code> warns on it in a plugin tool's title or description.
+	</p>
+
+	<p>
+		The other direction, the app as an MCP client, is
+		<a href="/capabilities/integrations/ai-tools/">AI tool connections</a>: a vendor’s MCP server an
+		admin adds, with what runs without asking set tool by tool.
 	</p>
 
 	<div class="note">
