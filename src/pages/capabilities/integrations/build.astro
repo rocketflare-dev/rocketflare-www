@@ -7,9 +7,9 @@
  * packages/kit-tools/src/integrations/new-integration.mjs, packages/kit-integrations/src/define.ts,
  * packages/kit-testkit/src/integrations.ts and the m365 plugin's src/integration.ts.
  */
-import CodeBlock from '../../components/CodeBlock.astro'
-import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
-import Terminal from '../../components/Terminal.astro'
+import CodeBlock from '../../../components/CodeBlock.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+import Terminal from '../../../components/Terminal.astro'
 
 const toc = [
 	{ id: 'skill', label: 'Start with /rf-integrate' },
@@ -134,10 +134,9 @@ const m365 = `export const m365Integration = defineIntegration({
   async health(client) { /* reads the organisation, checks the permissions are still granted */ },
 })`
 ---
-<IntegrationsLayout
-	path="/integrations/build/"
-	eyebrow="Integrations · for developers"
-	heading="Build an integration"
+<ConceptLayout
+	slug="integrations/build"
+	audience="for developers"
 	lede="Ask your coding agent with /rf-integrate, or run one command yourself. You say which hosts the service is on, how it signs in and what the app does with it. Storing the credential, refreshing it, pinning every call, choosing whose account acts, recording each call and watching its health are already done."
 >
 	<div class="guide">
@@ -158,7 +157,7 @@ const m365 = `export const m365Integration = defineIntegration({
 			<li><strong>What the app needs</strong>, listed with you: each read, each write, each event to react to, and for whom.</li>
 			<li><strong>The vendor’s MCP server, tool by tool, against that list</strong>: does each action exist, on the right account, with the fields the app needs; are its read-only markings honest; its rate limits, its sign-in and its address.</li>
 			<li><strong>The API and the SDK the same way</strong>, including whether the SDK runs on Cloudflare Workers.</li>
-			<li><strong>A written comparison</strong> in <code>docs/features/&lt;vendor&gt;-integration.md</code>, with a recommendation: an <a href="/integrations/ai-tools/">AI tool connection</a>, a <a href="/integrations/mcp-in-code/">declared MCP integration or direct calls</a>, a declared API integration, or a mix. Events always need the vendor’s webhooks, because MCP has no push.</li>
+			<li><strong>A written comparison</strong> in <code>docs/features/&lt;vendor&gt;-integration.md</code>, with a recommendation: an <a href="/capabilities/integrations/ai-tools/">AI tool connection</a>, a <a href="/capabilities/integrations/mcp-in-code/">declared MCP integration or direct calls</a>, a declared API integration, or a mix. Events always need the vendor’s webhooks, because MCP has no push.</li>
 		</ol>
 		<p>
 			Once you have chosen, it settles whose account acts, how it signs in, the address, the webhooks and which
@@ -339,8 +338,8 @@ const m365 = `export const m365Integration = defineIntegration({
 		<h2 id="webhooks">Webhooks, in and out</h2>
 		<p>Both are part of the declaration, never a route, subscriber or job of your own.</p>
 		<ul>
-			<li><strong>In</strong>: <code>events</code> and <code>webhooks: defineWebhooks(events, &lbrace; mode, toEvents, … &rbrace;)</code>, in <code>endpoint</code> mode (an address per connection, which <code>subscribe</code> can register for you) or <code>app</code> mode (one address for your vendor app). <code>toEvents</code> only maps a delivery to the events you declared. The worked example, Microsoft 365 mail, is on <a href="/integrations/webhooks-in/">Updates from a service</a>.</li>
-			<li><strong>Out</strong>: <code>outbound: &lbrace; key: on(event, title, handler, &lbrace; target &rbrace;) &rbrace;</code>. The handler sends through <code>ctx.client.fetch</code>, picks the fields the receiver may see, and signs with <code>standardWebhooks.sign</code> when the receiver expects it. The example is on <a href="/integrations/webhooks-out/">Sending to a service</a>.</li>
+			<li><strong>In</strong>: <code>events</code> and <code>webhooks: defineWebhooks(events, &lbrace; mode, toEvents, … &rbrace;)</code>, in <code>endpoint</code> mode (an address per connection, which <code>subscribe</code> can register for you) or <code>app</code> mode (one address for your vendor app). <code>toEvents</code> only maps a delivery to the events you declared. The worked example, Microsoft 365 mail, is on <a href="/capabilities/integrations/webhooks-in/">Updates from a service</a>.</li>
+			<li><strong>Out</strong>: <code>outbound: &lbrace; key: on(event, title, handler, &lbrace; target &rbrace;) &rbrace;</code>. The handler sends through <code>ctx.client.fetch</code>, picks the fields the receiver may see, and signs with <code>standardWebhooks.sign</code> when the receiver expects it. The example is on <a href="/capabilities/integrations/webhooks-out/">Sending to a service</a>.</li>
 			<li><strong>Tests</strong>: <code>deliverWebhook</code> sends a signed or badly signed delivery through the real route, and <code>runQueuedJobs</code> follows it, or an outbound send, through the real queue consumer.</li>
 		</ul>
 
@@ -351,11 +350,11 @@ const m365 = `export const m365Integration = defineIntegration({
 			vendor’s MCP server for every organisation edits the scaffold to <code>kind: 'mcp'</code> and names the tools
 			it relies on, each with its approval. A server one organisation wants is an AI tool connection its admin
 			adds, with no code: never wrap one in a declaration. All three are on
-			<a href="/integrations/mcp-in-code/">MCP in your own code</a>.
+			<a href="/capabilities/integrations/mcp-in-code/">MCP in your own code</a>.
 		</p>
 
 	</div>
-</IntegrationsLayout>
+</ConceptLayout>
 
 <style>
 	.toc {

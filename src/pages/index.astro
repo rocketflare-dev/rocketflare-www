@@ -18,7 +18,7 @@ import Screenshot from '../components/Screenshot.astro'
 import AgentChat from '../components/AgentChat.astro'
 import Terminal from '../components/Terminal.astro'
 import Callout from '../components/Callout.astro'
-import { CONCEPT_COUNT, numberWord } from '../data/concepts'
+import { numberWord } from '../data/concepts'
 import { pageByPath } from '../data/pages'
 import {
 	AGENT_NAME,
@@ -73,7 +73,7 @@ const chapters: {
 			'A prototype is a brilliant way to show an idea. It is a less brilliant way to run a business. Rocketflare gives your idea the foundations real software needs, designed by an experienced CTO and engineers who have run software at global scale.',
 			'Every change is checked before it goes live, whoever made it, human or AI. So when your IT team, or an investor’s due diligence, looks under the hood, they nod instead of wince.',
 		],
-		href: '/concepts/',
+		href: '/capabilities/',
 		linkLabel: 'How it is built',
 		checks: [
 			'Each customer’s data kept separate',
@@ -115,7 +115,7 @@ const chapters: {
 			'Most software bolts AI on as a chat box in the corner. Here it is built in. AI agents take on whole tasks, show their working, and answer from your own documents, receipts included.',
 			'They can only see and do what the person using them is allowed to, so you can put them to work without a nervous call to legal. Your team can even use the app from Claude or ChatGPT.',
 		],
-		href: '/concepts/ai/',
+		href: '/capabilities/ai/',
 		linkLabel: 'How the AI fits in',
 		light: agentsLight,
 		dark: agentsDark,
@@ -209,7 +209,7 @@ const audiences = [
 		icon: 'shield',
 		title: 'You’re the one who has to sign it off',
 		body: 'IT, security or technical due diligence. Every design decision is written down with its reasons, and how we test security is published. Bring your hardest questions.',
-		href: '/concepts/',
+		href: '/capabilities/',
 		linkLabel: 'Every decision, with its reasons',
 	},
 ]
@@ -260,7 +260,7 @@ const built = [
 		title: 'The plumbing, done',
 		icon: 'bolt',
 		tone: 'cyan',
-		href: '/concepts/',
+		href: '/capabilities/',
 		items: [
 			'Emails for sign-in and invitations',
 			'File uploads, stored safely',
@@ -288,7 +288,6 @@ const built = [
 	},
 ]
 
-const conceptCount = numberWord(CONCEPT_COUNT)
 
 /** What the agent does with the prompt — the rf-start steps in plain words. */
 const agentTurns = [
@@ -554,7 +553,7 @@ const faqLd = {
 					<a href="/partners/">Talk to a partner <span aria-hidden="true">→</span></a>
 				</article>
 			</div>
-			<p class="built-more reveal"><a href="/tour/">Take the full tour <span aria-hidden="true">→</span></a> <a href="/integrations/">How integrations work <span aria-hidden="true">→</span></a></p>
+			<p class="built-more reveal"><a href="/tour/">Take the full tour <span aria-hidden="true">→</span></a> <a href="/capabilities/integrations/">How integrations work <span aria-hidden="true">→</span></a></p>
 		</div>
 	</section>
 
@@ -565,7 +564,7 @@ const faqLd = {
 				<SectionHead
 					audience="engineer"
 					title="The stack, and why each piece is there"
-					lede={`One Worker, one router, one database, one contract package — and every choice written down among the ${conceptCount} concepts so you can disagree with it on purpose.`}
+					lede={`One Worker, one router, one database, one contract package — and every choice written down, one capability page at a time, so you can disagree with it on purpose.`}
 				/>
 			</div>
 			<ol class="flow reveal" aria-label="How a request travels">
@@ -584,7 +583,7 @@ const faqLd = {
 				<li>Workers AI</li>
 			</ul>
 			<p class="hood-link reveal">
-				<a href="/concepts/">Read the concepts <span aria-hidden="true">→</span></a>
+				<a href="/capabilities/">Read how it works <span aria-hidden="true">→</span></a>
 			</p>
 		</div>
 	</section>

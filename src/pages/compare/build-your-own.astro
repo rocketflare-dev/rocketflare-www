@@ -12,7 +12,7 @@ import { conceptBySlug } from '../../data/concepts'
 const conceptHref = (slug: string) => {
 	const c = conceptBySlug(slug)
 	if (!c) throw new Error(`Unknown concept slug: ${slug}`)
-	return `/concepts/${c.slug}/`
+	return `/capabilities/${c.slug}/`
 }
 
 /** The platform work, and the part of it people underestimate. */

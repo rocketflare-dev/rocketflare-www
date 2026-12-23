@@ -5,9 +5,9 @@
  * docs/kit-sdk/integrations.md (on, IntegrationOutboundContext) and
  * packages/kit-testkit/src/fixtures/outbound-vendor.ts, on the 1.15.0 outbound branch.
  */
-import CodeBlock from '../../components/CodeBlock.astro'
-import DiagramSteps from '../../components/DiagramSteps.astro'
-import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DiagramSteps from '../../../components/DiagramSteps.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
 const declaration = `import { defineIntegration, noAuth, on } from '@rocketflare/kit-sdk/integrations'
 
@@ -36,9 +36,8 @@ const signed = `const body = JSON.stringify({ id: event.id, type: event.name, da
 // The same id on every retry and every Replay, so the receiver can drop a repeat.
 const headers = await standardWebhooks.sign(secret, ctx.deliveryId, new Date(), body)`
 ---
-<IntegrationsLayout
-	path="/integrations/webhooks-out/"
-	heading="Sending to a service"
+<ConceptLayout
+	slug="integrations/webhooks-out"
 	lede="The other direction: when something happens in your app, it tells another system. A new order posts to the team’s chat channel, a signed contract updates the CRM. Your developers decide what can be sent; each organisation’s admin decides whether it is."
 >
 	<div class="lead-box">
@@ -110,4 +109,4 @@ const headers = await standardWebhooks.sign(secret, ctx.deliveryId, new Date(), 
 		<li><strong>The log holds no contents.</strong> It keeps a fingerprint of what went out and a reason in fixed words, and is deleted after the app’s retention period.</li>
 		<li><strong>The organisation’s, not a person’s.</strong> An integration of people’s own accounts sends nothing. Sends are not batched, and their order is not guaranteed.</li>
 	</ul>
-</IntegrationsLayout>
+</ConceptLayout>

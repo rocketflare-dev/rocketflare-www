@@ -62,103 +62,6 @@ export const PAGES: SitePage[] = [
 		ready: true,
 	},
 	{
-		path: '/integrations/',
-		title: 'Integrations — connect the services your customers already use',
-		nav: 'Integrations',
-		description:
-			'Connect Microsoft 365, a CRM or any service with an API, add a vendor’s MCP server, receive updates from a service and send it the app’s own. Agents act as the right person, writes wait for a yes, credentials are sealed, every call is recorded, and a broken connection says how to fix it.',
-		audience: 'both',
-		// Between Concepts (5) and Plugins (6).
-		order: 5.5,
-		ready: true,
-	},
-	// The section's kinds of integration: reached from the overview's cards and the section's own
-	// navigation (src/data/integrations.ts), in the sitemap and llms.txt, and out of the nav and the
-	// footer like the other sub-pages of a section (compare, security).
-	{
-		path: '/integrations/services/',
-		title: 'Connect a service — a CRM, a calendar or accounts, with the right person’s access',
-		nav: 'Connect a service',
-		description:
-			'Connect a service with an API key or a sign-in, for the organisation or for each person, through the vendor’s app or the organisation’s own, at a fixed address or one the admin enters. Its tools reach the assistant and agents, acting as the person who asked, and a broken connection says how to fix it.',
-		audience: 'both',
-		order: 5.51,
-		ready: true,
-		inNav: false,
-		inFooter: false,
-	},
-	{
-		path: '/integrations/ai-tools/',
-		title: 'AI tool connections — add a vendor’s MCP server and choose what runs without asking',
-		nav: 'AI tool connections',
-		description:
-			'An admin adds a vendor’s remote MCP server in Settings and sets each tool to Always allow, Needs approval or Off; read-only tools start allowed. The organisation’s setting sits over it, each person can make their own account stricter, and the client is tested with the official MCP conformance suite.',
-		audience: 'both',
-		order: 5.52,
-		ready: true,
-		inNav: false,
-		inFooter: false,
-	},
-	{
-		path: '/integrations/mcp-in-code/',
-		title: 'MCP in your own code — call a vendor’s MCP tools from a workflow, or ship the vendor',
-		nav: 'MCP in your own code',
-		description:
-			'Two ways a developer uses an MCP server: call its tools directly from a job, an event or a tool with no approval, or declare the vendor’s server as an integration the app ships, with approval set per tool. Both act as the right person and land on the same audit record.',
-		audience: 'engineer',
-		order: 5.53,
-		ready: true,
-		inNav: false,
-		inFooter: false,
-	},
-	{
-		path: '/integrations/webhooks-in/',
-		title: 'Updates from a service — inbound webhooks that start agent runs',
-		nav: 'Updates from a service',
-		description:
-			'A service tells the app when something changes. Each delivery is verified (Standard Webhooks or the vendor’s own signature), deduplicated and turned into an event that can start an agent run, on one audit trail. Subscriptions renew themselves, secrets rotate, and an admin can Replay any delivery.',
-		audience: 'both',
-		order: 5.54,
-		ready: true,
-		inNav: false,
-		inFooter: false,
-	},
-	{
-		path: '/integrations/webhooks-out/',
-		title: 'Sending to a service — outbound webhooks an admin switches on',
-		nav: 'Sending to a service',
-		description:
-			'A developer declares what the app sends and when; an admin switches each one on or off. Deliveries are retried, turned off after repeated failures with a notice, kept in a log with Replay, and can go to a full incoming-webhook address such as Slack’s or Teams’.',
-		audience: 'both',
-		order: 5.55,
-		ready: true,
-		inNav: false,
-		inFooter: false,
-	},
-	{
-		path: '/integrations/approvals/',
-		title: 'Approvals in chat — the assistant asks before it changes another system',
-		nav: 'Approvals in chat',
-		description:
-			'When the assistant wants to use a tool that changes something, the person sees a card with what it will send, and Approve or Cancel. Approve checks the tool again and runs it once, as them; then the assistant carries on by itself.',
-		audience: 'both',
-		order: 5.56,
-		ready: true,
-		inNav: false,
-		inFooter: false,
-	},
-	{
-		path: '/integrations/build/',
-		title: 'Build an integration — the scaffold, a worked example and its tests',
-		nav: 'Build an integration',
-		description:
-			'Add an integration to a Rocketflare app: /rf-integrate compares the vendor’s MCP server with its API first, one command writes the declaration and a test that passes, the client pins every call and attaches the credential, and a fake vendor proves who each call ran as. A CRM with an API key worked through, Microsoft 365 as the OAuth example, webhooks both ways and MCP.',
-		audience: 'engineer',
-		order: 5.6,
-		ready: true,
-		inNav: false,
-	},
-	{
 		path: '/plugins/',
 		title: 'Plugins — capabilities you copy in, and take back out',
 		nav: 'Plugins',
@@ -190,11 +93,11 @@ export const PAGES: SitePage[] = [
 		ready: true,
 	},
 	{
-		path: '/concepts/',
-		title: 'How it works — the parts of a multi-tenant SaaS, explained',
-		nav: 'Concepts',
+		path: '/capabilities/',
+		title: 'Capabilities — how a multi-tenant agentic app on Cloudflare Workers actually works',
+		nav: 'Capabilities',
 		description:
-			'One short page per part of the app — teams, sign-in, files, background jobs, AI, dashboards — what it does, and the decision behind it. Written to be read before you build on it.',
+			'One page per part of the app — teams, sign-in, files, background jobs, AI, dashboards, the MCP server and integrations with the services your customers use — how it works, and the decision behind it. Written to be read before you build on it.',
 		audience: 'engineer',
 		order: 5,
 		ready: true,

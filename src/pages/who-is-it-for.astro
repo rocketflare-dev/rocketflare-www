@@ -152,7 +152,7 @@ const sketches: Sketch[] = [
 const behindOf = (slug: string) => {
 	const c = conceptBySlug(slug)
 	if (!c) throw new Error(`Unknown concept slug: ${slug}`)
-	return { href: `/concepts/${c.slug}/`, title: c.title }
+	return { href: `/capabilities/${c.slug}/`, title: c.title }
 }
 
 const notFor = [

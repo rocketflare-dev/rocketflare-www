@@ -5,11 +5,10 @@
  * docs/upgrades/unreleased/integrations-core.md, packages/kit-ui/src/display/mcp.ts (the words on
  * screen) and scripts/mcp-conformance{.mjs,-baseline.yml}, on the 1.15.0 MCP branch.
  */
-import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 ---
-<IntegrationsLayout
-	path="/integrations/ai-tools/"
-	heading="AI tool connections"
+<ConceptLayout
+	slug="integrations/ai-tools"
 	lede="Many services now publish an MCP server: a ready-made set of tools an AI assistant can use. An admin adds one in Settings, with no code, and decides tool by tool what the assistant may do without asking."
 >
 	<div class="lead-box">
@@ -25,7 +24,7 @@ import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
 		MCP, the Model Context Protocol, is the open standard AI assistants use to call tools in other systems.
 		On screen the app never says MCP: an admin adds an <strong>AI tool connection</strong>. Its tools then
 		reach the assistant in chat and your agent runs, under the rules below. They are never passed on to AI
-		clients that connect to your app’s own <a href="/concepts/mcp/">MCP server</a>.
+		clients that connect to your app’s own <a href="/capabilities/mcp/">MCP server</a>.
 	</p>
 
 	<h2 id="admin">What an admin sees</h2>
@@ -109,7 +108,7 @@ import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
 	<p>
 		Nothing. An AI tool connection is added at run time by each organisation. If your app should ship a
 		vendor’s MCP server for every customer, or call its tools from a workflow, see
-		<a href="/integrations/mcp-in-code/">MCP in your own code</a>.
+		<a href="/capabilities/integrations/mcp-in-code/">MCP in your own code</a>.
 	</p>
 
 	<h2 id="safeguards">The safeguards</h2>
@@ -119,7 +118,7 @@ import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
 		<li><strong>What the server says is treated as data.</strong> A tool’s result is marked as coming from the server and capped in size; its input schema is checked before the tool is offered.</li>
 		<li><strong>Calls stay on the server’s host.</strong> Every request goes through the same pinned client as any integration, and every address it finds must be a public one.</li>
 		<li><strong>The logo is fetched by the app’s server, never your browser</strong>: a small PNG, ICO, WebP or JPEG, checked by its first bytes. SVG is refused. It appears on the card, the sidebar and the chat cards.</li>
-		<li><strong>Writes ask in chat.</strong> A tool that needs approval shows the person an <a href="/integrations/approvals/">approval card</a> before it runs.</li>
+		<li><strong>Writes ask in chat.</strong> A tool that needs approval shows the person an <a href="/capabilities/integrations/approvals/">approval card</a> before it runs.</li>
 	</ul>
 
 	<h2 id="standard">The latest MCP revision, tested with the official suite</h2>
@@ -135,4 +134,4 @@ import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
 			where the choices above are made with it.
 		</p>
 	</div>
-</IntegrationsLayout>
+</ConceptLayout>

@@ -1,12 +1,63 @@
 ---
 /**
- * Integrations (kit:integrations): the concept page. Was /concepts/connectors/, which now 301s here
- * (worker/index.ts). The overview for buyers is /integrations/, the developer's guide
- * /integrations/build/. Every claim is checked against the kit's docs/CONCEPTS.md §17,
- * .claude/rules/kit/integrations.md and packages/kit-integrations/README.md.
+ * Integrations (kit:integrations): the overview of the Capabilities section's Integrations group.
+ * It merges the old /capabilities/integrations/ (was /capabilities/connectors/) and the old /integrations/
+ * overview; worker/index.ts 301s all three here. The kinds of integration are the group's other
+ * pages (src/data/concepts.ts), the developer's guide is /capabilities/integrations/build/, and
+ * why integrations matter, in plain words, is the tour's integrations stop. Every claim is checked
+ * against the kit's docs/CONCEPTS.md §17, .claude/rules/kit/integrations.md and
+ * packages/kit-integrations/README.md.
  */
-import ConceptLayout from '../../layouts/ConceptLayout.astro'
-import DiagramSteps from '../../components/DiagramSteps.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+import DiagramCascade from '../../../components/DiagramCascade.astro'
+import DiagramFanout from '../../../components/DiagramFanout.astro'
+import DiagramSteps from '../../../components/DiagramSteps.astro'
+import { conceptsInGroup } from '../../../data/concepts'
+
+/** The group's pages after this one: the kinds of integration, then the guide. */
+const kinds = conceptsInGroup('integrations').filter((c) => c.slug !== 'integrations')
+
+const problems = [
+	{
+		problem: 'An agent with too much access',
+		body: 'A call uses the account of the person who asked, so an agent can do no more than that person could. Scheduled work uses the organisation’s account, and borrows a person’s only with their recorded consent.',
+	},
+	{
+		problem: 'A key sent where it should not go',
+		body: 'Each integration names the hosts it may call, and every other host is refused before the request leaves. A redirect elsewhere leaves the credential behind, whatever a prompt asks for.',
+	},
+	{
+		problem: 'Secrets in code, logs and answers',
+		body: 'Keys and tokens are sealed by the kit, tied to their own row and rotated without a reconnect. No screen, log or AI answer ever shows one, and integration code never stores one.',
+	},
+	{
+		problem: '“Who did that?”',
+		body: 'Every call is on the same activity record and trace as the rest of the app: which service, which connection, and who it acted for, so an integration step reads as part of the workflow it served.',
+	},
+	{
+		problem: 'Connections that break quietly',
+		body: 'Tokens refresh before they expire, a busy vendor is waited for, and an idle connection is checked hourly. When one breaks, the people who can fix it are told in plain words, with the one button that fixes it.',
+	},
+	{
+		problem: 'Access that outlives the person',
+		body: 'When someone leaves the organisation, the app asks each vendor to revoke their connections, then removes them. Nobody has to remember.',
+	},
+	{
+		problem: 'Run by people who are not engineers',
+		body: 'Admins connect, test and turn services off from Settings, and each person links their own account. The words are plain; the IDs and raw errors wait behind Details.',
+	},
+	{
+		problem: 'A customer’s IT team has its own rules',
+		body: 'An organisation can sign in with its own registered app instead of yours, and roles decide who may connect what: rows in the app’s permissions that your app can change.',
+	},
+]
+
+const flow = [
+	{ term: 'A developer declares it', text: 'Which hosts the service may be called on, how it signs in, who may connect it, how to check it works, and the tools it gives agents.' },
+	{ term: 'An admin connects it', text: 'For the organisation, or each person for themselves. The key is sealed and stored by the kit, and never shown again.' },
+	{ term: 'The kit makes each call', text: 'It picks whose account acts, adds the key, refuses any host that was not declared, refreshes an expired sign-in and retries once.' },
+	{ term: 'The service answers', text: 'Microsoft 365, a CRM, an accounting system: anything with an API. When it says slow down, the kit waits.' },
+]
 ---
 <ConceptLayout
 	slug="integrations"
@@ -25,9 +76,56 @@ import DiagramSteps from '../../components/DiagramSteps.astro'
 		holds everything else: the organisation’s installation of it, the connections under that, their
 		sealed credentials, the sign-in flows, the client every call goes through, whose credential acts,
 		the tools agents use, health and the record. It is on where the deployment lists
-		<code>integrations</code> in <code>FEATURES_ENABLED</code>. The overview is on
-		<a href="/integrations/">Integrations</a>; building one is
-		<a href="/integrations/build/">Build an integration</a>.
+		<code>integrations</code> in <code>FEATURES_ENABLED</code>.
+	</p>
+
+	<h2 id="kinds">Kinds of integration</h2>
+	<p>Each has a page of its own: what it is, what an admin sees, what a developer writes and the safeguards.</p>
+	<ul>
+		{kinds.map((k) => (
+			<li><a href={k.path}>{k.title}</a>: {k.blurb}</li>
+		))}
+	</ul>
+
+	<h2 id="solved">What the kit handles for every integration</h2>
+	<p>
+		None of this is written per service. A developer who declares a new integration gets all of it at
+		once.
+	</p>
+	<table>
+		<thead><tr><th>What goes wrong</th><th>What the kit does</th></tr></thead>
+		<tbody>
+			{problems.map((x) => (
+				<tr><td>{x.problem}</td><td>{x.body}</td></tr>
+			))}
+		</tbody>
+	</table>
+
+	<h2 id="how">From one declaration to the vendor</h2>
+	<p>
+		Your code never stores a key, picks an account or writes an audit row. It names what it needs, and
+		the kit does the rest the same way for every service.
+	</p>
+	<figure class="figure">
+		<DiagramFanout
+			steps={['Developer declares', 'Admin connects', 'Kit makes the call', 'The service']}
+			readFrom={3}
+			readTo={2}
+			readLabel="refresh, retry once"
+			fanFrom={2}
+			consumers={['Audit record', 'Trace', 'Health']}
+			describedBy="integration-flow"
+			title="An integration: declared by a developer, connected by an admin, called through the kit, with a record of every call"
+		/>
+	</figure>
+	<ol id="integration-flow">
+		{flow.map((f) => (
+			<li><strong>{f.term}</strong>: {f.text}</li>
+		))}
+	</ol>
+	<p>
+		Alongside every call, the kit writes an audit record and a trace that say which connection was used
+		and who it acted for, and counts the call towards the connection’s health.
 	</p>
 
 	<h2>Logging in is not connecting</h2>
@@ -107,11 +205,29 @@ import DiagramSteps from '../../components/DiagramSteps.astro'
 		</p>
 	</div>
 
-	<h2>Whose credential acts</h2>
+	<h2 id="who-acts">Whose credential acts</h2>
 	<p>
-		The context decides, and no code can pass a user id to pick a credential.
+		The context decides, and no code can pass a user id to pick a credential: whose account acts comes
+		from who is asking, never from an argument a model could fill in.
 	</p>
-	<table>
+	<figure class="figure">
+		<DiagramCascade
+			tiers={[
+				{ label: 'Their own connection', detail: 'if they connected one' },
+				{ label: 'The organisation’s', detail: 'only when both are allowed' },
+				{ label: 'Not connected', detail: 'asks them to connect' },
+			]}
+			secondary={[
+				{ label: 'The organisation’s', detail: 'never a person’s' },
+				{ label: 'Not connected', detail: 'nothing is borrowed' },
+			]}
+			primaryTitle="a person asked"
+			secondaryTitle="no one asked"
+			describedBy="who-acts-table"
+			title="Whose account a call uses: the asker's own, then the organisation's; with no asker, only the organisation's"
+		/>
+	</figure>
+	<table id="who-acts-table">
 		<thead><tr><th>Who started it</th><th>The connection used</th></tr></thead>
 		<tbody>
 			<tr><td>A person (chat, an agent run they started, an MCP client)</td><td>their own; the organisation’s only when <code>ownership</code> is <code>both</code>; otherwise <code>not_connected</code>, with a hint worded for the person</td></tr>
@@ -123,7 +239,7 @@ import DiagramSteps from '../../components/DiagramSteps.astro'
 	<h2>One audit thread</h2>
 	<p>
 		An integration’s tools are named <code>&lt;id&gt;_&lt;tool&gt;</code> and reach chat, agent runs and the
-		<a href="/concepts/mcp/">MCP server</a> alike; a write is marked as having side effects and waits for
+		<a href="/capabilities/mcp/">MCP server</a> alike; a write is marked as having side effects and waits for
 		approval in a run. Each call writes the same <code>tool.called</code> row as any other tool, which now
 		carries <code>integration</code>, <code>connectionId</code>, <code>connectionOwner</code> and
 		<code>actingAs</code> (<code>person</code>, <code>system:&lt;unit&gt;</code> or
@@ -177,7 +293,7 @@ import DiagramSteps from '../../components/DiagramSteps.astro'
 		blocks the removal.
 	</p>
 
-	<h2>Microsoft 365: the connectors and m365 plugins</h2>
+	<h2 id="m365">Microsoft 365: the connectors and m365 plugins</h2>
 	<p>
 		The <a href="/plugins/m365/">m365</a> plugin declares Microsoft 365 as an integration: the Graph and
 		Entra hosts, Entra admin consent, the app-only client-credentials grant, organisation ownership and a
@@ -201,21 +317,6 @@ import DiagramSteps from '../../components/DiagramSteps.astro'
 		</p>
 	</div>
 
-	{/*
-		PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
-		h2 "Webhooks in": per-endpoint and per-app routing, the signature check, the inbox, events that
-		start agent runs, one thread from delivery to tool call.
-	*/}
-	{/*
-		PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
-		h2 "Webhooks out": declared outbound handlers through client.fetch, the delivery log, replay,
-		an admin's on/off per webhook, auto-disable after repeated failures.
-	*/}
-	{/*
-		PLACEHOLDER (kit 1.15.0, not built yet; do not publish until it is in the kit):
-		h2 "AI tool connections (MCP)": remote MCP servers an admin adds, the organisation's trust
-		levels, which tools are exposed, never re-exposed through the app's own /mcp.
-	*/}
 
 	<div class="note">
 		<p>

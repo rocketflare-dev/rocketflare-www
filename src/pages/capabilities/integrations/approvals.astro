@@ -4,9 +4,9 @@
  * docs/upgrades/unreleased/chat-tool-approvals.md, docs/CONCEPTS.md (chat), .claude/rules/kit/tools.md
  * and .claude/rules/kit/integrations.md ("Tools"), on the 1.15.0 MCP branch.
  */
-import CodeBlock from '../../components/CodeBlock.astro'
-import DiagramSequence from '../../components/DiagramSequence.astro'
-import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DiagramSequence from '../../../components/DiagramSequence.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
 const tool = `{
   name: 'log_call',
@@ -18,9 +18,8 @@ const tool = `{
   handler: async input => { /* client.fetch(...) */ },
 }`
 ---
-<IntegrationsLayout
-	path="/integrations/approvals/"
-	heading="Approvals in chat"
+<ConceptLayout
+	slug="integrations/approvals"
 	lede="Before the assistant changes anything in another system, it asks. The person sees exactly what it will send, and chooses Approve or Cancel. Then the assistant carries on from the answer by itself."
 >
 	<div class="lead-box">
@@ -84,9 +83,9 @@ const tool = `{
 
 	<h2 id="where">Where it applies</h2>
 	<p>
-		Every tool that asks first: a <a href="/integrations/services/">connected service’s</a> write, a tool of an
-		<a href="/integrations/ai-tools/">AI tool connection</a> set to <span class="ui">Needs approval</span>, a
-		<a href="/integrations/mcp-in-code/">declared MCP tool</a> set to ask, and any tool of the app’s own that is
+		Every tool that asks first: a <a href="/capabilities/integrations/services/">connected service’s</a> write, a tool of an
+		<a href="/capabilities/integrations/ai-tools/">AI tool connection</a> set to <span class="ui">Needs approval</span>, a
+		<a href="/capabilities/integrations/mcp-in-code/">declared MCP tool</a> set to ask, and any tool of the app’s own that is
 		marked as needing approval. In an agent run, the same tools wait for a person’s approval inside the run.
 		Tools that ask first are never offered to AI clients through the app’s own MCP server.
 	</p>
@@ -94,4 +93,4 @@ const tool = `{
 	<h2 id="code">What a developer writes</h2>
 	<p>One flag on the tool. The handler never asks for itself:</p>
 	<CodeBlock code={tool} />
-</IntegrationsLayout>
+</ConceptLayout>

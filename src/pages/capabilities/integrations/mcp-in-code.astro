@@ -6,8 +6,8 @@
  * (IntegrationMcp, McpIntegrationDeclaration) and docs/upgrades/unreleased/integrations-core.md on
  * the 1.15.0 MCP branch.
  */
-import CodeBlock from '../../components/CodeBlock.astro'
-import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
+import CodeBlock from '../../../components/CodeBlock.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
 const direct = `// An event handler: when a contract is signed, open an onboarding ticket.
 // Reviewed code decides that the tool runs, so nobody is asked.
@@ -34,17 +34,16 @@ export const acmeTickets = defineIntegration({
   ],
 })`
 ---
-<IntegrationsLayout
-	path="/integrations/mcp-in-code/"
-	eyebrow="Integrations · for developers"
-	heading="MCP in your own code"
+<ConceptLayout
+	slug="integrations/mcp-in-code"
+	audience="for developers"
 	lede="An admin can add any MCP server with no code. When your app depends on a vendor’s MCP server, a developer can use it from code instead: call its tools from a workflow, or ship the vendor with the app for every customer."
 >
 	<div class="lead-box">
 		<p>
 			<strong>Use it when</strong> a step of a workflow should always happen (open a ticket when a contract is
 			signed), or when every customer of your app needs the same vendor, with the same tools, set up the same
-			way. For a server one organisation wants to try, an <a href="/integrations/ai-tools/">AI tool connection</a>
+			way. For a server one organisation wants to try, an <a href="/capabilities/integrations/ai-tools/">AI tool connection</a>
 			is simpler.
 		</p>
 	</div>
@@ -56,7 +55,7 @@ export const acmeTickets = defineIntegration({
 		<tbody>
 			<tr><td>Your code, at a fixed step</td><td>a direct call from a job, an event, a schedule or a tool</td><td>none: the code was reviewed</td></tr>
 			<tr><td>The model, from tools your app ships</td><td>a declared MCP integration</td><td>set in code, per tool</td></tr>
-			<tr><td>The model, from tools an admin added</td><td><a href="/integrations/ai-tools/">an AI tool connection</a></td><td>set by the admin, per tool</td></tr>
+			<tr><td>The model, from tools an admin added</td><td><a href="/capabilities/integrations/ai-tools/">an AI tool connection</a></td><td>set by the admin, per tool</td></tr>
 		</tbody>
 	</table>
 	<p>
@@ -104,7 +103,7 @@ export const acmeTickets = defineIntegration({
 
 	<h2 id="admin">What an admin sees</h2>
 	<p>
-		For a declared MCP integration, the same card as any <a href="/integrations/services/">connected service</a>:
+		For a declared MCP integration, the same card as any <a href="/capabilities/integrations/services/">connected service</a>:
 		one status, one button, <span class="ui">Test connection</span>. Its health check opens a session and lists
 		the tools; if the server stops offering a tool your code named, the card says
 		<span class="ui">Acme Tickets no longer offers create_ticket.</span> A direct call has nothing of its own on
@@ -119,4 +118,4 @@ export const acmeTickets = defineIntegration({
 		<li><strong>The server’s answers are data.</strong> Code that hands a result to a model passes it as untrusted content.</li>
 		<li><strong>A named tool cannot disappear quietly.</strong> If the server drops it, the integration needs attention, with that sentence on its card.</li>
 	</ul>
-</IntegrationsLayout>
+</ConceptLayout>

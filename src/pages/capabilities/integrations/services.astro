@@ -5,9 +5,9 @@
  * §17, .claude/rules/kit/integrations.md and docs/upgrades/unreleased/integrations-core.md on the
  * 1.15.0 integration branches.
  */
-import CodeBlock from '../../components/CodeBlock.astro'
-import Terminal from '../../components/Terminal.astro'
-import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
+import CodeBlock from '../../../components/CodeBlock.astro'
+import Terminal from '../../../components/Terminal.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
 const declaration = `import { apiKeyAuth, defineIntegration } from '@rocketflare/kit-sdk/integrations'
 
@@ -35,9 +35,8 @@ const selfHosted = `defineIntegration({
   // ...auth, ownership, health and tools as usual
 })`
 ---
-<IntegrationsLayout
-	path="/integrations/services/"
-	heading="Connect a service"
+<ConceptLayout
+	slug="integrations/services"
 	lede="A CRM, a calendar, an accounting package or a ticketing system: any service with an API becomes something the assistant and your agents can read and act in, using the right person’s access."
 >
 	<div class="lead-box">
@@ -98,7 +97,7 @@ const selfHosted = `defineIntegration({
 		the service allows both kinds, the organisation’s. Work nobody asked for, such as a schedule or a reaction
 		to an event, uses the organisation’s connection only. An automation may act as a named person only after
 		that person has agreed to it, and the agreement is recorded. The code cannot choose: it comes from who is
-		asking, never from an argument a model could fill in. The <a href="/integrations/#who-acts">overview</a>
+		asking, never from an argument a model could fill in. The <a href="/capabilities/integrations/#who-acts">overview</a>
 		has the full table.
 	</p>
 
@@ -130,9 +129,9 @@ const selfHosted = `defineIntegration({
 		<li><strong>Calls go only where they were declared.</strong> Any host not in <code>hosts</code> is refused before the request leaves, and a redirect to another host leaves the credential behind.</li>
 		<li><strong>Keys never surface.</strong> They are sealed by the kit and rotated without a reconnect. No screen, log, AI answer or integration code sees one.</li>
 		<li><strong>Every call is on the record</strong>: the same activity record and trace as the rest of the app, naming the service, the connection and who it acted for.</li>
-		<li><strong>A write waits for a person.</strong> A tool that changes something asks first; in chat that is an <a href="/integrations/approvals/">approval card</a>.</li>
+		<li><strong>A write waits for a person.</strong> A tool that changes something asks first; in chat that is an <a href="/capabilities/integrations/approvals/">approval card</a>.</li>
 		<li><strong>Health is watched.</strong> Tokens refresh before they expire, a busy vendor is waited for, and an idle connection is checked hourly.</li>
 		<li><strong>Access ends with the person.</strong> When someone leaves the organisation, the app asks each vendor to revoke their connections, then removes them.</li>
 		<li><strong>Roles decide who may connect what</strong>, as rows in the app’s permissions, never a role name in code.</li>
 	</ul>
-</IntegrationsLayout>
+</ConceptLayout>

@@ -6,10 +6,10 @@
  * packages/kit-integrations/tests/api/integrations-webhooks-receive.test.ts (the Graph-style and
  * Zoom-style fixtures), on the 1.15.0 outbound branch.
  */
-import CodeBlock from '../../components/CodeBlock.astro'
-import DiagramSteps from '../../components/DiagramSteps.astro'
-import Terminal from '../../components/Terminal.astro'
-import IntegrationsLayout from '../../layouts/IntegrationsLayout.astro'
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DiagramSteps from '../../../components/DiagramSteps.astro'
+import Terminal from '../../../components/Terminal.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
 const graph = `const events = { mailReceived: z.object({ messageId: z.string() }) }
 
@@ -50,9 +50,8 @@ export const mailIntegration = defineIntegration({
 })`
 
 ---
-<IntegrationsLayout
-	path="/integrations/webhooks-in/"
-	heading="Updates from a service"
+<ConceptLayout
+	slug="integrations/webhooks-in"
 	lede="Instead of asking a service every few minutes whether anything changed, the app can be told. When a ticket is raised, a message arrives or a payment clears, the service sends an update, and an agent can start work on it straight away."
 >
 	<div class="lead-box">
@@ -153,4 +152,4 @@ export const mailIntegration = defineIntegration({
 		<li><strong>It acts as the app, not a person.</strong> Turning an update into events, and any follow-up call to the service, uses the integration’s own identity, never someone’s account.</li>
 		<li><strong>Limits.</strong> Each address is rate-limited per caller, and a delivery larger than 256 KiB is refused.</li>
 	</ul>
-</IntegrationsLayout>
+</ConceptLayout>

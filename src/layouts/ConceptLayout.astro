@@ -18,8 +18,22 @@ interface Props {
 	sourceRepo?: string
 	/** Overrides the "full reference" link, for a concept whose reference is not a CONCEPTS.md section. */
 	reference?: { href: string; label: string }
+	/** The lede under the h1, when the page's own is longer than its card line (`blurb`). */
+	lede?: string
+	/** Who the page is mostly for, after the group in the eyebrow (e.g. "for developers"). */
+	audience?: string
+	/** Links shown above the pager, as HTML (an Integrations page points at the overview and the guide). */
+	readNext?: string[]
 }
-const { slug, source = [], sourceRepo = GITHUB_URL, reference: referenceOverride } = Astro.props
+const {
+	slug,
+	source = [],
+	sourceRepo = GITHUB_URL,
+	reference: referenceOverride,
+	lede,
+	audience,
+	readNext: readNextProp,
+} = Astro.props
 const c = conceptBySlug(slug)
 if (!c) throw new Error(`Unknown concept slug: ${slug}`)
 const compareSlug = COMPARE_FOR_CONCEPT[slug]
@@ -28,20 +42,41 @@ const compare = compareSlug ? compareLink(compareSlug) : undefined
 const i = CONCEPTS.findIndex((x) => x.slug === slug)
 const prev = CONCEPTS[i - 1]
 const next = CONCEPTS[i + 1]
+const anchor = c.anchor || c.referenceAnchor
 const reference =
 	referenceOverride?.href ??
-	(c.anchor ? `${CONCEPTS_URL}#${c.anchor}` : `${GITHUB_URL}/blob/main/KIT.md`)
+	(anchor ? `${CONCEPTS_URL}#${anchor}` : `${GITHUB_URL}/blob/main/KIT.md`)
 const referenceLabel =
-	referenceOverride?.label ?? (c.anchor ? 'Full reference on GitHub' : 'Read CLAUDE.md on GitHub')
+	referenceOverride?.label ?? (anchor ? 'Full reference on GitHub' : 'Read CLAUDE.md on GitHub')
+const group = CONCEPT_GROUPS.find((g) => g.key === c.group)
+const groupHead = c.group === 'integrations' && c.slug !== 'integrations' ? conceptBySlug('integrations') : undefined
+// An Integrations page ends on the overview and, unless it is the guide, the developer's guide.
+const readNext =
+	readNextProp ??
+	(groupHead
+		? [
+				'<a href="/capabilities/integrations/">The integrations overview</a>: connections, the client, the record, permissions and health in detail.',
+				...(c.slug === 'integrations/build'
+					? []
+					: ['<a href="/capabilities/integrations/build/">Build an integration</a>: the skill, the scaffold, a worked example and its tests.']),
+			]
+		: [])
 
 /**
- * A concept page is an article about one subsystem, two levels down. Both
- * facts are worth stating: the TechArticle is what an answer engine quotes,
- * and the BreadcrumbList is what puts "Concepts" above it in a result rather
- * than a bare URL. The site-wide graph (BaseLayout) carries the rest.
+ * A capability page is an article about one subsystem, two levels down (an
+ * Integrations page three). Both facts are worth stating: the TechArticle is
+ * what an answer engine quotes, and the BreadcrumbList is what puts
+ * "Capabilities" above it in a result rather than a bare URL. The site-wide
+ * graph (BaseLayout) carries the rest.
  */
 const site = Astro.site?.toString() ?? 'https://rocketflare.dev/'
-const url = new URL(`/concepts/${c.slug}/`, Astro.site).toString()
+const url = new URL(c.path, Astro.site).toString()
+const crumbs = [
+	{ name: 'Home', item: site },
+	{ name: 'Capabilities', item: `${site}capabilities/` },
+	...(groupHead ? [{ name: groupHead.title, item: new URL(groupHead.path, Astro.site).toString() }] : []),
+	{ name: c.title, item: url },
+]
 const modified = lastmodFor(url)
 
 const articleLd = {
@@ -51,7 +86,7 @@ const articleLd = {
 			'@type': 'TechArticle',
 			'@id': `${url}#article`,
 			headline: c.title,
-			description: c.blurb,
+			description: c.seoDescription ?? c.blurb,
 			url,
 			isPartOf: { '@id': `${site}#website` },
 			about: { '@id': `${site}#software` },
@@ -62,18 +97,14 @@ const articleLd = {
 		{
 			'@type': 'BreadcrumbList',
 			'@id': `${url}#breadcrumbs`,
-			itemListElement: [
-				{ '@type': 'ListItem', position: 1, name: 'Home', item: site },
-				{ '@type': 'ListItem', position: 2, name: 'Concepts', item: `${site}concepts/` },
-				{ '@type': 'ListItem', position: 3, name: c.title, item: url },
-			],
+			itemListElement: crumbs.map((x, n) => ({ '@type': 'ListItem', position: n + 1, ...x })),
 		},
 	],
 }
 ---
 <BaseLayout
-	title={`${c.title} — Rocketflare`}
-	description={c.blurb}
+	title={c.seoTitle ?? `${c.title} — Rocketflare`}
+	description={c.seoDescription ?? c.blurb}
 	ogType="article"
 	jsonLd={articleLd}
 >
@@ -81,31 +112,31 @@ const articleLd = {
 		<header class="concept-hero page-hero">
 			<div class="wrap">
 				<div class="hero-copy">
-					<a class="crumb" href="/concepts/">
+					<a class="crumb" href={groupHead ? groupHead.path : '/capabilities/'}>
 						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-						All concepts
+						{groupHead ? groupHead.title : 'All capabilities'}
 					</a>
 					<div class="concept-title">
 						<span class="chip"><ConceptIcon name={c.icon} /></span>
 						<div>
-							<span class="eyebrow">{c.num} — Concept</span>
+							<span class="eyebrow">{c.num} — {group?.title}{audience && ` · ${audience}`}</span>
 							<h1>{c.title}</h1>
 						</div>
 					</div>
-					<p class="lede">{c.blurb}</p>
+					<p class="lede">{lede ?? c.blurb}</p>
 				</div>
 			</div>
 		</header>
 
 		<div class="wrap concept-body">
 			<aside class="side">
-				<p class="side-head">Concepts</p>
-				<nav aria-label="Concepts">
+				<p class="side-head">Capabilities</p>
+				<nav aria-label="Capabilities">
 					{CONCEPT_GROUPS.map((g) => (
 						<div class="side-group">
 							<span class="side-group-head">{g.title}</span>
 							{conceptsInGroup(g.key).map((x) => (
-								<a href={`/concepts/${x.slug}/`} class:list={['side-link', x.slug === slug && 'current']}>
+								<a href={x.path} class:list={['side-link', x.slug === slug && 'current']} aria-current={x.slug === slug ? 'page' : undefined}>
 									<span class="side-num">{x.num}</span> {x.title}
 								</a>
 							))}
@@ -139,15 +170,24 @@ const articleLd = {
 					</div>
 				)}
 
-				<nav class="pager" aria-label="Previous and next concept">
+				{readNext.length > 0 && (
+					<div class="read-next">
+						<h2 class="read-next-title">Read next</h2>
+						<ul>
+							{readNext.map((html) => <li set:html={html} />)}
+						</ul>
+					</div>
+				)}
+
+				<nav class="pager" aria-label="Previous and next capability">
 					{prev ? (
-						<a href={`/concepts/${prev.slug}/`} class="pager-link prev">
+						<a href={prev.path} class="pager-link prev">
 							<span>Previous</span>
 							<strong>{prev.title}</strong>
 						</a>
 					) : <span />}
 					{next && (
-						<a href={`/concepts/${next.slug}/`} class="pager-link next">
+						<a href={next.path} class="pager-link next">
 							<span>Next</span>
 							<strong>{next.title}</strong>
 						</a>
@@ -249,7 +289,15 @@ const articleLd = {
 	}
 
 	/* ------------------------------------------------------------ prose -- */
-	.prose { max-width: 74ch; }
+	.prose { max-width: 74ch; min-width: 0; }
+	/* The global rule leaves a link that is a list item's direct child bare, for tiles; in this prose
+	   it sits in running text, so it is underlined like any other. */
+	.prose :global(li > a), .read-next li > a {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.18em;
+		text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+	}
 	.prose :global(h2) {
 		font-size: 1.6rem;
 		margin-top: 2.8rem;
@@ -336,6 +384,34 @@ const articleLd = {
 	}
 	.prose :global(.note p:last-child) { margin-bottom: 0; }
 
+	/* A short answer up front: what it is, in plain words. */
+	.prose :global(.lead-box) {
+		border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+		background: var(--tint);
+		border-radius: 14px;
+		padding: 1.1rem 1.3rem;
+		margin: 0 0 2rem;
+	}
+	.prose :global(.lead-box p:last-child), .prose :global(.lead-box ul:last-child) { margin-bottom: 0; }
+	.prose :global(.lead-box a) { color: color-mix(in srgb, var(--blue) 85%, var(--text-bright)); }
+	.prose :global(.figure + ol) { margin-top: 0.6rem; }
+	/* Labels a person sees on screen. */
+	.prose :global(.ui) {
+		font-weight: 600;
+		color: var(--text-bright);
+		white-space: nowrap;
+	}
+
+	.read-next {
+		margin-top: 3rem;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		padding: 1.3rem 1.5rem;
+	}
+	.prose .read-next-title { margin: 0 0 0.6rem; font-size: 1rem; }
+	.read-next ul { margin: 0; }
+
 	.source-box {
 		margin-top: 3rem;
 		background: var(--card);
@@ -381,5 +457,8 @@ const articleLd = {
 		.concept-body { grid-template-columns: 1fr; gap: 2rem; }
 		.side { position: static; }
 		.side nav { display: none; }
+	}
+	@media (max-width: 640px) {
+		.prose :global(table) { display: block; overflow-x: auto; }
 	}
 </style>

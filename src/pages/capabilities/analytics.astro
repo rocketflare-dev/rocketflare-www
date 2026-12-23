@@ -52,7 +52,7 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		authentication. The query API is mounted at <code>/cubejs-api</code>, and every request runs the
 		app's own auth middleware first, then checks that the caller may read analytics, then builds the
 		security context from the session. The same layer also answers AI clients, as three read-only
-		tools offered through the app's <a href="/concepts/mcp/">MCP server</a>.
+		tools offered through the app's <a href="/capabilities/mcp/">MCP server</a>.
 	</p>
 	<p>
 		A cube is a TypeScript definition over the Drizzle schema: a base query, a set of measures and a
@@ -199,7 +199,7 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 		The plugin has no MCP endpoint of its own. It offers drizzle-cube's own MCP tools as three tools
 		of the app: <code>analytics_discover</code> to find the cubes and their members,
 		<code>analytics_validate</code> to check a query, and <code>analytics_load</code> to run it. They
-		reach clients through the kit's <a href="/concepts/mcp/">MCP server</a>, and agent runs through the
+		reach clients through the kit's <a href="/capabilities/mcp/">MCP server</a>, and agent runs through the
 		same tool list, but not the chat panel. All three are read-only, so they are listed under the
 		default read-only exposure.
 	</p>

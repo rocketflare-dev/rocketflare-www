@@ -17,8 +17,8 @@
  * **Links are rewritten on the way in, and a link that cannot be mapped fails the sync:**
  * - between the three docs (relative, or an absolute GitHub URL to one) → their page here. The
  *   three are never linked on GitHub;
- * - `docs/CONCEPTS.md#<section>` → the matching /concepts/<slug>/ page (from
- *   `src/data/concepts.ts`), §18 Security testing → /security/, the bare file → /concepts/;
+ * - `docs/CONCEPTS.md#<section>` → the matching /capabilities/<slug>/ page (from
+ *   `src/data/concepts.ts`), §18 Security testing → /security/, the bare file → /capabilities/;
  *   an anchor with no page fails;
  * - any other relative link → the file on GitHub at the synced tag (or commit, when the ref is
  *   not a tag), after checking the file exists at that ref — a missing one fails.
@@ -80,9 +80,9 @@ const githubAt = isTag ? ref : commit
 
 /** `docs/THREAT-MODEL.md` → its doc entry. */
 const byPath = new Map(SECURITY_DOCS.map((d) => [d.path, d]))
-/** `2-auth` → `/concepts/auth/`. §18 is the security testing section, which /security/ covers. */
+/** `2-auth` → `/capabilities/auth/`. §18 is the security testing section, which /security/ covers. */
 const conceptByAnchor = new Map(
-	CONCEPTS.filter((c) => c.anchor).map((c) => [c.anchor, `/concepts/${c.slug}/`])
+	CONCEPTS.filter((c) => c.anchor).map((c) => [c.anchor, `/capabilities/${c.slug}/`])
 )
 conceptByAnchor.set('18-security-testing', '/security/')
 
@@ -115,7 +115,7 @@ export function rewriteLink(target, docPath) {
 	const doc = byPath.get(resolved)
 	if (doc) return `/security/${doc.slug}/${hash ? `#${hash}` : ''}`
 	if (resolved === 'docs/CONCEPTS.md') {
-		if (!hash) return '/concepts/'
+		if (!hash) return '/capabilities/'
 		const page = conceptByAnchor.get(hash)
 		if (!page) throw new Error(`${target}: no site page for CONCEPTS.md section '${hash}'`)
 		return page
