@@ -146,8 +146,8 @@ const stops: Stop[] = [
 		label: 'People',
 		title: 'Invite someone, pick a role, change it later',
 		body: [
-			'Invite by email, assign owner, admin or member, and every change lands in the activity trail. The invitation email goes out from a queue, so the button answers the moment the row exists.',
-			'Open the page in a second browser and it refreshes live when the invitation is accepted — the database is the truth, the socket is only a nudge.',
+			'Invite by email, assign owner, admin or member, and every change lands in the activity trail.',
+			'Open the page in a second browser and it refreshes live when the invitation is accepted.',
 		],
 		concepts: ['tenancy', 'background-work'],
 		shot: {
@@ -175,11 +175,6 @@ const stops: Stop[] = [
 			url: `${HOST}/settings?tab=groups`,
 			caption: 'Group types on the left, the groups of the selected type beside them; the dialog moves people in and out.',
 		},
-		callout: {
-			tone: 'blue',
-			title: 'Removing the last group narrows, never publishes',
-			body: 'Being restricted is a value on the row, not the presence of grants — so deleting the last group a document was shared with leaves it visible to its owner and to admins, never to everyone. Deleting a group that still grants something is refused, with a count of what it would affect.',
-		},
 	},
 	{
 		id: 'ai-settings',
@@ -201,7 +196,7 @@ const stops: Stop[] = [
 		callout: {
 			tone: 'orange',
 			title: 'The floor is not free forever',
-			body: 'Every Workers AI call bills the Cloudflare account that owns the Worker: 10,000 free neurons a day, then metered. For zero spend, comment the <code>[ai]</code> block out of both wrangler files; chat then answers 503 until a key or a provider exists.',
+			body: 'Workers AI bills the Cloudflare account that owns the Worker once a free daily allowance is used up.',
 		},
 	},
 	{
@@ -250,18 +245,13 @@ const stops: Stop[] = [
 			'An agent can pause mid-run and wait for a person — approve, choose, or fill in a form — then carry on from where it stopped. The run suspends durably: it costs nothing while it waits, survives a deploy, and holds its place for as long as you give it.',
 			'Here <code>summarize-text</code> has written its summary and is asking before it puts it in the knowledge base. Declining stops the run rather than answering it, because a refusal to act is not an answer.',
 		],
-		concepts: ['background-work', 'ai'],
+		concepts: ['background-work', 'ai', 'integrations/approvals'],
 		shot: {
 			light: agentsApprovalLight,
 			dark: agentsApprovalDark,
 			alt: 'A summarize-text run marked Awaiting input: a panel above the timeline asks “Index this summary?” with Index it and Cancel the run, and the Agents nav item carries a badge of one',
 			url: `${HOST}/agents/runs/343db00e-…`,
 			caption: 'The decision comes first, above the timeline — and the nav says one run is waiting on you.',
-		},
-		callout: {
-			tone: 'blue',
-			title: 'The pause is free',
-			body: 'A waiting run holds no connection and no worker — it is parked on a Cloudflare Workflow event, and a parked instance does not count against the concurrency limit. Millions can wait at once.',
 		},
 	},
 	{
@@ -341,11 +331,6 @@ const stops: Stop[] = [
 			url: 'localhost:3600/settings?tab=mcp',
 			caption: 'One switch, one URL per organisation, and the steps for each client.',
 		},
-		callout: {
-			tone: 'blue',
-			title: 'OAuth, not API keys',
-			body: 'The app is its own OAuth authorization server: PKCE, tokens bound to the server URL, read and write scopes, and a person can see and revoke their connected apps. Every call re-checks that the person is still a member and still allowed.',
-		},
 	},
 	{
 		id: 'integrations',
@@ -353,8 +338,8 @@ const stops: Stop[] = [
 		label: 'Integrations',
 		title: 'Connect the services your customers already use',
 		body: [
-			'An admin connects Microsoft 365, a CRM or any service with an API from Settings → Integrations, and each person can connect their own account under My connections. Each card has one status in plain words and the one button that fixes it.',
-			'Agents and chat use the account of the person who asked, or the organisation’s, and every call is on the record. The screens appear once the app declares an integration and ships the <code>integrations</code> flag. <a href="/integrations/">How integrations work</a>.',
+			'An agent is only as useful as what it can reach: the customer is in the CRM, the follow-up goes on a calendar, the bill in the accounting package. An admin connects Microsoft 365, a CRM or any service with an API from Settings → Integrations, and each person can connect their own account under My connections. Each card has one status in plain words and the one button that fixes it.',
+			'Agents and chat use the account of the person who asked, or the organisation’s, and every call is on the record. A service can <a href="/capabilities/integrations/webhooks-in/">tell the app when something changes</a>, the app can <a href="/capabilities/integrations/webhooks-out/">tell other services</a>, an admin can <a href="/capabilities/integrations/ai-tools/">add a vendor’s AI tools</a>, and the assistant <a href="/capabilities/integrations/approvals/">asks before it changes anything</a>.',
 		],
 		concepts: ['integrations'],
 		// TODO(screenshot): integrations-settings (Settings → Integrations with one connected card and one
@@ -385,7 +370,7 @@ const stops: Stop[] = [
 		title: 'Every run, traced — and readable from a terminal',
 		body: [
 			'Every chat turn, agent run and AI job is recorded as a tree of spans: each model call with its tokens and latency, each tool call with its arguments and result, each retrieval and embedding beneath the tool that asked for it. It lands in Postgres with zero configuration, so <code>rocketflare traces show &lt;run id&gt;</code> works on a laptop with no account anywhere.',
-			'The same spans are exported as vendor-neutral OpenTelemetry, using the GenAI conventions, to Langfuse, Arize Phoenix or any OTLP backend. Existing Langfuse keys keep working with no new secret. A single switch strips prompts and completions from both the export and the local store.',
+			'The same record can go to the observability tool you already use, such as Langfuse, and one switch keeps prompts and answers out of it.',
 		],
 		concepts: ['ai'],
 		callout: {
@@ -400,15 +385,13 @@ const stops: Stop[] = [
 		label: 'Evals',
 		title: 'Know whether a prompt change made the answers worse',
 		body: [
-			'Changing a prompt or switching models should not be a matter of trying three questions and hoping. <code>pnpm eval</code> runs suites of cases against the real chat route and the real agent runtime, in-process, each case in an organisation of its own with only the documents it brought. It prints a score, the tokens, the cost and the time for every case.',
-			'Cheap checks go first: did it search, did it search in the right order, did the answer mention the refund window, does the output match its schema, did it stay under budget. What a string cannot check goes to a model judge: a rubric in plain words, whether every claim is backed by what retrieval actually returned, and whether it agrees with a reference answer. The judge goes through the kit’s own model resolver, so its calls are priced in the ledger like everything else.',
-			'Agree that a run is good and commit it as the baseline. From then on, <code>pnpm eval --compare</code> lists every case and judge that dropped, and exits 1. Thumbs on chat replies and agent output record what real users disliked, and <code>rocketflare evals promote</code> turns one of those answers into a draft case.',
+			'Changing a prompt or switching models should not be a matter of trying three questions and hoping. <code>pnpm eval</code> runs suites of cases against the real chat route and the real agent runtime, and prints a score, the tokens, the cost and the time for every case.',
 		],
 		concepts: ['ai'],
 		callout: {
 			tone: 'green',
 			title: 'Your agent writes and runs them',
-			body: 'The kit ships an <code>/rf-evals</code> skill. Ask Claude Code whether a prompt change is better and it runs the suites, reads the judges’ reasons for each failure, compares models on score, cost and speed, and turns thumbs-down answers into new cases. It stops for your sign-off before it rewrites an expected answer or refreshes a baseline.',
+			body: 'The kit ships an <code>/rf-evals</code> skill. Ask Claude Code whether a prompt change is better and it runs the suites, reads the judges’ reasons for each failure, compares models on score, cost and speed, and turns thumbs-down answers into new cases.',
 		},
 	},
 	{
@@ -441,7 +424,7 @@ const stops: Stop[] = [
 		label: 'Feature flags',
 		title: 'Ship it dark, then turn it on one customer at a time',
 		body: [
-			'A half-built surface can go to production switched off, and be turned on later for one organisation without shipping anything. A flag is either on, off, or on for a percentage chosen by a hash — so raising that percentage only ever adds people, and nobody already inside a rollout drops out of it.',
+			'A half-built surface can go to production switched off, and be turned on later for one organisation without shipping anything. A flag is on, off, or on for a percentage of organisations.',
 			'An override beats the percentage in both directions: the design partner who must have it on day one, and the customer who must never get it. Removing the override puts that organisation back on the platform setting.',
 		],
 		concepts: ['feature-flags'],
@@ -451,11 +434,6 @@ const stops: Stop[] = [
 			alt: 'Admin → Feature flags: the Knowledge facts flag off for everyone, its per-organisation overrides open with two organisations forced on, and the Contextual search flag below it',
 			url: `${HOST}/admin/feature-flags`,
 			caption: 'Off, on or a percentage rollout, with an override that pins one organisation either way.',
-		},
-		callout: {
-			tone: 'orange',
-			title: 'A flag is not a permission',
-			body: 'Gating on the permission system looks tidy and is a trap: a platform administrator holds a wildcard, so they satisfy the check for every flag that exists and see surfaces the deployment has not released. Every gate here reads the same plain list of enabled keys instead — and a gated route answers 404, because a 403 would confirm the feature exists.',
 		},
 	},
 	{
@@ -505,11 +483,6 @@ const stops: Stop[] = [
 			url: `${HOST}/analytics/explore`,
 			caption: 'Explore: one measure, one breakdown, a chart.',
 		},
-		callout: {
-			tone: 'blue',
-			title: 'Fresh numbers on the hour',
-			body: 'The daily-activity numbers come from a table rebuilt on a schedule, one organisation at a time. The local dev server never fires the schedule itself — run <code>rocketflare analytics refresh-facts</code> or curl the cron endpoint.',
-		},
 	},
 	{
 		id: 'plugins',
@@ -520,7 +493,6 @@ const stops: Stop[] = [
 		title: 'Add a capability by copying a repository in',
 		body: [
 			'Everything above ships in every copy. A plugin is the other way to get a capability: a git repository copied into your app as a package — never installed from npm — with its routes and pages laid into your app in your own names.',
-			'It reaches the app through one line in each of a handful of barrel files and nothing else, so installing one writes them and removing it takes them out. The command prints the plan and stops; nothing is written until you have read it and re-run with <code>--apply</code>.',
 		],
 		concepts: ['plugins'],
 		callout: {
@@ -567,7 +539,7 @@ const conceptLinks = (slugs: string[]) =>
 	slugs.map((slug) => {
 		const c = conceptBySlug(slug)
 		if (!c) throw new Error(`Unknown concept slug in tour: ${slug}`)
-		return { href: `/concepts/${c.slug}/`, title: c.title }
+		return { href: `/capabilities/${c.slug}/`, title: c.title }
 	})
 const pad = (n: number) => String(n).padStart(2, '0')
 ---
@@ -758,10 +730,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 			<section class="close reveal" aria-labelledby="close-title">
 				<h2 id="close-title">Now run it yourself</h2>
-				<p>One command on a laptop with Docker gets you to the first stop, signed in. The concept pages explain the decisions behind each one.</p>
+				<p>One command on a laptop with Docker gets you to the first stop, signed in. The capability pages explain how each one works, and the decisions behind it.</p>
 				<div class="actions">
 					<a class="btn btn-primary" href="/get-started/">Get started</a>
-					<a class="btn btn-ghost" href="/concepts/">Read the concepts</a>
+					<a class="btn btn-ghost" href="/capabilities/">Read how it works</a>
 					<a class="btn btn-ghost" href="/compare/">How it compares</a>
 				</div>
 			</section>

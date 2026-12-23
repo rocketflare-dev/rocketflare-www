@@ -141,6 +141,11 @@ import DiagramSteps from '../../components/DiagramSteps.astro'
 		not application logic. A second request gets the existing run handed back to it rather than an
 		error, because that is almost always what the caller actually wanted.
 	</p>
+	<p>
+		A run that stops to ask a person costs nothing while it waits. It holds no connection and no
+		worker: it is parked on a Cloudflare Workflow event, and a parked instance does not count against
+		the concurrency limit, so millions can wait at once.
+	</p>
 
 	<div class="why">
 		<p>
