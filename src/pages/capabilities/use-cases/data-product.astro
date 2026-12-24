@@ -29,7 +29,7 @@ import exploreDark from '../../../assets/screens/analytics-explore.dark.png'
 	<ul>
 		<li><strong>Open a dashboard</strong> you’ve designed for them, and change it to suit if they’re an admin.</li>
 		<li><strong>Build their own chart</strong> when they have a question you didn’t think of.</li>
-		<li><strong>Ask in plain words,</strong> such as “which depot used the most fuel in May?”</li>
+		<li><strong>Ask in plain words,</strong> in a notebook: “which depot used the most fuel in May?”</li>
 	</ul>
 	<Screenshot
 		light={exploreLight}
@@ -38,6 +38,13 @@ import exploreDark from '../../../assets/screens/analytics-explore.dark.png'
 		alt="The Explore page: a bar chart on the left, and on the right a panel for choosing what to count and how to split it"
 		caption="On the Explore page, people choose what to count and how to split it."
 	/>
+
+	<h2 id="ai">Where AI helps</h2>
+	<p>
+		A <a href="/capabilities/analytics/">notebook</a> is a page where a customer asks a question and AI answers it from their own figures, the same
+		ones the dashboards use. They can also ask <a href="/capabilities/mcp/">from Claude or ChatGPT</a>, once you’ve let them connect.
+		Your developer could add an <a href="/capabilities/agents/">agent</a> that looks through each month’s figures and writes up what changed.
+	</p>
 
 	<h2 id="one-definition">Decide once what a number means</h2>
 	<p>
@@ -56,6 +63,7 @@ import exploreDark from '../../../assets/screens/analytics-explore.dark.png'
 	<ul>
 		<li><strong>It’s a plugin.</strong> <a href="/plugins/analytics/">Analytics</a> is free, and your developer adds it to your app.</li>
 		<li><strong>Some figures can be about an hour old,</strong> because heavy sums are worked out ahead of time.</li>
+		<li><strong>The chat assistant can’t see these figures.</strong> Questions about them go in a notebook.</li>
 		<li><strong>It doesn’t send reports by email.</strong> People sign in to see them.</li>
 		<li><strong>There’s a limit to the size.</strong> It suits millions of records. If you collect billions, you need a system made for that.</li>
 		<li><strong>There’s no billing built in.</strong> If you sell the product, a developer adds the payments.</li>

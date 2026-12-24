@@ -31,12 +31,21 @@ import peopleDark from '../../../assets/screens/people.dark.png'
 		<li><strong>Keep one list everybody trusts,</strong> such as bookings, stock, jobs or complaints.</li>
 		<li><strong>Move work along.</strong> A leave request goes to a manager, who approves it, and the calendar changes.</li>
 		<li><strong>Chase things for you,</strong> such as a certificate that runs out next month.</li>
-		<li><strong>Answer questions.</strong> People ask the assistant which jobs are late, and it looks at the live records.</li>
 	</ul>
+
+	<h2 id="ai">Where AI helps</h2>
+	<ul>
+		<li><strong>It answers questions.</strong> Somebody asks which jobs are late, and the <a href="/capabilities/chat/">assistant</a> looks at the live records.</li>
+		<li><strong>It knows the handbook.</strong> Upload your policies and people can ask how much leave they can carry over.</li>
+		<li><strong>It does the first pass.</strong> An <a href="/capabilities/agents/">agent</a> reads each new complaint, finds the order and drafts a reply for someone to check.</li>
+	</ul>
+	<p>
+		Your developer decides what it can look up and what it can change. <a href="/capabilities/business-apps/#ai">How AI fits in</a> explains the pieces.
+	</p>
 
 	<h2 id="already-there">What you don’t have to build</h2>
 	<p>
-		The app already has <a href="/capabilities/auth/">sign-in</a>, <a href="/capabilities/tenancy/">roles and permissions</a>, invitations,
+		The app already has an AI assistant, <a href="/capabilities/auth/">sign-in</a>, <a href="/capabilities/tenancy/">roles and permissions</a>, invitations,
 		email and an <span class="ui">Activity</span> page where admins can see who did what. A big import can run
 		<a href="/capabilities/background-work/">in the background</a> while people carry on working.
 	</p>
@@ -76,6 +85,7 @@ import peopleDark from '../../../assets/screens/people.dark.png'
 			<li>Set <code>TENANCY_MODE=single</code>, so everyone you admit joins the one organisation. See <a href="/capabilities/tenancy/#modes">single-tenant or multi-tenant</a>.</li>
 			<li>Make each process a <a href="/capabilities/business-apps/#domain">domain</a>, with its own tables, screens and permissions.</li>
 			<li>Copy <code>example-sales</code> or <code>example-hr</code> into your app with <code>pnpm examples add</code> to see a finished one.</li>
+			<li>Write a tool for each kind of record, so chat, agents and outside AI clients can use it. See <a href="/capabilities/agents/">Agents</a>.</li>
 			<li>Use your company’s login over <a href="/capabilities/auth/">OIDC</a>, and <a href="/capabilities/tenancy/#new-role">add roles</a> to match your teams.</li>
 		</ul>
 	</Fragment>

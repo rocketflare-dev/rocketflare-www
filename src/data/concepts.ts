@@ -73,21 +73,14 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 		title: 'Your business app',
 		tone: 'orange',
 		icon: 'rocket',
-		lede: 'Your own records, rules and steps, and the reports, email and background work that go with them.',
-	},
-	{
-		key: 'people',
-		title: 'People and access',
-		tone: 'cyan',
-		icon: 'users',
-		lede: 'Who can get in, and what they can see and do once they’re there.',
+		lede: 'Your own records, rules and steps, with AI that can work on them, and the reports, email and background work that go with it.',
 	},
 	{
 		key: 'ai',
 		title: 'AI',
 		tone: 'purple',
 		icon: 'sparkles',
-		lede: 'An assistant and agents that work from your own documents, and the tools to keep an eye on them.',
+		lede: 'An assistant and agents that work with your own records and documents, and ways to keep an eye on them.',
 	},
 	{
 		key: 'integrations',
@@ -95,6 +88,13 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 		tone: 'green',
 		icon: 'plug',
 		lede: 'Connect the other software you use. The last two pages are for developers.',
+	},
+	{
+		key: 'people',
+		title: 'People and access',
+		tone: 'cyan',
+		icon: 'users',
+		lede: 'Who can get in, and what they can see and do once they’re there.',
 	},
 	{
 		key: 'developers',
@@ -135,7 +135,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 	{
 		slug: 'use-cases/internal-tool',
 		title: 'A tool for your team',
-		blurb: 'Replace the spreadsheet and the shared inbox with one app that works the way your team does.',
+		blurb: 'Replace the spreadsheet and the shared inbox with one app that works the way your team does, and let AI take some of the routine.',
 		seoTitle: 'Build an internal tool for your team',
 		seoDescription:
 			'Build an internal tool with sign-in, roles, an activity record and background jobs already there. Start with the one spreadsheet that causes the most trouble.',
@@ -183,7 +183,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 	{
 		slug: 'business-apps',
 		title: 'Build any business app',
-		blurb: 'Put your own records, rules and steps on top of Rocketflare. Sign-in, permissions, background work and AI are already there to use.',
+		blurb: 'Your own records, rules and steps, with an AI assistant and agents that can work on them. Sign-in and permissions are already there.',
 		seoTitle: 'Build any business app: your own process on Rocketflare',
 		seoDescription:
 			'Build custom business software on Rocketflare: CRMs, approvals, bookings, case management, customer portals and SaaS products, with your own records, rules, events, jobs and AI agents.',
