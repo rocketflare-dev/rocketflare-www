@@ -90,10 +90,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'tenancy',
 		title: 'Organisations and roles',
-		blurb: 'Give each customer or team its own space, decide who can do what, and keep everyone’s data apart.',
-		seoTitle: 'Organisations and roles: multi-tenant access control in Rocketflare',
+		blurb: 'Run your app for one company or for many customers, each kept separate, and decide who can see and do what.',
+		seoTitle: 'Organisations and roles: single-tenant or multi-tenant, with access control',
 		seoDescription:
-			'Every organisation in a Rocketflare app has its own people, data and settings. How people join, what owners, admins and members can do, how groups limit what they see, and how tenant isolation works underneath.',
+			'Run a Rocketflare app single-tenant for one company or multi-tenant for many customers. What the choice means, how people join, what owners, admins and members can do, how groups limit what they see, and how tenant isolation works underneath.',
 		tone: 'blue',
 		icon: 'building',
 		anchor: '1-tenancy',

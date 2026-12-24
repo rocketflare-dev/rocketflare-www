@@ -74,7 +74,8 @@ scripts prove the mechanics, not the taste.
 |---|---|
 | `astro.config.mjs` | `site`, the sitemap filter, the two font families (Fonts API) |
 | `src/layouts/BaseLayout.astro` | **every token**, both themes, the global utilities, the theme boot script |
-| `src/layouts/ConceptLayout.astro` | the shell of every /capabilities/ page: the page's header (crumb, kicker, icon, h1, lede) at the top of the centre column, the grouped left nav, prose styles, the "Under the hood" band (the page's `technical` slot), Read next for an Integrations page, pager, and an "On this page" rail built from the page's h2/h3 (a heading with no id gets one from its text; one a page set is kept; every page has the rail, even with one section). Both rails stick exactly where they start (`--site-nav-h` + `--body-top`) and fill the window from there; readable sizes come first (rows ≥ 24px, Lighthouse target-size): a tall window shows the whole list, a shorter one scrolls it; the left nav keeps the scroll position the reader left it at from page to page (sessionStorage, restored by an inline script before first paint, the one other `is:inline` script) and never scrolls itself. From 1360px the grid is three columns with the prose centred between equal rails; below that "On this page" goes first (a page with its own in-page contents, like the build guide, hides it from 1360px), and the left nav at 900px, where a menu button before the logo (Nav.astro's `start` slot, filled through BaseLayout's `nav-start`) opens the same list and the page's sections in a modal `<dialog>` drawer; without a script that button is a link to /capabilities/ |
+| `src/layouts/CapabilitiesShell.astro` | the frame of the whole /capabilities/ section, index included: the grouped left nav with Overview first, the page's title at the top of the centre column (`header` slot), and the "On this page" rail (`wide` leaves it out, as on the index). Both rails stick exactly where they start (`--site-nav-h` + `--body-top`); rows ≥ 24px (Lighthouse target-size); a tall window shows the whole list, a shorter one scrolls it; the left nav keeps its scroll position from page to page (sessionStorage, restored by an inline script before first paint, the one other `is:inline` script). The frame is the window's full width, like the site nav: the left nav sits at the left edge, "On this page" at the right, and the content is centred between them (74ch, or 1000px on the index). "On this page" shows from 1360px; below that "On this page" goes first (a page with its own in-page contents, like the build guide, hides it from 1360px), and the left nav at 900px, where a menu button before the logo (Nav.astro's `start` slot, filled through BaseLayout's `nav-start`) opens the same list and the page's sections in a modal `<dialog>` drawer; without a script that button is a link to /capabilities/ |
+| `src/layouts/ConceptLayout.astro` | a capability page inside that shell: the crumb, icon, h1 and lede, prose styles, the "Under the hood" section (the page's `technical` slot), Read next for an Integrations page, pager, and the headings for the rail, read from the page's h2/h3 (a heading with no id gets one from its text; one a page set is kept) |
 | `src/data/pages.ts` | the page registry — nav, footer, llms.txt and the sitemap filter read it |
 | `src/data/concepts.ts` | the Capabilities list: groups, order, numbering, paths, the Integrations pages' longer titles; `CONCEPT_COUNT`, `numberWord()` |
 | `src/data/site.ts` | every external URL |
@@ -150,6 +151,7 @@ per page, inlined by Astro because it's small) — `is:inline` only for the pre-
 `dist/_astro/*.js` ever appears, a script crossed the inline limit: shrink it.
 
 ### Styles
+**No panels with a coloured or thick top border, anywhere.** Set a section apart with its heading, an icon and space.
 Astro scoped `<style>` per component; `:global()` only to reach slotted content or `html`. Respect
 the existing rhythm (`.wrap` 1140px, `.wrap-narrow` 860px, section padding ≈ 5rem, radii 12–20px).
 
@@ -167,7 +169,7 @@ because Astro bundles its config with esbuild before evaluating it; plain Node c
    `title` and `blurb` are plain English; search terms go in `seoTitle` / `seoDescription`.
 2. `src/pages/capabilities/<slug>.astro` with `ConceptLayout`; copy `tenancy.astro`'s shape: a first half
    anyone can read (`<h2>` sections, a screenshot, "Good to know"), then `<Fragment slot="technical">` with
-   `<h3>` sections, which the layout draws as the "Under the hood" band with `source={[…]}` inside it.
+   `<h3>` sections, which the layout draws as the "Under the hood" section (heading and icon) with `source={[…]}` inside it.
    `docs/VOICE.md` says what goes where. A page not yet rewritten has no `technical` slot and keeps the old
    layout, `.why` and `.note` boxes included.
 3. A diagram is one of the `Diagram*` components with a data table or list beneath it; pass the

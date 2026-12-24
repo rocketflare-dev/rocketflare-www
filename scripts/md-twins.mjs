@@ -44,7 +44,9 @@ function contentOf(html) {
 	// exact match silently misses and every concept page falls through to
 	// <main>, dragging its sidebar and hero into the file.
 	const article = html.match(/<article\b[^>]*class="[^"]*\bprose\b[^"]*"[^>]*>([\s\S]*?)<\/article>/)
-	if (article) return article[1]
+	// A capability page's title and opening line sit above its article.
+	const hero = html.match(/<header\b[^>]*class="[^"]*\bcap-head\b[^"]*"[^>]*>([\s\S]*?)<\/header>/)
+	if (article) return (hero?.[1] ?? '') + article[1]
 	const main = html.match(/<main\b[^>]*\bid="main"[^>]*>([\s\S]*?)<\/main>/)
 	if (main) return main[1]
 	return null
@@ -60,7 +62,7 @@ function toMarkdown(html) {
 	let s = html
 
 	// Decorative or non-textual: remove outright, with their contents.
-	s = s.replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/g, ' ')
+	s = s.replace(/<(script|style|svg|noscript|template|dialog)\b[\s\S]*?<\/\1>/g, ' ')
 	// Navigation, not content: the previous/next pager and the concept sidebar.
 	s = s.replace(/<nav\b[^>]*class="[^"]*\bpager\b[^"]*"[\s\S]*?<\/nav>/g, ' ')
 	s = s.replace(/<aside\b[^>]*class="[^"]*\bside\b[^"]*"[\s\S]*?<\/aside>/g, ' ')

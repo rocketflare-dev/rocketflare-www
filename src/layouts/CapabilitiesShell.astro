@@ -1,0 +1,297 @@
+---
+/**
+ * The frame of the whole /capabilities/ section, the index included: the grouped left nav
+ * with Overview first, the page's title at the top of the centre column (the `header` slot), the narrow-screen drawer and, unless `wide`,
+ * the "On this page" rail. ConceptLayout puts a page's article in it; the index puts its cards in it.
+ */
+import BaseLayout from './BaseLayout.astro'
+import { CONCEPT_GROUPS, conceptsInGroup, type Concept } from '../data/concepts'
+
+interface Props {
+	title: string
+	description: string
+	ogType?: 'website' | 'article'
+	jsonLd?: Record<string, unknown>
+	/** The current page; none on the index. */
+	slug?: string
+	tone: Concept['tone']
+	/** The page's headings, for "On this page". */
+	toc?: { id: string; label: string; level: number }[]
+	/** A link to the full reference under the left nav. */
+	reference?: { href: string; label: string }
+	/** No "On this page" rail: the content takes its column as well. */
+	wide?: boolean
+}
+const { title, description, ogType, jsonLd, slug, tone, toc = [], reference, wide = false } = Astro.props
+---
+<BaseLayout title={title} description={description} ogType={ogType} jsonLd={jsonLd}>
+	{/* Narrow screens, where the left nav is hidden: a menu before the logo opens the same list in a
+	    drawer. Without a script it is a plain link to the index. */}
+	<Fragment slot="nav-start">
+		<a class="cap-menu cap-menu-link" href="/capabilities/" aria-label="All capabilities"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="21" y2="17"/></svg></a>
+		<button type="button" class="icon-btn cap-menu cap-menu-btn" aria-label="Capabilities menu" aria-controls="cap-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="21" y2="17"/></svg></button>
+	</Fragment>
+
+	<dialog id="cap-drawer" class={`cap-drawer tone-${tone}`} aria-label="Capabilities">
+		<div class="cap-drawer-inner">
+			<div class="cap-drawer-head">
+				<a class="cap-drawer-title" href="/capabilities/">All capabilities</a>
+				<button type="button" class="icon-btn cap-close" aria-label="Close the capabilities menu">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+				</button>
+			</div>
+			{toc.length > 0 && (
+				<nav class="cap-drawer-section" aria-label="On this page (menu)">
+					<p class="side-head">On this page</p>
+					<div class="toc-nav">
+						{toc.map((t) => (
+							<a href={`#${t.id}`} class:list={['toc-link', t.level === 3 && 'sub']} set:html={t.label} />
+						))}
+					</div>
+				</nav>
+			)}
+			<nav class="cap-drawer-section" aria-label="Capabilities (menu)">
+				<p class="side-head">Capabilities</p>
+				<div class="side-list">
+					<a href="/capabilities/" class:list={['side-link', 'side-overview', !slug && 'current']} aria-current={!slug ? 'page' : undefined}>Overview</a>
+					{CONCEPT_GROUPS.map((g) => (
+						<div class="side-group">
+							<span class="side-group-head">{g.title}</span>
+							{conceptsInGroup(g.key).map((x) => (
+								<a href={x.path} class:list={['side-link', x.slug === slug && 'current']} aria-current={x.slug === slug ? 'page' : undefined}>
+									<span class="side-num">{x.num}</span> {x.title}
+								</a>
+							))}
+						</div>
+					))}
+				</div>
+			</nav>
+		</div>
+	</dialog>
+
+	<div class:list={['concept', `tone-${tone}`]}>
+		<div class:list={['wrap', 'concept-frame', 'concept-body', wide && 'wide']}>
+			<aside class="side" aria-label="Capabilities pages">
+				<nav aria-label="Capabilities">
+					<a href="/capabilities/" class:list={['side-link', 'side-overview', !slug && 'current']} aria-current={!slug ? 'page' : undefined}>Overview</a>
+					{CONCEPT_GROUPS.map((g) => (
+						<div class="side-group">
+							<span class="side-group-head">{g.title}</span>
+							{conceptsInGroup(g.key).map((x) => (
+								<a href={x.path} class:list={['side-link', x.slug === slug && 'current']} aria-current={x.slug === slug ? 'page' : undefined}>
+									<span class="side-num">{x.num}</span> {x.title}
+								</a>
+							))}
+						</div>
+					))}
+				</nav>
+				{reference && <a class="side-ref" href={reference.href} target="_blank" rel="noopener">
+					{reference.label}
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+				</a>}
+			</aside>
+			{/* Before first paint: the left nav keeps the scroll position the reader left it at on the
+			    last capability page, so moving between pages never moves the list. No position saved
+			    (a first visit) is the top. Inline because a module script runs after the first paint. */}
+			<script is:inline>(function(){var s=document.currentScript.previousElementSibling,k='rf-capabilities-nav';try{var v=sessionStorage.getItem(k);if(v!==null)s.scrollTop=+v;addEventListener('pagehide',function(){sessionStorage.setItem(k,String(s.scrollTop))})}catch(e){}})()</script>
+
+			<div class="cap-content">
+				<header class="cap-head"><slot name="header" /></header>
+				<slot />
+			</div>
+
+			{!wide && (
+			<aside class="toc-rail" aria-label="Sections of this page">
+				<p class="side-head">On this page</p>
+				<nav class="toc-nav" aria-label="On this page">
+					{toc.map((t) => (
+						<a href={`#${t.id}`} class:list={['toc-link', t.level === 3 && 'sub']} set:html={t.label} />
+					))}
+				</nav>
+			</aside>
+			)}
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	// The drawer is a modal <dialog>: the page behind is inert (focus stays inside) and Escape closes
+	// it. A click on the backdrop, the close button or a link closes it too.
+	const menu = document.querySelector<HTMLButtonElement>('.cap-menu-btn')
+	const drawer = document.getElementById('cap-drawer')
+	if (menu && drawer instanceof HTMLDialogElement) {
+		menu.addEventListener('click', () => {
+			drawer.showModal()
+			menu.setAttribute('aria-expanded', 'true')
+		})
+		drawer.addEventListener('close', () => menu.setAttribute('aria-expanded', 'false'))
+		drawer.addEventListener('click', (e) => {
+			if (e.target === drawer || (e.target as Element).closest('a, .cap-close')) drawer.close()
+		})
+	}
+
+	// "On this page" marks the section being read: the last heading above the top quarter of the
+	// window. Without a script the rail is plain links.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-rail .toc-link')]
+	const heads = links
+		.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+		.filter((h): h is HTMLElement => h !== null)
+	let queued = false
+	const mark = () => {
+		queued = false
+		let at = 0
+		heads.forEach((h, i) => {
+			if (h.getBoundingClientRect().top < innerHeight * 0.25) at = i
+		})
+		links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')))
+	}
+	if (heads.length === links.length && links.length > 0) {
+		addEventListener('scroll', () => {
+			if (!queued) (queued = true), requestAnimationFrame(mark)
+		}, { passive: true })
+		mark()
+	}
+</script>
+
+<style>
+	/* --accent / --tint come from the global .tone-* classes in BaseLayout. */
+	/* The page's title sits at the top of the centre column, so the left nav runs from the top of the
+	   body, directly under the site nav. */
+	.cap-content { min-width: 0; width: 100%; max-width: 74ch; margin-inline: auto; }
+	/* The index: cards, so wider than prose. */
+	.wide .cap-content { max-width: 1000px; }
+	.cap-head { padding-bottom: 2rem; margin-bottom: 2.4rem; border-bottom: 1px solid var(--border); }
+	/* The window's full width: the left nav at its left edge, "On this page" at its right, and the
+	   content centred between them at its own width. */
+	.concept-frame { max-width: none; }
+	.concept-body {
+		display: grid;
+		grid-template-columns: var(--rail) minmax(0, 1fr);
+		gap: 3rem;
+		padding-top: var(--body-top);
+		padding-bottom: 5rem;
+		align-items: start;
+	}
+	/* Both rails stick exactly where they start (the site nav's height plus the body's top padding).
+	   Readable sizes come first: on a tall window the whole list shows, on a shorter one it scrolls. */
+	.concept { --rail: 250px; --site-nav-h: 4.2rem; --body-top: 1.25rem; }
+	.side, .toc-rail {
+		position: sticky;
+		top: calc(var(--site-nav-h) + var(--body-top));
+		max-height: calc(100vh - var(--site-nav-h) - var(--body-top) - 0.5rem);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		padding-bottom: 0.5rem;
+	}
+	/* "On this page" needs a third column: it shows only where the prose keeps its full
+	   width between two rails, and it is the first thing to go on a narrower screen. */
+	.toc-rail { display: none; min-width: 0; padding-right: 0.5rem; }
+	.toc-nav { display: flex; flex-direction: column; border-left: 2px solid var(--border); }
+	.toc-link {
+		overflow-wrap: anywhere;
+		padding: 0.3rem 0.9rem;
+		font-size: 0.84rem;
+		line-height: 1.4;
+		color: var(--text-muted);
+		border-left: 2px solid transparent;
+		margin-left: -2px;
+	}
+	.toc-link.sub { padding-left: 1.7rem; font-size: 0.8rem; }
+	.toc-link:hover { color: var(--text-bright); text-decoration: none; }
+	.toc-link[aria-current] { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
+	.toc-link :global(code) { font-size: 0.92em; }
+	@media (min-width: 1360px) {
+		/* Equal rails, so the prose is centred in the window as well as between them. */
+		.concept-body:not(.wide) { grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail); }
+		.toc-rail { display: block; }
+	}
+	.side-head {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+		margin-bottom: 0.7rem;
+	}
+	.side nav, .side-list { display: flex; flex-direction: column; gap: 0.8rem; border-left: 2px solid var(--border); }
+	.side-group { display: flex; flex-direction: column; }
+	.side-group-head {
+		padding: 0 0.9rem 0.25rem;
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+	}
+	.side-link {
+		display: flex;
+		gap: 0.5rem;
+		padding: 0.3rem 0.9rem;
+		font-size: 0.9rem;
+		line-height: 1.4;
+		color: var(--text-muted);
+		border-left: 2px solid transparent;
+		margin-left: -2px;
+	}
+	.side-link:hover { color: var(--text-bright); text-decoration: none; }
+	.side-num { flex: none; font-family: var(--mono); font-size: 0.76rem; padding-top: 0.15em; }
+	.side-link.current { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
+	.side-ref {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-top: 1.2rem;
+		font-size: 0.86rem;
+		font-weight: 600;
+		color: var(--accent-ink);
+	}
+
+	@media (max-width: 900px) {
+		.concept-body { grid-template-columns: 1fr; gap: 2rem; }
+		.side { position: static; max-height: none; overflow: visible; padding-bottom: 0; order: 2; }
+		.side nav { display: none; }
+	}
+
+	/* -------------------------------------------- the narrow-screen menu and its drawer --- */
+	.cap-menu { display: none; }
+	@media (max-width: 900px) {
+		:global(html.js) .cap-menu-btn, :global(html:not(.js)) .cap-menu-link { display: inline-flex; }
+	}
+	.cap-menu-link {
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		color: var(--text-bright);
+	}
+	.cap-drawer {
+		position: fixed;
+		inset: 0 auto 0 0;
+		width: min(340px, 88vw);
+		height: 100dvh;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-right: 1px solid var(--border);
+		background: var(--bg);
+		color: var(--text);
+		box-shadow: var(--shadow);
+	}
+	.cap-drawer[open] { animation: cap-slide 0.22s ease-out both; }
+	.cap-drawer::backdrop { background: color-mix(in srgb, var(--text-bright) 35%, transparent); }
+	@keyframes cap-slide { from { transform: translateX(-100%); } to { transform: none; } }
+	/* The page behind does not scroll while the drawer is open. */
+	:global(html:has(.cap-drawer[open])) { overflow: hidden; }
+	.cap-drawer-inner { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0.8rem 1rem 2rem; }
+	.cap-drawer-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 1rem;
+	}
+	.cap-drawer-title { font-weight: 700; color: var(--text-bright); }
+	.cap-drawer-section + .cap-drawer-section { margin-top: 1.6rem; }
+	.side-overview { font-weight: 600; }
+</style>

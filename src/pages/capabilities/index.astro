@@ -1,8 +1,7 @@
 ---
 import { COMPARISONS } from '../../data/comparisons'
-import BaseLayout from '../../layouts/BaseLayout.astro'
+import CapabilitiesShell from '../../layouts/CapabilitiesShell.astro'
 import ConceptIcon from '../../components/ConceptIcon.astro'
-import CloudDivider from '../../components/CloudDivider.astro'
 import { CONCEPT_GROUPS, conceptsInGroup } from '../../data/concepts'
 import { pageByPath } from '../../data/pages'
 import { CONCEPTS_URL } from '../../data/site'
@@ -12,10 +11,8 @@ if (!page) throw new Error('Page not in the registry: /capabilities/')
 const title = page.title
 const description = page.description
 ---
-<BaseLayout title={title} description={description}>
-	<header class="index-hero page-hero">
-		<div class="wrap">
-			<div class="hero-copy">
+<CapabilitiesShell title={title} description={description} tone="blue" wide>
+	<Fragment slot="header">
 			<span class="eyebrow">Capabilities</span>
 			<h1>What your app can do</h1>
 			<p class="lede">
@@ -24,13 +21,10 @@ const description = page.description
 				Developers will find the detail further down, under “Under the hood”. If you’d rather look
 				around first, take <a href="/tour/">the tour</a>.
 			</p>
-			</div>
-		</div>
-		<CloudDivider fill="var(--bg)" />
-	</header>
+	</Fragment>
 
 	<section class="index-grid-wrap">
-		<div class="wrap">
+		<div>
 			{CONCEPT_GROUPS.map((g) => (
 				<div class="group">
 					<div class="group-head">
@@ -57,7 +51,7 @@ const description = page.description
 		</div>
 	</section>
 	<section class="compare-strip">
-		<div class="wrap">
+		<div>
 			<h2>Weighing up other options?</h2>
 			<p>See how Rocketflare compares with the products people usually look at alongside it.</p>
 			<ul>
@@ -67,24 +61,20 @@ const description = page.description
 			</ul>
 		</div>
 	</section>
-</BaseLayout>
+</CapabilitiesShell>
 
 <style>
-	.compare-strip { padding: 1rem 0 4.5rem; }
+	.compare-strip { padding: 0; }
 	.compare-strip h2 { font-size: var(--step-2); margin-bottom: 0.4rem; }
 	.compare-strip p { color: var(--text-muted); }
 	.compare-strip ul { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; }
 	.compare-strip a { font-weight: 600; }
 
-	/* Width, h1 and lede come from the global .page-hero (BaseLayout); the
-	   extra bottom padding leaves room for the cloud divider. */
-	.index-hero {
-		position: relative;
-		padding-bottom: 7rem;
-		background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 60%, var(--bg));
-	}
+	/* The title and lede, the size of a page's own (ConceptLayout). */
+	h1 { margin: 0; font-size: clamp(2rem, 4vw, 2.9rem); }
+	.lede { margin: 1.2rem 0 0; max-width: 62ch; font-size: var(--step-1); color: var(--text-muted); }
 
-	.index-grid-wrap { padding: 0 0 5rem; background: var(--bg); }
+	.index-grid-wrap { padding: 0 0 4rem; }
 	.group + .group { margin-top: 3.6rem; }
 	.group-head {
 		display: flex;
@@ -99,7 +89,7 @@ const description = page.description
 	.group-head p { margin: 0; color: var(--text-muted); font-size: 0.98rem; }
 	.index-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 		gap: 1.4rem;
 	}
 	.ccard {

@@ -19,9 +19,9 @@ import adminDark from '../../assets/screens/admin-tenants.dark.png'
 	]}
 >
 	<p>
-		An organisation is usually a company: one of your customers, or your own business if the app is
-		just for your team. Its people, documents, conversations and settings belong to it, and no other
-		organisation can see them.
+		An organisation is a company or team that uses your app. Its people, documents, conversations and
+		settings belong to it. You can run the app for just one organisation, or for as many as you like, each
+		kept apart from the rest.
 	</p>
 	<Screenshot
 		light={peopleLight}
@@ -31,6 +31,29 @@ import adminDark from '../../assets/screens/admin-tenants.dark.png'
 		caption="The people in Acme Logistics, with each person’s role and groups."
 		priority
 	/>
+
+	<h2 id="one-or-many">One organisation, or many</h2>
+	<p>
+		This is a choice you make when you set the app up. You may hear developers call the two options
+		single-tenant and multi-tenant, where a “tenant” is an organisation.
+	</p>
+	<table>
+		<thead><tr><th>What changes</th><th>One organisation (single-tenant)</th><th>Many organisations (multi-tenant)</th></tr></thead>
+		<tbody>
+			<tr><td><strong>Choose it for</strong></td><td>An internal tool for your own company</td><td>A product or portal used by lots of customers</td></tr>
+			<tr><td><strong>Example</strong></td><td>Acme Logistics runs an app for its own staff</td><td>A software company sells an app to Acme Logistics, Northwind Freight and Bluebird Clinics</td></tr>
+			<tr><td><strong>What people see</strong></td><td>They sign in and they’re in. Nothing on screen mentions switching organisation</td><td>They see their own organisation, and can switch if they belong to more than one</td></tr>
+			<tr><td><strong>Who sees the data</strong></td><td>Your company, with roles and groups to limit who sees what</td><td>Each customer sees only its own, with the same roles and groups inside</td></tr>
+		</tbody>
+	</table>
+	<p>
+		With many organisations, all your customers share one app and one database, so there’s one thing to run
+		and update. The app keeps each customer’s data separate every time it looks something up.
+	</p>
+	<p>
+		You aren’t locked in. If your internal tool turns into something you sell, your developer changes a
+		setting and your existing data stays as it is.
+	</p>
 
 	<h2 id="invite">Invite people and choose what they can do</h2>
 	<p>
@@ -76,7 +99,7 @@ import adminDark from '../../assets/screens/admin-tenants.dark.png'
 	<ul>
 		<li><strong>Invite only.</strong> They see a waiting page and go no further. This is how the app starts out.</li>
 		<li><strong>Ask first.</strong> They can request access, and one of your administrators approves or turns down the request.</li>
-		<li><strong>Open.</strong> They get an organisation of their own straight away, which suits a product people sign up to themselves.</li>
+		<li><strong>Open.</strong> They’re let straight in. With many organisations they get a new one of their own, which suits a product people sign up to themselves. With one, they join it as a member.</li>
 	</ul>
 	<p>You can also limit the app to certain email domains, so only addresses at your company can sign in.</p>
 
@@ -101,14 +124,13 @@ import adminDark from '../../assets/screens/admin-tenants.dark.png'
 
 	<h2 id="good-to-know">Good to know</h2>
 	<ul>
-		<li><strong>You can start with one organisation.</strong> An internal tool can hide everything to do with switching between them. If you take on a second later, your data doesn’t have to be moved or converted.</li>
 		<li><strong>One person can belong to several organisations</strong> and switch from the name at the top of the page.</li>
 		<li><strong>Groups control who can see something.</strong> Being in the group doesn’t let you edit it. That stays with the person who created it, and with admins.</li>
 		<li><strong>Your company’s own login can manage this for you</strong>, including who belongs to which organisation and with what role. Groups are still set in the app. See <a href="/capabilities/auth/">Signing in</a>.</li>
 	</ul>
 
 	<Fragment slot="technical">
-		<h3 id="modes">One schema for one organisation or many</h3>
+		<h3 id="modes">Single-tenant or multi-tenant: one schema for both</h3>
 		<p>
 			Every row of domain data carries a tenant id, and the schema is the same in both modes.
 			<code>TENANCY_MODE</code> chooses:

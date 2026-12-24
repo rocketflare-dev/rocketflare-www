@@ -95,7 +95,8 @@ Every page under `/capabilities/` has two halves.
 5. **Good to know**: limits, defaults, what costs money, and when you don't need it.
 
 **The second half is "Under the hood"**, for developers. Put it in `<Fragment slot="technical">` with
-`<h3>` headings; `ConceptLayout` draws the band, the heading and the source links. Settings, table
+`<h3>` headings; `ConceptLayout` draws the heading, its icon and the source links. It's an ordinary
+section of the page, never a boxed panel. Settings, table
 names and code belong here. Give a design decision a short paragraph with its reason. The slop list
 above still applies: a technical reader doesn't enjoy it either.
 
