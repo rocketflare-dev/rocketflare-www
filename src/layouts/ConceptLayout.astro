@@ -50,6 +50,9 @@ const referenceLabel =
 	referenceOverride?.label ?? (anchor ? 'Full reference on GitHub' : 'Read CLAUDE.md on GitHub')
 const group = CONCEPT_GROUPS.find((g) => g.key === c.group)
 const groupHead = c.group === 'integrations' && c.slug !== 'integrations' ? conceptBySlug('integrations') : undefined
+/** The page this one sits under: the group's overview, for a page nested in its folder. */
+const parent = c.slug.startsWith('use-cases/') ? conceptBySlug('use-cases') : groupHead
+const parentLabel = parent?.slug === 'use-cases' ? group?.title : parent?.title
 // An Integrations page ends on the overview and, unless it is the guide, the developer's guide.
 const readNext =
 	readNextProp ??
@@ -111,8 +114,8 @@ const site = Astro.site?.toString() ?? 'https://rocketflare.dev/'
 const url = new URL(c.path, Astro.site).toString()
 const crumbs = [
 	{ name: 'Home', item: site },
-	{ name: 'Capabilities', item: `${site}capabilities/` },
-	...(groupHead ? [{ name: groupHead.title, item: new URL(groupHead.path, Astro.site).toString() }] : []),
+	{ name: 'Guide', item: `${site}capabilities/` },
+	...(parent ? [{ name: parentLabel ?? parent.title, item: new URL(parent.path, Astro.site).toString() }] : []),
 	{ name: c.title, item: url },
 ]
 const modified = lastmodFor(url)
@@ -151,9 +154,9 @@ const articleLd = {
 	reference={hasTechnical ? undefined : { href: reference, label: referenceLabel }}
 >
 	<Fragment slot="header">
-		<a class="crumb" href={groupHead ? groupHead.path : '/capabilities/'}>
+		<a class="crumb" href={parent ? parent.path : '/capabilities/'}>
 			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-			{groupHead ? groupHead.title : 'Capabilities'}
+			{parent ? parentLabel : 'Guide'}
 		</a>
 		<div class="concept-title">
 			<span class="chip"><ConceptIcon name={c.icon} /></span>

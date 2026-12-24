@@ -40,7 +40,7 @@ export interface Concept {
 	group: ConceptGroupKey
 }
 
-export type ConceptGroupKey = 'start' | 'business' | 'people' | 'ai' | 'integrations' | 'everyday' | 'developers'
+export type ConceptGroupKey = 'start' | 'examples' | 'business' | 'people' | 'ai' | 'integrations' | 'developers'
 
 export interface ConceptGroup {
 	key: ConceptGroupKey
@@ -62,11 +62,18 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 		lede: 'How an app gets built, from the first idea to people using it, and how you keep it up to date.',
 	},
 	{
+		key: 'examples',
+		title: 'What people build',
+		tone: 'yellow',
+		icon: 'building',
+		lede: 'Four common kinds of app, and how to tell whether Rocketflare suits yours.',
+	},
+	{
 		key: 'business',
 		title: 'Your business app',
 		tone: 'orange',
 		icon: 'rocket',
-		lede: 'What you can build, and how your own records and steps fit in.',
+		lede: 'Your own records, rules and steps, and the reports, email and background work that go with them.',
 	},
 	{
 		key: 'people',
@@ -88,13 +95,6 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 		tone: 'green',
 		icon: 'plug',
 		lede: 'Connect the other software you use. The last two pages are for developers.',
-	},
-	{
-		key: 'everyday',
-		title: 'Everyday features',
-		tone: 'yellow',
-		icon: 'bolt',
-		lede: 'The things most business apps need sooner or later, already built.',
 	},
 	{
 		key: 'developers',
@@ -119,6 +119,66 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		anchor: '',
 		referenceAnchor: '13-the-kit-and-the-app',
 		group: 'start',
+	},
+	{
+		slug: 'use-cases',
+		title: 'Is it right for you?',
+		blurb: 'The kinds of app people build on Rocketflare, when it’s a good fit and when to choose something else.',
+		seoTitle: 'What people build with Rocketflare, and who it’s for',
+		seoDescription:
+			'Internal tools, AI-run processes, customer portals and data products: what businesses build on Rocketflare, when it’s a good fit and when to choose something else.',
+		icon: 'compass',
+		anchor: '',
+		referenceAnchor: '20-app-domains',
+		group: 'examples',
+	},
+	{
+		slug: 'use-cases/internal-tool',
+		title: 'A tool for your team',
+		blurb: 'Replace the spreadsheet and the shared inbox with one app that works the way your team does.',
+		seoTitle: 'Build an internal tool for your team',
+		seoDescription:
+			'Build an internal tool with sign-in, roles, an activity record and background jobs already there. Start with the one spreadsheet that causes the most trouble.',
+		icon: 'users',
+		anchor: '',
+		referenceAnchor: '20-app-domains',
+		group: 'examples',
+	},
+	{
+		slug: 'use-cases/ai-process',
+		title: 'A process that AI runs',
+		blurb: 'Let AI do the reading and checking in a routine job, and ask a person when there’s a decision to make.',
+		seoTitle: 'Run a business process with AI agents and human approval',
+		seoDescription:
+			'AI agents that read, check and draft inside your own business process, with each person’s permissions, a record of every step and a human approval where it matters.',
+		icon: 'robot',
+		anchor: '',
+		referenceAnchor: '20-app-domains',
+		group: 'examples',
+	},
+	{
+		slug: 'use-cases/customer-portal',
+		title: 'A customer portal',
+		blurb: 'Give each customer a private space for its people and documents, with an assistant that answers from them.',
+		seoTitle: 'Build a customer portal with AI over each customer’s documents',
+		seoDescription:
+			'A multi-tenant customer portal: each customer has its own people, documents and AI assistant, kept apart from every other customer.',
+		icon: 'globe',
+		anchor: '',
+		referenceAnchor: '20-app-domains',
+		group: 'examples',
+	},
+	{
+		slug: 'use-cases/data-product',
+		title: 'A product built on numbers',
+		blurb: 'Sell your customers their own figures: dashboards, charts they build themselves and answers in plain words.',
+		seoTitle: 'Build an analytics product with a dashboard for every customer',
+		seoDescription:
+			'Customer-facing analytics on Rocketflare: define each measure once, give every customer its own dashboards, and let people explore the numbers themselves.',
+		icon: 'chart',
+		anchor: '',
+		referenceAnchor: '20-app-domains',
+		group: 'examples',
 	},
 	{
 		slug: 'business-apps',
@@ -380,7 +440,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 			'Dashboards and an Explore page over each organisation’s own data, from ready-made templates or built by hand. The Rocketflare analytics plugin, and the semantic layer underneath.',
 		icon: 'chart',
 		anchor: '8-analytics',
-		group: 'everyday',
+		group: 'business',
 	},
 	{
 		slug: 'email-and-files',
@@ -391,7 +451,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 			'How a Rocketflare app sends email through Resend or Cloudflare and stores uploads on Cloudflare R2, with each organisation’s files kept separate.',
 		icon: 'inbox',
 		anchor: '6-email-and-storage',
-		group: 'everyday',
+		group: 'business',
 	},
 	{
 		slug: 'background-work',
@@ -402,7 +462,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 			'How a Rocketflare app runs slow work in the background: a job queue, schedules and durable workflows that retry and can wait for a person, with realtime updates to open pages.',
 		icon: 'bolt',
 		anchor: '5-background-work-and-realtime',
-		group: 'everyday',
+		group: 'business',
 	},
 	{
 		slug: 'feature-flags',
@@ -413,7 +473,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 			'Release a feature to production switched off, then turn it on for one organisation, a percentage or everyone, without deploying again.',
 		icon: 'gauge',
 		anchor: '15-feature-flags',
-		group: 'everyday',
+		group: 'business',
 	},
 	{
 		slug: 'agent-first',

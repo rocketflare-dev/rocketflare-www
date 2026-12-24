@@ -69,7 +69,7 @@ ${PAGES.filter((p) => p.ready)
 	.map((p) => `- [${p.nav}](${base}${p.path}): ${p.description}`)
 	.join('\n')}
 
-## Capabilities
+## Guide
 
 ${CONCEPTS.map((c) => `- [${c.title}](${base}/capabilities/${c.slug}/): ${c.blurb}`).join('\n')}
 

@@ -30,10 +30,10 @@ const { title, description, ogType, jsonLd, slug, tone, toc = [], reference, wid
 	    drawer. Without a script it is a plain link to the index. */}
 	<Fragment slot="nav-start">
 		<a class="cap-menu cap-menu-link" href="/capabilities/" aria-label="All capabilities"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="21" y2="17"/></svg></a>
-		<button type="button" class="icon-btn cap-menu cap-menu-btn" aria-label="Capabilities menu" aria-controls="cap-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="21" y2="17"/></svg></button>
+		<button type="button" class="icon-btn cap-menu cap-menu-btn" aria-label="Guide menu" aria-controls="cap-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><line x1="14" y1="7" x2="21" y2="7"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="17" x2="21" y2="17"/></svg></button>
 	</Fragment>
 
-	<dialog id="cap-drawer" class={`cap-drawer tone-${tone}`} aria-label="Capabilities">
+	<dialog id="cap-drawer" class={`cap-drawer tone-${tone}`} aria-label="Guide">
 		<div class="cap-drawer-inner">
 			<div class="cap-drawer-head">
 				<a class="cap-drawer-title" href="/capabilities/">All capabilities</a>
@@ -51,8 +51,8 @@ const { title, description, ogType, jsonLd, slug, tone, toc = [], reference, wid
 					</div>
 				</nav>
 			)}
-			<nav class="cap-drawer-section" aria-label="Capabilities (menu)">
-				<p class="side-head">Capabilities</p>
+			<nav class="cap-drawer-section" aria-label="Guide (menu)">
+				<p class="side-head">Guide</p>
 				<CapabilitiesNav slug={slug} />
 			</nav>
 		</div>
@@ -60,8 +60,8 @@ const { title, description, ogType, jsonLd, slug, tone, toc = [], reference, wid
 
 	<div class:list={['concept', `tone-${tone}`]}>
 		<div class:list={['wrap', 'concept-frame', 'concept-body', wide && 'wide']}>
-			<aside class="side" aria-label="Capabilities pages">
-				<nav aria-label="Capabilities">
+			<aside class="side" aria-label="Guide pages">
+				<nav aria-label="Guide">
 					<CapabilitiesNav slug={slug} />
 				</nav>
 				{reference && <a class="side-ref" href={reference.href} target="_blank" rel="noopener">

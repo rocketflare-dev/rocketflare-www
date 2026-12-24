@@ -24,8 +24,8 @@ export interface SitePage {
 	 */
 	ready: boolean
 	/**
-	 * Whether the page appears in the top nav. Default true. The use
-	 * cases and the costs page are set false: they are written for someone
+	 * Whether the page appears in the top nav. Default true. The
+	 * costs page and the install guide are set false: they are written for someone
 	 * arriving from a search with a specific question, and are linked from the
 	 * pages that raise that question. Putting all of them in the nav would
 	 * double its length and bury the five links that suit a first visit.
@@ -73,8 +73,8 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/get-started/',
-		title: 'Get started — one prompt to start your app',
-		nav: 'Get started',
+		title: 'Install Rocketflare: every way to set it up',
+		nav: 'Install',
 		description:
 			'Paste one prompt into Claude Code and it gets Rocketflare running, designs your app with you and renames the kit to it. Or one command takes you from an empty folder to the kit running with demo data, no keys or config. Then deploy it with three accounts and one more command.',
 		audience: 'both',
@@ -83,23 +83,13 @@ export const PAGES: SitePage[] = [
 		inNav: false,
 	},
 	{
-		path: '/who-is-it-for/',
-		title: 'Who it’s for — B2B software, built to last',
-		nav: "Who it's for",
+		path: '/capabilities/',
+		title: 'Guide: how to build a business app, and what it can do',
+		nav: 'Guide',
 		description:
-			'Rocketflare is for software businesses use: an internal tool for your own business, or a platform you run where each customer company signs in to its own private space. AI at the core, not a per-user add-on; built by a partner and run by us if you want.',
+			'How to build a business app with Rocketflare, what people make with it, and everything it comes with: organisations and roles, sign-in, an AI assistant and agents, integrations, dashboards, files and background jobs. Each page explains it in plain English first, with the technical detail for developers below.',
 		audience: 'both',
 		order: 4,
-		ready: true,
-	},
-	{
-		path: '/capabilities/',
-		title: 'Capabilities: what your Rocketflare app can do',
-		nav: 'Capabilities',
-		description:
-			'What comes with Rocketflare: organisations and roles, sign-in, an AI assistant and agents, integrations, dashboards, files and background jobs. Each page explains it in plain English first, with the technical detail for developers below.',
-		audience: 'both',
-		order: 5,
 		ready: true,
 	},
 	{
@@ -124,42 +114,6 @@ export const PAGES: SitePage[] = [
 		ready: true,
 		inNav: false,
 		inFooter: false,
-	},
-	{
-		path: '/use-cases/internal-tool/',
-		title: 'Build an internal tool without building the platform first',
-		nav: 'Internal tools',
-		description:
-			'An operations tool your team opens every morning. Sign-in, roles, invitations, an audit trail and background jobs are already built and tested, so the first thing you write is a table that belongs to your business.',
-		audience: 'builder',
-		order: 9,
-		ready: true,
-		inFooter: false,
-		inNav: false,
-	},
-	{
-		path: '/use-cases/customer-portal/',
-		title: 'A customer portal with AI over each customer’s documents',
-		nav: 'Customer portals',
-		description:
-			'Every customer uploads their own documents, asks questions about them, and never sees anyone else’s. Upload, conversion, search, chat and citations are built in, and isolation is enforced by tests rather than by care.',
-		audience: 'builder',
-		order: 10,
-		ready: true,
-		inFooter: false,
-		inNav: false,
-	},
-	{
-		path: '/use-cases/analytics-product/',
-		title: 'An analytics product where the numbers are the product',
-		nav: 'Analytics products',
-		description:
-			'Dashboards per customer over their own data, a semantic layer so a measure is defined once, summary tables rebuilt on a schedule, and a query endpoint for the questions you did not anticipate.',
-		audience: 'builder',
-		order: 11,
-		ready: true,
-		inFooter: false,
-		inNav: false,
 	},
 	{
 		path: '/costs/',
