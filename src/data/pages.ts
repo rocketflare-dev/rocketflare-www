@@ -82,7 +82,7 @@ export const PAGES: SitePage[] = [
 		ready: true,
 	},
 	{
-		path: '/get-started/',
+		path: '/install/',
 		title: 'Install Rocketflare: every way to set it up',
 		nav: 'Install',
 		description:

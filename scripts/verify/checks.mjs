@@ -32,7 +32,7 @@ for (const width of [1440, 390]) {
 }
 
 // Widths: no horizontal scroll, rocket clear of the copy, tabs tall enough.
-for (const path of ['/', '/tour/', '/get-started/']) {
+for (const path of ['/', '/tour/', '/install/']) {
 	for (const width of [390, 768, 1024, 1440]) {
 		const page = await open(browser, path, { width, height: 900 })
 		const r = await page.evaluate(() => {
@@ -52,7 +52,7 @@ for (const path of ['/', '/tour/', '/get-started/']) {
 }
 
 // No JS: every block visible, JS-only chrome absent, tabs stacked with headings.
-for (const path of ['/', '/get-started/']) {
+for (const path of ['/', '/install/']) {
 	const page = await open(browser, path, { js: false, width: 1440 })
 	const r = await page.evaluate(() => ({
 		hiddenReveals: [...document.querySelectorAll('.reveal, .reveal-stagger > *')].filter((el) => getComputedStyle(el).opacity === '0').length,
@@ -87,7 +87,7 @@ for (const path of ['/', '/guide/use-cases/internal-tool/']) {
 }
 
 // Reduced motion: nothing animates, nothing is hidden waiting for a transition.
-for (const path of ['/', '/get-started/']) {
+for (const path of ['/', '/install/']) {
 	const page = await open(browser, path, { reducedMotion: true })
 	const r = await page.evaluate(() => ({
 		animating: [...document.querySelectorAll('body *')].filter((el) => {
@@ -116,7 +116,7 @@ for (const theme of ['day', 'night']) {
 }
 
 // Structure + keyboard.
-for (const path of ['/', '/tour/', '/get-started/', '/guide/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/',
+for (const path of ['/', '/tour/', '/install/', '/guide/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/',
 	'/guide/tenancy/', '/guide/chat/', '/guide/background-work/', '/guide/auth/', '/guide/api/', '/guide/feature-flags/', '/guide/plugins/',
 	'/guide/get-started/', '/guide/use-cases/customer-portal/', '/guide/use-cases/data-product/', '/costs/', '/compare/']) {
 	const page = await open(browser, path)

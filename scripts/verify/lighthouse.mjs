@@ -13,7 +13,7 @@ import { BASE, CHROME, LIGHTHOUSE } from './lib.mjs'
 
 const pages = process.argv.slice(2).length
 	? process.argv.slice(2)
-	: ['/', '/tour/', '/get-started/', '/guide/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/', '/guide/auth/', '/guide/plugins/', '/costs/', '/guide/get-started/']
+	: ['/', '/tour/', '/install/', '/guide/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/', '/guide/auth/', '/guide/plugins/', '/costs/', '/guide/get-started/']
 const OUT = '/tmp/rf-verify/lh'
 mkdirSync(OUT, { recursive: true })
 

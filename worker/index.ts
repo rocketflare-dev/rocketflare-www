@@ -63,6 +63,8 @@ const MOVED: Record<string, string> = {
 	'/integrations/webhooks-out/': '/guide/integrations/webhooks-out/',
 	'/integrations/approvals/': '/guide/integrations/approvals/',
 	'/integrations/build/': '/guide/integrations/build/',
+	// Every way to set the kit up. The plain-English page is /guide/get-started/.
+	'/get-started/': '/install/',
 	// Who it's for and the use cases became the guide's "What people build" group.
 	'/who-is-it-for/': '/guide/use-cases/',
 	'/use-cases/internal-tool/': '/guide/use-cases/internal-tool/',
