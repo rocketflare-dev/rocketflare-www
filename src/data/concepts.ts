@@ -40,7 +40,7 @@ export interface Concept {
 	group: ConceptGroupKey
 }
 
-export type ConceptGroupKey = 'start' | 'business' | 'people' | 'ai' | 'integrations' | 'everyday' | 'build' | 'developers'
+export type ConceptGroupKey = 'start' | 'business' | 'people' | 'ai' | 'integrations' | 'everyday' | 'developers'
 
 export interface ConceptGroup {
 	key: ConceptGroupKey
@@ -59,7 +59,7 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 		title: 'Get started',
 		tone: 'blue',
 		icon: 'compass',
-		lede: 'New here? This is how an app gets built, from the first idea to people using it.',
+		lede: 'How an app gets built, from the first idea to people using it, and how you keep it up to date.',
 	},
 	{
 		key: 'business',
@@ -95,13 +95,6 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 		tone: 'yellow',
 		icon: 'bolt',
 		lede: 'The things most business apps need sooner or later, already built.',
-	},
-	{
-		key: 'build',
-		title: 'Building your app',
-		tone: 'blue',
-		icon: 'puzzle',
-		lede: 'How the work gets done, how you bring in plugins and how you stay up to date.',
 	},
 	{
 		key: 'developers',
@@ -431,7 +424,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 			'Rocketflare is built to be worked on by a coding agent, with rules and guides placed where the agent reads them and a test gate it has to pass.',
 		icon: 'robot',
 		anchor: '',
-		group: 'build',
+		group: 'start',
 	},
 	// `building` and `upgrading` share an anchor, and sync-security keeps the last: leave upgrading after it.
 	{
@@ -443,7 +436,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 			'Describe a feature as numbered rules and a coding agent builds it in fixed phases, each with a check, until every rule has a test or a reason it wasn’t built.',
 		icon: 'map',
 		anchor: '13-the-kit-and-the-app',
-		group: 'build',
+		group: 'start',
 	},
 	{
 		slug: 'plugins',
@@ -454,7 +447,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 			'A Rocketflare plugin is copied into your repository as source, connected with one command, and removable with another. How plugins are built, upgraded and kept separate.',
 		icon: 'puzzle',
 		anchor: '16-plugins',
-		group: 'build',
+		group: 'start',
 	},
 	{
 		slug: 'upgrading',
@@ -465,7 +458,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 			'Every line of your Rocketflare app is in your own repository. Change any of it, and merge each new release with your edits kept.',
 		icon: 'layers',
 		anchor: '13-the-kit-and-the-app',
-		group: 'build',
+		group: 'start',
 	},
 	{
 		slug: 'api',
