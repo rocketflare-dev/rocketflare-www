@@ -1,22 +1,20 @@
 ---
-/**
- * Updates from a service: inbound webhooks. Checked against the kit's .claude/rules/kit/integrations.md
- * ("Receiving webhooks"), docs/CONCEPTS.md §17, docs/upgrades/unreleased/integrations-core.md,
- * docs/kit-sdk/integrations.md (defineWebhooks and its hooks) and
- * packages/kit-integrations/tests/api/integrations-webhooks-receive.test.ts (the Graph-style and
- * Zoom-style fixtures), on the 1.15.0 outbound branch.
- */
+/** Updates from a service: inbound webhooks. */
+import updatesDark from '../../../assets/screens/webhook-updates.dark.png'
+import updatesLight from '../../../assets/screens/webhook-updates.light.png'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DiagramSteps from '../../../components/DiagramSteps.astro'
+import Screenshot from '../../../components/Screenshot.astro'
 import Terminal from '../../../components/Terminal.astro'
 import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
-const graph = `const events = { mailReceived: z.object({ messageId: z.string() }) }
+const graph = `// New mail in a person's Microsoft 365 mailbox
+const events = { mailReceived: z.object({ messageId: z.string() }) }
 
 export const mailIntegration = defineIntegration({
   id: 'mail',
   title: 'Microsoft 365 mail',
-  hosts: ['graph.microsoft.com'],
+  hosts: ['graph.microsoft.com', 'login.microsoftonline.com'],
   // auth, ownership and health as for any integration
   events,
   webhooks: defineWebhooks(events, {
@@ -26,12 +24,13 @@ export const mailIntegration = defineIntegration({
       const token = req.url.searchParams.get('validationToken')
       return token ? { contentType: 'text/plain', body: token } : null
     },
-    // Graph does not sign a delivery; it echoes the secret it was given as clientState.
+    // Graph echoes the secret it was given as clientState. sameSecret is your constant-time compare.
     verify: (_req, rawBody, secrets) =>
-      (JSON.parse(rawBody) as GraphNotifications).value.every(n => secrets.includes(n.clientState ?? ''))
+      (JSON.parse(rawBody) as GraphNotifications).value.every(n =>
+        secrets.some(s => sameSecret(s, n.clientState ?? '')))
         ? { ok: true }
         : { ok: false, reason: 'clientState' },
-    deliveryId: () => null, // Graph sends no id, so the body's hash is used
+    deliveryId: () => null, // no id from Graph, so the body's hash is used
     subscribe: async ({ client, url, secret }) => {
       const res = await client.fetch('https://graph.microsoft.com/v1.0/subscriptions', {
         method: 'POST',
@@ -42,114 +41,134 @@ export const mailIntegration = defineIntegration({
       const sub = await res.json()
       return { subscriptionId: sub.id, expiresAt: new Date(sub.expirationDateTime) }
     },
-    renew: async ctx => { /* PATCH the subscription's expiry */ },
+    renew: async ctx => { /* PATCH the expiry, answer the same shape */ },
     unsubscribe: async ({ client, subscriptionId }) => { /* DELETE it */ },
     toEvents: payload =>
-      (payload as GraphNotifications).value.map(n => ({ name: 'mailReceived', payload: { messageId: n.resourceData.id } })),
+      (payload as GraphNotifications).value.map(n => ({
+        name: 'mailReceived', payload: { messageId: n.resourceData.id } })),
   }),
 })`
-
 ---
 <ConceptLayout
 	slug="integrations/webhooks-in"
-	lede="Instead of asking a service every few minutes whether anything changed, the app can be told. When a ticket is raised, a message arrives or a payment clears, the service sends an update, and an agent can start work on it straight away."
+	source={[
+		'packages/kit-integrations/src/webhooks-receive.ts',
+		'packages/kit-integrations/src/webhook-subscriptions.ts',
+		'packages/kit-integrations/src/inbox-job.ts',
+		'packages/kit-integrations/src/standard-webhooks.ts',
+		'packages/kit-testkit/src/fixtures/per-app-vendor.ts',
+	]}
 >
-	<div class="lead-box">
-		<p>
-			<strong>Use it when</strong> the app should react to something that happens in another system. Developers
-			call these inbound webhooks; on screen they are <span class="ui">Updates from</span> the service. An AI
-			tool connection cannot do this: MCP has no way for a server to send updates.
-		</p>
-	</div>
-
-	<h2 id="what">What happens to an update</h2>
-	<figure class="figure">
-		<DiagramSteps
-			steps={['Service sends', 'Checked, kept once', 'Becomes an event', 'Agent starts']}
-			describedBy="inbound-steps"
-			title="An update from a service: checked and kept once, turned into an event, which can start an agent run"
-		/>
-	</figure>
-	<ol id="inbound-steps">
-		<li><strong>The service sends it</strong> to an address the app gave it.</li>
-		<li><strong>The app checks it</strong>: the signature, how old it is, and that the integration and the organisation have it turned on. A delivery the service sends twice is kept once.</li>
-		<li><strong>It becomes an event</strong> in the app’s own words, such as “mail received”, checked against the shape the developer declared.</li>
-		<li><strong>An agent can start from it.</strong> The delivery, the event and the run it started sit on one thread, so an admin can follow an update to what it caused.</li>
-	</ol>
-
-	<h2 id="addresses">Two kinds of address</h2>
-	<table>
-		<thead><tr><th>Kind</th><th>How it works</th><th>For</th></tr></thead>
-		<tbody>
-			<tr>
-				<td>One per connection</td>
-				<td>Each connection gets its own address and secret when it connects. The app can register it with the service itself, or the admin pastes it into the service’s settings.</td>
-				<td>most services, including Microsoft 365</td>
-			</tr>
-			<tr>
-				<td>One for your app</td>
-				<td>Every organisation’s updates arrive at one address, signed with your app’s secret, and the app finds the organisation from the account named in the update.</td>
-				<td>vendors like Zoom, where updates belong to the app you registered with them</td>
-			</tr>
-		</tbody>
-	</table>
-
-	<h2 id="admin">What an admin sees</h2>
 	<p>
-		On the integration’s card, under <span class="ui">Details</span>, <span class="ui">Updates from</span> the
-		service lists recent updates, newest first: when each came, whether it was received, done or failed (with the
-		reason), and <span class="ui">Started 2 runs</span> linking to them, or <span class="ui">No action</span>.
-		From there an admin can:
+		A customer changes their delivery address in Acme’s CRM. The CRM tells your app within moments, and an agent
+		checks whether any booked shipments are now going to the wrong place. Nobody had to spot the change, and your
+		app didn’t have to keep asking the CRM whether anything was new.
 	</p>
-	<ul>
-		<li><strong>Replay</strong> an update, after a confirmation. It becomes new events, so the agents run again.</li>
-		<li><strong>Copy</strong> the address to give the service, and see whether updates are on.</li>
-		<li><strong>Rotate secret.</strong> The old secret keeps working for an overlap (a day by default, at most a week) so nothing is lost while the service catches up. When the app registers the address itself, it hands the service the new secret and nobody sees it; otherwise the new secret is shown once, to paste into the service.</li>
-	</ul>
-	<p>
-		If the app cannot register or renew with the service, the connection keeps working and the card says
-		<span class="ui">Needs attention</span> with a sentence such as “Microsoft 365 mail is not sending updates
-		yet. Test the connection to try again.”
-	</p>
-	{/* TODO(screenshot): integrations-webhooks-in, "Updates from <Vendor>" open under Details: recent updates, Replay, the address with Copy. */}
-
-	<h2 id="code">What a developer writes</h2>
-	<p>
-		The webhook is part of the integration’s declaration, never a route of its own. The kit’s routes verify,
-		deduplicate, store and queue; the developer says how the service proves a delivery is genuine (Standard
-		Webhooks by default, or the vendor’s own signature check) and what each delivery means. Microsoft 365 mail
-		is a good example, because Graph uses every hook: it checks the address first, proves a delivery with a
-		secret it echoes back, and its subscriptions expire.
-	</p>
-	<CodeBlock code={graph} />
-	<p>
-		Each event is emitted as <code>&lt;integration id&gt;.&lt;name&gt;</code>, here <code>mail.mailReceived</code>,
-		so an agent starts from it with <code>eventTrigger</code> like any other event.
-	</p>
-	<p>
-		The kit calls <code>subscribe</code> once the connection exists, renews each subscription well before it
-		expires (the hourly task looks ahead by a quarter of its life or a day, whichever is longer), and calls
-		<code>unsubscribe</code> on disconnect, before the credential goes. To try it on your machine, the CLI lists
-		the addresses, and <code>pnpm dev:tunnel</code> gives the service a public one to reach:
-	</p>
-	<Terminal
-		title="zsh — your app"
-		lines={[
-			{ cmd: 'pnpm cli integrations endpoints mail' },
-		]}
+	<Screenshot
+		light={updatesLight}
+		dark={updatesDark}
+		url="your-app.com/settings"
+		alt="Updates from Kestrel CRM in Settings: the address to give the service, then a list of recent updates with when each arrived, that it’s done, whether it started a run, and a Replay button"
+		caption="Each update from the CRM is listed with what it started. The links open the agent’s work."
+		priority
 	/>
+
+	<h2 id="what">What an update can start</h2>
 	<p>
-		<code>deliverWebhook</code> in the test kit sends a signed (or badly signed) delivery through the real route,
-		and <code>runQueuedJobs</code> follows it to its events.
+		Your developer decides which updates matter and what each one sets off. It might be an
+		<a href="/capabilities/agents/">agent</a>, or a plain step such as marking an invoice as paid in
+		<a href="/capabilities/business-apps/">your own records</a>. Updates that don’t match anything are still
+		listed, as <span class="ui">No action</span>.
 	</p>
 
-	<h2 id="safeguards">The safeguards</h2>
+	<h2 id="admin">Checking what arrived</h2>
+	<p>
+		Admins see recent updates on the service’s page in Settings. If one failed, it says why. If an agent had a bad
+		day and you’ve since fixed the cause, press <span class="ui">Replay</span> to run that update again. It really
+		does run again, so anything the agent sends will be sent twice.
+	</p>
+
+	<h2 id="addresses">Setting it up</h2>
+	<p>
+		With many services there’s nothing to do. Your app signs up for updates when an admin connects the account, and
+		keeps the sign-up from running out. Other services need an admin to copy the address and its secret into their
+		settings once.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
 	<ul>
-		<li><strong>A stranger learns nothing.</strong> A bad signature, a stale timestamp (older than five minutes for Standard Webhooks), an unknown address and an integration turned off all get the same answer: not found.</li>
-		<li><strong>Each delivery counts once.</strong> A service resending it, or the queue retrying, never emits the events twice. Only an admin’s Replay does, on purpose.</li>
-		<li><strong>Nothing half-done.</strong> Every event is checked against its declared shape before any is emitted; if one fails, the delivery is marked failed and none goes out.</li>
-		<li><strong>The contents stay private.</strong> A delivery is never written to a log, its failure reason is a fixed sentence, it is deleted after the app’s retention period, and no screen or API answer shows it.</li>
-		<li><strong>It acts as the app, not a person.</strong> Turning an update into events, and any follow-up call to the service, uses the integration’s own identity, never someone’s account.</li>
-		<li><strong>Limits.</strong> Each address is rate-limited per caller, and a delivery larger than 256 KiB is refused.</li>
+		<li><strong>The service has to offer it.</strong> Not every product can send updates, so check before you plan around them.</li>
+		<li><strong>A missed update may not come back.</strong> If your app is down, it’s up to the service to try again. For anything important, a <a href="/capabilities/background-work/">scheduled check</a> as well is a sensible backup.</li>
+		<li><strong>Fakes are turned away.</strong> Each update has to prove it came from the service. One that arrives twice only counts once.</li>
+		<li><strong>Old ones are cleared out.</strong> The list goes back 30 days unless your developer changes that, so you can’t replay something from last quarter.</li>
 	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="flow">From delivery to run</h3>
+		<figure class="figure">
+			<DiagramSteps
+				steps={['Service sends', 'Checked, kept once', 'Becomes an event', 'Agent starts']}
+				describedBy="inbound-steps"
+				title="An update from a service: checked and kept once, turned into an event, which can start an agent run"
+			/>
+		</figure>
+		<ol id="inbound-steps">
+			<li>The service posts to the address the app gave it.</li>
+			<li>The route verifies it, drops a repeat, stores it and answers 202. A repeat gets 200.</li>
+			<li>A job calls <code>toEvents</code>, checks every event against its schema, then emits them as <code>&lt;integration id&gt;.&lt;name&gt;</code>. If one is invalid, none go out.</li>
+			<li>An event can start a run. The delivery, the event and the run are linked, so you can trace one to the other.</li>
+		</ol>
+
+		<h3 id="modes">Two kinds of address</h3>
+		<table>
+			<thead><tr><th><code>mode</code></th><th>Address</th><th>Secret</th><th>For</th></tr></thead>
+			<tbody>
+				<tr><td><code>endpoint</code></td><td>one per connection, made when it connects</td><td>one per address, made by the kit</td><td>most vendors, Microsoft Graph included</td></tr>
+				<tr><td><code>app</code></td><td>one for the whole integration</td><td>the operator’s, named by <code>appSecretKey</code></td><td>vendors such as Zoom. <code>resolveInstallation</code> finds the organisation from the account in the payload</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="code">The declaration</h3>
+		<p>
+			Never write a route of your own. Without <code>verify</code>, the kit expects Standard Webhooks. Graph needs
+			its own check, and it uses every hook:
+		</p>
+		<CodeBlock code={graph} />
+		<p>
+			An event should carry ids, not personal data. A handler fetches the rest. <code>eventTrigger</code> doesn’t
+			know an integration’s event names yet, so a trigger on <code>mail.mailReceived</code> needs a cast to
+			<code>EventName</code>, and the compiler won’t catch a typing mistake in it.
+		</p>
+
+		<h3 id="subscriptions">Subscriptions and secrets</h3>
+		<ul>
+			<li><code>subscribe</code> runs once the connection exists. If it fails, the connection stays and shows Needs attention, and Test connection tries again.</li>
+			<li>The hourly task calls <code>renew</code> ahead of expiry, by a quarter of the subscription’s life or a day, whichever is longer.</li>
+			<li><code>unsubscribe</code> runs on disconnect, before the credential goes. It’s best effort.</li>
+			<li>Rotate secret keeps the old one working for 24 hours. With <code>subscribe</code>, the kit hands the vendor the new one. Without it, the admin sees the new secret once.</li>
+		</ul>
+
+		<h3 id="safeguards">Limits and refusals</h3>
+		<ul>
+			<li>A bad signature, a stale timestamp, an unknown address and an integration that’s turned off all answer 404, so a stranger can’t tell them apart.</li>
+			<li>Standard Webhooks timestamps can be up to five minutes out.</li>
+			<li>Each address takes 300 requests a minute from one IP address, and a body of up to 256 KiB.</li>
+			<li>The payload is never logged or shown. It’s deleted after <code>INTEGRATIONS_RETENTION_DAYS</code> (default 30).</li>
+			<li>Follow-up calls to the vendor run as the integration’s unit, never as a person.</li>
+		</ul>
+
+		<h3 id="local">Trying it locally</h3>
+		<Terminal
+			title="your app"
+			lines={[
+				{ cmd: 'pnpm dev:tunnel' },
+				{ cmd: 'pnpm cli integrations endpoints mail' },
+			]}
+		/>
+		<p>
+			The tunnel gives the vendor a public address for your machine, and <code>endpoints</code> lists where to
+			send. In a test, <code>deliverWebhook</code> sends a signed or badly signed delivery through the real route,
+			and <code>runQueuedJobs</code> follows it to its events.
+		</p>
+	</Fragment>
 </ConceptLayout>

@@ -93,6 +93,24 @@ Every stop with a frame now has one; the tour's CLI stop is text only by choice 
 | `lead-follow-up` | `/agents/runs/<id>` | Follow up a qualified lead, **Awaiting input**: "Call this lead?" | events-and-automation |
 | `settings-domains` | `/settings?tab=domains` | Overview: data flows, example-sales → example-hr | domains |
 
+### Integrations captures (same app, same day)
+
+The services (Kestrel CRM, Portside Calendar, Tally Accounts, Dispatch Chat, Quayside Helpdesk) are fictional fakes answered
+inside the local app, and the assistant's replies come from a scripted local model. No real account or key was used. To retake
+them, write stand-in vendors again: they aren't in the kit. In `integrations` and `webhook-updates` the address to give the
+service was changed from `http://localhost:3700` to `https://your-app.com` before the shot.
+
+| Stem | Route | State | Used by |
+|---|---|---|---|
+| `integrations` | `/settings?tab=integration-kestrel-crm` | Kestrel CRM, Connected: what it can do, who can connect, recent updates | integrations |
+| `my-connections` | `/my-connections?tab=service-portside-calendar` | Portside Calendar connected as Olivia; two services with the not-connected dot | integrations/services |
+| `ai-tool-permissions` | `/settings?tab=ai-tool-helpdesk` | Quayside Helpdesk, 6 of 7 tools on, a mix of settings, Delete off | integrations/ai-tools |
+| `ai-tool-connections` | `/settings?tab=ai-tools` | The organisation's setting on **On** | integrations/ai-tools |
+| `chat-approval` | `/chat/<id>` | "Log my call with Dana…": the approval card | integrations/approvals |
+| `chat-approved` | `/chat/<id>` | The same request after **Approve** | integrations/approvals |
+| `webhook-updates` | `/settings?tab=integration-kestrel-crm`, scrolled to Updates | Four "Started 1 run", one "No action" | integrations/webhooks-in |
+| `webhook-log` | same route, scrolled to Sends, Recent sends expanded | Seven sends, one Failed (422) | integrations/webhooks-out |
+
 ## What looked wrong in the app during the 2026-11-25 clean pass
 
 1. **A fresh demo seed is not searchable by meaning on a real stack**: the seed embeds with deterministic vectors, so Search shows "4 documents were indexed with a different model…" until someone presses Re-index now.

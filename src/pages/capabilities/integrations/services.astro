@@ -1,29 +1,28 @@
 ---
-/**
- * Connect a service: a declared integration. Plain words for buyers first, then what an admin and a
- * person see, then the declaration, then the safeguards. Checked against the kit's docs/CONCEPTS.md
- * §17, .claude/rules/kit/integrations.md and docs/upgrades/unreleased/integrations-core.md on the
- * 1.15.0 integration branches.
- */
+/** Connect a service: a declared integration. */
+import mineDark from '../../../assets/screens/my-connections.dark.png'
+import mineLight from '../../../assets/screens/my-connections.light.png'
 import CodeBlock from '../../../components/CodeBlock.astro'
+import Screenshot from '../../../components/Screenshot.astro'
 import Terminal from '../../../components/Terminal.astro'
 import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
-const declaration = `import { apiKeyAuth, defineIntegration } from '@rocketflare/kit-sdk/integrations'
+const declaration = `// apps/web/src/crm/integrations/kestrel-crm.ts
+import { apiKeyAuth, defineIntegration } from '@rocketflare/kit-sdk/integrations'
 
-const API = 'https://api.acmecrm.example'
+const API = 'https://api.kestrelcrm.example'
 
-export const acmeCrmIntegration = defineIntegration({
-  id: 'acme-crm',
-  title: 'Acme CRM',
-  description: 'Look up customers and log calls in Acme CRM.',
-  hosts: ['api.acmecrm.example'],
+export const kestrelCrmIntegration = defineIntegration({
+  id: 'kestrel-crm',
+  title: 'Kestrel CRM',
+  description: 'Look up customers and log calls in Kestrel CRM.',
+  hosts: ['api.kestrelcrm.example'],
   auth: [apiKeyAuth({ fields: [{ name: 'apiKey', label: 'API key', secret: true }], place: 'bearer' })],
   ownership: 'both', // the organisation's account, each person's, or both
   health: async client =>
     (await client.fetch(\`\${API}/me\`)).ok
       ? { ok: true }
-      : { ok: false, code: 'refused', message: 'Acme CRM did not accept the key.', needsReconnect: true },
+      : { ok: false, code: 'refused', message: 'Kestrel CRM did not accept the key.', needsReconnect: true },
   tools: (_ctx, client) => [findCustomer(client), logCall(client)],
 })`
 
@@ -32,106 +31,130 @@ const selfHosted = `defineIntegration({
   title: 'Helpdesk',
   baseUrl: { by: 'admin', label: 'Your Helpdesk address' },
   hosts: [],
-  // ...auth, ownership, health and tools as usual
+  // auth, ownership, health and tools as usual
 })`
 ---
 <ConceptLayout
 	slug="integrations/services"
-	lede="A CRM, a calendar, an accounting package or a ticketing system: any service with an API becomes something the assistant and your agents can read and act in, using the right person’s access."
+	source={[
+		'packages/kit-integrations/src/define.ts',
+		'packages/kit-integrations/src/client/client.ts',
+		'packages/kit-ui/src/components/integrations/',
+		'packages/kit-ui/src/display/integrations.ts',
+		'docs/kit-sdk/integrations.md',
+	]}
 >
-	<div class="lead-box">
-		<p>
-			<strong>Use it when</strong> the app needs another system’s records: look a customer up, book a
-			meeting, log a call, raise an invoice. A developer adds the service once; each organisation that uses
-			your app connects its own account, and people connect theirs.
-		</p>
-	</div>
-
-	<h2 id="what">What it is</h2>
 	<p>
-		A connected service is an integration your app declares in code. It says where the service lives, how
-		it signs in, whose account it uses and what agents can do with it. The kit does the rest the same way
-		for every service: it keeps the key, makes each call, chooses whose account acts, records what was done
-		and watches that the connection still works.
+		Ask “when did we last speak to Harbour Foods?” and the assistant checks your CRM. Ask it to log today’s call
+		and it writes the note, shows you, and saves it once you agree. A service needs a developer to add it to your
+		app the first time. After that, connecting is a job for an admin, or for each person.
 	</p>
-	<p>It covers the ways services sign in and the ways organisations buy them:</p>
-	<ul>
-		<li><strong>An API key</strong> the admin pastes in, or <strong>a sign-in</strong> with the service (OAuth): a person signing in, an admin approving the app for the whole organisation, or the app’s own credentials.</li>
-		<li><strong>The organisation’s account, each person’s, or both.</strong> A shared mailbox is the organisation’s; a calendar is usually each person’s.</li>
-		<li><strong>Your app, or the organisation’s own.</strong> By default everyone signs in through the app you registered with the vendor. An organisation whose IT team wants its own registered app can use that instead.</li>
-		<li><strong>A fixed address, or one the admin enters.</strong> For a vendor each customer hosts for itself, the admin types their own address on the card before connecting.</li>
-	</ul>
-
-	<h2 id="admin">What an admin and a person see</h2>
-	<p>
-		Each service is its own item under <span class="ui">Settings → Integrations</span>, with its logo and a
-		dot when it needs attention. The card shows one status and one button:
-	</p>
-	<table>
-		<thead><tr><th>Status</th><th>What it means</th><th>The button</th></tr></thead>
-		<tbody>
-			<tr><td><span class="ui">Not connected</span></td><td>nobody has connected it yet</td><td><span class="ui">Connect</span></td></tr>
-			<tr><td><span class="ui">Connected</span></td><td>working</td><td><span class="ui">Test connection</span></td></tr>
-			<tr><td><span class="ui">Needs attention</span></td><td>calls are failing, or the service is not sending updates yet</td><td><span class="ui">Test connection</span></td></tr>
-			<tr><td><span class="ui">Reconnect needed</span></td><td>the key or sign-in no longer works</td><td><span class="ui">Reconnect</span></td></tr>
-			<tr><td><span class="ui">Turned off</span></td><td>switched off for the organisation</td><td><span class="ui">Connect</span></td></tr>
-		</tbody>
-	</table>
-	<p>
-		A key is write-only: the form shows <span class="ui">Saved</span>, never the value. IDs, the permissions
-		granted and the vendor’s own error message wait behind <span class="ui">Details</span>. A service with an
-		address the admin enters says <span class="ui">Enter the address first</span> and offers no Connect until
-		it is saved.
-	</p>
-	<p>
-		People link their own accounts under <span class="ui">My connections</span> in the account menu, one
-		service at a time. Home’s <span class="ui">Connect your accounts</span> lists the accounts agents would
-		use for them that they have not connected yet, or that need reconnecting, each with a Connect button.
-		When a connection breaks, Home tells the people who can fix it, in plain words.
-	</p>
-	{/* TODO(screenshot): integrations-services-card, the integration card in Settings, Connected, with Details closed. */}
-
-	<h2 id="who-acts">Whose account acts</h2>
-	<p>
-		When someone asks in chat or starts an agent, the call uses their own connection; if they have none and
-		the service allows both kinds, the organisation’s. Work nobody asked for, such as a schedule or a reaction
-		to an event, uses the organisation’s connection only. An automation may act as a named person only after
-		that person has agreed to it, and the agreement is recorded. The code cannot choose: it comes from who is
-		asking, never from an argument a model could fill in. The <a href="/capabilities/integrations/#who-acts">overview</a>
-		has the full table.
-	</p>
-
-	<h2 id="code">What a developer writes</h2>
-	<p>
-		One declaration in the domain or plugin that owns the work. <code>hosts</code> is every host the service
-		is called on, <code>health</code> is the cheapest call that proves the key works, and <code>tools</code>
-		are what agents can do, offered as <code>acme-crm_find_customer</code> and so on.
-	</p>
-	<CodeBlock code={declaration} />
-	<p>For a vendor each customer hosts, the admin’s address replaces the fixed host:</p>
-	<CodeBlock code={selfHosted} />
-	<p>
-		The address an admin enters must be https on a public host, with no port, user name or fragment, and calls
-		are pinned to it. An API-key service can also be connected from the command line, with the key read from
-		standard input or a file, never typed as an argument:
-	</p>
-	<Terminal
-		title="zsh — your app"
-		lines={[
-			{ cmd: 'pnpm cli integrations connect acme-crm --enable --key-file ./acme.key' },
-			{ cmd: 'pnpm cli integrations test <connectionId>' },
-		]}
-		expect="test exits 1 when the connection is not working"
+	<Screenshot
+		light={mineLight}
+		dark={mineDark}
+		url="your-app.com/my-connections"
+		alt="The My connections page: Portside Calendar is connected, with Test connection and Turn off buttons and a list of what it can do. Kestrel CRM and Quayside Helpdesk are listed on the left with a dot because they aren’t connected yet"
+		caption="Olivia has connected her own calendar. The dots mark services she hasn’t connected yet."
+		priority
 	/>
 
-	<h2 id="safeguards">The safeguards</h2>
+	<h2 id="what">Shared accounts and personal ones</h2>
+	<p>
+		An accounting package usually has one account for the whole company, so an admin connects it once in Settings.
+		A calendar belongs to a person, so each person connects their own under <span class="ui">My connections</span>
+		in their account menu. Some services take both.
+	</p>
+	<p>
+		If the service allows personal accounts, an admin decides whether people may use them, with a switch called
+		<span class="ui">Let people connect their own account</span>. Home also lists the accounts a person still needs
+		to connect.
+	</p>
+
+	<h2 id="how">How connecting works</h2>
+	<p>
+		Some services give you a key to paste in. Others send you to their own sign-in page and bring you back. If
+		your company runs its own copy of the service, an admin types in its address first.
+	</p>
+	<p>
+		For services with a sign-in page, everyone normally goes through the app your developer registered. An
+		organisation whose IT team insists on its own can use that instead.
+	</p>
+
+	<h2 id="admin">How you know it’s working</h2>
+	<p>Each service shows one status, with the button to press next.</p>
+	<table>
+		<thead><tr><th>Status</th><th>What it means</th><th>What to press</th></tr></thead>
+		<tbody>
+			<tr><td><span class="ui">Not connected</span></td><td>nobody has connected it yet</td><td><span class="ui">Connect</span></td></tr>
+			<tr><td><span class="ui">Connected</span></td><td>it’s working</td><td>nothing, or <span class="ui">Test connection</span> to be sure</td></tr>
+			<tr><td><span class="ui">Needs attention</span></td><td>something is failing</td><td><span class="ui">Test connection</span></td></tr>
+			<tr><td><span class="ui">Reconnect needed</span></td><td>the service no longer accepts the key or sign-in</td><td><span class="ui">Reconnect</span></td></tr>
+			<tr><td><span class="ui">Turned off</span></td><td>an admin or the account’s owner switched it off</td><td><span class="ui">Connect</span></td></tr>
+		</tbody>
+	</table>
+
+	<h2 id="good-to-know">Good to know</h2>
 	<ul>
-		<li><strong>Calls go only where they were declared.</strong> Any host not in <code>hosts</code> is refused before the request leaves, and a redirect to another host leaves the credential behind.</li>
-		<li><strong>Keys never surface.</strong> They are sealed by the kit and rotated without a reconnect. No screen, log, AI answer or integration code sees one.</li>
-		<li><strong>Every call is on the record</strong>: the same activity record and trace as the rest of the app, naming the service, the connection and who it acted for.</li>
-		<li><strong>A write waits for a person.</strong> A tool that changes something asks first; in chat that is an <a href="/capabilities/integrations/approvals/">approval card</a>.</li>
-		<li><strong>Health is watched.</strong> Tokens refresh before they expire, a busy vendor is waited for, and an idle connection is checked hourly.</li>
-		<li><strong>Access ends with the person.</strong> When someone leaves the organisation, the app asks each vendor to revoke their connections, then removes them.</li>
-		<li><strong>Roles decide who may connect what</strong>, as rows in the app’s permissions, never a role name in code.</li>
+		<li><strong>You can only do what the developer built.</strong> If the assistant can look customers up but can’t change an address, that action has to be added.</li>
+		<li><strong>A saved key can’t be read back.</strong> The form says <span class="ui">Saved</span>. Keep your own copy somewhere safe.</li>
+		<li><strong>Background work needs the shared account.</strong> If only personal accounts are connected, a nightly job has nothing to use.</li>
+		<li><strong>Your own features can use it too.</strong> If you’ve built a <a href="/capabilities/business-apps/">quotes or bookings screen</a>, it can pull customers from the same connection.</li>
 	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="code">The declaration</h3>
+		<p>
+			One file in the domain or plugin that owns the work. <code>hosts</code> is every host the vendor is called
+			on, <code>health</code> is the cheapest call that proves the credential works, and <code>tools</code> are
+			offered to agents as <code>kestrel-crm_find_customer</code> and so on.
+		</p>
+		<CodeBlock code={declaration} />
+
+		<h3 id="sign-in">Ways to sign in</h3>
+		<table>
+			<thead><tr><th>Kind</th><th>Who connects</th><th>Declared with</th></tr></thead>
+			<tbody>
+				<tr><td>API key</td><td>an admin, or a person for their own</td><td><code>apiKeyAuth</code>: bearer token, header or query parameter</td></tr>
+				<tr><td>Sign-in</td><td>an admin, or a person for their own</td><td><code>oauth2Auth</code> with <code>auth_code</code>. PKCE is required</td></tr>
+				<tr><td>Admin consent</td><td>an admin, for the whole vendor tenant</td><td><code>oauth2Auth</code> with <code>admin_consent</code></td></tr>
+				<tr><td>The app’s own credentials</td><td>an admin</td><td><code>oauth2Auth</code> with <code>client_credentials</code></td></tr>
+				<tr><td>None</td><td>an admin</td><td><code>noAuth</code></td></tr>
+			</tbody>
+		</table>
+		<p>
+			<code>operatorApp</code> names the secrets of the OAuth app every organisation shares. Without it, only an
+			organisation’s own app can connect. An OAuth sign-in has to return in the browser that started it.
+		</p>
+
+		<h3 id="address">An address per organisation</h3>
+		<CodeBlock code={selfHosted} />
+		<p>
+			The admin’s address must be https on a public host, with no port, user name or fragment, and calls are
+			pinned to it. Until it’s saved, the card says “Enter the address first” and has no Connect button.
+		</p>
+
+		<h3 id="safeguards">Tools and approval</h3>
+		<p>
+			A tool marked <code>sideEffects</code> asks for approval unless the declaration sets
+			<code>requiresApproval</code> or <code>requiresApprovalWhen</code> itself. The ids and the vendor’s own error
+			message are in the card’s last section, Technical details.
+		</p>
+
+		<h3 id="who-acts">Whose account acts</h3>
+		<p>
+			Code can’t choose the account. It comes from who’s asking, on every call. The rules are in
+			<a href="/capabilities/integrations/#who-acts-detail">Whose credential acts</a>.
+		</p>
+
+		<h3 id="command-line">From the command line</h3>
+		<Terminal
+			title="your app"
+			lines={[
+				{ cmd: 'pnpm cli integrations connect kestrel-crm --enable --key-file ./kestrel.key' },
+				{ cmd: 'pnpm cli integrations test <connectionId>' },
+			]}
+			expect="test exits 1 when the connection is not working"
+		/>
+		<p>The key comes from a file or standard input, never from an argument.</p>
+	</Fragment>
 </ConceptLayout>
