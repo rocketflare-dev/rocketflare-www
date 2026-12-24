@@ -1,0 +1,223 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import Terminal from '../../components/Terminal.astro'
+import { publicPluginById, installCommand } from '../../data/plugins'
+import dashboardLight from '../../assets/screens/analytics.light.png'
+import dashboardDark from '../../assets/screens/analytics.dark.png'
+import exploreLight from '../../assets/screens/analytics-explore.light.png'
+import exploreDark from '../../assets/screens/analytics-explore.dark.png'
+
+const analytics = publicPluginById('analytics')
+const install = installCommand(analytics)
+if (!install) throw new Error('The analytics plugin should have an install command')
+---
+<ConceptLayout
+	slug="analytics"
+	sourceRepo={analytics.repo}
+	source={[
+		'plugins/analytics/src/cubes/',
+		'plugins/analytics/src/extensions.ts',
+		'plugins/analytics/src/services/notebook-chat.ts',
+		'plugins/analytics/src/services/fact-tables/',
+		'plugins/analytics/scaffold/apps/web/src/plugins/analytics/dashboards/',
+		'plugins/analytics/tests/api/cube-isolation.test.ts',
+	]}
+	reference={{
+		href: `${analytics.repo}/tree/main/plugins/analytics`,
+		label: 'The plugin on GitHub',
+	}}
+>
+	<p>
+		This is where people find out how many, how much or how long: on a dashboard
+		that’s already there, in a chart they put together, or by typing the question. Every organisation sees its
+		own figures and nobody else’s.
+	</p>
+	<Screenshot
+		light={dashboardLight}
+		dark={dashboardDark}
+		url="your-app.com/analytics/…"
+		alt="A dashboard called Organisation Overview: four figures along the top for members, owners, admins and active users, a line chart of sign-ups over time and a bar showing members by role"
+		caption="The dashboard that comes with it, showing who uses the app at Acme Logistics."
+		priority
+	/>
+
+	<h2 id="your-records">Report on your own business</h2>
+	<p>
+		The dashboard above only counts people and what they do in the app. The useful reports come from
+		<a href="/guide/your-data/">your own records</a>: leads won each month, deliveries that ran late, the
+		value of orders waiting for approval.
+	</p>
+	<p>
+		Your developer sets this up once for each kind of record. They describe what can be counted or added up, and
+		what it can be split by. “Leads won” gets one definition, so two dashboards can’t disagree about what it
+		means.
+	</p>
+
+	<h2 id="three-ways">Three ways to get an answer</h2>
+	<p>
+		<strong>Open a dashboard.</strong> Everyone can read them, and you can change the dates to look at last week or
+		last quarter. Admins press <span class="ui">New dashboard</span> to make one, or <span class="ui">Edit</span> to
+		change what’s on it.
+	</p>
+	<p>
+		<strong>Build a chart.</strong> On the <span class="ui">Explore</span> page you choose what to count and how to
+		split it, and the chart appears. Anyone can do this. An admin can press
+		<span class="ui">Save to dashboard</span> to keep the result where everyone will see it.
+	</p>
+	<Screenshot
+		light={exploreLight}
+		dark={exploreDark}
+		url="your-app.com/analytics/explore"
+		alt="The Explore page: a bar chart on the left, and on the right a panel with Events chosen as the metric and Event Type as the breakdown"
+		caption="Choose a metric and a breakdown on the right, and the chart on the left follows."
+	/>
+	<p>
+		<strong>Ask in plain words.</strong> In <span class="ui">Notebooks</span> you type a question, such as “which
+		carriers had the most late deliveries in May?” The AI works out what to look up and answers from your figures.
+		You can ask follow-up questions, and the notebook is saved. It’s private to you and your admins until you share
+		it.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>It’s a plugin.</strong> You add it when you want it. It’s free and its code is yours to change.</li>
+		<li><strong>Restricting a dashboard hides the page and not the numbers.</strong> You can limit a dashboard to certain <a href="/guide/tenancy/#who-sees-what">groups</a>, but anyone can look up the same figures in Explore. If some records are private to a team, ask your developer to apply that limit to the reports as well.</li>
+		<li><strong>Some figures can be about an hour old.</strong> Most charts read your records directly. Heavy ones can use a summary, which is rebuilt every hour.</li>
+		<li><strong>Notebooks use AI, which costs money.</strong> Questions count towards the same limits as chat, which your developer sets. <a href="/guide/ai-foundations/">AI models and costs</a> has more. An answer can be wrong, so check one you’re about to act on.</li>
+		<li><strong>It doesn’t send reports by email.</strong> People open the app to see them.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="plugin">Installing it</h3>
+		<p>
+			A new app starts without analytics. Ask your agent for <code>/rf-plugin add analytics</code>, or run it
+			yourself. The first command prints the plan and the second applies it.
+		</p>
+		<Terminal
+			title="Terminal: your app"
+			lines={[{ cmd: install }, { cmd: `${install} --apply` }]}
+			expect={`Then pnpm db:generate --name plugin-analytics-${analytics.version} && pnpm db:migrate.`}
+		/>
+		<p>
+			<code>pnpm provision cloudflare &lt;env&gt;</code> then writes the hourly cron and the
+			<code>/cubejs-api</code> paths into the wrangler files. There are no extra bindings or secrets. The engine lives
+			in <code>packages/plugin-analytics/</code>. The pages, routes and dashboard templates are copied into your app
+			once, and are yours to edit.
+		</p>
+
+		<h3 id="semantic">A semantic layer in the same Worker</h3>
+		<p>
+			The engine is <a href="https://try.drizzle-cube.dev" target="_blank" rel="noopener">drizzle-cube</a>. A
+			<em>cube</em> is a TypeScript definition over one Drizzle table: a base query, its measures and its dimensions.
+			Dashboards, Explore, notebooks, agent runs and MCP clients all query the same cubes, so each measure and its
+			organisation filter are written once.
+		</p>
+		<table>
+			<thead><tr><th>Cube that ships</th><th>Counts</th></tr></thead>
+			<tbody>
+				<tr><td><code>TenantUsers</code></td><td>Members, by role and join date</td></tr>
+				<tr><td><code>Users</code></td><td>The people behind those memberships</td></tr>
+				<tr><td><code>ActivityEvents</code></td><td>What happened in the app. Admin-level readers only</td></tr>
+				<tr><td><code>TenantActivityDaily</code></td><td>Activity per person per day, from the summary table</td></tr>
+			</tbody>
+		</table>
+		<p>
+			The query API is Cube.js-compatible, at <code>/cubejs-api/v1</code>, behind the app’s own authentication. A batch
+			holds at most 50 queries and one statement may run for 20 seconds.
+		</p>
+
+		<h3 id="add-a-cube">Adding a cube for your own table</h3>
+		<CodeBlock
+			lang="ts"
+			code={`// a cube over an orders table (shortened)
+export const ordersCube: Cube = defineCube('Orders', {
+  title: 'Orders',
+  sql: ctx => ({ from: orders, where: eq(orders.tenantId, tenantIdOf(ctx)) }),
+  dimensions: {
+    id: { name: 'id', title: 'Order ID', type: 'string', sql: orders.id, primaryKey: true },
+    status: { name: 'status', title: 'Status', type: 'string', sql: orders.status },
+    createdAt: { name: 'createdAt', title: 'Created', type: 'time', sql: orders.createdAt },
+  },
+  measures: {
+    count: { name: 'count', title: 'Orders', type: 'count', sql: orders.id },
+    revenue: { name: 'revenue', title: 'Revenue', type: 'sum', sql: orders.amount },
+  },
+})`}
+		/>
+		<p>
+			A domain or another plugin contributes its cubes, isolation cases, fact tables and dashboard templates with
+			<code>extensions: analyticsExtensions({'{ … }'})</code>, without touching the analytics package. The
+			<code>analytics-cubes</code> skill walks your agent through it. Rewrite <code>NOTEBOOK_SUGGESTIONS</code> too, since
+			the suggested questions are about the plugin’s own cubes.
+		</p>
+		<p>
+			<strong>Add members, never rename them.</strong> Saved dashboards store <code>Cube.measure</code> strings as
+			JSON, so a rename breaks every stored page that used the old name.
+		</p>
+
+		<h3 id="scoping">Keeping organisations apart</h3>
+		<p>
+			Every cube filters its base query with <code>tenantIdOf(ctx)</code>, which reads the signed-in session and throws
+			when there’s no organisation. A global table such as <code>users</code> is narrowed through a membership
+			subquery.
+		</p>
+		<p>
+			The cube layer has no second check, so a test does that job. It seeds two organisations, runs every registered
+			cube through the real endpoint as each of them, and fails if either sees the other’s rows. A cube with no case
+			fails the suite.
+		</p>
+		<p>
+			Rows restricted by a <code>visibilityResources</code> entry are <em>not</em> narrowed automatically. Use
+			<code>groupFilter(ctx, 'Department', column)</code> in the cube when a table carries a group column. Someone
+			with no group of that type sees no rows, and admins see them all.
+		</p>
+
+		<h3 id="summary-tables">Summary tables</h3>
+		<p>
+			A fact table is an ordinary table holding figures that would be slow to work out on every view. A cron at 15
+			minutes past the hour rebuilds each one, an organisation at a time: one transaction deletes the rows and inserts
+			the new ones. An error in one organisation doesn’t stop the others. A materialised view can’t be refreshed for
+			one organisation, or through Hyperdrive.
+		</p>
+		<p>
+			<code>rocketflare analytics check-facts</code> exits 1 when a table is stale, meaning its source is more than two
+			refresh intervals ahead of it. <code>refresh-facts</code> queues a rebuild for one organisation. Don’t run it
+			while the cron is due, because two rebuilds of the same organisation can collide. Past a few hundred
+			organisations, send the rebuilds through the job queue.
+		</p>
+
+		<h3 id="templates">Dashboard templates</h3>
+		<p>
+			A template is a typed object in your repository. Each organisation gets its own copy as a row in
+			<code>analytics_pages</code>, when it’s created and again whenever the list is opened. That second step brings a
+			new template to organisations you already have.
+		</p>
+		<p>
+			Editing a template doesn’t change existing copies. An admin uses <span class="ui">Reset to template</span> for
+			one page or <span class="ui">Recreate templates</span> for the set, and either loses the edits made to those
+			pages. A page that came from a template can’t be deleted, since the next visit would create it again.
+		</p>
+
+		<h3 id="notebooks">Notebooks</h3>
+		<p>
+			The notebook runs drizzle-cube’s agent loop on the organisation’s chat model, through the kit’s
+			<code>openChat</code>. Its queries run as the reader. Spend is recorded as chat with the label
+			<code>analytics</code>, and the budget is checked before each model call. The limit is 20 requests a minute per
+			person.
+		</p>
+		<p>
+			A saved notebook holds answers worked out with its author’s access. That’s why a new one is visible only to its
+			author and admin-level readers. A member can share it with the whole organisation or with groups they belong to.
+		</p>
+
+		<h3 id="mcp">From agents, Claude and ChatGPT</h3>
+		<p>
+			The plugin adds three read-only tools: <code>analytics_discover</code>, <code>analytics_validate</code> and
+			<code>analytics_load</code>. Agent runs get them, and MCP clients reach them through the app’s
+			<a href="/guide/mcp/">MCP server</a>. The chat panel doesn’t. They use the same cubes, access and time
+			limit as the query API. A run with no person behind it isn’t offered them.
+		</p>
+	</Fragment>
+</ConceptLayout>

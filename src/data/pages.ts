@@ -82,7 +82,7 @@ export const PAGES: SitePage[] = [
 		ready: true,
 	},
 	{
-		path: '/get-started/',
+		path: '/install/',
 		title: 'Install Rocketflare: every way to set it up',
 		nav: 'Install',
 		description:
@@ -93,7 +93,7 @@ export const PAGES: SitePage[] = [
 		inNav: false,
 	},
 	{
-		path: '/capabilities/',
+		path: '/guide/',
 		title: 'Guide: how to build a business app, and what it can do',
 		nav: 'Guide',
 		description:

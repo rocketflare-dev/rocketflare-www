@@ -19,12 +19,12 @@ import { execFileSync } from 'node:child_process'
 const EXTRA_SOURCES: Record<string, string[]> = {
 	'/changelog/': ['src/data/releases.ts'],
 	'/changelog/0x/': ['src/data/releases-0x.ts'],
-	'/capabilities/': ['src/data/concepts.ts'],
+	'/guide/': ['src/data/concepts.ts'],
 	'/plugins/': ['src/data/plugins.ts', 'src/data/plugin-releases.ts'],
 	'/compare/': ['src/data/comparisons.ts'],
 }
 
-/** `/capabilities/chat/` → the two places Astro would look for that route's source. */
+/** `/guide/chat/` → the two places Astro would look for that route's source. */
 function candidateSources(pathname: string): string[] {
 	const slug = pathname.replace(/^\/|\/$/g, '')
 	if (slug === '') return ['src/pages/index.astro']

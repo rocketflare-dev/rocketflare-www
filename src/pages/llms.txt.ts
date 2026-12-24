@@ -71,7 +71,7 @@ ${PAGES.filter((p) => p.ready)
 
 ## Guide
 
-${CONCEPTS.map((c) => `- [${c.title}](${base}/capabilities/${c.slug}/): ${c.blurb}`).join('\n')}
+${CONCEPTS.map((c) => `- [${c.title}](${base}/guide/${c.slug}/): ${c.blurb}`).join('\n')}
 
 ## Source
 

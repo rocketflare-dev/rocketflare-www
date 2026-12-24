@@ -1,0 +1,77 @@
+---
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+import Screenshot from '../../../components/Screenshot.astro'
+import documentsLight from '../../../assets/screens/documents.light.png'
+import documentsDark from '../../../assets/screens/documents.dark.png'
+import researchLight from '../../../assets/screens/agents-research.light.png'
+import researchDark from '../../../assets/screens/agents-research.dark.png'
+---
+<ConceptLayout
+	slug="use-cases/customer-portal"
+	source={[
+		'packages/kit-core/src/permissions/README.md',
+		'packages/kit-ai/src/knowledge/',
+	]}
+>
+	<p>
+		Your customers email to ask where a document is, what a clause means or how far along their order is. A portal lets them sign in
+		and find out for themselves. Each customer has a private space with its own people and files.
+	</p>
+	<Screenshot
+		light={documentsLight}
+		dark={documentsDark}
+		url="your-app.com/documents"
+		alt="The Knowledge page: a table of five documents, four marked Indexed and one marked Indexing, with options to paste text or upload a file"
+		caption="One customer’s documents. Nobody from another customer can see this list."
+		priority
+	/>
+
+	<h2 id="customers-can">What your customers can do</h2>
+	<ul>
+		<li><strong>Sign in with their own people.</strong> They invite colleagues and choose who’s an admin, so you don’t have to.</li>
+		<li><strong>Keep their documents in one place</strong> and <a href="/guide/knowledge/">search them</a> in their own words.</li>
+		<li><strong>Ask questions.</strong> The <a href="/guide/chat/">assistant</a> answers from their documents and links to the ones it used.</li>
+		<li><strong>Do whatever you add,</strong> such as placing an order, reporting a problem or approving a quote.</li>
+	</ul>
+	<Screenshot
+		light={researchLight}
+		dark={researchDark}
+		url="your-app.com/agents"
+		alt="A finished piece of agent work: a numbered answer about documents for an EU shipment, with its source document linked underneath"
+		caption="An example agent answered a question about shipping documents and linked the one it used."
+	/>
+
+	<h2 id="kept-apart">How customers are kept apart</h2>
+	<p>
+		Every record belongs to one customer. The app checks which customer you’re from each time it looks something up, and the
+		assistant goes through the same check. Automatic tests look for places where a developer has left it out.
+		<a href="/guide/tenancy/">Organisations and roles</a> explains more.
+	</p>
+	<p>Try it yourself before you go live. Set up two pretend customers, sign in as one and see whether you can reach anything of the other’s.</p>
+
+	<h2 id="your-side">What you see</h2>
+	<p>
+		Your staff get an admin area that lists every customer. From there they can step inside one to help, and the customer can see that they’re
+		there. The app also records what each customer’s AI use costs, which helps when you set your prices.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>There’s no billing yet.</strong> A plugin for it is on our roadmap. If you charge for the portal before then, a developer adds the payments.</li>
+		<li><strong>Scanned pages can’t be searched,</strong> because there’s no text in them. Files can be up to 5 MB unless your developer raises that.</li>
+		<li><strong>Your customers’ text goes to an AI service.</strong> That’s Cloudflare until you choose another. Read its terms, and tell your customers.</li>
+		<li><strong>Try a stronger AI model before customers rely on it.</strong> The one you start with is small and cheap. <a href="/guide/ai-foundations/">AI models and costs</a> shows how to change it.</li>
+		<li><strong>Larger customers may ask for their own company login.</strong> That needs the commercial <a href="/plugins/sso/">single sign-on plugin</a>.</li>
+	</ul>
+	<p>Thinking of building it with Lovable, Replit or Base44? <a href="/compare/ai-app-builders/">Here’s how they compare</a>.</p>
+
+	<Fragment slot="technical">
+		<h3 id="setup">How to set it up</h3>
+		<ul>
+			<li>Keep <code>TENANCY_MODE=multi</code>, and choose a <a href="/guide/tenancy/#signup">sign-up mode</a>. <code>invite_only</code> suits a portal for customers you already have.</li>
+			<li>Put your own process in a <a href="/guide/business-apps/#domain">domain</a>. Each table carries the tenant id, and a test in the gate looks for queries that leave it out.</li>
+			<li>Write a two-tenant test for every route you add. <a href="/guide/tenancy/#isolation">Tenant isolation</a> says what the kit checks for you and what it doesn’t.</li>
+			<li>Give an outside party a <a href="/guide/tenancy/#new-role">confined role</a> if they should reach one area only.</li>
+		</ul>
+	</Fragment>
+</ConceptLayout>

@@ -1,0 +1,190 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import DiagramSteps from '../../components/DiagramSteps.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import Terminal from '../../components/Terminal.astro'
+import { START_PROMPT } from '../../data/get-started'
+import startClaude from '../../assets/screens/start-claude.png'
+import homeLight from '../../assets/screens/home.light.png'
+import homeDark from '../../assets/screens/home.dark.png'
+---
+<ConceptLayout
+	slug="get-started"
+	source={[
+		'.claude/skills/rf-start/SKILL.md',
+		'.claude/skills/rf-design/SKILL.md',
+		'.claude/skills/rf-design/shape.md',
+		'.claude/skills/rf-build/SKILL.md',
+		'.claude/skills/rf-provision/SKILL.md',
+	]}
+>
+	<p>
+		Rocketflare is a working app that you take a copy of and turn into your own. You explain how your business
+		works, and an AI coding agent writes most of the code. A coding agent is an AI that works on the app’s files
+		on someone’s computer. You try what it makes, say what’s wrong, and carry on until it does the job.
+	</p>
+
+	<h2 id="start-now">Start now with one prompt</h2>
+	<p>
+		Claude Code is a coding agent made by Anthropic, and the easiest way to open it is in the Claude desktop app. Copy this, paste it in and press Enter. It sets everything up
+		and then asks you about your app, one question at a time.
+	</p>
+	<Terminal title="Paste into Claude Code" lines={START_PROMPT.map((out) => ({ out }))} copy={START_PROMPT.join('\n')} wrap />
+	<p>
+		You need a Mac, Linux or Windows computer. Windows needs a free add-on called WSL2. You also need a free account with
+		Cloudflare, the company whose network runs your app, and a free program called Docker. If
+		something’s missing, it tells you what and how to get it. You can stop at any point and carry on later.
+		Developers who’d rather do it by hand can go straight to <a href="/install/">the installation guide</a>.
+	</p>
+	<Screenshot
+		light={startClaude}
+		dark={startClaude}
+		frame="none"
+		alt="The Claude desktop app with a new conversation. The person wrote: I want to build an app using rocketflare.dev. Claude read the site, listed four steps from reading the docs to building the app, and is asking which folder to put the copy in"
+		caption="A shorter message works too. Claude has read this site, listed its steps and is asking its first question."
+	/>
+
+	<h2 id="how-it-goes">How it goes from there</h2>
+	<figure class="figure">
+		<DiagramSteps
+			steps={['Describe it', 'Agree a plan', 'Build a stage', 'Try it', 'Go live']}
+			describedBy="build-steps"
+			title="Building an app: describe it, agree a plan, build a stage, try it, go live"
+		/>
+	</figure>
+	<ol id="build-steps">
+		<li><strong>Describe it.</strong> Say who’ll use the app, what it replaces and what bothers you about how you work now.</li>
+		<li><strong>Agree a plan.</strong> The agent asks questions one at a time, then shows you a design in stages. You change it until you’re happy.</li>
+		<li><strong>Build a stage.</strong> The agent builds the first useful piece and tests it.</li>
+		<li><strong>Try it.</strong> Use it as your staff would, and say what needs to change. Then build the next stage.</li>
+		<li><strong>Go live.</strong> Invite people as soon as one stage is worth using. The rest can follow.</li>
+	</ol>
+
+	<h2 id="who-builds">Decide who does the building</h2>
+	<table>
+		<thead><tr><th>Who</th><th>Suits you if</th><th>What you do</th></tr></thead>
+		<tbody>
+			<tr><td><strong>You, with a coding agent</strong></td><td>You want to try an idea and don’t mind following instructions on a computer</td><td>Everything, with the agent’s help. Have a developer look it over before real people use it</td></tr>
+			<tr><td><strong>Your own developer</strong></td><td>You have one, or an agency you trust</td><td>Explain the work, answer questions and try each stage</td></tr>
+			<tr><td><strong>A Rocketflare partner</strong></td><td>You’d like someone who’s done it before</td><td>The same. <a href="/partners/">Partners</a> build it, and you keep the code</td></tr>
+		</tbody>
+	</table>
+	<p>In all three, somebody who knows the business has to say what’s right. That part can’t be handed to the AI.</p>
+
+	<h2 id="prepare">What to work out first</h2>
+	<p>You don’t need a specification. An hour with a sheet of paper and these questions is a good start:</p>
+	<ul>
+		<li><strong>Who will use it?</strong> Include people outside the company, such as customers or suppliers.</li>
+		<li><strong>What does it replace?</strong> It might be a spreadsheet, a shared inbox or a product you’ve outgrown.</li>
+		<li><strong>What do you keep track of?</strong> Vans, bookings, invoices, complaints. Use your own names for them.</li>
+		<li><strong>Who can do what?</strong> Say who approves, who only looks, and what nobody should be able to do.</li>
+		<li><strong>What would you hand to AI?</strong> Look for reading, checking, sorting and answering the same question again. Say what it should always ask you about.</li>
+		<li><strong>What would make the first version worth having?</strong> Pick one thing. You can add the others later.</li>
+	</ul>
+	<p>“I don’t know yet” is a fine answer. The plan keeps a list of what’s still open.</p>
+
+	<h2 id="example">An example: van bookings at Acme</h2>
+	<p>
+		Acme Logistics books its vans on a whiteboard, and two drivers keep turning up for the same one. This is all Olivia,
+		who runs operations, needs to write down:
+	</p>
+	<blockquote>
+		<p>
+			Drivers book a van for a day. A van can’t be booked twice for the same day. Drivers can cancel their own booking, and
+			only a manager can cancel somebody else’s. If a manager cancels one, tell the driver. I’d like to see the week on one page.
+		</p>
+	</blockquote>
+	<p>The plan that comes back might have three stages:</p>
+	<table>
+		<thead><tr><th>Stage</th><th>You’ll know it’s done when</th></tr></thead>
+		<tbody>
+			<tr><td><strong>1. Book a van</strong></td><td>A driver can book one, and a second driver is refused the same van that day</td></tr>
+			<tr><td><strong>2. Run the week</strong></td><td>A manager sees the week on one page and can cancel a booking, and the driver is told</td></tr>
+			<tr><td><strong>3. Ask about it</strong></td><td>Someone can ask the assistant which vans are free on Friday</td></tr>
+		</tbody>
+	</table>
+	<p>
+		Acme can start using the app after the first stage. <a href="/guide/building/">From rules to a working feature</a>
+		shows how each line gets turned into something the app is tested on.
+	</p>
+
+	<h2 id="day-one">What you have on the first day</h2>
+	<p>
+		Before anything of yours is built, the app already runs on the computer it was set up on. You can sign in, invite people,
+		upload documents and ask the assistant about them. It’s worth clicking around at this point, because you may find that
+		part of what you wanted is there.
+	</p>
+	<Screenshot
+		light={homeLight}
+		dark={homeDark}
+		url="your-app.com"
+		alt="The home page of a new app: a box to ask the assistant a question, with panels for recent work and documents below"
+		caption="The home page your app starts with, filled with example data for Acme Logistics."
+	/>
+
+	<h2 id="time-and-money">Time and money</h2>
+	<ul>
+		<li><strong>Setting up and planning</strong> usually takes 20 to 40 minutes. Most of that is the conversation about your app.</li>
+		<li><strong>Building</strong> depends on what you ask for. A small first stage gives you the best idea of how long the rest will take.</li>
+		<li><strong>Rocketflare is free,</strong> and running it on your own computer costs nothing. The coding agent is a separate subscription, paid to the company that makes it.</li>
+		<li><strong>Going live costs money each month.</strong> You need a paid Cloudflare plan, and the database, email and AI are charged by how much you use. <a href="/costs/">What it costs</a> has the detail.</li>
+	</ul>
+
+	<h2 id="after">After it’s live</h2>
+	<p>
+		You’ll want changes once people use it. Describe each one the way you described the app, try it on the test copy, and
+		put it live when it’s right. If a second process comes along, such as expenses or leave,
+		<a href="/guide/domains/">add it to the same app</a>. People keep the sign-in and roles they have.
+	</p>
+	<p>
+		Somebody also has to look after it: watching the bill, taking security fixes and
+		<a href="/guide/upgrading/">upgrading</a> now and then. That can be your developer or a partner, or
+		<a href="/hosting/">we can run it for you</a>.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>There’s no drag-and-drop builder.</strong> Changes are made in code, by a coding agent or a developer.</li>
+		<li><strong>AI makes mistakes.</strong> <a href="/guide/agent-first/">Automatic checks</a> catch many of them. A developer should still read anything that handles money or personal details.</li>
+		<li><strong>There’s no billing yet.</strong> A plugin for it is on our roadmap. If you need to charge customers before then, a developer has to add it.</li>
+		<li><strong>Sometimes buying is better.</strong> If a product already does what you need, use it. <a href="/guide/business-apps/">Build any business app</a> has more on when to build.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="start">Start a new app</h3>
+		<p>
+			<a href="#start-now">The prompt at the top</a> clones the kit and runs its <code>rf-start</code> skill. Open Claude Code in
+			the folder where you keep your projects first. To set it up without a coding agent, or to look around before you design
+			anything, use the <a href="/install/">installation guide</a>.
+		</p>
+
+		<h3 id="skills">What runs at each step</h3>
+		<table>
+			<thead><tr><th>Step</th><th>Skill</th><th>What you end up with</th></tr></thead>
+			<tbody>
+				<tr><td>Set up</td><td><code>/rf-start</code></td><td>Your own copy, with its own git history, running with demo data</td></tr>
+				<tr><td>Plan</td><td><code>/rf-design</code>, run by <code>/rf-start</code></td><td><code>docs/design/</code>: the decisions, the options rejected, three to seven stages and your brand. Use <code>--review</code> if you already have a spec</td></tr>
+				<tr><td>Name it</td><td><code>/rf-adapt</code>, run by <code>/rf-start</code></td><td>Packages, Worker, database and theme renamed to your app</td></tr>
+				<tr><td>Build</td><td><code>/rf-build Stage 1</code></td><td>Each “Done when” line built, with a test or a stated reason it wasn’t</td></tr>
+				<tr><td>Go live</td><td><code>/rf-provision</code></td><td>Staging, then production, on your Cloudflare, Neon and Resend accounts</td></tr>
+			</tbody>
+		</table>
+		<p>
+			Quit Claude Code after <code>/rf-start</code> and open it again inside the app’s folder. The project’s hooks and settings only
+			load there. You can stop after any step and run <code>/rf-start</code> again to carry on.
+		</p>
+
+		<h3 id="decide-early">Decisions that are hard to change later</h3>
+		<p>The design conversation settles these first:</p>
+		<ul>
+			<li><strong>Who’s kept apart from whom.</strong> One organisation or many, and whether partners get accounts or an API key. See <a href="/guide/tenancy/#modes">single-tenant or multi-tenant</a>.</li>
+			<li><strong>A new app or a new domain.</strong> A second process normally belongs in the app you have.</li>
+			<li><strong>Where the data is kept.</strong> The region is fixed once the resources exist. See <a href="/guide/deployment/">Deployment</a>.</li>
+		</ul>
+	</Fragment>
+</ConceptLayout>
+
+<style>
+	/* The Claude window is white, so by day it needs an edge of its own. */
+	:global(.shot.frame-none .window) { border: 1px solid var(--border); }
+</style>

@@ -1,0 +1,176 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import searchLight from '../../assets/screens/search.light.png'
+import searchDark from '../../assets/screens/search.dark.png'
+import documentsLight from '../../assets/screens/documents.light.png'
+import documentsDark from '../../assets/screens/documents.dark.png'
+---
+<ConceptLayout
+	slug="knowledge"
+	source={[
+		'packages/kit-ai/src/knowledge/README.md',
+		'packages/kit-ai/src/knowledge/documents/ingest.ts',
+		'packages/kit-ai/src/knowledge/internal/retrieval.ts',
+		'packages/kit-ai/src/knowledge/tools/',
+		'packages/kit-ai/src/knowledge/facts/README.md',
+		'packages/kit-sdk/src/knowledge.ts',
+		'packages/kit-examples/src/example-hr/web/server/leave-actions.ts',
+	]}
+>
+	<p>
+		Put your policies, guides, contracts and checklists here, and people can ask for what they
+		need in their own words.
+	</p>
+	<Screenshot
+		light={searchLight}
+		dark={searchDark}
+		url="your-app.com/search"
+		alt="The search page with the query “customs paperwork EU shipments”: ten passages from two documents, grouped by document with matching words highlighted, and filters for document, source, type and date on the left"
+		caption="Searching Acme Logistics’ documents. You get the paragraphs that match, so you don’t have to read the whole file."
+		priority
+	/>
+
+	<h2 id="find">Find things without the exact words</h2>
+	<p>
+		Search looks in two ways at once. It matches by meaning, so “what if a lorry misses its check?” can find the
+		part of your fleet policy about missed inspections. It also matches the words themselves, which is what you want for a
+		form number or a customer’s name.
+	</p>
+	<p>
+		Results are grouped by document, and each one opens at the right place. You can narrow them by document, source, type or
+		the date it was added.
+	</p>
+
+	<h2 id="add">Add your documents</h2>
+	<p>
+		On the <span class="ui">Knowledge</span> page, choose <span class="ui">Paste text</span> or
+		<span class="ui">Upload file</span>. PDF, Word, Excel, OpenDocument, web pages and plain text all work. Short
+		pieces of text can be searched as soon as you save them. Files are read in the background, and the list says
+		<span class="ui">Indexed</span> when one is ready.
+	</p>
+	<Screenshot
+		light={documentsLight}
+		dark={documentsDark}
+		url="your-app.com/documents"
+		alt="The Knowledge page: a table of five documents, four marked Indexed and one marked Indexing, each with a padlock and a delete button, and the Paste text and Upload file tabs below"
+		caption="Acme’s documents. The padlock is where you choose who can see each one."
+	/>
+
+	<h2 id="who">Keep some of it private</h2>
+	<p>
+		Everyone in the organisation can see a new document unless you say otherwise. Click the padlock to limit it to
+		certain <a href="/guide/tenancy/#who-sees-what">groups</a>, such as Finance. Anyone outside the group won’t
+		find it in search, and neither will the assistant or an agent when it’s working for them. The person who added it
+		and your admins can still open it.
+	</p>
+
+	<h2 id="records">Search your own records too</h2>
+	<p>
+		The orders, leads and cases in <a href="/guide/business-apps/">your app</a> can be used alongside your
+		documents. There are two ways to do it, and your developer can use both:
+	</p>
+	<ul>
+		<li><strong>For the wordy parts</strong>, such as case notes or the terms of a lease, the app adds a copy to the knowledge base and updates it when the original changes. Then “which leases let the tenant leave early?” works like any other search.</li>
+		<li><strong>For facts and figures</strong>, such as who owns a lead or what stage it’s at, the assistant and your <a href="/guide/agents/">agents</a> look at the live record. The answer is always current.</li>
+	</ul>
+	<p>
+		In Acme’s app, HR’s leave policy is copied into the knowledge base like this. Only people who can use the HR part of the app can find it.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Scanned pages don’t work.</strong> If a PDF is a photograph of a page, there’s no text in it to search. Run it through text recognition first.</li>
+		<li><strong>Files can be up to 5 MB each</strong> unless your developer raises that. PowerPoint, older Word files (.doc) and pictures aren’t accepted.</li>
+		<li><strong>Matching exact words is tuned for English.</strong></li>
+		<li><strong>Search always offers its closest match.</strong> If nothing you’ve added covers the question, you may still get results that are only loosely related.</li>
+		<li><strong>It uses an AI model, which costs a little.</strong> The app reads each document once when you add it, and there’s a small charge for each search. If you use Cloudflare’s models, there’s a free daily allowance first.</li>
+		<li><strong>It doesn’t watch your shared drive.</strong> People add documents by hand unless your developer connects another system.</li>
+		<li><strong>It can look for documents that disagree.</strong> An optional feature picks out facts, such as a payment term, and flags conflicts for someone to review. It’s off to begin with, needs a developer to set it up, and raises some false alarms.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="ingest">How a document gets in</h3>
+		<table>
+			<thead><tr><th>Source</th><th>What happens</th></tr></thead>
+			<tbody>
+				<tr><td>Pasted text, <code>.txt</code>, <code>.md</code>, <code>.csv</code>, <code>.json</code></td><td>Chunked and embedded. Up to 50 chunks are indexed in the request, and longer text goes to a job</td></tr>
+				<tr><td>PDF, <code>.docx</code>, <code>.xlsx</code>, <code>.xls</code>, <code>.odt</code>, <code>.ods</code>, HTML, XML</td><td>The original stays in object storage. A job converts it to Markdown with Workers AI, then indexes it</td></tr>
+			</tbody>
+		</table>
+		<p>
+			Uploads stop at 5 MB and extracted text at 500,000 characters. Chunks aim for 800 tokens with an overlap of 100, and
+			follow headings and paragraphs. A missing embeddings provider or converter answers 503 before anything is written, so it
+			never leaves half a document behind.
+		</p>
+
+		<h3 id="search">Hybrid search</h3>
+		<p>
+			Each query runs a cosine search over an HNSW index and a Postgres full-text search. Each contributes a pool of 50 to 200
+			candidates, and reciprocal rank fusion merges them. If a reranker is available it reorders the top 20
+			(<code>RERANK_CANDIDATES</code>). If the reranker is slow or fails, you get the fused order.
+		</p>
+		<p>
+			Vectors are rows in the same Postgres database, under the same organisation and visibility filters as every other
+			table. That leaves one database to back up and one place to check access.
+		</p>
+		<p>
+			A search by meaning only compares passages embedded by the same model. After you change the embeddings model, older
+			documents are found by keyword until they’re re-embedded. The search page says so, and offers
+			<strong>Re-index now</strong> to people who can manage documents.
+		</p>
+
+		<h3 id="knowledge">The knowledge tools</h3>
+		<p>Chat, agent runs and <a href="/guide/mcp/">MCP clients</a> get the same tools, tied to the access of the person asking:</p>
+		<table>
+			<thead><tr><th>Tool</th><th>Returns</th></tr></thead>
+			<tbody>
+				<tr><td><code>search_knowledge</code></td><td>Whole passages grouped by document, each with its position and character offset</td></tr>
+				<tr><td><code>get_document</code></td><td>A window of a document’s text, starting from an offset</td></tr>
+				<tr><td><code>list_documents</code></td><td>What’s indexed and readable, newest first</td></tr>
+				<tr><td>A facts lookup</td><td>Facts about a customer, supplier or other entity. Only with the <code>knowledge-facts</code> flag on</td></tr>
+			</tbody>
+		</table>
+		<p>
+			A search by meaning always returns its nearest neighbours, so each answer carries a note telling the model to judge relevance.
+			A dead end returns an error, a hint and the documents that do exist, because a model given a bare “nothing found” tends
+			to guess. A hidden document and an unknown id get the same answer.
+		</p>
+
+		<h3 id="your-records">Indexing your own records</h3>
+		<p>
+			Call <code>ingestDocument</code> from a service, a job or an event handler. The HR example does this for its policies:
+		</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-hr/web/server/leave-actions.ts (shortened)
+await ingestDocument(ctx, {
+  tenantId: ctx.tenantId,
+  userId: ctx.userId,
+  source: EXAMPLE_HR_POLICY_SOURCE,
+  externalId: title.toLowerCase(),   // the same id again replaces the document
+  domain: EXAMPLE_HR_ID,             // readable only by people who may open HR
+  title,
+  text,
+})`}
+		/>
+		<ul>
+			<li><strong>Set <code>externalId</code></strong> to the record’s id and an update replaces the old text. If the text hasn’t changed, it isn’t embedded again.</li>
+			<li><strong>Carry the record’s access over.</strong> Pass <code>visibility: 'groups'</code> with <code>groupIds</code> for a restricted record.</li>
+			<li><strong>Write one sentence in <code>knowledgeDescription</code></strong> saying what the records are. Chat and agents see it whenever search is offered, so they know to look.</li>
+			<li><strong>For live values, write a tool.</strong> <a href="/guide/your-data/#tools">Letting AI use the records</a> covers it.</li>
+		</ul>
+		<p>
+			To search one kind of document, <code>knowledgeSearchTool</code> gives you a narrowed version of the kit’s search that
+			the model can’t widen.
+		</p>
+
+		<h3 id="facts">Optional extras</h3>
+		<p>Both of these flags are off by default and cost extra model calls.</p>
+		<ul>
+			<li><strong><code>knowledge-context</code></strong> has a model write a line placing each passage in its document before it’s embedded. It helps when a passage never names what it’s about. One call per passage.</li>
+			<li><strong><code>knowledge-facts</code></strong> extracts typed facts about the entity types you register in <code>knowledgeEntityTypes</code>, and flags disagreements for review. It does nothing until a type is registered. One call per section. On the kit’s test documents about one flag in five is a false alarm.</li>
+		</ul>
+	</Fragment>
+</ConceptLayout>

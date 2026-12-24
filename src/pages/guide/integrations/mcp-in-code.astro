@@ -1,0 +1,129 @@
+---
+/** MCP in your own code: direct calls and declared MCP integrations. */
+import CodeBlock from '../../../components/CodeBlock.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+
+const direct = `// An event handler: when a contract is signed, open an onboarding ticket
+const tickets = ctx.integrations.mcp('quayside-helpdesk')
+const result = await tickets.callTool('create_ticket', {
+  title: \`Onboard \${customer.name}\`,
+})
+// The result is the server's word: hand it to a model only as untrusted data`
+
+const declared = `// apps/web/src/support/integrations/quayside-helpdesk.ts
+import { defineIntegration, oauth2Auth } from '@rocketflare/kit-sdk/integrations'
+
+export const quaysideHelpdesk = defineIntegration({
+  kind: 'mcp',
+  id: 'quayside-helpdesk',
+  title: 'Quayside Helpdesk',
+  description: 'Find and open tickets in Quayside Helpdesk.',
+  url: 'https://mcp.quayside.example/mcp',
+  hosts: ['mcp.quayside.example'],
+  auth: [oauth2Auth({ discover: true, scopes: [], pkce: true, flows: ['auth_code'] })],
+  ownership: 'both',
+  tools: [
+    { name: 'search_tickets' },                 // read-only on the server: runs without asking
+    { name: 'create_ticket', approval: 'ask' }, // a person approves each one
+  ],
+})`
+---
+<ConceptLayout
+	slug="integrations/mcp-in-code"
+	audience="for developers"
+	source={[
+		'packages/kit-integrations/src/client/mcp-direct.ts',
+		'packages/kit-integrations/src/client/mcp-declared.ts',
+		'packages/kit-integrations/src/define.ts',
+		'.claude/rules/kit/integrations.md',
+	]}
+>
+	<p>
+		An admin can already <a href="/guide/integrations/ai-tools/">add another company’s AI tools</a> in
+		Settings and let the assistant choose when to use them. Sometimes you want more certainty than that. When
+		Acme signs a new customer, a helpdesk ticket should be opened every time, whether or not anyone thinks to ask.
+	</p>
+	<p>
+		That’s when a developer uses the same tools from your app’s code. They can also build a service in, so that
+		every organisation using your app finds it ready to connect.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>A step in the code doesn’t ask first.</strong> The decision was made when the code was written and reviewed, so be clear with your developer about what should happen by itself.</li>
+		<li><strong>You can still stop it.</strong> If an admin turns AI tool connections off, or turns the service off, these calls stop too. The setting starts off, so it needs turning on before any of this works.</li>
+		<li><strong>You depend on their tools.</strong> If the other company removes one your app uses, the service shows <span class="ui">Needs attention</span> and your developer has to find another way.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="three-ways">Three ways to use an MCP server</h3>
+		<table>
+			<thead><tr><th>Who decides the tool runs</th><th>How</th><th>Approval</th></tr></thead>
+			<tbody>
+				<tr><td>Your code, at a fixed step</td><td><code>ctx.integrations.mcp(target)</code></td><td>none</td></tr>
+				<tr><td>The model, from tools your app ships</td><td><code>defineIntegration(&lbrace; kind: 'mcp' &rbrace;)</code></td><td>set in code, per tool</td></tr>
+				<tr><td>The model, from tools an admin added</td><td>an AI tool connection</td><td>set by the admin, per tool</td></tr>
+			</tbody>
+		</table>
+		<p>
+			All three sit under the organisation’s setting (Off refuses everything) and an on/off switch. Each call
+			writes one <code>tool.called</code> row saying whom it ran as.
+		</p>
+
+		<h3 id="direct">Direct calls</h3>
+		<p>
+			The target is a declared MCP integration’s id, or the short name an admin gave an AI tool connection. It
+			answers <code>listTools()</code> and <code>callTool(name, args)</code>. A job or a schedule also passes
+			<code>&lbrace; tenantId &rbrace;</code>.
+		</p>
+		<CodeBlock code={direct} />
+		<p>
+			An admin’s per-tool choices don’t apply here, because they govern what the model is offered. The tool still
+			has to be one the server lists. The account comes from the context, as for
+			<a href="/guide/integrations/#who-acts-detail">any integration</a>. <code>actAs</code> works only for a
+			declared integration.
+		</p>
+
+		<h3 id="declared">A declared MCP integration</h3>
+		<p>
+			This makes a vendor’s server an ordinary integration, with a card, a switch, connections and health. The
+			tools you name reach the model as <code>quayside-helpdesk_search_tickets</code> and so on.
+		</p>
+		<CodeBlock code={declared} />
+		<table>
+			<thead><tr><th><code>approval</code></th><th>When the model uses the tool</th></tr></thead>
+			<tbody>
+				<tr><td>left out</td><td>runs without asking only if the server marks it read-only</td></tr>
+				<tr><td><code>'ask'</code></td><td>a person approves each use</td></tr>
+				<tr><td><code>'never'</code></td><td>runs without asking, and is listed in the card’s Technical details</td></tr>
+			</tbody>
+		</table>
+		<p>
+			With the setting On, every tool asks first, all of them ask, <code>'never'</code> included. For a server at
+			an address each customer hosts, use <code>baseUrl</code> and <code>path</code> in place of <code>url</code>.
+		</p>
+
+		<h3 id="sign-in">Signing in</h3>
+		<p>
+			A server takes an API key, no sign-in, <code>oauth2Auth</code> with its endpoints, or
+			<code>discover: true</code>, which finds the sign-in from the server. Discovery uses your app’s client metadata
+			document as its client id and has no registration fallback. A server that doesn’t accept the document can’t
+			be signed in to that way, and neither can any server from a local <code>APP_URL</code>.
+		</p>
+
+		<h3 id="admin">What an admin sees</h3>
+		<p>
+			A declared server has the same card as a <a href="/guide/integrations/services/">connected service</a>.
+			Its health check opens a session and lists the tools. If one your code named has gone, the card says so, for
+			example “Quayside Helpdesk no longer offers create_ticket.” A direct call has no screen of its own. It’s on
+			the activity record.
+		</p>
+
+		<h3 id="safeguards">Rules to follow</h3>
+		<ul>
+			<li>Pass a server’s result to a model only as untrusted content.</li>
+			<li>Leave <code>approval</code> out unless you mean to set it.</li>
+			<li>Don’t wrap a server one organisation wants in a declaration. That’s what an AI tool connection is for.</li>
+		</ul>
+	</Fragment>
+</ConceptLayout>

@@ -1,0 +1,138 @@
+---
+/** Approvals in chat: the Approve / Cancel card. */
+import approvalDark from '../../../assets/screens/chat-approval.dark.png'
+import approvalLight from '../../../assets/screens/chat-approval.light.png'
+import approvedDark from '../../../assets/screens/chat-approved.dark.png'
+import approvedLight from '../../../assets/screens/chat-approved.light.png'
+import CodeBlock from '../../../components/CodeBlock.astro'
+import DiagramSequence from '../../../components/DiagramSequence.astro'
+import Screenshot from '../../../components/Screenshot.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+
+const tool = `// One tool in an integration's tools list
+{
+  name: 'log_call',
+  description: 'Log a call against a customer in Kestrel CRM',
+  approvalMessage: 'Log this call in Kestrel CRM?', // the card's title
+  schema: z.object({ customer: z.string(), contact: z.string(), note: z.string().max(2000) }),
+  egress: true,
+  sideEffects: true,
+  requiresApproval: true, // the handler runs only on Approve
+  handler: async input => { /* client.fetch(...), then return a short summary */ },
+}`
+---
+<ConceptLayout
+	slug="integrations/approvals"
+	source={[
+		'packages/kit-agents/src/interrupts/chat-approvals.ts',
+		'packages/kit-ai/src/chat/internal/approvals.ts',
+		'packages/kit-ui/src/components/chat/ApproveToolCallCard.tsx',
+		'.claude/rules/kit/tools.md',
+	]}
+>
+	<p>
+		You’ve just come off the phone and you tell the assistant to log the call. It finds the customer, writes the
+		note, and then stops. A card appears in the conversation with the exact details, and nothing reaches your CRM
+		until you press <span class="ui">Approve</span>.
+	</p>
+	<Screenshot
+		light={approvalLight}
+		dark={approvalDark}
+		url="your-app.com/chat"
+		alt="A chat where Olivia asked to log a call with Dana. The assistant found Harbour Foods and shows a card titled Log this call in Kestrel CRM, with the note, contact and customer, and Approve and Cancel buttons"
+		caption="The card shows what will be sent to the CRM. Olivia can approve it or cancel."
+		priority
+	/>
+
+	<h2 id="what">After you answer</h2>
+	<p>
+		If you approve, the assistant does it once, as you, then tells you how it went. You don’t need to type “go on”.
+		If you cancel, nothing is sent and the assistant knows you said no. If the other service turns the request
+		down, the card says it didn’t work and why.
+	</p>
+	<Screenshot
+		light={approvedLight}
+		dark={approvedDark}
+		url="your-app.com/chat"
+		alt="The same chat after Approve: the card now reads Approved: logged the call with Dana Whitlock, and the assistant has replied that it’s on the Harbour Foods record"
+		caption="After Approve, the card keeps a record of the answer and the assistant carries on."
+	/>
+
+	<h2 id="where">What asks and what doesn’t</h2>
+	<p>
+		Looking something up doesn’t ask. Changing something in a <a href="/guide/integrations/services/">connected service</a>
+		does, unless your developer has decided that one action is safe. For
+		<a href="/guide/integrations/ai-tools/">AI tool connections</a>, an admin makes that choice in Settings.
+	</p>
+	<p>
+		The same card can guard your own features. If you’ve built a <a href="/guide/business-apps/">quotes app</a>,
+		you could have the assistant ask before it sends a quote.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>A card doesn’t wait for ever.</strong> It expires after ten minutes, or as soon as you send another message. Ask again to get a new one.</li>
+		<li><strong>Only you can answer it.</strong> It was put to you, in your own conversation. There’s no way to pass it to a manager from chat.</li>
+		<li><strong>You can’t edit the details on the card.</strong> Cancel, say what should change, and the assistant will ask again.</li>
+		<li><strong>Read it before you press.</strong> Long details are shortened on the card.</li>
+		<li><strong>Agents wait longer.</strong> When an <a href="/guide/agents/">agent</a> needs a yes partway through its work, it waits up to a week.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="flow">The sequence</h3>
+		<figure class="figure">
+			<DiagramSequence
+				actors={['Person', 'Assistant', 'The app', 'The service']}
+				messages={[
+					{ from: 0, to: 1, label: 'asks' },
+					{ from: 1, to: 2, label: 'wants a write' },
+					{ from: 2, to: 0, label: 'Approve or Cancel?' },
+					{ from: 0, to: 2, label: 'Approve' },
+					{ from: 2, to: 2, label: 'checks again' },
+					{ from: 2, to: 3, label: 'runs once, as them' },
+					{ from: 1, to: 0, label: 'carries on' },
+				]}
+				describedBy="approval-steps"
+				title="An approval in chat: the assistant wants a write, the person approves, the app checks again and runs it once as them, and the assistant carries on"
+			/>
+		</figure>
+		<ol id="approval-steps">
+			<li>The person asks for something.</li>
+			<li>The model calls a tool that needs approval. The call is stored, not run.</li>
+			<li>The app shows the person the card.</li>
+			<li>The person chooses Approve.</li>
+			<li>The app checks the stored call and the tool again.</li>
+			<li>The call runs once, as that person.</li>
+			<li>A new turn starts from the outcome, without a message from the person.</li>
+		</ol>
+
+		<h3 id="checked">What Approve checks</h3>
+		<table>
+			<thead><tr><th>Check</th><th>If it fails</th></tr></thead>
+			<tbody>
+				<tr><td>The conversation and the request belong to the caller</td><td>404</td></tr>
+				<tr><td>It’s still pending</td><td>409 <code>approval_not_pending</code>. A second Approve gets this, so the call runs at most once</td></tr>
+				<tr><td>It hasn’t expired, and the person hasn’t written since</td><td>409 <code>approval_expired</code></td></tr>
+				<tr><td>The stored input matches its digest, and the tool, rebuilt for the person now, is still offered and still asks</td><td>409 <code>approval_unavailable</code>. Nothing runs and the request stays pending</td></tr>
+			</tbody>
+		</table>
+		<p>
+			<code>CHAT_APPROVAL_TTL_SECONDS</code> sets the expiry (default 600). The call writes one
+			<code>tool.called</code> row that names the approval.
+		</p>
+
+		<h3 id="card">What the card shows</h3>
+		<p>
+			The title is the tool’s <code>approvalMessage</code>, else its label. Below it are up to 12 input fields of 280
+			characters each, with secrets hidden. After Approve, the card uses the result’s <code>summary</code> when the
+			tool returns one.
+		</p>
+
+		<h3 id="code">Marking a tool</h3>
+		<CodeBlock code={tool} />
+		<p>
+			An integration’s tool with <code>sideEffects</code> asks by default. Tools that ask are never offered through
+			the app’s own MCP server.
+		</p>
+	</Fragment>
+</ConceptLayout>

@@ -1,0 +1,315 @@
+---
+/** Build an integration: the developer's guide, with a worked example. */
+import CodeBlock from '../../../components/CodeBlock.astro'
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+import Terminal from '../../../components/Terminal.astro'
+
+const declaration = `// apps/web/src/crm/integrations/kestrel-crm.ts
+import type { Tool } from '@rocketflare/kit-sdk/ai'
+import { apiKeyAuth, defineIntegration, type IntegrationClient } from '@rocketflare/kit-sdk/integrations'
+import { z } from 'zod'
+
+/** The one place the vendor's address is written, so every call stays pinned. */
+const API = 'https://api.kestrelcrm.example'
+
+export const kestrelCrmIntegration = defineIntegration({
+  id: 'kestrel-crm',
+  title: 'Kestrel CRM',
+  description: 'Look up customers and log calls in Kestrel CRM.',
+  hosts: ['api.kestrelcrm.example'],
+  auth: [
+    apiKeyAuth({
+      fields: [
+        { name: 'apiKey', label: 'API key', secret: true, help: 'In Kestrel CRM, open Settings, then API keys.' },
+      ],
+      place: 'bearer',
+    }),
+  ],
+  ownership: 'both',
+  permissions: ['Can read customers in Kestrel CRM', 'Can log calls in Kestrel CRM, after someone approves'],
+
+  health: async client => {
+    const res = await client.fetch(\`\${API}/me\`)
+    if (res.ok) return { ok: true }
+    if (res.status === 401 || res.status === 403) {
+      return { ok: false, code: 'refused', message: 'Kestrel CRM did not accept the key.', needsReconnect: true }
+    }
+    return { ok: false, code: \`status_\${res.status}\`, message: 'Kestrel CRM did not answer as expected.' }
+  },
+
+  tools: (_ctx, client: IntegrationClient) => [
+    {
+      name: 'find_customer', // offered as kestrel-crm_find_customer
+      description: 'Find customers in Kestrel CRM by name',
+      schema: z.object({ name: z.string().min(1).max(200) }),
+      egress: true,
+      handler: async ({ name }) => {
+        const res = await client.fetch(\`\${API}/customers?name=\${encodeURIComponent(name)}\`)
+        return JSON.stringify({ status: res.status, customers: res.ok ? await res.json() : [] })
+      },
+    } satisfies Tool<{ name: string }>,
+    {
+      name: 'log_call',
+      description: 'Log a call against a customer in Kestrel CRM',
+      schema: z.object({ customerId: z.string(), note: z.string().min(1).max(2000) }),
+      egress: true,
+      sideEffects: true,
+      requiresApproval: true, // a write waits for a person
+      handler: async input => {
+        const res = await client.fetch(\`\${API}/calls\`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(input),
+        })
+        return JSON.stringify({ status: res.status })
+      },
+    } satisfies Tool<{ customerId: string; note: string }>,
+  ],
+})`
+
+const fromJob = `// In a job: the organisation comes with the call, the connection from the context.
+const crm = await ctx.integrations.client({ integration: 'kestrel-crm', tenantId })
+const res = await crm.fetch('https://api.kestrelcrm.example/customers?updated_since=' + since)`
+
+const sdk = `const octokit = client.sdk(hooks => new Octokit({ request: { fetch: hooks.fetch } }))`
+
+const test = `// apps/web/tests/crm/config/kestrel-crm-integration.test.ts
+import { fakeVendor } from '@testkit/integrations'
+import { describe, expect, it } from 'vitest'
+import { kestrelCrmIntegration } from '@/crm/integrations/kestrel-crm'
+
+const vendor = () =>
+  fakeVendor({
+    hosts: kestrelCrmIntegration.hosts,
+    routes: { 'GET /me': { id: 'u1' }, 'POST /calls': { id: 'k1' } },
+  })
+
+describe('kestrel-crm integration', () => {
+  it('health is ok when Kestrel CRM answers', async () => {
+    const v = vendor()
+    expect(await kestrelCrmIntegration.health?.(v.client('system:probe'))).toEqual({ ok: true })
+    expect(v.calls.map(c => [c.method, c.url.pathname, c.ranAs])).toEqual([['GET', '/me', 'system:probe']])
+  })
+})`
+
+const consent = `// An admin's consent for a whole Microsoft 365 organisation, shortened
+export const m365Integration = defineIntegration({
+  id: 'm365',
+  title: 'Microsoft 365',
+  hosts: ['graph.microsoft.com', 'login.microsoftonline.com'],
+  auth: [
+    oauth2Auth({
+      authorizeUrl: 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize',
+      tokenUrl: 'https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token',
+      scopes: ['https://graph.microsoft.com/.default'],
+      pkce: true,
+      flows: ['admin_consent', 'client_credentials'],
+      adminConsentUrl: 'https://login.microsoftonline.com/organizations/v2.0/adminconsent',
+      clientCredentialsScope: 'https://graph.microsoft.com/.default',
+      operatorApp: { clientIdKey: 'M365_CLIENT_ID', clientSecretKey: 'M365_CLIENT_SECRET' },
+    }),
+  ],
+  ownership: 'org',
+  async completeConsent({ params, exchange, nonce, continuation }) { /* proves the admin's consent */ },
+  onConnected: ctx => ctx.enqueue(firstSync), // ids only
+  async health(client) { /* reads the organisation */ },
+})`
+---
+<ConceptLayout
+	slug="integrations/build"
+	audience="for developers"
+	source={[
+		'packages/kit-tools/src/integrations/new-integration.mjs',
+		'packages/kit-integrations/src/define.ts',
+		'packages/kit-testkit/src/integrations.ts',
+		'packages/kit-cli/src/commands/integrations.ts',
+		'.claude/skills/rf-integrate/SKILL.md',
+		'.claude/rules/kit/integrations.md',
+	]}
+>
+	<p>
+		If you own the app, this is the page to send your developer. Most of the work is describing the new
+		service: where it lives, how people sign in, and what the assistant may do there. Storing keys safely, checking the connection and the Settings page all come with Rocketflare.
+	</p>
+
+	<h2 id="decide">What you’ll be asked</h2>
+	<ul>
+		<li><strong>What do you need from the service?</strong> Be specific. “Look up a customer and log a call” is far quicker to build than “connect our CRM”.</li>
+		<li><strong>Whose account should it use?</strong> It can be one for the company, one for each person, or either.</li>
+		<li><strong>Can anything be changed without asking?</strong> The usual answer is no. You can make an exception for a single action.</li>
+	</ul>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>You’ll need access to the service.</strong> Someone has to get a key, or register your app, with the company that runs it.</li>
+		<li><strong>It’s tested without touching your real data.</strong> The tests use a stand-in for the service, so somebody should still try it once with a real account before you rely on it.</li>
+		<li><strong>There may be a shorter way.</strong> If the service already offers tools for AI assistants, an admin can <a href="/guide/integrations/ai-tools/">add them in Settings</a> with no code.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="skill">Start with /rf-integrate</h3>
+		<p>
+			<code>/rf-integrate</code> is the skill your coding agent runs to connect a vendor. It checks whether a
+			published plugin already does the job. Then it lists what the app needs with you, and compares the vendor’s
+			MCP server, API and SDK against that list, from the vendor’s current documentation.
+		</p>
+		<p>
+			The comparison goes in <code>docs/features/&lt;vendor&gt;-integration.md</code> with a recommendation. Once
+			you’ve chosen, it asks about accounts, sign-in, the address, webhooks and approvals, one question at a time.
+			It builds through <code>pnpm map</code>, tests with a fake vendor and helps you connect locally.
+		</p>
+
+		<h3 id="scaffold">The scaffold</h3>
+		<p>Name the domain or plugin that owns the work with <code>--in</code>:</p>
+		<Terminal
+			title="your app"
+			lines={[
+				{ cmd: 'pnpm integration new kestrel-crm --auth apikey --in crm --title "Kestrel CRM" --host api.kestrelcrm.example' },
+				{ out: 'apps/web/src/crm/integrations/kestrel-crm.ts', muted: true },
+				{ out: 'apps/web/tests/crm/config/kestrel-crm-integration.test.ts', muted: true },
+				{ out: "List it in apps/web/src/crm: add `integrations: [kestrelCrmIntegration]` to the unit (import it from './integrations/kestrel-crm')." },
+			]}
+		/>
+		<p>
+			You get a declaration with one read tool, one write tool that waits for approval, a health check, and a TODO
+			wherever something is yours to fill in. The test passes as written.
+		</p>
+		<table>
+			<thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+			<tbody>
+				<tr><td><code>--auth oauth2</code></td><td>also writes the names of the operator’s two app secrets as config, and a commented block in <code>apps/web/.dev.vars.example</code></td></tr>
+				<tr><td><code>--login-host</code></td><td>the sign-in host, when it isn’t the API’s</td></tr>
+				<tr><td><code>--new-domain</code></td><td>creates a domain for the vendor and adds it to the app’s two unit lists</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="declare">Declare it: a CRM with an API key</h3>
+		<CodeBlock code={declaration} />
+		<table>
+			<thead><tr><th>Field</th><th>What it means</th></tr></thead>
+			<tbody>
+				<tr><td><code>hosts</code></td><td>every host the vendor is called on. Any other is refused at run time, and a wildcard is refused at start-up</td></tr>
+				<tr><td><code>auth</code></td><td><code>apiKeyAuth</code>, <code>oauth2Auth</code> or <code>noAuth</code></td></tr>
+				<tr><td><code>ownership</code></td><td><code>org</code>, <code>user</code> or <code>both</code>. <code>many: true</code> allows several connections per owner</td></tr>
+				<tr><td><code>permissions</code></td><td>plain sentences shown on the card</td></tr>
+				<tr><td><code>health</code></td><td>runs on connecting, on Test connection, and hourly for an idle connection. <code>needsReconnect</code> shows Reconnect needed</td></tr>
+				<tr><td><code>tools</code></td><td>ordinary tools, offered as <code>&lt;id&gt;_&lt;tool&gt;</code></td></tr>
+				<tr><td><code>revoke</code></td><td>optional: end access at the vendor on disconnect</td></tr>
+				<tr><td><code>onConnected</code></td><td>optional: start a first sync</td></tr>
+			</tbody>
+		</table>
+		<p>
+			<code>defineIntegration</code> checks the declaration when the app starts and names every problem at once.
+			List the result in the unit’s <code>integrations</code> slot.
+		</p>
+
+		<h3 id="call">Call the vendor</h3>
+		<p>A tool uses the <code>client</code> it’s handed. Anywhere else, ask the context for one:</p>
+		<CodeBlock code={fromJob} />
+		<p>
+			A bare <code>fetch</code> skips the host check, the credential, the retries and the record. State of your own,
+			such as a sync cursor, goes in your unit’s table, with a foreign key to the connection that cascades on delete.
+		</p>
+
+		<h3 id="sdk">Vendor SDKs</h3>
+		<p>Hand the SDK the <code>fetch</code> hook, so it keeps host pinning, retries and spans:</p>
+		<CodeBlock code={sdk} />
+		<p>
+			An SDK that can’t take a <code>fetch</code> gets <code>accessToken()</code> and loses the retries and per-call
+			spans. It has to run on Cloudflare Workers. Load it with <code>import()</code> inside the handler, because a
+			Node-only SDK at the top of a file stops the Worker at deploy. Check it with <code>pnpm dev</code> as well as
+			the tests.
+		</p>
+
+		<h3 id="who-acts">Whose account acts</h3>
+		<p>
+			The context decides, so there’s nothing to pass. A person’s request uses their own connection, and the
+			organisation’s as a fallback for <code>both</code>. An event, a schedule or a job uses the organisation’s.
+			<code>actAs</code> on <code>eventTrigger</code> or <code>eventBinding</code> names a person, and works only with
+			their recorded consent. The <a href="/guide/integrations/#who-acts-detail">overview</a> has the table.
+		</p>
+
+		<h3 id="test">Test it</h3>
+		<CodeBlock code={test} />
+		<table>
+			<thead><tr><th>From <code>@testkit/integrations</code></th><th>What it does</th></tr></thead>
+			<tbody>
+				<tr><td><code>fakeVendor</code></td><td>answers the routes you give it, fails the test on a host not in <code>hosts</code>, and records who each call ran as</td></tr>
+				<tr><td><code>connectAs</code></td><td>connects a person or the organisation without a sign-in</td></tr>
+				<tr><td><code>deliverWebhook</code></td><td>sends a signed or badly signed delivery through the real route</td></tr>
+				<tr><td><code>tenantIsolationCases</code></td><td>proves another organisation can’t read the connection</td></tr>
+				<tr><td><code>overMcpCases</code></td><td>proves the tools over your app’s MCP server, and that the write isn’t offered there</td></tr>
+			</tbody>
+		</table>
+		<p>Add a case of your own that one member can’t use another member’s connection.</p>
+
+		<h3 id="oauth">OAuth and admin consent</h3>
+		<p>
+			A plain sign-in needs only <code>oauth2Auth</code> with its endpoints, scopes and the <code>auth_code</code>
+			flow. Microsoft 365 for a whole organisation is the harder case:
+		</p>
+		<CodeBlock code={consent} />
+		<ul>
+			<li><strong>Secrets are names.</strong> The values go in <code>.dev.vars</code> and <code>pnpm provision</code>, never in a toml or a test.</li>
+			<li><strong>There’s one callback.</strong> Register <code>&lt;APP_URL&gt;/api/integrations/callback</code> with the vendor, once per environment.</li>
+			<li><strong>Consent may need a second step.</strong> Microsoft’s redirect is only a claim. <code>completeConsent</code> can answer <code>&lbrace; continue: &lbrace; url, state &rbrace; &rbrace;</code> to have the admin sign in once more. That step lasts five minutes and works once, and nothing is bound until the hook returns a result.</li>
+			<li><strong>The kit mints app-only tokens.</strong> Your code never writes a credential.</li>
+			<li><strong>Keep <code>onConnected</code> short.</strong> It should only enqueue the first sync, with ids.</li>
+		</ul>
+
+		<h3 id="webhooks">Webhooks, in and out</h3>
+		<p>
+			Both are part of the declaration. <code>webhooks: defineWebhooks(events, …)</code> receives, with a full
+			example in <a href="/guide/integrations/webhooks-in/">Updates from a service</a>.
+			<code>outbound: &lbrace; key: on(event, title, handler) &rbrace;</code> sends, with one in
+			<a href="/guide/integrations/webhooks-out/">Sending to a service</a>. In a test,
+			<code>runQueuedJobs</code> follows either through the queue consumer.
+		</p>
+
+		<h3 id="mcp">An MCP server</h3>
+		<p>
+			To ship a vendor’s MCP server, change the scaffold’s result to <code>kind: 'mcp'</code> and name the tools you
+			rely on. To call one at a fixed step, use <code>ctx.integrations.mcp</code>. Both are in
+			<a href="/guide/integrations/mcp-in-code/">MCP in your own code</a>.
+		</p>
+
+		<h3 id="run">Run it</h3>
+		<Terminal
+			title="your app"
+			lines={[
+				{ cmd: 'pnpm cli integrations connect kestrel-crm --enable --key-file ./kestrel.key' },
+				{ cmd: 'pnpm cli integrations status' },
+				{ cmd: 'pnpm cli integrations list --owner org' },
+				{ cmd: 'pnpm cli integrations test <connectionId>' },
+				{ cmd: 'pnpm cli integrations endpoints' },
+			]}
+			expect="test exits 1 when the connection is not working"
+		/>
+		<p>
+			The <code>integrations</code> feature is on by default. List it in <code>FEATURES_DISABLED</code> in both tomls
+			to turn every route and screen off. Who sees the screens is set in the
+			<a href="/guide/integrations/#permissions-are-rows-in-the-role-matrix">role matrix</a>.
+		</p>
+		<p>
+			To rotate the encryption key, put the old value in <code>OAUTH_ENCRYPTION_KEY_PREVIOUS</code>, set the new one
+			and deploy. Drop the old one once the nightly job reports that nothing failed.
+		</p>
+
+		<h3 id="rules">The rules</h3>
+		<ol>
+			<li>Declare with <code>defineIntegration</code>. Never add a table, route, token column or crypto of your own.</li>
+			<li>List every host you need in <code>hosts</code>, and no more.</li>
+			<li>Reach the vendor only through the client.</li>
+			<li>Never store, log or return a credential.</li>
+			<li>Never pass a user id to pick a credential.</li>
+			<li>Mark a write <code>sideEffects</code> and leave its approval on.</li>
+			<li>Join a URL or path from a model to the integration’s own base. Never use it whole.</li>
+			<li>Say what happened and what to do, in plain words. Reword a vendor’s sign-in error with <code>errorWords</code>.</li>
+			<li>Never put a real key in a test, or call the real vendor from one.</li>
+		</ol>
+		<p>
+			Your copy of the kit carries these in <code>.claude/rules/kit/integrations.md</code>, which loads whenever your
+			coding agent opens an integration file.
+		</p>
+	</Fragment>
+</ConceptLayout>

@@ -5,7 +5,7 @@
  *
  * A Rocketflare plugin is a git repository *copied into* an app as a workspace
  * package (`packages/plugin-<id>/`, its `plugin.json` beside its `package.json`),
- * never installed from a registry (see /capabilities/plugins/). So the version here
+ * never installed from a registry (see /guide/plugins/). So the version here
  * is the plugin's own release, `kit` is the range of kit releases its manifest
  * supports, and the install command is the repository URL at a tag.
  *

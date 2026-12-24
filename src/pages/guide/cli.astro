@@ -1,0 +1,146 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import DiagramSequence from '../../components/DiagramSequence.astro'
+
+/** `rocketflare login` (packages/kit-cli/src/auth.ts, packages/kit-core/src/identity/sign-in/cli-login.ts). */
+const loginMessages = [
+	{ from: 0, to: 0, label: 'listen on 127.0.0.1:<port>' },
+	{ from: 0, to: 1, label: 'open /auth/cli?redirect_uri=…' },
+	{ from: 1, to: 2, label: 'sign in, pick an organisation' },
+	{ from: 1, to: 2, label: 'confirm on /cli/confirm' },
+	{ from: 2, to: 2, label: 'create key cli:<hostname>' },
+	{ from: 2, to: 1, label: 'callback URL with the key' },
+	{ from: 1, to: 0, label: 'GET /callback?key=…' },
+	{ from: 0, to: 2, label: 'GET /api/me checks the key' },
+	{ from: 0, to: 0, label: 'write config.json (0600)' },
+]
+---
+<ConceptLayout
+	slug="cli"
+	source={[
+		'apps/cli/README.md',
+		'apps/cli/src/cli.ts',
+		'packages/kit-cli/src/auth.ts',
+		'packages/kit-cli/src/config.ts',
+		'packages/kit-cli/src/errors.ts',
+		'packages/kit-core/src/identity/sign-in/cli-login.ts',
+		'.claude/rules/kit/cli.md',
+	]}
+>
+	<p>
+		Some jobs are quicker to type than to click, and some should run with nobody there. For those, your app comes with a
+		small program that developers use from a terminal, the text window on their computer. Acme could use it in a script
+		that adds each week’s depot notes to its documents, or has an agent check a list of suppliers one by one.
+	</p>
+	<p>
+		It signs in as a person and gets that person’s access, in one organisation at a time. Most people who use your app
+		will never need to know it exists.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>It doesn’t cover everything.</strong> It can list people and activity, add and search documents, start agents and check connections. Inviting people and changing settings are done in the app.</li>
+		<li><strong>Signing out doesn’t cancel the key.</strong> If a laptop is lost, an admin should choose <span class="ui">Revoke</span> next to its key in <span class="ui">Settings → API keys</span>. The key is named after the computer.</li>
+		<li><strong>It’s run from your app’s code.</strong> There’s no download to send to customers, so ask your developer to package it if you want one.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="run">Running it</h3>
+		<CodeBlock
+			lang="sh"
+			code={`# from the repository root
+pnpm cli login --server https://app.example.com
+pnpm cli whoami
+pnpm cli --json members list | jq -r '.items[].email'
+pnpm cli docs search "customs paperwork"`}
+		/>
+		<p>
+			<code>pnpm --filter @rocketflare/cli build</code> bundles it into <code>apps/cli/dist/cli.js</code>, which runs under Node.
+			The package is private and CI doesn’t publish it. Renaming your app renames the command, its environment variables and
+			its config folder.
+		</p>
+
+		<h3 id="commands">Commands</h3>
+		<table>
+			<thead><tr><th>Area</th><th>Commands</th></tr></thead>
+			<tbody>
+				<tr><td>You and the server</td><td><code>login</code>, <code>logout</code>, <code>whoami</code>, <code>status</code>, <code>config</code></td></tr>
+				<tr><td>The organisation</td><td><code>members</code>, <code>groups</code>, <code>keys</code>, <code>activity</code>, <code>features</code> (all read-only)</td></tr>
+				<tr><td>Agents</td><td><code>agents list</code>, <code>run</code>, <code>runs list</code>, <code>inspect</code>, <code>inventory</code>, <code>audit</code></td></tr>
+				<tr><td>Documents</td><td><code>docs list</code>, <code>search</code>, <code>ingest</code>, <code>retry</code>; <code>facts review</code></td></tr>
+				<tr><td>Integrations</td><td><code>integrations list</code>, <code>status</code>, <code>connect</code>, <code>test</code>, <code>endpoints</code></td></tr>
+				<tr><td>Checking the AI</td><td><code>traces</code>, <code>feedback</code>, <code>evals promote</code></td></tr>
+			</tbody>
+		</table>
+		<p>
+			<code>agents run</code> takes a JSON file for one run or a JSONL file for a batch. <code>docs ingest</code> takes text files
+			only and shares them with the whole organisation.
+		</p>
+
+		<h3 id="login">How sign-in works</h3>
+		<figure class="figure">
+			<DiagramSequence
+				actors={['Terminal', 'Browser', 'App']}
+				messages={loginMessages}
+				describedBy="cli-login-steps"
+				title="rocketflare login: the terminal opens the browser, the person confirms, and the app sends a new key back to a listener on the same machine"
+			/>
+		</figure>
+		<ol id="cli-login-steps">
+			<li>The CLI listens on the first free port from 8765 to 8770 and opens the browser at <code>/auth/cli</code>, with its callback address, the machine’s name and a random <code>state</code>.</li>
+			<li>The person signs in as usual and picks an organisation if they need to. Then they confirm on a page that says what’s about to happen. No key exists before that.</li>
+			<li>The server creates a key named <code>cli:&lt;hostname&gt;</code>, records it in the activity log, and gives the browser the callback URL with the key in it.</li>
+			<li>The CLI ignores a callback whose <code>state</code> isn’t its own. It checks the key against <code>/api/me</code> and saves it. The login gives up after five minutes.</li>
+		</ol>
+		<p>
+			A key in a URL is safe here only because the destination is fixed. The callback must be exactly
+			<code>http://127.0.0.1:&lt;port&gt;/callback</code> or the same on <code>localhost</code>, and anything else is a 400. The key
+			can only reach a program on the machine whose browser confirmed it.
+		</p>
+
+		<h3 id="config">Config, CI and coding agents</h3>
+		<p>
+			<code>~/.rocketflare/config.json</code> holds the server, key, organisation and user, readable by its owner alone. These
+			variables win over it:
+		</p>
+		<table>
+			<thead><tr><th>Variable</th><th>Sets</th></tr></thead>
+			<tbody>
+				<tr><td><code>ROCKETFLARE_API_KEY</code></td><td>The key</td></tr>
+				<tr><td><code>ROCKETFLARE_URL</code></td><td>The server. <code>--server</code> wins over both</td></tr>
+				<tr><td><code>ROCKETFLARE_CONFIG_DIR</code></td><td>Where <code>config.json</code> lives</td></tr>
+				<tr><td><code>ROCKETFLARE_DEBUG</code></td><td>Debug lines and stack traces on stderr</td></tr>
+			</tbody>
+		</table>
+		<p>
+			With no browser, skip <code>login</code>: create a key in Settings, export the first two and check with
+			<code>whoami</code>. The default server is <code>http://localhost:3000</code>. Only one login is stored at a time, and there’s
+			no device-code flow.
+		</p>
+
+		<h3 id="output">Output and exit codes</h3>
+		<p>
+			Results go to stdout and everything else to stderr. <code>--json</code> prints the server’s response and nothing more, and
+			on failure prints the error object. A key is only ever shown as its prefix and four characters.
+		</p>
+		<table>
+			<thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+			<tbody>
+				<tr><td><code>0</code></td><td>It worked</td></tr>
+				<tr><td><code>1</code></td><td>Any other failure: the network, a bad option, a 4xx or 5xx</td></tr>
+				<tr><td><code>2</code></td><td>Not signed in, or the server answered 401. Log in again</td></tr>
+				<tr><td><code>3</code></td><td>Signed in and not allowed (403). Logging in again won’t help</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="add">Adding a command</h3>
+		<p>
+			Write the <a href="/guide/contracts/">contract</a> and the route first. The command is then options in, one API
+			call, output out. Put it in <code>apps/cli/src/&lt;domain&gt;/index.ts</code> and list it in <code>apps/cli/src/app.ts</code>. Call
+			your route with <code>requireClient(ctx)</code>, parse with the schema the server used, and throw <code>CliError</code> in place
+			of exiting. Tests then run the command in-process with a fake <code>fetch</code>. The sales example has one to copy, in
+			<code>packages/kit-examples/src/example-sales/cli/</code>.
+		</p>
+	</Fragment>
+</ConceptLayout>

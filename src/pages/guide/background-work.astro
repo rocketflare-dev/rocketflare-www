@@ -1,0 +1,190 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import DiagramSteps from '../../components/DiagramSteps.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import runLight from '../../assets/screens/agents-run.light.png'
+import runDark from '../../assets/screens/agents-run.dark.png'
+---
+<ConceptLayout
+	slug="background-work"
+	source={[
+		'packages/kit-core/src/jobs/README.md',
+		'packages/kit-core/src/jobs/internal/consumer.ts',
+		'packages/kit-agents/src/runtime/README.md',
+		'packages/kit-platform-cloudflare/src/notifications-hub.ts',
+		'packages/kit-core/src/realtime/internal/realtime.ts',
+	]}
+>
+	<p>
+		Some things take a while: reading a long PDF, sending a batch of emails, having an agent research a
+		question. When you start something slow, the app makes a note of the job and gets on with it. You can
+		close the page, and the result will be there when you come back.
+	</p>
+	<figure class="figure">
+		<DiagramSteps
+			steps={['You ask', 'Job is saved', 'Work runs', 'Page updates']}
+			describedBy="job-steps"
+			title="A background job: you ask for something, the job is saved, the work runs, and your page updates"
+		/>
+	</figure>
+	<ol id="job-steps">
+		<li>You ask for something, such as uploading a document.</li>
+		<li>The app saves the job and answers you straight away.</li>
+		<li>The work happens in the background. If something goes wrong along the way, such as another service being down, the app tries again.</li>
+		<li>The page updates by itself when the job is done. You don’t have to refresh.</li>
+	</ol>
+
+	<h2 id="kinds">Three ways to use it</h2>
+	<p>
+		<strong>Quick jobs</strong> finish in under half a minute. Sending an email is one, and so is getting an
+		uploaded document ready to search.
+	</p>
+	<p>
+		<strong>Longer jobs</strong> have several steps and can run for minutes. They remember how far they’ve got,
+		and they can stop to ask someone a question and carry on once they have the answer. Every
+		<a href="/guide/agents/">agent</a> works this way.
+	</p>
+	<p>
+		<strong>Scheduled jobs</strong> run at set times, up to once an hour. You’d use one to bring in new orders
+		every hour, or to tidy up old records overnight.
+	</p>
+	<Screenshot
+		light={runLight}
+		dark={runDark}
+		url="your-app.com/agents"
+		alt="A finished agent run: the question at the top, a timeline of what it searched and wrote on the left, and the answer on the right"
+		caption="A longer job at Acme Logistics. The timeline on the left fills in as the agent works."
+	/>
+
+	<h2 id="keep-an-eye">Watch it, or stop it</h2>
+	<p>
+		You can open a longer job while it’s running and see each step it has taken. If you arrive halfway through,
+		the earlier steps are there too. If you change your mind, cancel it: a job that hasn’t started is
+		dropped, and one that has will stop within a few seconds.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Once an hour is the most often a schedule runs.</strong> This keeps your database bill down, because the database shuts down when nobody’s using it and you aren’t charged for that time. If people can’t wait, add a “Sync now” button.</li>
+		<li><strong>Waiting for a person is free.</strong> A job that has stopped to ask a question uses nothing until someone answers. The people who can answer get a notification, and it waits a week unless you change that.</li>
+		<li><strong>Jobs run with the access of whoever started them.</strong> If that person loses access before the job runs, the job is refused. Scheduled jobs belong to the app, so they keep running when someone leaves.</li>
+		<li><strong>Plan for jobs that fail.</strong> An agent that fails says so on its page, and a document that couldn’t be read has a Retry button. Other quick jobs are set aside after a few tries and nobody is told, so ask your developer to add an alert for any you rely on.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="rule">A route never runs long work</h3>
+		<p>
+			A request handler writes the row that says what should happen, hands the work over and answers. It
+			doesn’t wait for an email provider, a model or a rebuild. A Worker can be evicted as soon as it has
+			responded, so work tacked on to the response can disappear with no error and no retry.
+		</p>
+		<table>
+			<thead><tr><th>Work</th><th>Use</th></tr></thead>
+			<tbody>
+				<tr><td>One step, under 30 seconds</td><td>A job on the queue: <code>ctx.enqueue</code></td></tr>
+				<tr><td>Several steps, retries, minutes or longer</td><td>An agent run on a Cloudflare Workflow: <code>ctx.startAgentRun</code></td></tr>
+				<tr><td>On a timetable</td><td>A unit’s <code>scheduledTasks</code>, with the cron expression in both wrangler files</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="schedules">Schedules</h3>
+		<p>
+			A cron trigger that touches Postgres wakes a Neon compute that would otherwise be asleep, so schedules are
+			hourly at most by default. A domain’s schedule that fires more often fails a test, and a plugin’s is a
+			warning from <code>pnpm plugin check</code>. Pick one fixed minute, such as <code>17 * * * *</code>.
+		</p>
+		<p>
+			Write a task that repeats for each organisation with <code>perTenantTask</code>. It loops over them and
+			skips any where that domain or plugin is switched off. Mark a task that covers every organisation at once
+			<code>allTenants</code> and say why. Each task is caught separately, so one failure doesn’t stop the rest.
+		</p>
+		<p>
+			When a plugin upgrade or removal drops a schedule, <code>pnpm plugin upgrade</code> and
+			<code>remove</code> take it out of both wrangler files.
+		</p>
+
+		<h3 id="queue">One queue with typed messages</h3>
+		<p>
+			There’s one jobs queue. Each message is an envelope with an id, a type, a payload and a timestamp, checked
+			against a Zod schema before it’s sent. Payloads carry ids and never content, because the platform stores
+			messages outside the database’s region.
+		</p>
+		<p>
+			To change a payload in a breaking way, add a new type with its own handler and let the old one drain.
+			Messages already on the queue still have the old shape. A missing queue binding throws. Running the work
+			inline would hide the mistake.
+		</p>
+		<p>
+			Each message is stamped with the person who asked. Their access is worked out again when the job runs, and
+			a job whose person has lost it is acknowledged without running and recorded.
+		</p>
+
+		<h3 id="poison-messages-are-acknowledged-not-retried">Failures and retries</h3>
+		<p>
+			A message that fails its schema is logged and acknowledged, since a retry can’t make it valid. A handler
+			that throws is retried after 30 seconds, then with a doubling delay up to 15 minutes. The queue allows
+			three retries (<code>max_retries</code>) before the message goes to the dead-letter queue. Nothing reads
+			that queue or alerts on it.
+		</p>
+		<p>
+			Delivery is at least once, so a handler has to be safe to run twice. Each message has its own database
+			client, and everything in the consumer is awaited.
+		</p>
+
+		<h3 id="workflows">Durable workflows</h3>
+		<p>
+			An agent run is a row first and then a workflow instance with the same id. It has three steps, and each
+			one checks the row before it writes.
+		</p>
+		<figure class="figure">
+			<DiagramSteps
+				steps={['claim', 'execute', 'finish']}
+				retryFrom={1}
+				retryLabel="retry re-claims"
+				note="A settled row is never rewritten."
+				describedBy="agent-run-steps"
+				title="The agent-run workflow: claim, execute, finish. A retried execute step claims the same row again"
+			/>
+		</figure>
+		<ol id="agent-run-steps">
+			<li><strong>claim</strong> is one conditional update: mark the row running and add one to its attempts, only while it’s queued or running. If nothing matches, the run was cancelled before it began and the workflow ends.</li>
+			<li><strong>execute</strong> runs the agent, with two retries and a ten-minute timeout. It throws only for faults a retry can fix, such as an unreachable provider. The retry claims the row again. Anything else settles the run as failed.</li>
+			<li><strong>finish</strong> writes the result under the same condition and updates anyone watching. A late attempt can’t overwrite a run that has already settled.</li>
+		</ol>
+		<p>
+			An agent marked <code>exclusive</code> has one active run per organisation, or per
+			<code>concurrencyKey</code>. A partial unique index enforces it, and a second request gets the existing
+			run back. Limits like this live in Postgres because Workers run in many isolates that share no memory.
+		</p>
+		<p>
+			A run waiting for a person is parked on a workflow event. It holds no connection and doesn’t count
+			towards Cloudflare’s concurrency limit. <code>AGENT_INTERRUPT_TIMEOUT</code> sets how long it waits: 168
+			hours by default, and the engine keeps an instance for at most 30 days.
+		</p>
+
+		<h3 id="cancel">Cancelling and cleaning up</h3>
+		<p>
+			Cancelling a queued run settles its row. Cancelling a running one sets a timestamp that the run checks as
+			it goes. That can take up to three seconds, and the model call it abandons may still be billed. Progress
+			goes into an event table, which is why a late viewer sees the whole timeline.
+		</p>
+		<p>
+			If a workflow instance disappears, the next read of that run asks the engine for its status and settles
+			the row. An hourly sweep does the same for runs nobody is looking at, up to 100 at a time, and sends any
+			reminders that are due.
+		</p>
+
+		<h3 id="realtime">Live updates</h3>
+		<p>
+			Each organisation has one Durable Object that holds its open WebSockets, using the hibernation API. An
+			event says what kind of thing changed and at most carries an identifier. The browser then refetches from
+			the API and never treats the message itself as data. A message that’s lost, repeated or out of order does
+			no harm, because the next fetch is correct anyway.
+		</p>
+		<p>
+			The socket is optional. Sending is deferred and never awaited on the response path, and without the
+			binding it does nothing, so pages update on their next fetch. The client reconnects with a randomised,
+			growing delay.
+		</p>
+	</Fragment>
+</ConceptLayout>
