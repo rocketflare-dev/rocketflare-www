@@ -156,10 +156,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'connectors': {
-		version: '4.0.0',
-		tag: 'connectors-v4.0.0',
-		kit: '>=1.0.0 <2',
+		version: '5.0.0',
+		tag: 'connectors-v5.0.0',
+		kit: '>=1.15.2 <2',
 		releases: [
+			{ version: '5.0.0', date: '2026-12-24', tag: 'connectors-v5.0.0', noChange: false,
+				html: '<p>The connection moved to the kit. Connecting, consent, the sealed credentials, token refresh, health and removal are <code>kit:integrations</code>: a provider plugin declares an integration (<code>m365</code> 5.0.0 does), the admin connects it in <strong>Settings → Integrations</strong>, and connectors only syncs. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/connectors-v5.0.0/plugins/connectors/docs/upgrades/5.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'connectors-v4.0.0', noChange: false,
 				html: '<p>connectors is a plugin package on <code>@rocketflare/kit-sdk</code> for kit 1.x: the engine is <code>packages/plugin-connectors/</code> (<code>@rocketflare/plugin-connectors</code>), and the routes, the consent callback, the two pages, the CLI commands and their tests are scaffold the app owns. 3.x stays the tree plugin for kit 0.48 to 0.52. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/connectors-v4.0.0/plugins/connectors/docs/upgrades/4.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.17.0', date: '2026-12-02', tag: 'connectors-v3.17.0', noChange: false,
@@ -207,10 +209,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'm365': {
-		version: '4.0.0',
-		tag: 'm365-v4.0.0',
-		kit: '>=1.0.0 <2',
+		version: '5.0.0',
+		tag: 'm365-v5.0.0',
+		kit: '>=1.15.2 <2',
 		releases: [
+			{ version: '5.0.0', date: '2026-12-24', tag: 'm365-v5.0.0', noChange: false,
+				html: '<p>Microsoft 365 is an integration of the kit. <code>src/integration.ts</code> declares it with <code>defineIntegration</code>: hosts <code>graph.microsoft.com</code> and <code>login.microsoftonline.com</code>, OAuth 2 with the admin-consent flow and the client-credentials grant, ownership by the organisation, a <code>health</code> probe, and a <code>completeConsent</code> hook that carries the consent proof. The admin connects it in <strong>Settings → Integrations</strong>. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/m365-v5.0.0/plugins/m365/docs/upgrades/5.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'm365-v4.0.0', noChange: false,
 				html: '<p>m365 is a plugin package on <code>@rocketflare/kit-sdk</code> for kit 1.x: <code>packages/plugin-m365/</code> (<code>@rocketflare/plugin-m365</code>), with no scaffold. 3.x stays the tree plugin for kit 0.48 to 0.52. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/m365-v4.0.0/plugins/m365/docs/upgrades/4.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '3.15.0', date: '2026-12-02', tag: 'm365-v3.15.0', noChange: false,

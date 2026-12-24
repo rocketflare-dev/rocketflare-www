@@ -204,6 +204,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['ai', 'agents', 'ui', 'security', 'api', 'roles', 'docs', 'config'],
 	},
+	{
+		version: '1.15.2',
+		date: '2026-12-24',
+		summary:
+			'A fix to one of the kit’s own checks, so plugins whose integrations send their own events, such as Microsoft 365, install cleanly.',
+		breaking: false,
+		migrations: false,
+		areas: ['plugins', 'config'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
