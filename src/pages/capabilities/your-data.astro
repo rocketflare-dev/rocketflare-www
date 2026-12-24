@@ -35,7 +35,7 @@ import leadDark from '../../assets/screens/lead.dark.png'
 		<tbody>
 			<tr><td><strong>What do you write down?</strong></td><td>A name, the company, some notes and a score</td></tr>
 			<tr><td><strong>What stages does it go through?</strong></td><td>New, contacted, qualified, proposal, then won or lost</td></tr>
-			<tr><td><strong>Who moves it along?</strong></td><td>Anyone in the sales team</td></tr>
+			<tr><td><strong>Who moves it along?</strong></td><td>Anyone who can open the sales process</td></tr>
 			<tr><td><strong>What does it connect to?</strong></td><td>The person who owns it, and their leave</td></tr>
 		</tbody>
 	</table>
@@ -43,7 +43,7 @@ import leadDark from '../../assets/screens/lead.dark.png'
 
 	<h2 id="access">Decide who can see and change it</h2>
 	<p>
-		You set this for each kind of record. At Acme, everyone can add and edit leads, and only the lead’s owner or
+		You set this for each kind of record. At Acme, everyone who can open the sales process can add and edit leads, and only the lead’s owner or
 		an admin can delete one. The app checks the rule every time, whether someone clicks a button, asks the
 		assistant or connects from Claude.
 	</p>
@@ -154,7 +154,7 @@ export async function removeLead(ctx: RequestCtx): Promise<void> {
 		<p>
 			The analytics plugin reads your tables through <em>cubes</em>: a definition of the measures and dimensions in one
 			table, with the organisation filter in its SQL. A domain contributes cubes, fact tables and dashboard
-			templates through <code>extensions</code>. See <a href="/capabilities/analytics/">Dashboards</a>.
+			templates through <code>extensions</code>. See <a href="/capabilities/analytics/">Reports and dashboards</a>.
 		</p>
 	</Fragment>
 </ConceptLayout>

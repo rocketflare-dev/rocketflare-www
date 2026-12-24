@@ -1,245 +1,230 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import loginLight from '../../assets/screens/login.light.png'
+import loginDark from '../../assets/screens/login.dark.png'
+import ssoLight from '../../assets/screens/sso-login.light.png'
+import ssoDark from '../../assets/screens/sso-login.dark.png'
 ---
 <ConceptLayout
 	slug="auth"
 	source={[
-		'packages/kit-core/src/http/middleware/auth.ts',
-		'packages/kit-core/src/identity/sessions/internal/sessions.ts',
+		'packages/kit-core/src/identity/sign-in/',
 		'packages/kit-core/src/identity/providers/',
-		'packages/kit-core/src/identity/providers/oidc.ts',
-		'packages/kit-core/src/identity/providers/internal/oauth-encryption.ts',
-		'apps/web/src/api/routes/auth/cli.ts',
+		'packages/kit-core/src/identity/sessions/',
 		'packages/kit-core/src/identity/idp/internal/idp-tenancy.ts',
-		'packages/kit-core/src/identity/sign-in/sso-policy.ts',
+		'packages/kit-core/src/http/middleware/auth.ts',
 		'packages/kit-sdk/src/identity.ts',
 	]}
 >
 	<p>
-		People sign in with <a href="#magic-links">a magic link</a> that needs nothing configured, with
-		<a href="#oauth">Google, Microsoft or any OIDC issuer</a>, or through
-		<a href="#sso">their company’s single sign-on</a>, which can also
-		<a href="#idp-orgs">own organisations and roles</a>. Scripts use <a href="#sessions">tenant API
-		keys</a>, the CLI <a href="#cli-login">signs in through the browser</a>, and a plugin can
-		<a href="#plugins">add a way to sign in</a> of its own. Further down: how sessions are stored
-		and what protects every kind of credential.
+		There are no passwords for people to forget or for you to look after. Someone types their email address and
+		clicks the link you send them, or they use an account they already have at work.
 	</p>
+	<Screenshot
+		light={loginLight}
+		dark={loginDark}
+		url="your-app.com/login"
+		alt="The sign-in page: an email field with the button Email me a sign-in link, and two options marked development only"
+		caption="The sign-in page on a developer’s own computer. The options marked “development only” aren’t there once your app is live."
+		priority
+	/>
 
-	<h2 id="magic-links">Magic links: signing in with nothing configured</h2>
-	<p>
-		A magic link carries 256 random bits — an unguessable token, not a signed one — valid for
-		fifteen minutes, usable once, and stored as a SHA-256 hash rather than in the clear, so a copy of
-		the database cannot be replayed as a login. Nothing about it depends on an email provider being
-		configured: without <code>RESEND_API_KEY</code> the URL is written to the log instead of sent, so
-		a freshly cloned repository can be signed into with no accounts, no keys and no external service
-		at all.
-	</p>
-	<p>
-		This is also why the magic-link email is the one message the kit sends inline rather than
-		queueing. Somebody is sitting in front of a login screen waiting for it; latency beats
-		offloading.
-	</p>
-	<p>
-		A development login route exists alongside it for convenience and returns a 404 in production —
-		it is not gated by a flag that somebody can set wrongly, it simply is not there. In development,
-		<code>/login?as=&lt;email&gt;</code> signs straight in as one of the seeded demo accounts through
-		that route — it is what the bootstrap opens — and the page honours it only when the server
-		reports that dev login is available and the address is on the seeded allow-list; any other
-		address in the URL does nothing.
-	</p>
-
-	<h2 id="oauth">OAuth: Google, Microsoft and any OIDC issuer from one provider registry</h2>
-	<p>
-		Rather than a file per provider, there is one generic pair of routes —
-		<code>/auth/:provider</code> and <code>/auth/:provider/callback</code> — over a list of provider
-		definitions. The OAuth client underneath is
-		<a href="https://github.com/panva/openid-client" rel="noopener">openid-client</a>, so the kit is
-		not limited to the ones it ships with. Google, Microsoft and a generic OpenID Connect provider
-		are wired; adding another is one definition file with its client configuration, scopes and
-		profile mapping, and no new routing.
-	</p>
-	<p>
-		Redirect URIs are derived from <code>APP_URL</code>, so there is no
-		<code>GOOGLE_REDIRECT_URI</code>-style variable to keep in step across three environments — the
-		one that is wrong in staging and right in production, and only discovered by a user. A single
-		<code>oauth_state</code> cookie carries both the provider and the PKCE state.
-	</p>
-	<p>
-		Account linking is by verified email only, and a provider that reports
-		<code>email_verified: false</code> is refused outright. A pair of provider and provider-user-id is
-		unique, so the same external account cannot be attached to two people.
-	</p>
-
-	<h2 id="sso">Single sign-on with your own identity provider</h2>
-	<p>
-		Set <code>OIDC_ISSUER</code> and <code>OIDC_CLIENT_ID</code> — plus
-		<code>OIDC_CLIENT_SECRET</code> unless the client is public — and an <code>oidc</code> provider
-		appears on the login page, labelled with <code>OIDC_LABEL</code>. It works with any OpenID
-		Connect issuer: Okta, a single-tenant Entra ID, Keycloak, Auth0. The endpoints come from the
-		issuer's discovery document, which is refused unless its <code>issuer</code> matches exactly;
-		the flow is the authorization code with PKCE and a <code>nonce</code>; and the
-		<code>id_token</code> is verified against the issuer's published keys, fetching the set again
-		when an unknown key id appears, so key rotation needs nothing from you. Unset, nothing changes.
-	</p>
-	<p>
-		An identity is keyed by issuer and subject, so it needs no migration. The issuer must say the
-		email is verified: an <code>email_verified</code> of <code>false</code> is always refused, and
-		a missing one is treated as unverified unless <code>OIDC_TRUST_EMAIL=true</code> opts in an
-		issuer that controls the claim — a single-tenant Entra directory, which omits it.
-	</p>
-	<p>
-		<code>AUTH_OIDC_ONLY=true</code> makes the issuer the only way in: the login page shows a single
-		button for it and the Google and Microsoft routes refuse. The page never redirects on its own,
-		so signing in is always a click, even when the issuer still has you signed in. Magic-link
-		sign-in is switched off on the server too; invitation emails still work. When the issuer publishes
-		an end-session endpoint, signing out signs out there too and comes back to the login page.
-	</p>
-	<div class="note">
-		<p>
-			One issuer per deployment. The <code>groups</code> claim is read but not mapped to the kit's
-			groups — organisations and roles come from a separate claim, below — there is no back-channel
-			logout, and <code>OIDC_TRUST_EMAIL</code> trusts every address the issuer sends, with no
-			per-domain rule of its own.
-		</p>
-	</div>
-
-	<h2 id="idp-orgs">Organisations and roles from your identity provider</h2>
-	<p>
-		With <code>OIDC_MANAGED_TENANCY=true</code> the issuer, not the app, decides who belongs where.
-		Its <code>id_token</code> lists the person's organisations in an <code>orgs</code> claim — an
-		id, a name and a role for each — and every sign-in reconciles against it: an organisation the
-		app has not seen is created, roles map through <code>OIDC_ROLE_MAP</code>, and a membership
-		gone from the claim is removed. Admission comes from the claims rather than
-		<code>SIGNUP_MODE</code>. Memberships the issuer manages are marked Managed on the People page
-		and cannot be changed in the app.
-	</p>
-	<p>
-		Between sign-ins the issuer can post identity events — a person suspended, a membership removed
-		or its role changed, an organisation renamed — to <code>POST /api/identity/events</code>,
-		signed with <a href="https://www.standardwebhooks.com" rel="noopener">Standard Webhooks</a>.
-		A suspension ends that person's sessions at once. And every session ends
-		<code>OIDC_SESSION_MAX_AGE_DAYS</code> after sign-in (seven by default, at most 30), however
-		active it is, so everyone is reconciled from fresh claims at least that often. It works with
-		Amazon Cognito: a sign-in its pre-token hook denies lands on a plain no-access page, and signing
-		out goes through Cognito's own logout.
-	</p>
-	<div class="note">
-		<p>
-			It needs <code>TENANCY_MODE=multi</code>. Without the webhook secret, claims are only as fresh
-			as the last sign-in. There is one orgs claim and one role map, with no per-organisation
-			overrides, and the app writes nothing back to the issuer.
-		</p>
-	</div>
-
-	<h2 id="sessions">Sessions are database rows, not tokens</h2>
-	<p>
-		A signed-in browser holds one cookie, <code>__Host-session</code>, whose value points at a row in
-		<code>user_sessions</code>. The row has a thirty-day sliding lifetime; the cookie is
-		<code>HttpOnly</code>, <code>SameSite=Lax</code>, carries no <code>Domain</code>, and is
-		<code>Secure</code> everywhere except local development. The <code>__Host-</code> prefix is what
-		makes the browser refuse a cookie that tries to widen its own scope.
-	</p>
-	<p>
-		Every request resolves session, user, membership and abilities in one <code>LATERAL</code> query,
-		then does its bookkeeping — touching <code>last_used</code>, sweeping expired rows — inside
-		<code>waitUntil</code>, so the work happens after the response has already gone out. The second
-		strategy is a bearer <code>Authorization</code> header carrying a hashed tenant API key, checked
-		for expiry and soft revocation. Both strategies converge on the same authenticated context, so
-		nothing downstream knows or cares which one was used.
-	</p>
-
-	<div class="why">
-		<p>
-			<strong>Why rows rather than a self-contained token.</strong> A JWT cannot be revoked without
-			building the very lookup table it was meant to avoid. Sessions in Postgres mean "log out
-			everywhere" is a <code>DELETE</code>, a suspended tenant takes effect on the next request, and
-			there is one place to look when somebody asks who was signed in. The cost is a query per
-			request, which is the same query already fetching the membership and abilities.
-		</p>
-	</div>
-
-	<h2 id="plugins">An identity seam for plugins</h2>
-	<p>
-		Some sign-in belongs in a plugin rather than the kit: a SAML connection per customer, a
-		directory pushing users over SCIM. The kit gives plugins the parts that would otherwise mean
-		writing sessions by hand. A plugin that has proved who someone is calls
-		<code>identityFor().signIn</code>, and the kit links the identity, admits the person and sets the
-		cookie as it does for its own providers. <code>provisionFor</code> creates people and
-		memberships ahead of sign-in and removes a leaver, ending the sessions pinned to that
-		organisation. <code>loginMethods</code> puts a button on the login page, with an email field
-		when the plugin finds the identity provider from the address.
-	</p>
-	<p>
-		And <code>ssoPolicy</code> lets a plugin require SSO for the email domains it has verified. The
-		kit then refuses those addresses a magic link, Google, Microsoft, OIDC and dev login, and sends
-		them to the plugin's button instead. A policy that fails to answer fails closed. The addresses
-		in <code>BOOTSTRAP_ADMIN_EMAILS</code> stay exempt, so a broken connection can never lock out
-		the people who would fix it. The seam works in both tenancy modes, and it is open source with
-		the rest of the kit.
-	</p>
-	<div class="why">
-		<p>
-			<strong>The first plugin built on it</strong> is <a href="/plugins/sso/">single sign-on
-			(SAML + SCIM)</a>, a commercial plugin available to <a href="/partners/">Rocketflare
-			partners</a>: a native SAML 2.0 service provider, verified domains, SSO required per domain and
-			SCIM provisioning for Okta and Entra. The open kit itself speaks OIDC, not SAML or SCIM.
-		</p>
-	</div>
-
-	<h2>What protects each kind of credential</h2>
+	<h2 id="ways">Choose how people sign in</h2>
+	<p>You can offer one of these or several at once. The page shows a button for each one you’ve set up.</p>
 	<table>
-		<thead><tr><th>Thing</th><th>Protected by</th></tr></thead>
+		<thead><tr><th>Way in</th><th>Good for</th><th>What you need</th></tr></thead>
 		<tbody>
-			<tr><td>magic-link and invitation tokens</td><td>no key at all: 256 random bits in the URL, only the SHA-256 hash in the row</td></tr>
-			<tr><td>session cookies and tenant API keys</td><td>the same shape — a random token in the client's hands, its hash in the database; an API key's plaintext is shown once</td></tr>
-			<tr><td>OAuth tokens and tenant AI provider keys</td><td><code>OAUTH_ENCRYPTION_KEY</code> — AES-GCM encryption at rest</td></tr>
+			<tr><td><strong>A link by email</strong></td><td>Anyone with an email address</td><td>Included. Your live app needs an email service to send it</td></tr>
+			<tr><td><strong>Google</strong></td><td>People with a Google account</td><td>Included. Your developer registers the app with Google</td></tr>
+			<tr><td><strong>Microsoft</strong></td><td>Companies on Microsoft 365</td><td>Included. Your developer registers the app with Microsoft</td></tr>
+			<tr><td><strong>Your company’s own login</strong></td><td>One company, or one login service shared by all your customers</td><td>Included, for one login service that uses OpenID Connect (OIDC), such as Okta or Auth0</td></tr>
+			<tr><td><strong>Each customer’s own login</strong></td><td>Selling to larger companies that each have their own</td><td>The commercial single sign-on plugin</td></tr>
 		</tbody>
 	</table>
+
+	<h2 id="email-link">Signing in by email</h2>
 	<p>
-		There is one secret to manage, and it is an encryption key rather than a signing key. Nothing on
-		the login path is signed, so there is no key whose theft lets somebody forge a login — a token is
-		either the random value that was issued or it is not, and a stolen database holds only hashes.
-		The one key that does exist is never derived from the database URL, which would tie the ability
-		to read a connection string to the ability to read every stored credential. Random material comes
-		from <code>crypto.getRandomValues</code>, and there is no plaintext pass-through when the
-		encryption key is missing — the operation refuses instead. Rotating it invalidates every
-		stored provider credential, since there is no re-encrypt path; administrators re-enter the key.
+		Olivia at Acme Logistics types her address and chooses <span class="ui">Email me a sign-in link</span>.
+		She opens the email, clicks through and presses <span class="ui">Sign in</span>. The link works once and
+		runs out after 15 minutes.
 	</p>
 
-	<h2>CSRF, rate limiting and origin checks</h2>
+	<h2 id="sso">Using your company’s own login</h2>
 	<p>
-		CSRF is enforced by an origin allow-list built from <code>APP_URL</code> plus the local
-		development ports, and bearer-authenticated requests are exempt because they cannot be made
-		ambiently by a browser. Login routes sit behind a sliding-window rate limit in Workers KV, which
-		also backs a per-tenant single-flight lock for operations that must not run twice concurrently.
-		Security headers, a body limit and a secret scanner in CI round it out.
+		If your company already has a single login for everything, people can use it here too. You can make it the
+		only way in. It can also decide which organisations each person belongs to and what role they have, so your
+		IT team manages access in the place they already do.
 	</p>
-	<div class="note">
+	<p>
+		The included version connects to one login service for the whole app. If you have many customers and each
+		wants to connect its own, you need the <a href="/plugins/sso/">single sign-on plugin</a>. It also covers
+		companies whose IT team asks for SAML, and it can add and remove people automatically from their staff
+		directory. It’s a commercial plugin, available through <a href="/partners/">Rocketflare partners</a>.
+	</p>
+	<Screenshot
+		light={ssoLight}
+		dark={ssoDark}
+		url="your-app.com/login"
+		alt="The sign-in page with the single sign-on plugin: a work email field and a Sign in with SSO button, above the email link form"
+		caption="With the plugin, Olivia types her work address and goes to Acme’s own login."
+	/>
+
+	<h2 id="leavers">When someone leaves</h2>
+	<p>
+		Remove them from <span class="ui">Settings → People</span> and they lose access to your organisation
+		straight away. If you run the app, you can also block a person completely, which signs them out everywhere.
+		<a href="/capabilities/tenancy/">Organisations and roles</a> covers who gets in to begin with.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>People stay signed in</strong> until they sign out or haven’t used the app for 30 days. If your company’s login manages who belongs where, they sign in again at least every seven days, unless you change that.</li>
+		<li><strong>There’s no list of devices.</strong> You can’t see everywhere you’re signed in, or sign out one lost laptop from another computer.</li>
+		<li><strong>There’s no second step of its own.</strong> The app doesn’t ask for a code from your phone. If you need that, use a company login that does.</li>
+		<li><strong>Personal Microsoft accounts need an extra step.</strong> Someone with an outlook.com address signs in another way first, then connects Microsoft from their account page.</li>
+		<li><strong>Other software can sign in too.</strong> Create a key under <span class="ui">Settings → API keys</span>. It acts as the person who made it, and it stops working if they leave.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="magic-links">Magic links</h3>
 		<p>
-			The KV rate limiter is approximate by design: eventually-consistent counters trade exactness
-			for a global limit that costs nothing on the request path and degrades to a no-op when the
-			binding is absent. Where an exact count matters more than availability, Cloudflare's rate
-			limiting binding is the swap, and it goes in the same place.
+			The token is 256 random bits. The database holds only its SHA-256 hash, so a copy of the table can’t be used
+			to sign in. The link in the email opens a confirmation page and doesn’t use up the token, because mail
+			scanners fetch every link on delivery. The person’s click posts it back, and one conditional update consumes it.
 		</p>
-	</div>
+		<p>
+			With no email sender configured, the link is written to the log, except when <code>APP_ENV</code> is
+			<code>production</code>. A live app therefore needs an email sender or another sign-in method. The mail is
+			sent inline because somebody is waiting for it. The request route always answers 202, and stops sending
+			after five mails to one mailbox in 15 minutes.
+		</p>
+		<p>
+			The dev login route answers 404 unless <code>APP_ENV</code> is <code>development</code>. There,
+			<code>/login?as=&lt;email&gt;</code> signs in as one of the seeded accounts and ignores any other address.
+		</p>
 
-	<h2 id="cli-login">The CLI login handoff: browser to terminal</h2>
-	<p>
-		<code>GET /auth/cli</code> is the single bridge between a browser session and a terminal. It takes
-		a <code>redirect_uri</code>, and that URI must be exactly
-		<code>http://127.0.0.1:&lt;port&gt;/callback</code> or the <code>localhost</code> equivalent — any
-		port, <code>http</code> only, no query string, no fragment, no userinfo. Anything else is a 400.
-	</p>
-	<p>
-		That allow-list is the whole reason it is acceptable to hand a key over in a query string: the
-		redirect can only ever reach a listener on the machine the person is sitting at. Without a session
-		the route bounces to the login page and comes back; without a tenant it asks which organisation
-		(skipped entirely in single-tenant mode); then it mints a tenant API key named after the machine,
-		through the same helper the settings screen uses, and redirects home with it.
-	</p>
-	<p>
-		The key is therefore an ordinary tenant key: visible in Settings, revocable there, and logged in
-		the activity feed when it was created. It is shown exactly once. There is no refresh — if you lose
-		it, revoke it and log in again.
-	</p>
+		<h3 id="oauth">Google, Microsoft and OIDC</h3>
+		<p>
+			All three are definitions in one provider registry behind <code>/auth/:provider</code> and
+			<code>/auth/:provider/callback</code>, on <a href="https://github.com/panva/openid-client" target="_blank" rel="noopener">openid-client</a>.
+			Redirect URIs are built from <code>APP_URL</code>, so there’s no variable to keep in step per environment.
+		</p>
+		<table>
+			<thead><tr><th>Provider</th><th>Set</th></tr></thead>
+			<tbody>
+				<tr><td>Google</td><td><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code></td></tr>
+				<tr><td>Microsoft</td><td><code>MICROSOFT_CLIENT_ID</code>, <code>MICROSOFT_CLIENT_SECRET</code></td></tr>
+				<tr><td>OIDC</td><td><code>OIDC_ISSUER</code>, <code>OIDC_CLIENT_ID</code>, and <code>OIDC_CLIENT_SECRET</code> unless the client is public. <code>OIDC_LABEL</code> is the button text</td></tr>
+			</tbody>
+		</table>
+		<p>
+			An existing link to a provider wins. Otherwise an account is matched by verified email only, and a provider
+			that says <code>email_verified: false</code> is refused. Microsoft addresses count as verified when the
+			person’s directory has verified the domain.
+		</p>
+		<p>
+			The OIDC flow is authorization code with PKCE and a nonce. The discovery document must name exactly the
+			issuer you configured, and the <code>id_token</code> is checked against the issuer’s published keys. A missing
+			<code>email_verified</code> counts as unverified unless you set <code>OIDC_TRUST_EMAIL=true</code>. Only do
+			that for an issuer that controls the email claim, such as a single-tenant Entra directory. With any other,
+			someone could claim a colleague’s address and sign in as them.
+		</p>
+		<p>
+			<code>AUTH_OIDC_ONLY=true</code> turns off magic links, Google and Microsoft on the server as well as on the
+			page. Signing out also ends the session at the issuer, if it publishes an end-session endpoint. There’s one
+			issuer per deployment, its <code>groups</code> claim isn’t mapped to the app’s groups, and there’s no
+			back-channel logout.
+		</p>
+
+		<h3 id="idp-orgs">Organisations and roles from the identity provider</h3>
+		<p>
+			With <code>OIDC_MANAGED_TENANCY=true</code>, which needs <code>TENANCY_MODE=multi</code>, the
+			<code>id_token</code> lists the person’s organisations in an <code>orgs</code> claim. Each sign-in creates
+			the ones the app hasn’t seen, maps roles through <code>OIDC_ROLE_MAP</code> and removes memberships that have
+			gone from the claim. <code>SIGNUP_MODE</code> isn’t consulted. Those memberships are marked Managed on the
+			People page and are read-only there.
+		</p>
+		<p>
+			Between sign-ins the issuer can post signed events to <code>/api/identity/events</code>
+			(<a href="https://www.standardwebhooks.com" target="_blank" rel="noopener">Standard Webhooks</a>, with
+			<code>IDENTITY_WEBHOOK_SECRET</code>). Without that, somebody removed at the issuer keeps access until their
+			session ends. <code>OIDC_SESSION_MAX_AGE_DAYS</code> limits the wait: seven by default, 30 at most.
+		</p>
+		<p>
+			Before you turn this on for an app that already has organisations, compare slugs. An unlinked organisation
+			whose slug matches the claim’s becomes that issuer organisation, data included.
+		</p>
+
+		<h3 id="sessions">Sessions are database rows</h3>
+		<p>
+			The <code>__Host-session</code> cookie holds a random token and <code>user_sessions</code> holds its hash. The
+			cookie is <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite=Lax</code>, with a 30-day sliding
+			lifetime. On local http it’s named <code>dev-session-&lt;port&gt;</code>, so two apps on one machine don’t sign
+			each other out.
+		</p>
+		<p>
+			One query per request reads the session, user, membership, groups and feature flags. A signed token would
+			save that query, but revoking one needs a lookup table anyway. With rows, a block or a suspension applies on
+			the next request.
+		</p>
+		<p>
+			API keys go in an <code>Authorization: Bearer</code> header. They belong to one organisation, act as their
+			creator with that person’s current role and groups, and have a <code>read</code> or <code>write</code> scope
+			and an optional expiry date.
+		</p>
+
+		<h3 id="plugins">Adding a sign-in method in a plugin</h3>
+		<p>The kit gives a plugin these parts, so it never writes sessions by hand. They work in both tenancy modes.</p>
+		<table>
+			<thead><tr><th>Part</th><th>What it does</th></tr></thead>
+			<tbody>
+				<tr><td><code>identityFor().signIn</code></td><td>Links the identity, admits the person and sets the cookie, once the plugin has proved who they are</td></tr>
+				<tr><td><code>provisionFor</code></td><td>Creates people and memberships ahead of sign-in, and removes leavers</td></tr>
+				<tr><td><code>loginMethods</code></td><td>Adds a button to the sign-in page, with an email field if the plugin needs one</td></tr>
+				<tr><td><code>ssoPolicy</code></td><td>Requires single sign-on for an email domain. Those addresses are refused every other method</td></tr>
+			</tbody>
+		</table>
+		<p>
+			A policy that throws refuses the sign-in. Addresses in <code>BOOTSTRAP_ADMIN_EMAILS</code> are exempt, so a
+			broken connection can’t lock out the people who would fix it. The kit trusts the plugin for the identity it
+			passes in, and turning a policy on doesn’t end sessions that already exist.
+		</p>
+
+		<h3 id="what-protects-each-kind-of-credential">What protects each credential</h3>
+		<table>
+			<thead><tr><th>Credential</th><th>Protection</th></tr></thead>
+			<tbody>
+				<tr><td>Magic links, invitations, sessions, API keys</td><td>Random tokens. Only the SHA-256 hash is stored, and an API key is shown once</td></tr>
+				<tr><td>OAuth tokens and organisations’ AI keys</td><td>AES-GCM encryption with <code>OAUTH_ENCRYPTION_KEY</code>. With no key set, the write is refused</td></tr>
+			</tbody>
+		</table>
+		<p>
+			To rotate that key, put the old one in <code>OAUTH_ENCRYPTION_KEY_PREVIOUS</code>. A nightly job encrypts
+			integration credentials again under the new key. Stored AI keys are read with the current key only, so enter
+			those again after the change.
+		</p>
+
+		<h3 id="csrf-rate-limiting-and-origin-checks">Origin checks and rate limits</h3>
+		<p>
+			An unsafe request that carries the session cookie must come from an allowed origin. In production that’s
+			<code>APP_URL</code> alone. Bearer requests are exempt, because a browser never sends that header by itself.
+		</p>
+		<p>
+			Login routes allow ten requests a minute from one IP address. The counter is in Workers KV and is
+			approximate, so two simultaneous callers can both pass. With no KV binding there’s no limit.
+		</p>
+
+		<h3 id="cli-login">Signing in from the command line</h3>
+		<p>
+			The <a href="/capabilities/cli/">CLI</a> opens <code>/auth/cli</code> in the browser. The person signs in if
+			they need to, picks an organisation and confirms. The app then creates an API key named after the machine and
+			sends it back to the terminal.
+		</p>
+		<p>
+			The key travels in a query string, so the redirect may only go to <code>http://127.0.0.1:&lt;port&gt;/callback</code>
+			or the <code>localhost</code> equivalent. Anything else is a 400. It’s an ordinary key: listed and revocable in
+			Settings, and recorded in the activity feed.
+		</p>
+	</Fragment>
 </ConceptLayout>

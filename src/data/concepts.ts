@@ -12,19 +12,18 @@
  * Titles and blurbs are written for someone who does not write code (docs/VOICE.md); the technical
  * search terms go in `seoTitle` and `seoDescription`.
  *
- * `tone` selects an accent from the palette in BaseLayout.
+ * A page takes its colour from its group.
  */
 export interface Concept {
 	/** The path under /capabilities/, e.g. `tenancy` or `integrations/services`. */
 	slug: string
 	/** `/capabilities/<slug>/`, worked out below: never typed. */
 	path: string
-	/** Its place in the display order (groups in `CONCEPT_GROUPS` order, then array order), worked out below: never typed. */
-	num: string
 	title: string
 	/** One line, used on the index grid and as the page's lead. */
 	blurb: string
-	tone: 'blue' | 'purple' | 'orange' | 'cyan' | 'red' | 'green' | 'yellow'
+	/** Its group's, worked out below: never typed. */
+	tone: ConceptGroup['tone']
 	icon: string
 	/**
 	 * Section anchor in docs/CONCEPTS.md; empty when the page has no counterpart there.
@@ -46,6 +45,9 @@ export type ConceptGroupKey = 'business' | 'people' | 'ai' | 'integrations' | 'e
 export interface ConceptGroup {
 	key: ConceptGroupKey
 	title: string
+	/** The group's colour (the palette in BaseLayout) and icon, in the nav, on its pages and on the index. */
+	tone: 'blue' | 'purple' | 'orange' | 'cyan' | 'red' | 'green' | 'yellow'
+	icon: string
 	/** One line under the heading on the index. */
 	lede: string
 }
@@ -55,43 +57,57 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 	{
 		key: 'business',
 		title: 'Your business app',
+		tone: 'orange',
+		icon: 'rocket',
 		lede: 'Start here: what you can build, and how your own records and steps fit in.',
 	},
 	{
 		key: 'people',
 		title: 'People and access',
+		tone: 'blue',
+		icon: 'users',
 		lede: 'Who can get in, and what they can see and do once they’re there.',
 	},
 	{
 		key: 'ai',
 		title: 'AI',
+		tone: 'purple',
+		icon: 'sparkles',
 		lede: 'An assistant and agents that work from your own documents, and the tools to keep an eye on them.',
 	},
 	{
 		key: 'integrations',
 		title: 'Integrations',
+		tone: 'green',
+		icon: 'plug',
 		lede: 'Connect the other software you use. The last two pages are for developers.',
 	},
 	{
 		key: 'everyday',
 		title: 'Everyday features',
+		tone: 'yellow',
+		icon: 'bolt',
 		lede: 'The things most business apps need sooner or later, already built.',
 	},
 	{
 		key: 'build',
 		title: 'Building your app',
+		tone: 'cyan',
+		icon: 'puzzle',
 		lede: 'How the work gets done, how you bring in plugins and how you stay up to date.',
 	},
 	{
 		key: 'developers',
 		title: 'For developers',
+		tone: 'red',
+		icon: 'terminal',
 		lede: 'How the running app is put together. You can skip this group if you don’t write code.',
 	},
 ]
 
 
 /** Every concept, grouped by `group`; the order inside a group is the order here. */
-const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
+const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 	{
 		slug: 'business-apps',
 		title: 'Build any business app',
@@ -99,7 +115,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Build any business app: your own process on Rocketflare',
 		seoDescription:
 			'Build custom business software on Rocketflare: CRMs, approvals, bookings, case management, customer portals and SaaS products, with your own records, rules, events, jobs and AI agents.',
-		tone: 'orange',
 		icon: 'rocket',
 		anchor: '',
 		referenceAnchor: '20-app-domains',
@@ -112,7 +127,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Your data and records: custom business data in your own Postgres',
 		seoDescription:
 			'How a Rocketflare app stores your business records: real Postgres tables you own, permissions for each kind of record, a history of changes, reporting and access for AI.',
-		tone: 'green',
 		icon: 'database',
 		anchor: '',
 		referenceAnchor: '4-database',
@@ -125,7 +139,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Events and automation: business workflows in your own app',
 		seoDescription:
 			'Automate a business process in a Rocketflare app: react to events, run work on a schedule, chain AI agents and stop for a person’s approval.',
-		tone: 'purple',
 		icon: 'bolt',
 		anchor: '',
 		referenceAnchor: '5-background-work-and-realtime',
@@ -138,7 +151,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Adding another process: app domains in Rocketflare',
 		seoDescription:
 			'Add a second business process to the app you already have, as a domain that shares its organisations, roles, sign-in, knowledge and agents.',
-		tone: 'blue',
 		icon: 'layers',
 		anchor: '20-app-domains',
 		group: 'business',
@@ -149,8 +161,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		blurb: 'Run your app for one company or for many customers, each kept separate, and decide who can see and do what.',
 		seoTitle: 'Organisations and roles: single-tenant or multi-tenant, with access control',
 		seoDescription:
-			'Run a Rocketflare app single-tenant for one company or multi-tenant for many customers. What the choice means, how people join, what owners, admins and members can do, how groups limit what they see, and how tenant isolation works underneath.',
-		tone: 'blue',
+			'Run a Rocketflare app single-tenant for one company or multi-tenant for many customers. Roles, custom roles, CASL permission rules with conditions, groups that limit what people see, and how tenant isolation works underneath.',
 		icon: 'building',
 		anchor: '1-tenancy',
 		group: 'people',
@@ -162,7 +173,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Signing in: magic links, Google, Microsoft and OIDC single sign-on',
 		seoDescription:
 			'How people sign in to a Rocketflare app: magic links, Google, Microsoft, any OIDC identity provider and API keys, with sessions you can end at any time.',
-		tone: 'purple',
 		icon: 'key',
 		anchor: '2-auth',
 		group: 'people',
@@ -177,7 +187,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Chat: an AI assistant that answers from your own documents',
 		seoDescription:
 			'A private AI assistant for everyone in an organisation. It answers from your documents, lists its sources, and asks before it changes anything in another system.',
-		tone: 'red',
 		icon: 'message',
 		anchor: '',
 		referenceAnchor: '9-ai-layer',
@@ -190,7 +199,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Agents: AI that works through a task and asks before it acts',
 		seoDescription:
 			'AI agents that carry out whole tasks in the background on durable workflows, with a timeline of every step, human approval, budgets and an audit record.',
-		tone: 'purple',
 		icon: 'robot',
 		anchor: '',
 		referenceAnchor: '9-ai-layer',
@@ -202,8 +210,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		blurb: 'Upload your documents once. People can search them by meaning or exact words, and so can the assistant and your agents.',
 		seoTitle: 'Knowledge and search: find anything in your documents, by meaning or by words',
 		seoDescription:
-			'Upload PDFs, Office files or text and search them by meaning and by exact words within seconds. Chat and agents use the same hybrid search over the same documents.',
-		tone: 'green',
+			'Upload PDFs, Word and Excel files or text and search them by meaning and by exact words. Chat and agents use the same hybrid search over the same documents.',
 		icon: 'search',
 		anchor: '',
 		referenceAnchor: '9-ai-layer',
@@ -216,7 +223,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Use your app from Claude and ChatGPT: the built-in MCP server',
 		seoDescription:
 			'Rocketflare includes an MCP server. Claude and ChatGPT connect to an organisation as the person who signs in, with that person’s role and permissions, once an admin turns it on.',
-		tone: 'purple',
 		icon: 'server',
 		anchor: '19-mcp-server',
 		group: 'ai',
@@ -228,7 +234,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'AI models and costs: choose a provider and see what you spend',
 		seoDescription:
 			'AI features run on Workers AI with no key, or on Anthropic, OpenAI and compatible providers, for the whole app or for each organisation. How the model is chosen and how every call is priced.',
-		tone: 'orange',
 		icon: 'sparkles',
 		anchor: '9-ai-layer',
 		group: 'ai',
@@ -236,11 +241,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'tracing',
 		title: 'See what the AI did',
-		blurb: 'Open any answer or agent run and follow it step by step: what the AI searched, what it read and what came back.',
+		blurb: 'Follow an agent’s work step by step, see which documents a chat answer came from, and give your developer the full record when something goes wrong.',
 		seoTitle: 'See what the AI did: tracing for chat and agents',
 		seoDescription:
-			'Every chat turn, agent run and AI job is recorded as a trace of model calls, tool calls and searches. Read it in the app, from a terminal or in any OpenTelemetry backend.',
-		tone: 'blue',
+			'Every chat turn, agent run and AI job is recorded as a trace of model calls, tool calls and searches. Follow agent runs in the app, and read full traces from a terminal or in any OpenTelemetry backend.',
 		icon: 'layers',
 		anchor: '',
 		referenceAnchor: '9-ai-layer',
@@ -253,7 +257,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Check the AI’s answers: evals for chat and agents',
 		seoDescription:
 			'Run suites of test questions against the real app, score the answers, and compare them with a baseline, so a prompt or model change that makes answers worse is caught.',
-		tone: 'yellow',
 		icon: 'gauge',
 		anchor: '',
 		referenceAnchor: '9-ai-layer',
@@ -265,7 +268,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		slug: 'integrations',
 		title: 'Integrations',
 		blurb: 'Connect the services your customers already use, and see at a glance whether each connection is working.',
-		tone: 'green',
 		icon: 'plug',
 		anchor: '17-integrations',
 		group: 'integrations',
@@ -280,7 +282,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Connect a service — a CRM, a calendar or accounts, with the right person’s access',
 		seoDescription:
 			'Connect a service with an API key or a sign-in, for the organisation or for each person, through the vendor’s app or the organisation’s own, at a fixed address or one the admin enters. Its tools reach the assistant and agents, acting as the person who asked, and a broken connection says how to fix it.',
-		tone: 'blue',
 		icon: 'link',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -293,7 +294,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'AI tool connections — add a vendor’s MCP server and choose what runs without asking',
 		seoDescription:
 			'An admin adds a vendor’s remote MCP server in Settings and sets each tool to Always allow, Needs approval or Off; read-only tools start allowed. The organisation’s setting sits over it, each person can make their own account stricter, and the client is tested with the official MCP conformance suite.',
-		tone: 'purple',
 		icon: 'robot',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -306,7 +306,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Approvals in chat — the assistant asks before it changes another system',
 		seoDescription:
 			'When the assistant wants to use a tool that changes something, the person sees a card with what it will send, and Approve or Cancel. Approve checks the tool again and runs it once, as them; then the assistant carries on by itself.',
-		tone: 'red',
 		icon: 'message',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -319,7 +318,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Updates from a service — inbound webhooks that start agent runs',
 		seoDescription:
 			'A service tells the app when something changes. Each delivery is verified (Standard Webhooks or the vendor’s own signature), deduplicated and turned into an event that can start an agent run, on one audit trail. Subscriptions renew themselves, secrets rotate, and an admin can Replay any delivery.',
-		tone: 'orange',
 		icon: 'inbox',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -332,7 +330,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Sending to a service — outbound webhooks an admin switches on',
 		seoDescription:
 			'A developer declares what the app sends and when; an admin switches each one on or off. Deliveries are retried, turned off after repeated failures with a notice, kept in a log with Replay, and can go to a full incoming-webhook address such as Slack’s or Teams’.',
-		tone: 'yellow',
 		icon: 'bolt',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -345,7 +342,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'MCP in your own code — call a vendor’s MCP tools from a workflow, or ship the vendor',
 		seoDescription:
 			'Two ways a developer uses an MCP server: call its tools directly from a job, an event or a tool with no approval, or declare the vendor’s server as an integration the app ships, with approval set per tool. Both act as the right person and land on the same audit record.',
-		tone: 'cyan',
 		icon: 'terminal',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -358,7 +354,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Build an integration — the scaffold, a worked example and its tests',
 		seoDescription:
 			'Add an integration to a Rocketflare app: /rf-integrate compares the vendor’s MCP server with its API first, one command writes the declaration and a test that passes, the client pins every call and attaches the credential, and a fake vendor proves who each call ran as. A CRM with an API key worked through, Microsoft 365 as the OAuth example, webhooks both ways and MCP.',
-		tone: 'green',
 		icon: 'puzzle',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -366,12 +361,11 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	},
 	{
 		slug: 'analytics',
-		title: 'Dashboards',
-		blurb: 'Give each organisation charts of its own data, and a page where people can put together their own. It’s a plugin you add with one command.',
-		seoTitle: 'Dashboards: analytics for every organisation in your app',
+		title: 'Reports and dashboards',
+		blurb: 'See how the business is doing. Open a dashboard, build your own chart or ask a question in plain words. It comes as a plugin you add.',
+		seoTitle: 'Reports and dashboards: analytics for every organisation in your app',
 		seoDescription:
 			'Dashboards and an Explore page over each organisation’s own data, from ready-made templates or built by hand. The Rocketflare analytics plugin, and the semantic layer underneath.',
-		tone: 'green',
 		icon: 'chart',
 		anchor: '8-analytics',
 		group: 'everyday',
@@ -382,8 +376,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		blurb: 'Your app sends the emails it needs, such as sign-in links and invitations, and keeps each organisation’s uploads to itself.',
 		seoTitle: 'Email and files: transactional email and file storage',
 		seoDescription:
-			'How a Rocketflare app sends email through Resend and stores uploads on Cloudflare R2, with each organisation’s files kept separate.',
-		tone: 'red',
+			'How a Rocketflare app sends email through Resend or Cloudflare and stores uploads on Cloudflare R2, with each organisation’s files kept separate.',
 		icon: 'inbox',
 		anchor: '6-email-and-storage',
 		group: 'everyday',
@@ -395,7 +388,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Background jobs and live updates: queues, schedules and durable workflows',
 		seoDescription:
 			'How a Rocketflare app runs slow work in the background: a job queue, schedules and durable workflows that retry and can wait for a person, with realtime updates to open pages.',
-		tone: 'orange',
 		icon: 'bolt',
 		anchor: '5-background-work-and-realtime',
 		group: 'everyday',
@@ -407,7 +399,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Feature flags: release to one customer first',
 		seoDescription:
 			'Release a feature to production switched off, then turn it on for one organisation, a percentage or everyone, without deploying again.',
-		tone: 'yellow',
 		icon: 'gauge',
 		anchor: '15-feature-flags',
 		group: 'everyday',
@@ -415,11 +406,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'agent-first',
 		title: 'Building with a coding agent',
-		blurb: 'The project is set up for tools like Claude Code: clear instructions where the agent will read them, and tests that catch its mistakes.',
+		blurb: 'An AI can write most of your app. It gets clear instructions and tested foundations to work from, and automatic checks that catch many of its mistakes.',
 		seoTitle: 'Building with a coding agent: a codebase set up for Claude Code',
 		seoDescription:
 			'Rocketflare is built to be worked on by a coding agent, with rules and guides placed where the agent reads them and a test gate it has to pass.',
-		tone: 'orange',
 		icon: 'robot',
 		anchor: '',
 		group: 'build',
@@ -428,11 +418,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'building',
 		title: 'From rules to a working feature',
-		blurb: 'Describe what you want as a list of rules. The build works through them in stages and isn’t finished until every rule has a test.',
+		blurb: 'Describe what you want as a list of rules. The build works through them in stages, and at the end each one has a test or a reason it wasn’t built.',
 		seoTitle: 'From rules to a working feature: how a build is driven',
 		seoDescription:
-			'Describe a feature as numbered rules and a coding agent builds it in fixed phases, each with a check, until every rule has a test.',
-		tone: 'purple',
+			'Describe a feature as numbered rules and a coding agent builds it in fixed phases, each with a check, until every rule has a test or a reason it wasn’t built.',
 		icon: 'map',
 		anchor: '13-the-kit-and-the-app',
 		group: 'build',
@@ -440,11 +429,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'plugins',
 		title: 'Plugins',
-		blurb: 'Add a ready-made feature with one command. You get its source code to read and change, and you can take it out again.',
+		blurb: 'Add a ready-made feature without building it. You get its source code to read and change, and you can take it out again.',
 		seoTitle: 'Plugins: ready-made features you own the code of',
 		seoDescription:
 			'A Rocketflare plugin is copied into your repository as source, connected with one command, and removable with another. How plugins are built, upgraded and kept separate.',
-		tone: 'cyan',
 		icon: 'puzzle',
 		anchor: '16-plugins',
 		group: 'build',
@@ -455,8 +443,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		blurb: 'The code is yours from day one. Change whatever you like and still take new releases when they come out.',
 		seoTitle: 'Owning and upgrading: your code, with new releases merged in',
 		seoDescription:
-			'The whole kit arrives as source in your repository. Change any of it, and take each new release as a three-way merge that keeps your edits.',
-		tone: 'orange',
+			'Every line of your Rocketflare app is in your own repository. Change any of it, and merge each new release with your edits kept.',
 		icon: 'layers',
 		anchor: '13-the-kit-and-the-app',
 		group: 'build',
@@ -464,11 +451,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'api',
 		title: 'The API',
-		blurb: 'How a request is checked, authorised and answered, and where your own routes go.',
+		blurb: 'How other software connects to your app, and how every request is checked before it’s answered.',
 		seoTitle: 'The API: one Hono app on one Cloudflare Worker',
 		seoDescription:
 			'One Worker runs one Hono app with one validated config. The middleware order, the shape of every route, errors, lists and long-running work.',
-		tone: 'cyan',
 		icon: 'layers',
 		anchor: '3-api-shell',
 		group: 'developers',
@@ -480,7 +466,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Database: Postgres, Drizzle and pgvector on Cloudflare Workers',
 		seoDescription:
 			'Postgres on Neon or through Hyperdrive, with Drizzle migrations, pgvector, tenant-scoped tables and row-level security policies on every tenant table.',
-		tone: 'green',
 		icon: 'database',
 		anchor: '4-database',
 		group: 'developers',
@@ -488,11 +473,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'ui',
 		title: 'The user interface',
-		blurb: 'The React front end your pages slot into, with your brand colours in one file and a light and dark theme.',
+		blurb: 'The screens your app starts with, in your own brand, with a light and a dark theme.',
 		seoTitle: 'The user interface: a React shell with design tokens',
 		seoDescription:
 			'The React shell in Rocketflare: design tokens for your brand, one guard for pages and navigation, and a data layer that follows the server.',
-		tone: 'purple',
 		icon: 'window',
 		anchor: '7-ui-shell',
 		group: 'developers',
@@ -504,7 +488,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		seoTitle: 'Shared contracts: one set of Zod schemas for API, UI and CLI',
 		seoDescription:
 			'Zod schemas shared by the API, the browser and the CLI with no build step, split between the kit’s package and your app’s.',
-		tone: 'cyan',
 		icon: 'link',
 		anchor: '12-shared-package',
 		group: 'developers',
@@ -512,11 +495,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'cli',
 		title: 'The command line',
-		blurb: 'Do from a terminal or a script what you can do in the app, with the same permissions.',
+		blurb: 'Look things up, start agents and run scripts from a terminal, with the same permissions you have in the app.',
 		seoTitle: 'The command line: a CLI for your Rocketflare app',
 		seoDescription:
 			'A thin command-line client over the same API and schemas as the browser. Sign in through the browser and it stores an organisation API key on your machine.',
-		tone: 'yellow',
 		icon: 'terminal',
 		anchor: '11-cli',
 		group: 'developers',
@@ -524,23 +506,22 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'deployment',
 		title: 'Deployment',
-		blurb: 'Run a test copy and a live copy on Cloudflare, and release by pushing a tag.',
+		blurb: 'Try each change on a test copy, then put it live. Both run in your own Cloudflare account.',
 		seoTitle: 'Deployment: staging and production on Cloudflare Workers',
 		seoDescription:
 			'Staging and production as two wrangler files a test keeps alike, with releases shipped by tag, and where each kind of secret lives.',
-		tone: 'blue',
 		icon: 'cloud',
 		anchor: '10-deployment',
 		group: 'developers',
 	},
 ]
 
-/** Every page in display order, numbered as the sidebar and the index show it. */
-export const CONCEPTS: Concept[] = CONCEPT_GROUPS.flatMap((g) => ENTRIES.filter((c) => c.group === g.key)).map(
-	(c, i) => ({ ...c, num: String(i + 1).padStart(2, '0'), path: `/capabilities/${c.slug}/` }),
+/** Every page in display order, in its group's colour. */
+export const CONCEPTS: Concept[] = CONCEPT_GROUPS.flatMap((g) =>
+	ENTRIES.filter((c) => c.group === g.key).map((c) => ({ ...c, tone: g.tone, path: `/capabilities/${c.slug}/` })),
 )
 
-/** The concepts under one heading, in their numbered order. */
+/** The concepts under one heading, in order. */
 export const conceptsInGroup = (key: ConceptGroupKey) => CONCEPTS.filter((c) => c.group === key)
 
 export const conceptBySlug = (slug: string) => CONCEPTS.find((c) => c.slug === slug)

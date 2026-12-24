@@ -31,7 +31,7 @@ const description = page.description
 			{CONCEPT_GROUPS.map((g) => (
 				<div class="group">
 					<div class="group-head">
-						<h2>{g.title}</h2>
+						<h2><span class={`group-ico tone-${g.tone}`}><ConceptIcon name={g.icon} /></span>{g.title}</h2>
 						<p>{g.lede}</p>
 						{g.key === 'developers' && (
 							<p>The full reference is <a href={CONCEPTS_URL} target="_blank" rel="noopener">docs/CONCEPTS.md on GitHub</a>.</p>
@@ -42,7 +42,6 @@ const description = page.description
 							<a class={`ccard tone-${c.tone} reveal`} href={c.path}>
 								<span class="ccard-top">
 									<span class="chip"><ConceptIcon name={c.icon} /></span>
-									<span class="ccard-num" data-num={c.num} aria-hidden="true"></span>
 								</span>
 								<h3>{c.title}</h3>
 								<p>{c.blurb}</p>
@@ -83,14 +82,16 @@ const description = page.description
 	.group + .group { margin-top: 3.6rem; }
 	.group-head {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.4rem 1.2rem;
 		margin-bottom: 1.3rem;
 		padding-bottom: 0.8rem;
 		border-bottom: 1px solid var(--border);
 	}
-	.group-head h2 { font-size: 1.35rem; margin: 0; }
+	.group-head h2 { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.35rem; margin: 0; }
+	.group-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--tint); color: var(--accent); }
+	.group-ico :global(svg) { width: 18px; height: 18px; }
 	.group-head p { margin: 0; color: var(--text-muted); font-size: 0.98rem; }
 	.index-grid {
 		display: grid;
@@ -120,13 +121,6 @@ const description = page.description
 		justify-content: space-between;
 		margin-bottom: 1rem;
 	}
-	.ccard-num {
-		font-family: var(--mono);
-		font-size: 0.8rem;
-		color: var(--text-muted);
-	}
-	/* Drawn by CSS: the order is shown, not read out. */
-	.ccard-num::after { content: attr(data-num); }
 	.chip {
 		display: inline-flex;
 		align-items: center;

@@ -5,7 +5,8 @@
  * the "On this page" rail. ConceptLayout puts a page's article in it; the index puts its cards in it.
  */
 import BaseLayout from './BaseLayout.astro'
-import { CONCEPT_GROUPS, conceptsInGroup, type Concept } from '../data/concepts'
+import CapabilitiesNav from '../components/CapabilitiesNav.astro'
+import type { Concept } from '../data/concepts'
 
 interface Props {
 	title: string
@@ -52,19 +53,7 @@ const { title, description, ogType, jsonLd, slug, tone, toc = [], reference, wid
 			)}
 			<nav class="cap-drawer-section" aria-label="Capabilities (menu)">
 				<p class="side-head">Capabilities</p>
-				<div class="side-list">
-					<a href="/capabilities/" class:list={['side-link', 'side-overview', !slug && 'current']} aria-current={!slug ? 'page' : undefined}>Overview</a>
-					{CONCEPT_GROUPS.map((g) => (
-						<div class="side-group">
-							<span class="side-group-head">{g.title}</span>
-							{conceptsInGroup(g.key).map((x) => (
-								<a href={x.path} class:list={['side-link', x.slug === slug && 'current']} aria-current={x.slug === slug ? 'page' : undefined}>
-									<span class="side-num">{x.num}</span> {x.title}
-								</a>
-							))}
-						</div>
-					))}
-				</div>
+				<CapabilitiesNav slug={slug} />
 			</nav>
 		</div>
 	</dialog>
@@ -73,17 +62,7 @@ const { title, description, ogType, jsonLd, slug, tone, toc = [], reference, wid
 		<div class:list={['wrap', 'concept-frame', 'concept-body', wide && 'wide']}>
 			<aside class="side" aria-label="Capabilities pages">
 				<nav aria-label="Capabilities">
-					<a href="/capabilities/" class:list={['side-link', 'side-overview', !slug && 'current']} aria-current={!slug ? 'page' : undefined}>Overview</a>
-					{CONCEPT_GROUPS.map((g) => (
-						<div class="side-group">
-							<span class="side-group-head">{g.title}</span>
-							{conceptsInGroup(g.key).map((x) => (
-								<a href={x.path} class:list={['side-link', x.slug === slug && 'current']} aria-current={x.slug === slug ? 'page' : undefined}>
-									<span class="side-num">{x.num}</span> {x.title}
-								</a>
-							))}
-						</div>
-					))}
+					<CapabilitiesNav slug={slug} />
 				</nav>
 				{reference && <a class="side-ref" href={reference.href} target="_blank" rel="noopener">
 					{reference.label}
@@ -214,29 +193,6 @@ const { title, description, ogType, jsonLd, slug, tone, toc = [], reference, wid
 		color: var(--text-muted);
 		margin-bottom: 0.7rem;
 	}
-	.side nav, .side-list { display: flex; flex-direction: column; gap: 0.8rem; border-left: 2px solid var(--border); }
-	.side-group { display: flex; flex-direction: column; }
-	.side-group-head {
-		padding: 0 0.9rem 0.25rem;
-		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--text-muted);
-	}
-	.side-link {
-		display: flex;
-		gap: 0.5rem;
-		padding: 0.3rem 0.9rem;
-		font-size: 0.9rem;
-		line-height: 1.4;
-		color: var(--text-muted);
-		border-left: 2px solid transparent;
-		margin-left: -2px;
-	}
-	.side-link:hover { color: var(--text-bright); text-decoration: none; }
-	.side-num { flex: none; font-family: var(--mono); font-size: 0.76rem; padding-top: 0.15em; }
-	.side-link.current { color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
 	.side-ref {
 		display: inline-flex;
 		align-items: center;
@@ -293,5 +249,4 @@ const { title, description, ogType, jsonLd, slug, tone, toc = [], reference, wid
 	}
 	.cap-drawer-title { font-weight: 700; color: var(--text-bright); }
 	.cap-drawer-section + .cap-drawer-section { margin-top: 1.6rem; }
-	.side-overview { font-weight: 600; }
 </style>
