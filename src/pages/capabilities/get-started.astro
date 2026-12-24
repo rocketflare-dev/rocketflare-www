@@ -1,8 +1,10 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
-import CodeBlock from '../../components/CodeBlock.astro'
 import DiagramSteps from '../../components/DiagramSteps.astro'
 import Screenshot from '../../components/Screenshot.astro'
+import Terminal from '../../components/Terminal.astro'
+import { START_PROMPT } from '../../data/get-started'
+import startClaude from '../../assets/screens/start-claude.png'
 import homeLight from '../../assets/screens/home.light.png'
 import homeDark from '../../assets/screens/home.dark.png'
 ---
@@ -21,6 +23,26 @@ import homeDark from '../../assets/screens/home.dark.png'
 		works, and an AI coding agent writes most of the code. A coding agent is an AI that works on the app’s files
 		on someone’s computer. You try what it makes, say what’s wrong, and carry on until it does the job.
 	</p>
+
+	<h2 id="start-now">Start now with one prompt</h2>
+	<p>
+		Open Claude Code, in the Claude desktop app or a terminal. Copy this, paste it in and press Enter. It sets everything up
+		and then asks you about your app, one question at a time.
+	</p>
+	<Terminal title="Paste into Claude Code" lines={START_PROMPT.map((out) => ({ out }))} copy={START_PROMPT.join('\n')} wrap />
+	<p>
+		You need a Mac, a Linux computer or Windows with WSL2, a free Cloudflare account, and a free program called Docker. If
+		something’s missing, it tells you what and how to get it. You can stop at any point and carry on later.
+	</p>
+	<Screenshot
+		light={startClaude}
+		dark={startClaude}
+		frame="none"
+		alt="The Claude desktop app with a new conversation. The person wrote: I want to build an app using rocketflare.dev. Claude read the site, listed four steps from reading the docs to building the app, and is asking which folder to put the copy in"
+		caption="A shorter message works too. Claude has read this site, listed its steps and is asking its first question."
+	/>
+
+	<h2 id="how-it-goes">How it goes from there</h2>
 	<figure class="figure">
 		<DiagramSteps
 			steps={['Describe it', 'Agree a plan', 'Build a stage', 'Try it', 'Go live']}
@@ -128,20 +150,9 @@ import homeDark from '../../assets/screens/home.dark.png'
 	<Fragment slot="technical">
 		<h3 id="start">Start a new app</h3>
 		<p>
-			You need a Mac, Linux, or Windows with WSL2, with Docker running, a free Cloudflare login and Claude Code. Open Claude
-			Code in your projects folder and paste:
-		</p>
-		<CodeBlock
-			lang="sh"
-			code={`I want to build an app with Rocketflare.
-Clone https://github.com/rocketflare-dev/rocketflare into a folder I name
-(default my-app), read its CLAUDE.md, then run the rf-start skill with me.
-Follow its steps in order, and don't settle anything about the app's
-design until it asks.`}
-		/>
-		<p>
-			To set it up without a coding agent, or to look around before you design anything, use the
-			<a href="/get-started/">installation guide</a>.
+			<a href="#start-now">The prompt at the top</a> clones the kit and runs its <code>rf-start</code> skill. Open Claude Code in
+			the folder where you keep your projects first. To set it up without a coding agent, or to look around before you design
+			anything, use the <a href="/get-started/">installation guide</a>.
 		</p>
 
 		<h3 id="skills">What runs at each step</h3>
@@ -169,3 +180,8 @@ design until it asks.`}
 		</ul>
 	</Fragment>
 </ConceptLayout>
+
+<style>
+	/* The Claude window is white, so by day it needs an edge of its own. */
+	:global(.shot.frame-none .window) { border: 1px solid var(--border); }
+</style>

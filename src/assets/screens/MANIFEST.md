@@ -111,6 +111,11 @@ service was changed from `http://localhost:3700` to `https://your-app.com` befor
 | `webhook-updates` | `/settings?tab=integration-kestrel-crm`, scrolled to Updates | Four "Started 1 run", one "No action" | integrations/webhooks-in |
 | `webhook-log` | same route, scrolled to Sends, Recent sends expanded | Seven sends, one Failed (422) | integrations/webhooks-out |
 
+### `start-claude` (2026-12-24, used by `/capabilities/get-started/`)
+
+One file for both themes: the Claude desktop app after "I want to build an app using rocketflare.dev." Supplied by the site's
+owner, who is happy for the account name in it to be shown. Scaled to 2880 px wide, otherwise unedited.
+
 ## What looked wrong in the app during the 2026-11-25 clean pass
 
 1. **A fresh demo seed is not searchable by meaning on a real stack**: the seed embeds with deterministic vectors, so Search shows "4 documents were indexed with a different model…" until someone presses Re-index now.
