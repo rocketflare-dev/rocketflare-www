@@ -20,7 +20,6 @@ npx wrangler dev  # the real Worker: static assets AND /api/github-stars
 |---|---|
 | `src/pages/index.astro` | the landing page |
 | `src/pages/tour.astro` | the tour — thirteen stops, one `stops` array drives the index and the sections |
-| `src/pages/who-is-it-for.astro` | three "what would I build" sketches, the not-for list, the two doors out |
 | `src/pages/get-started.astro` | three ways in (agent · one command · by hand), what the bootstrap did, deploying with `/provision`; every kit literal from `src/data/get-started.ts` |
 | `src/pages/plugins/index.astro` · `[id].astro` | the plugin catalogue (search + a grid of small cards) and one page per plugin: facts from `src/data/plugins.ts`, then the plugin's README |
 | `src/content/plugins/<id>.md` | each plugin's README, synced by `npm run sync:plugins` — edit the README in rocketflare-plugins, not these |
@@ -29,7 +28,7 @@ npx wrangler dev  # the real Worker: static assets AND /api/github-stars
 | `src/pages/capabilities/*` | /capabilities/: one page per subsystem and per kind of integration (`integrations/`), plus the index |
 | `src/pages/llms.txt.ts` | the llms.txt map, generated from the page and capability lists |
 | `src/data/pages.ts` | the page registry — nav, footer, llms.txt and the sitemap filter read it |
-| `src/data/concepts.ts` | the Capabilities list — groups, order, numbering, path, accent and icon |
+| `src/data/concepts.ts` | the Guide's list: groups (colour and icon), order and paths |
 | `src/data/site.ts` | every external URL in one place |
 | `src/layouts/BaseLayout.astro` | the design tokens; **every colour on the site is a token here** |
 | `src/layouts/ConceptLayout.astro` | the capability page shell (grouped sidebar, prose styles, pager) |
@@ -86,7 +85,7 @@ in the current frames. `capture.sh` beside it holds the shell helpers the pass s
 
 Which page uses what: the tour (`/tour/`) walks through `login`, `home`, `people`, `settings-ai`,
 `chat`, `agents-run`, `documents`, `search`, `agents-research`, `analytics` + `analytics-explore`,
-`usage`, and the phone pair `m-home` + `m-chat`; who-is-it-for reuses `people`, `agents-research`
+`usage`, and the phone pair `m-home` + `m-chat`; the guide reuses `people`, `agents-research`
 and `analytics` cropped to their top. `admin-tenants` is not captured yet (the manifest says why),
 so the tour's Admin stop is text only.
 

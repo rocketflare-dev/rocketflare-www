@@ -118,7 +118,7 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 				align="left"
 				eyebrow="Then"
 				title="The releases"
-				lede="Each one ships a porting note saying what changed and how to apply it. The upgrade puts each note's steps in its report, so the note is the honest description. This list is the index."
+				lede="Each one ships a porting note saying what changed and how to apply it. The upgrade puts each note's steps in its report. Read the note for the detail."
 			/>
 			{recent.length > 0 ? (
 				<ol class="rel-list">
@@ -136,8 +136,7 @@ const older = RELEASES_NEWEST_FIRST.slice(SHOWN)
 				</details>
 			)}
 			<p class="measure all-notes">
-				Every note lives in the kit's <code>{UPGRADE_NOTES_DIR}</code> —
-				<a href={UPGRADES_URL} target="_blank" rel="noopener">read them all</a>. Before 1.0:
+				Every note lives in the kit's <code>{UPGRADE_NOTES_DIR}</code>. <a href={UPGRADES_URL} target="_blank" rel="noopener">Read them all</a>. Before 1.0:
 				<a href="/changelog/0x/">Previous versions (0.x)</a>.
 			</p>
 		</section>

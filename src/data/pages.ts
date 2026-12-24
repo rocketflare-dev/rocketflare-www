@@ -24,8 +24,8 @@ export interface SitePage {
 	 */
 	ready: boolean
 	/**
-	 * Whether the page appears in the top nav. Default true. The use
-	 * cases and the costs page are set false: they are written for someone
+	 * Whether the page appears in the top nav. Default true. The
+	 * costs page and the install guide are set false: they are written for someone
 	 * arriving from a search with a specific question, and are linked from the
 	 * pages that raise that question. Putting all of them in the nav would
 	 * double its length and bury the five links that suit a first visit.
@@ -43,38 +43,48 @@ export interface SitePage {
 export const PAGES: SitePage[] = [
 	{
 		path: '/',
-		title: 'Rocketflare — the open-source SaaS starter kit you copy and ship',
+		title: 'Rocketflare: build and own the app your business needs',
 		nav: 'Home',
 		description:
-			'A free, open-source SaaS starter kit: sign-in, teams and permissions, an AI assistant over your documents, dashboards and background jobs are already built. Copy it, rename it, ship your product — running on your laptop in about two minutes.',
+			'A free, open-source base for your own business app or SaaS product: sign-in, teams and permissions, an AI assistant and agents that work on your records, integrations and background jobs are already built.',
 		audience: 'both',
 		order: 0,
 		ready: true,
 	},
 	{
 		path: '/tour/',
-		title: 'Tour — every screen you get on day one',
+		title: 'Tour: see an app built on Rocketflare',
 		nav: 'Tour',
 		description:
-			'See what is already built before you commit a weekend to it: sign-in, people and roles, chat, AI agents, document search, usage and the admin area — every screen, as it looks on the first run — and the dashboards you add as a plugin.',
+			'Real screens from an app built on Rocketflare: a sales process, an AI assistant and agents that work on its records, connections to a CRM and a calendar, people and roles, and what the AI costs.',
 		audience: 'builder',
 		order: 1,
 		ready: true,
 	},
 	{
 		path: '/plugins/',
-		title: 'Plugins — capabilities you copy in, and take back out',
+		title: 'Plugins: ready-made additions for your app',
 		nav: 'Plugins',
 		description:
-			'A Rocketflare plugin is a git repository copied into your app as a package, not installed from npm. The first-party catalogue: what each one adds, the kit releases it supports, and the one command that installs it.',
+			'Ready-made additions for your app: dashboards, email, a user guide, single sign-on, Microsoft 365 and more. What each one does, which releases it works with, and the one command that adds it.',
 		audience: 'both',
 		order: 6,
 		ready: true,
 	},
 	{
+		path: '/hosting/',
+		title: 'Hosting: run it in your own Cloudflare account, or let us run it',
+		nav: 'Hosting',
+		description:
+			'Host your Rocketflare app in your own Cloudflare account, or have us run and maintain it for a monthly fee so it feels like SaaS. Our service is new: what we do, where we are with Cyber Essentials Plus, SOC 2 and ISO 27001, and how to talk to us.',
+		audience: 'both',
+		order: 6.2,
+		ready: true,
+	},
+	{
 		path: '/get-started/',
-		title: 'Get started — one prompt to start your app',
-		nav: 'Get started',
+		title: 'Install Rocketflare: every way to set it up',
+		nav: 'Install',
 		description:
 			'Paste one prompt into Claude Code and it gets Rocketflare running, designs your app with you and renames the kit to it. Or one command takes you from an empty folder to the kit running with demo data, no keys or config. Then deploy it with three accounts and one more command.',
 		audience: 'both',
@@ -83,31 +93,21 @@ export const PAGES: SitePage[] = [
 		inNav: false,
 	},
 	{
-		path: '/who-is-it-for/',
-		title: 'Who it’s for — B2B software, built to last',
-		nav: "Who it's for",
+		path: '/capabilities/',
+		title: 'Guide: how to build a business app, and what it can do',
+		nav: 'Guide',
 		description:
-			'Rocketflare is for software businesses use: an internal tool for your own business, or a platform you run where each customer company signs in to its own private space. AI at the core, not a per-user add-on; built by a partner and run by us if you want.',
+			'How to build a business app with Rocketflare, what people make with it, and everything it comes with: organisations and roles, sign-in, an AI assistant and agents, integrations, dashboards, files and background jobs. Each page explains it in plain English first, with the technical detail for developers below.',
 		audience: 'both',
 		order: 4,
 		ready: true,
 	},
 	{
-		path: '/capabilities/',
-		title: 'Capabilities — how a multi-tenant agentic app on Cloudflare Workers actually works',
-		nav: 'Capabilities',
-		description:
-			'One page per part of the app — teams, sign-in, files, background jobs, AI, dashboards, the MCP server and integrations with the services your customers use — how it works, and the decision behind it. Written to be read before you build on it.',
-		audience: 'engineer',
-		order: 5,
-		ready: true,
-	},
-	{
 		path: '/changelog/',
-		title: 'Changelog — every Rocketflare release',
+		title: 'Changelog: every Rocketflare release',
 		nav: 'Changelog',
 		description:
-			'What each release since 1.0 added, and the one command that merges it into an app you have already renamed and made your own — so starting from a kit does not mean falling behind it.',
+			'What each release since 1.0 added, and the one command that merges it into an app you have already renamed and made your own.',
 		audience: 'both',
 		order: 8,
 		ready: true,
@@ -115,7 +115,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/changelog/0x/',
-		title: 'Previous versions (0.x) — every Rocketflare release before 1.0',
+		title: 'Previous versions (0.x): every Rocketflare release before 1.0',
 		nav: 'Previous versions (0.x)',
 		description:
 			'Every kit release from 0.1.0 to 0.52.4, each with its porting note, and how a 0.x app moves to 1.0: by replanting onto a fresh tree, not by upgrading.',
@@ -124,42 +124,6 @@ export const PAGES: SitePage[] = [
 		ready: true,
 		inNav: false,
 		inFooter: false,
-	},
-	{
-		path: '/use-cases/internal-tool/',
-		title: 'Build an internal tool without building the platform first',
-		nav: 'Internal tools',
-		description:
-			'An operations tool your team opens every morning. Sign-in, roles, invitations, an audit trail and background jobs are already built and tested, so the first thing you write is a table that belongs to your business.',
-		audience: 'builder',
-		order: 9,
-		ready: true,
-		inFooter: false,
-		inNav: false,
-	},
-	{
-		path: '/use-cases/customer-portal/',
-		title: 'A customer portal with AI over each customer’s documents',
-		nav: 'Customer portals',
-		description:
-			'Every customer uploads their own documents, asks questions about them, and never sees anyone else’s. Upload, conversion, search, chat and citations are built in, and isolation is enforced by tests rather than by care.',
-		audience: 'builder',
-		order: 10,
-		ready: true,
-		inFooter: false,
-		inNav: false,
-	},
-	{
-		path: '/use-cases/analytics-product/',
-		title: 'An analytics product where the numbers are the product',
-		nav: 'Analytics products',
-		description:
-			'Dashboards per customer over their own data, a semantic layer so a measure is defined once, summary tables rebuilt on a schedule, and a query endpoint for the questions you did not anticipate.',
-		audience: 'builder',
-		order: 11,
-		ready: true,
-		inFooter: false,
-		inNav: false,
 	},
 	{
 		path: '/costs/',
@@ -174,7 +138,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/compare/',
-		title: 'How Rocketflare compares — the alternatives, side by side',
+		title: 'How Rocketflare compares: the alternatives, side by side',
 		nav: 'Compare',
 		description:
 			'Rocketflare next to the other ways to get an AI-native business app: agent platforms like Dust, Copilot Studio and n8n, AI app builders like Lovable and Replit, SaaS starter kits, internal tool builders like Retool, backend platforms like Supabase, and building your own.',
@@ -188,7 +152,7 @@ export const PAGES: SitePage[] = [
 		title: 'Rocketflare vs Dust, Copilot Studio, n8n and Mastra',
 		nav: 'vs agent platforms',
 		description:
-			'An alternative to Dust, Microsoft Copilot Studio and Fabric, n8n, Mastra, LangGraph, CrewAI and Relevance AI: an agentic business app you own and deploy as one unit — agents, durable workflows with human approval, a knowledge base, the UI, users and an activity log in one repository.',
+			'An alternative to Dust, Microsoft Copilot Studio and Fabric, n8n, Mastra, LangGraph, CrewAI and Relevance AI: an agentic business app you own and deploy as one unit, with agents, durable workflows with human approval, a knowledge base, the UI, users and an activity log in one repository.',
 		audience: 'both',
 		order: 13,
 		ready: true,
@@ -224,7 +188,7 @@ export const PAGES: SitePage[] = [
 		title: 'Rocketflare vs open-source SaaS starters: BoxyHQ, Open SaaS, T3',
 		nav: 'vs open-source starters',
 		description:
-			'An alternative to the BoxyHQ SaaS Starter Kit, Open SaaS, the Next.js SaaS Starter, Epic Stack, Bullet Train, Better-T-Stack and create-t3-app: what each free starter gives you, how actively it is maintained, and what a whole app with tenancy, SSO, agents and dashboards adds.',
+			'An alternative to the BoxyHQ SaaS Starter Kit, Open SaaS, the Next.js SaaS Starter, Epic Stack, Bullet Train, Better-T-Stack and create-t3-app: what each free starter gives you, how actively it is maintained, and what a whole app with tenancy, SSO and agents adds.',
 		audience: 'engineer',
 		order: 16,
 		ready: true,
@@ -248,7 +212,7 @@ export const PAGES: SitePage[] = [
 		title: 'Rocketflare vs Supabase, Firebase, Convex and Appwrite',
 		nav: 'vs backend platforms',
 		description:
-			'An alternative to Supabase, Firebase, Convex and Appwrite: a backend-as-a-service gives you the parts, Rocketflare gives you the app — organisations, roles, AI and dashboards over a plain Postgres database you can move.',
+			'An alternative to Supabase, Firebase, Convex and Appwrite: a backend-as-a-service gives you the parts, Rocketflare gives you the app: organisations, roles and AI over a plain Postgres database you can move.',
 		audience: 'engineer',
 		order: 18,
 		ready: true,
@@ -269,18 +233,18 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/security/',
-		title: 'Security — what the kit enforces, how it is audited, and what was fixed',
+		title: 'Security: what the kit enforces, how it is audited, and what was fixed',
 		nav: 'Security',
 		description:
-			'What every copy of Rocketflare enforces by design, the threat model behind it, the multi-agent audit it is tested with, how many findings released versions have fixed, and how to report a vulnerability privately.',
+			'What every copy of Rocketflare enforces, the threat model behind it, the multi-agent audit it is tested with, how many findings released versions have fixed, and how to report a vulnerability privately.',
 		audience: 'both',
 		// After Plugins (6), so it is the last page link before Partners, which Nav.astro places last.
-		order: 6.5,
+		order: 6.3,
 		ready: true,
 	},
 	{
 		path: '/security/threat-model/',
-		title: 'Threat model — what a security review of Rocketflare tries to break',
+		title: 'Threat model: what a security review of Rocketflare tries to break',
 		nav: 'Threat model',
 		description:
 			'The kit’s own threat model: the assets, every actor from an anonymous visitor to a plugin with what each may and must not do, the trust boundaries, what is out of scope, and what a plugin author must prove.',
@@ -292,7 +256,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/security/audit/',
-		title: 'Security audit — how /rf-security audits a Rocketflare app',
+		title: 'Security audit: how /rf-security audits a Rocketflare app',
 		nav: 'Security audit',
 		description:
 			'The audit that ships in every copy: its modes and what each costs, how hunters, verifiers, critics and reviewers work, the sandbox every proof runs in, where results go, and what a run does not prove.',
@@ -304,7 +268,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/security/policy/',
-		title: 'Security policy — reporting a vulnerability in Rocketflare',
+		title: 'Security policy: reporting a vulnerability in Rocketflare',
 		nav: 'Security policy',
 		description:
 			'How security fixes reach a copy of the kit, and how to report a vulnerability privately rather than in a public issue.',
@@ -316,7 +280,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/security/track-record/',
-		title: 'Security track record — every audit run and what fixed what it found',
+		title: 'Security track record: every audit run and what fixed what it found',
 		nav: 'Track record',
 		description:
 			'Every published Rocketflare audit run, and one page per round of fixes with the number of findings each release fixed, by severity.',
@@ -328,7 +292,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/houston/',
-		title: 'houston — open-source logs, traces, metrics and alerts for Cloudflare Workers',
+		title: 'houston: open-source logs, traces, metrics and alerts for Cloudflare Workers',
 		nav: 'houston',
 		description:
 			'Logs, traces and metrics from your Workers over OpenTelemetry, stored as Iceberg tables on R2 in your own Cloudflare account. Dashboards, notebooks that answer questions with charts, search, a trace waterfall, live tail, monitors with email and Slack alerts, and a CLI your coding agent can use. MIT.',
@@ -340,7 +304,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/license/',
-		title: 'License terms — what is free, what is commercial, and why',
+		title: 'License terms: what is free, what is commercial, and why',
 		nav: 'License terms',
 		description:
 			'The kit and the public plugins are MIT: copy them, build on them, sell what you make. Launch is source-available, and partners can license closed-source commercial plugins and support. What each licence lets you do, in plain English, and why it is split this way.',
@@ -351,10 +315,10 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/rocketpod/',
-		title: 'Rocketpod — the same kit on Node, Postgres and S3',
+		title: 'Rocketpod: Rocketflare for your own servers',
 		nav: 'Rocketpod',
 		description:
-			'Can’t run on Cloudflare? Rocketpod is Rocketflare ported to one Node container over Postgres and an S3-compatible store, deployed with Compose, Helm or AWS ECS. The same product and plugins, kept in step with every release.',
+			'Can’t run on Cloudflare? Rocketpod is Rocketflare ported to one Node container over Postgres and an S3-compatible store, deployed with Compose, Helm or AWS ECS. It’s often a long way behind Rocketflare; if you need it brought up to date, raise an issue.',
 		audience: 'engineer',
 		// Footer only, after License terms (12): it is for the reader who has ruled Cloudflare out.
 		order: 12.5,
@@ -363,12 +327,12 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/partners/',
-		title: 'Partners — the companies that can build Rocketflare apps for you',
+		title: 'Partners: the companies that can build Rocketflare apps for you',
 		nav: 'Partners',
 		description:
 			'Companies that build and run Rocketflare apps for their clients, with commercial plugins and support from the people who build the kit. Who our partners are, and how to become one.',
 		audience: 'both',
-		order: 2,
+		order: 6.1,
 		ready: true,
 	},
 ]

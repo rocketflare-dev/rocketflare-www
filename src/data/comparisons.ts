@@ -89,7 +89,7 @@ export const COMPARISONS: Comparison[] = [
 		slug: 'open-source-saas-starters',
 		category: 'Open-source B2B starters',
 		verdict:
-			'The good free starters show you the shape of an app. Rocketflare is free too, and is the whole app: tenancy, SSO, jobs, AI, dashboards and an admin area, all tested.',
+			'The good free starters show you the shape of an app. Rocketflare is free too, and is the whole app: tenancy, SSO, jobs, AI and an admin area, all tested, with dashboards as a plugin.',
 		situation: 'an open-source starting point you can fork without paying anyone',
 		competitors: [
 			{ name: 'BoxyHQ SaaS Starter Kit', anchor: 'boxyhq' },

@@ -1,13 +1,15 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
 import DiagramParity from '../../components/DiagramParity.astro'
+import DiagramSteps from '../../components/DiagramSteps.astro'
 
-/** What wrangler-parity.test.ts locks together and what it lets differ (docs/CONCEPTS.md §10, docs/DEPLOY.md). */
+/** What wrangler-parity.test.ts holds alike and what must differ (docs/DEPLOY.md, "Wrangler anatomy"). */
 const shared = [
 	'binding names',
 	'class_name (DO, Workflow)',
 	'compatibility_date + flags',
-	'[limits]',
+	'[placement], [limits]',
 	'[triggers] crons',
 	'[assets]',
 	'[[migrations]]',
@@ -25,221 +27,176 @@ const differ = [
 <ConceptLayout
 	slug="deployment"
 	source={[
+		'docs/DEPLOY.md',
+		'SETUP.md',
 		'apps/web/wrangler.toml',
 		'apps/web/wrangler.staging.toml',
-		'apps/web/tests/config/wrangler-parity.test.ts',
+		'packages/kit-testkit/checks/config/wrangler-parity.test.ts',
 		'.github/workflows/deploy.yml',
-		'packages/kit-tools/bin/deployer.mjs',
-		'docs/DEPLOYER.md',
-		'packages/kit-tools/src/database/migrate.ts',
+		'.claude/skills/rf-provision/deployer.md',
 	]}
 >
 	<p>
-		The app runs on Cloudflare in <a href="#environments">staging and production</a>, kept alike by
-		<a href="#parity">a test</a>. A release ships to staging when you
-		<a href="#releases">push a tag</a> and to production when you publish it, and
-		<a href="#secrets">every kind of secret has one place</a> to live. The rest of the page is the
-		hazards worth knowing before the first deploy.
-	</p>
-
-	<h2 id="environments">Two environments, two wrangler files</h2>
-	<p>
-		Staging and production are two standalone wrangler files — <code>wrangler.staging.toml</code>
-		and <code>wrangler.toml</code> — rather than one file with an environment section layered on
-		top. Cloudflare's <code>[env.*]</code> blocks do not inherit bindings from the top level, so a
-		binding declared once and assumed everywhere is simply absent in the environment that did not
-		repeat it. Two files that each say everything are honest about that; one file with a hidden gap
-		is not.
-	</p>
-	<div class="why">
-		<p>
-			<strong>Why duplication beats inheritance here.</strong> The failure mode of the clever
-			version is silent: the code compiles, the deploy succeeds, and the binding is missing at
-			runtime in exactly one environment. Duplication is only a maintenance problem if nothing
-			checks it — so something does.
-		</p>
-	</div>
-
-	<h2 id="parity">The parity test that holds both files together</h2>
-	<p>
-		<code>wrangler-parity.test.ts</code> runs in the ordinary test suite on every commit and reads
-		both files relative to the package rather than the working directory, so it behaves the same
-		from the repository root and from inside <code>apps/web</code>. It asserts what may differ and
-		what may not:
+		Your developer does the work here. Two things are your call: when a change goes live, and where your data is kept. Your app runs in your own Cloudflare account, so there are no servers to look after. You have two copies of it. One is
+		for trying changes out, and the other is the one people use.
 	</p>
 	<figure class="figure">
-		<DiagramParity
-			shared={shared}
-			differ={differ}
-			leftTitle="wrangler.toml"
-			rightTitle="wrangler.staging.toml"
-			describedBy="toml-parity"
-			title="The two wrangler files: what the parity test locks together, and where the values must differ"
+		<DiagramSteps
+			steps={['Change made', 'Test copy', 'You check it', 'Live']}
+			describedBy="release-steps"
+			title="A release: a change is made, it goes to the test copy, you check it there, and it goes live"
 		/>
-		<figcaption>
-			Locked rows are compared verbatim between the two files. The rows that differ are the
-			worker's identity and its account-scoped resources — every one of those names ends in
-			<code>-staging</code> in the staging file.
-		</figcaption>
 	</figure>
-	<table id="toml-parity">
-		<thead><tr><th>Must differ</th><th>Must be identical</th></tr></thead>
-		<tbody>
-			<tr>
-				<td>the worker <code>name</code>, routes and custom domains, the <code>[vars]</code> <em>values</em>, Hyperdrive and KV ids, and every account-scoped resource name</td>
-				<td>the entry point, <code>compatibility_date</code> and flags, every binding name, every Durable Object <code>class_name</code>, the migrations block, <code>[limits]</code>, the cron triggers, the assets block, and the set of <code>[vars]</code> <em>keys</em></td>
-			</tr>
-		</tbody>
-	</table>
-	<p>
-		The identical column is the point: application code never branches on the environment. A route
-		reads a binding by name and the name is the same in both places, so "works on staging" means
-		something.
-	</p>
-	<p>
-		Before a deploy, the same test runs again with <code>REQUIRE_PROVISIONED=1</code>, which
-		additionally refuses any <code>&lt;PLACEHOLDER&gt;</code> value still sitting in a file. That
-		keeps continuous integration green on a fresh, unprovisioned copy of the kit while making it
-		impossible to ship one.
-	</p>
+	<ol id="release-steps">
+		<li>A developer finishes a change, and the automatic tests pass.</li>
+		<li>It goes to the test copy, which has its own database and files.</li>
+		<li>You look at it there.</li>
+		<li>Someone publishes the release, and the same version goes live.</li>
+	</ol>
 
-	<h2>Account-scoped names: the staging and production hazard</h2>
-	<p>
-		Workflow names, queue names, R2 bucket names and Analytics Engine dataset names are unique per
-		Cloudflare <em>account</em>, not per Worker. Whichever script last deployed a given name owns
-		it — and every instance created under that name, including instances created by the other
-		environment's binding, then runs with the owning script's bindings, against the owning script's
-		database.
-	</p>
-	<p>
-		This is not hypothetical. In one of the applications this kit was extracted from, staging and
-		production briefly shared a workflow name. The production API created a run and started an
-		instance; the instance executed under the staging worker against the staging database; and
-		production was left holding a pending row and a UI stuck on its last progress event. Nothing
-		errored anywhere, which is precisely what made it expensive to find.
-	</p>
-	<div class="why">
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>You’ll need Cloudflare’s paid plan.</strong> The database, email and AI are billed by use on top. <a href="/costs/">What it costs</a> goes through each one.</li>
+		<li><strong>Undoing a release doesn’t undo the database.</strong> The previous version can be back in seconds. A change to how records are stored needs a fix of its own.</li>
+		<li><strong>Decide where data is stored before you set up.</strong> You choose a region for the database, and can keep files in the EU or the US. Neither can be changed later without moving everything. This covers where data is kept, and makes no promise about where it’s processed.</li>
+		<li><strong>It only runs on Cloudflare.</strong> For your own servers or another cloud there’s <a href="/rocketpod/">Rocketpod</a>, a separate version that’s often a long way behind.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="provision">The first deploy</h3>
 		<p>
-			<strong>Why the suffix is a rule and not a habit.</strong> Every account-scoped name in the
-			staging file ends in <code>-staging</code>, while the <code>binding</code> and
-			<code>class_name</code> stay identical — so no application code becomes
-			environment-aware — and the parity test refuses a collision. The guard has to be mechanical,
-			because the failure it prevents produces no error to notice.
+			<code>pnpm provision all</code> creates the Neon project, the Cloudflare resources, the GitHub environments and the
+			secrets, then deploys staging. It takes 10 to 20 minutes, and production waits for <code>--deploy both</code>. If a phase
+			fails, fix it and run the command again: each phase finds what it already made.
+			<code>/rf-provision</code> walks you through it in Claude Code. You need accounts at Cloudflare (Workers Paid), Neon and
+			Resend.
 		</p>
-	</div>
 
-	<h2>The CPU limit applies per workflow step</h2>
-	<p>
-		A workflow's CPU budget is applied per <code>step.do</code>, from the script's
-		<code>cpu_ms</code> setting. CPU is not wall clock: a step that is almost entirely waiting on
-		the network still dies if it <em>processes</em> enough items, because the per-item cost adds up
-		inside the same budget.
-	</p>
-	<p>
-		This is why <code>[limits]</code> is in the identical column. Declared in one file only, the
-		same workflow class dies in one environment and works perfectly in the other — a difference
-		that reads as a flaky bug rather than a configuration one. Splitting a heavy phase into its own
-		step draws a fresh budget, which is usually the better fix.
-	</p>
-
-	<h2 id="releases">Releases: push a tag to ship staging, publish to ship production</h2>
-	<p>
-		The git tag must equal the <code>version</code> in the <em>root</em> <code>package.json</code>;
-		the deploy job fails if it does not. One tag ships the web app and the CLI together, so the
-		per-package versions are informational.
-	</p>
-	<pre><code>1. bump the root package.json version, commit   -> your app's own version, from 0.1.0
-2. git tag X.Y.Z && git push origin X.Y.Z       -> staging deploys
-3. check staging
-4. gh release create X.Y.Z                      -> production deploys the same tag</code></pre>
-	<p>
-		Your app's version is its own; which kit release it came from is recorded apart, in
-		<code>.rocketflare.json</code>. A release of the kit itself also ships a porting note, and its
-		own release refuses a tag without one: an app takes a later kit release with
-		<code>pnpm kit:upgrade</code>, which puts each note's steps in its report, so a release with no
-		note would be a change no app is told about. The <a href="/changelog/">changelog</a> is the
-		list, and <a href="/capabilities/upgrading/">Owning and upgrading</a> says how a release is merged.
-	</p>
-	<p>
-		Publishing the GitHub release is the promotion gate. Production does not re-run the full gate;
-		it ships the exact commit staging validated, with the release version injected at deploy time
-		and surfaced by the session endpoint, the nav footer and <code>rocketflare status</code>.
-	</p>
-	<p>
-		Rolling back has two speeds. <code>wrangler rollback</code> restores the previous worker version
-		in seconds — code and bindings, but <strong>not</strong> the database. Migrations are
-		forward-only, so undoing a schema change means writing a compensating migration and running the
-		dance again.
-	</p>
-
-	<h2 id="secrets">Where each kind of secret lives</h2>
-	<table>
-		<thead><tr><th>Kind</th><th>Home</th></tr></thead>
-		<tbody>
-			<tr><td>Non-secret configuration</td><td><code>[vars]</code> in each toml, committed</td></tr>
-			<tr><td>Worker secrets</td><td><code>wrangler secret put</code> per environment; <code>.dev.vars</code> locally, git-ignored</td></tr>
-			<tr><td>Continuous-integration secrets</td><td>GitHub environments, one set per environment — or none at all with an external deployer</td></tr>
-			<tr><td>Resource ids</td><td>the tomls — Hyperdrive and KV ids are not secrets</td></tr>
-		</tbody>
-	</table>
-	<p>
-		Setting a worker secret requires the worker to exist, so the first deploy of a fresh environment
-		runs before its secrets do and returns errors until they are set. That ordering is inherent to
-		the platform rather than a quirk of the kit, and the setup guide says so plainly.
-	</p>
-	<div class="note">
+		<h3 id="environments">Two environments, two files</h3>
 		<p>
-			Use different key material per environment. Rotating the encryption key invalidates every
-			stored provider credential, since there is no re-encrypt path — administrators re-enter the
-			key and the row keeps everything else.
+			<code>apps/web/wrangler.toml</code> is production and <code>apps/web/wrangler.staging.toml</code> is staging. Each one is
+			complete, because Cloudflare’s <code>[env.*]</code> sections don’t inherit bindings. A binding missing from one
+			environment still deploys, and fails when the code reaches for it.
 		</p>
-	</div>
 
-	<h2>Deploying without a Cloudflare token in CI</h2>
-	<p>
-		A Cloudflare token that can deploy a Worker can also bind any resource in the account into it —
-		another app's bucket, queue or database. A CI job that holds one can therefore reach far more
-		than the app it is shipping. Setting the repository variable <code>DEPLOYER_URL</code> takes
-		the token out of CI altogether: the deploy job holds no Cloudflare token and no database
-		credential, proves who it is with a short-lived GitHub OIDC token, and hands its build to an
-		external deployer.
-	</p>
-	<pre><code>start     -> a ticket opens; the deployer may wait for a person to approve it
-upload    -> the dry-run build is checked against the app's allowed bindings, stored undeployed
-migrate   -> only now: short-lived migration credentials, pnpm db:migrate:ci
-activate  -> the stored version goes live
-finish    -> always runs; credentials revoked, ticket closed</code></pre>
-	<div class="why">
+		<h3 id="parity">The parity test</h3>
+		<p>A test compares the two files on every <code>pnpm test</code>, so application code never has to ask where it’s running.</p>
+		<figure class="figure">
+			<DiagramParity
+				shared={shared}
+				differ={differ}
+				leftTitle="wrangler.toml"
+				rightTitle="wrangler.staging.toml"
+				describedBy="toml-parity"
+				title="The two wrangler files: what the parity test holds alike, and where the values must differ"
+			/>
+		</figure>
+		<table id="toml-parity">
+			<thead><tr><th>Must differ</th><th>Must be the same</th></tr></thead>
+			<tbody>
+				<tr><td><code>name</code>, <code>routes</code>, <code>workers_dev</code></td><td><code>main</code>, <code>compatibility_date</code> and flags</td></tr>
+				<tr><td><code>[vars]</code> values</td><td><code>[vars]</code> keys, and the value of <code>DATA_JURISDICTION</code></td></tr>
+				<tr><td>KV and Hyperdrive ids</td><td>Every binding name and <code>class_name</code>, and <code>[[migrations]]</code></td></tr>
+				<tr><td>Workflow, queue, bucket and dataset names</td><td><code>[limits]</code>, <code>[placement]</code>, <code>[observability]</code>, <code>[assets]</code>, crons</td></tr>
+			</tbody>
+		</table>
 		<p>
-			<strong>Why the build is checked before any credential exists.</strong> A refused build must
-			not have touched the database. So the deployer inspects the bindings first and issues
-			migration credentials only after it has accepted the build; a rejected or never-approved
-			ticket gets nothing.
+			A deploy runs the test again with <code>REQUIRE_PROVISIONED=1</code>, which also refuses any
+			<code>&lt;PLACEHOLDER&gt;</code> id still in a file.
 		</p>
-	</div>
-	<p>
-		The kit ships the client, <code>scripts/deployer.mjs</code>, and the contract any deployer
-		implements — a versioned protocol in <code>docs/DEPLOYER.md</code>. It does not ship a deployer.
-		With the variable unset, the job deploys with its own token exactly as described above.
-	</p>
+		<p>
+			Workflow, queue, bucket and dataset names belong to the Cloudflare account and not to one Worker, so staging’s end in
+			<code>-staging</code>. If both environments shared a Workflow name, one environment’s agent runs would execute against
+			the other’s database, and nothing would report an error.
+		</p>
 
-	<h2>Migrations run against the direct database host</h2>
-	<p>
-		An app on the <code>neon</code> driver holds Neon's pooled connection string as a Worker secret. An
-		app on <code>postgres</code> goes through Hyperdrive, which is itself a connection pooler, so it
-		points at the database's direct host rather than its pooled one — stacking a pooler on a pooler
-		adds a hop and a second transaction-mode layer for nothing. The migration script goes further and rewrites a pooled host to the direct host
-		itself, whichever form the connection string arrives in.
-	</p>
-	<p>
-		The reason is specific: a pooled backend can carry a stale read-only transaction setting that
-		blocks schema changes. Migrations then fail in a way that looks like a permissions problem and
-		is not. Rewriting the host in one place means nobody has to remember.
-	</p>
-	<p>
-		The migration also runs fine as Neon's owner role, which is not a superuser. Postgres lets only
-		a superuser even mention the <code>SUPERUSER</code>, <code>BYPASSRLS</code> or
-		<code>REPLICATION</code> attributes, so the step that locks down the app's role sets those three
-		only when it is running as one, and otherwise relies on a new role having them off already.
-	</p>
+		<h3 id="releases">Releasing</h3>
+		<CodeBlock
+			lang="sh"
+			code={`# 1. set "version" in the root package.json, commit and push
+git tag -m "Release 1.4.0" 1.4.0 && git push origin 1.4.0        # 2. deploys staging
+# 3. check staging
+gh release create 1.4.0 --title 1.4.0 --generate-notes           # 4. deploys production`}
+		/>
+		<p>
+			The tag must equal the root version or the deploy fails. Staging deploys only a commit with a green CI run. Production
+			deploys the release’s tag and doesn’t check for one, so publishing a release on a tag staging never ran ships untested
+			code. Each deploy migrates first and uploads second, which is why a
+			<a href="/capabilities/database/#migrations">migration</a> has to work with the version still running.
+		</p>
+		<p>
+			Your app’s version is its own. The kit release it came from is recorded in <code>.rocketflare.json</code>, and
+			<a href="/capabilities/upgrading/">Owning and upgrading</a> covers taking a new one.
+		</p>
+
+		<h3 id="rollback">Rolling back</h3>
+		<table>
+			<thead><tr><th>Situation</th><th>Do</th></tr></thead>
+			<tbody>
+				<tr><td>A bad version, same schema</td><td><code>wrangler rollback</code>, run in <code>apps/web</code></td></tr>
+				<tr><td>Back to a given release</td><td><code>gh workflow run deploy.yml --ref X.Y.Z -f environment=production</code></td></tr>
+				<tr><td>A bad migration</td><td>Write one that undoes it, and release</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="secrets">Where each setting lives</h3>
+		<table>
+			<thead><tr><th>Kind</th><th>Home</th></tr></thead>
+			<tbody>
+				<tr><td>Config that isn’t secret</td><td><code>[vars]</code> in both files, committed</td></tr>
+				<tr><td>Worker secrets</td><td><code>wrangler secret put</code>, once per environment. Locally, <code>apps/web/.dev.vars</code></td></tr>
+				<tr><td>CI secrets</td><td>The GitHub environments <code>staging</code> and <code>production</code></td></tr>
+				<tr><td>Provisioning tokens</td><td><code>apps/web/.provision.env</code>, which git ignores</td></tr>
+				<tr><td>Resource ids</td><td>The wrangler files. They aren’t secrets</td></tr>
+			</tbody>
+		</table>
+		<p>
+			Use different secrets in each environment. To rotate <code>OAUTH_ENCRYPTION_KEY</code>, put the old value in
+			<code>OAUTH_ENCRYPTION_KEY_PREVIOUS</code> and set the new one. A nightly job re-seals integration credentials, and stored
+			AI keys move over the next time someone saves them, so keep the old value until both are done. Replacing the key
+			outright makes everything sealed with it unreadable.
+		</p>
+
+		<h3 id="placement">Region and placement</h3>
+		<p>
+			A page makes several queries in turn, so a Worker far from its database is slow. <code>pnpm provision neon</code> writes
+			<code>[placement]</code> from the database’s region. Cloudflare places only <code>fetch</code>, so the Worker hands queue jobs
+			and cron ticks to itself over the <code>SELF</code> binding to get them placed too.
+		</p>
+		<p>
+			<code>DATA_JURISDICTION</code> (<code>eu</code>, <code>us</code>, <code>fedramp</code> or blank) fixes where files, KV and the
+			live-update hub are kept. A bucket can’t change jurisdiction once it exists. An EU or UK database region sets
+			<code>eu</code>, and London isn’t in the EU, so check which one your contract means.
+		</p>
+
+		<h3 id="limits">CPU and start-up limits</h3>
+		<p>
+			<code>[limits] cpu_ms</code> bounds CPU time for each request and each Workflow step: 30 seconds by default and 300 at
+			most. A step that processes many items can pass it while mostly waiting. Raise it in both files or split the step.
+		</p>
+		<p>
+			Cloudflare refuses an upload whose start-up uses more than a second of CPU. The figure varies two to four times
+			between uploads of the same build, so a build close to the limit can pass today and fail tomorrow. Each deploy prints
+			it and warns above half. <code>pnpm startup --cloud</code> measures it over eight uploads.
+		</p>
+
+		<h3 id="deployer">Deploying without a Cloudflare token in CI</h3>
+		<p>
+			A token that can deploy one Worker can also bind any other resource in the account. Set the repository variable
+			<code>DEPLOYER_URL</code> and CI holds no Cloudflare token and no database credential. It proves who it is with a
+			short-lived GitHub OIDC token and hands the build to an external deployer, in this order:
+		</p>
+		<ol>
+			<li><strong>start</strong> opens a ticket, which may wait for a person to approve it.</li>
+			<li><strong>upload</strong> sends the build. The deployer checks its bindings and stores it without making it live.</li>
+			<li><strong>migrate</strong> runs with short-lived credentials, issued only once the build is accepted.</li>
+			<li><strong>activate</strong> makes the stored version live.</li>
+			<li><strong>finish</strong> always runs, and revokes the credentials.</li>
+		</ol>
+		<p>
+			Staging attaches the build to a draft GitHub release, and publishing that draft sends the same bytes to production.
+			The kit ships the client and the protocol, in <code>.claude/skills/rf-provision/deployer.md</code>. It doesn’t ship a
+			deployer.
+		</p>
+	</Fragment>
 </ConceptLayout>

@@ -23,7 +23,7 @@ Every kit frame below, `settings-mcp`, `analytics` and `analytics-explore` inclu
 
 1. Run the kit from a clean demo seed (`bash packages/kit-tools/bin/bootstrap.sh` from 1.0, `bash scripts/bootstrap.sh` on a 0.x checkout, or the steps under "Stack" above) with the analytics plugin added and `FEATURES_ENABLED=mcp`, and sign in as the account above. Repeat the six UI steps above — the seed has none of them. From 1.0, `pnpm dev` is one server on one port (`DEV_PORT`, default 3000; set `APP_URL` to match): the Vite + wrangler port pair under "Stack" describes the 0.x stack those frames were taken on
 2. `. capture.sh`, then `nav <route>` from the table, `waitfor "<text>"` for the text the row lists, and `both <stem>` — light, then dark, hiding the dev-only chrome before each shot.
-3. Copy the pair here, update the row and the kit commit above, and look at the frame in both themes on the page that uses it (`/tour/`, `/who-is-it-for/`, the use-case pages).
+3. Copy the pair here, update the row and the kit commit above, and look at the frame in both themes on the page that uses it (`/tour/`, `/capabilities/use-cases/`, the use-case pages).
 
 Theme flip (persisted by the app in `localStorage.theme`; done by clicking the app's own toggle so its icon stays in sync, with a manual fallback):
 
@@ -76,6 +76,45 @@ Wait strategy: poll `document.body.innerText.includes('<text>')` once a second (
 | `m-agents` | `/agents` | mobile Agents: "1 waiting on you" and All runs, the Last 30 days list stacked one agent per row (name, status badge, last run, Run) — no longer cut off | 390×844 @3 | unused |
 
 Every stop with a frame now has one; the tour's CLI stop is text only by choice (it is a terminal, and `Terminal.astro` renders that better than a screenshot would).
+
+## Business app captures (2026-12-24, used by `/capabilities/`)
+
+- Kit 1.15.0 (`2d558a295`), a fresh clone: `bootstrap.sh --offline --no-demo --no-dev --no-open`, then
+  `pnpm examples add example-hr example-sales example-agents --apply`, `pnpm db:generate`, `pnpm db:migrate`,
+  `pnpm seed --demo`, `pnpm dev` on `DEV_PORT=3700`. No AI provider: the sales agents score by rule
+- Signed in as Olivia Bennett (`/login?as=owner@example.test`), 1440×900 @2, headless Chrome, the hide-chrome step above and
+  no other retouching. Theme set in `localStorage.theme` before load
+- Before `lead` and `lead-follow-up`: open Priya Natarajan's lead and press **Qualify lead**, once
+
+| Stem | Route | State | Used by |
+|---|---|---|---|
+| `leads` | `/example-sales` | The board: 12 seeded leads, the funnel strip | business-apps |
+| `lead` | `/example-sales/<Priya Natarajan>` | Qualified, score 90, two lines of activity | your-data |
+| `lead-follow-up` | `/agents/runs/<id>` | Follow up a qualified lead, **Awaiting input**: "Call this lead?" | events-and-automation |
+| `settings-domains` | `/settings?tab=domains` | Overview: data flows, example-sales → example-hr | domains |
+
+### Integrations captures (same app, same day)
+
+The services (Kestrel CRM, Portside Calendar, Tally Accounts, Dispatch Chat, Quayside Helpdesk) are fictional fakes answered
+inside the local app, and the assistant's replies come from a scripted local model. No real account or key was used. To retake
+them, write stand-in vendors again: they aren't in the kit. In `integrations` and `webhook-updates` the address to give the
+service was changed from `http://localhost:3700` to `https://your-app.com` before the shot.
+
+| Stem | Route | State | Used by |
+|---|---|---|---|
+| `integrations` | `/settings?tab=integration-kestrel-crm` | Kestrel CRM, Connected: what it can do, who can connect, recent updates | integrations |
+| `my-connections` | `/my-connections?tab=service-portside-calendar` | Portside Calendar connected as Olivia; two services with the not-connected dot | integrations/services |
+| `ai-tool-permissions` | `/settings?tab=ai-tool-helpdesk` | Quayside Helpdesk, 6 of 7 tools on, a mix of settings, Delete off | integrations/ai-tools |
+| `ai-tool-connections` | `/settings?tab=ai-tools` | The organisation's setting on **On** | integrations/ai-tools |
+| `chat-approval` | `/chat/<id>` | "Log my call with Dana…": the approval card | integrations/approvals |
+| `chat-approved` | `/chat/<id>` | The same request after **Approve** | integrations/approvals |
+| `webhook-updates` | `/settings?tab=integration-kestrel-crm`, scrolled to Updates | Four "Started 1 run", one "No action" | integrations/webhooks-in |
+| `webhook-log` | same route, scrolled to Sends, Recent sends expanded | Seven sends, one Failed (422) | integrations/webhooks-out |
+
+### `start-claude` (2026-12-24, used by `/capabilities/get-started/`)
+
+One file for both themes: the Claude desktop app after "I want to build an app using rocketflare.dev." Supplied by the site's
+owner, who is happy for the account name in it to be shown. Scaled to 2880 px wide, otherwise unedited.
 
 ## What looked wrong in the app during the 2026-11-25 clean pass
 

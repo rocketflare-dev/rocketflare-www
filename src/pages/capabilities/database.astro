@@ -1,164 +1,181 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
 ---
 <ConceptLayout
 	slug="database"
 	source={[
+		'packages/kit-core/src/db/README.md',
 		'packages/kit-core/src/db/client.ts',
 		'packages/kit-core/src/db/internal/columns.ts',
 		'packages/kit-core/src/db/internal/rls.ts',
-		'packages/kit-core/src/db/internal/tenant-scope.ts',
 		'packages/kit-tools/src/database/migrate.ts',
+		'.claude/rules/kit/database.md',
+		'docs/RLS.md',
 	]}
 >
 	<p>
-		The app’s data lives in a plain Postgres database you can move:
-		<a href="#conventions">every table keyed to its organisation</a>,
-		<a href="#pgvector">embeddings stored as ordinary rows</a> for search,
-		<a href="#migrations">migrations</a> generated from the table files, and
-		<a href="#rls">row-level security</a> wired and ready to switch on. It runs on Neon or on any
-		Postgres through Hyperdrive, and <a href="#drivers">one setting</a> chooses which.
+		Your developer looks after the database, but where it’s kept and how it’s backed up are worth deciding yourself. Everything your app knows is in one database: people, records, conversations, and the text of your documents. It’s
+		Postgres, which has been around for decades and which most database tools and hosting companies support. Uploaded
+		files are kept separately, in <a href="/capabilities/email-and-files/">file storage</a>.
 	</p>
 
-	<h2 id="drivers">Two drivers, one client per request</h2>
+	<h2 id="who-holds-it">Who holds it</h2>
 	<p>
-		Each deployment picks its driver with one setting, <code>DATABASE_DRIVER</code>. <code>neon</code>
-		uses Neon's serverless driver: every query is one HTTPS round trip, and a transaction opens a
-		WebSocket for its own duration. <code>postgres</code> uses <code>postgres.js</code> through
-		Hyperdrive and reaches any Postgres. A fresh copy of the kit deploys on <code>neon</code>. A copy
-		that never set the variable stays on <code>postgres</code>, so upgrading changes nothing.
+		You do. The database is in your own account with a hosting company. The setup uses one called Neon unless you say
+		otherwise, and any other Postgres works too. You can point a reporting tool at it, copy it, or move it to another
+		company without asking us.
 	</p>
 	<p>
-		Application code never sees which one it is on. <code>openDatabase(env)</code> returns a client and
-		a matching <code>close</code>, typed as the base both drivers share. It is built by the database
-		middleware for an HTTP request, or at the top of a queue consumer, a workflow step or a cron
-		task, and is closed in <code>waitUntil</code> or a <code>finally</code>. Nothing is shared at module
-		scope, because an isolate may be discarded between any two requests and a connection held across
-		that boundary is a leak you cannot see.
-	</p>
-	<p>
-		Because every query is a round trip, the kit counts them. A fact nearly every invocation needs,
-		such as whether the organisation is suspended, which of its units are switched on, its feature
-		flags and which model it uses, is read once and remembered on that invocation's client, so the
-		tenth check costs nothing. A write to one of those facts forgets it at once, and the memory goes
-		with the client: a request, a queue message, a cron tick or a workflow step never sees another's.
-		Reads that do not depend on each other start together, so a chat turn reaches the model after
-		four round trips rather than ten, and an agent's step after three rather than eleven.
+		For what you can keep in it and who can see each record, read
+		<a href="/capabilities/your-data/">Your data and records</a>.
 	</p>
 
-	<div class="why">
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Choose the region before you go live.</strong> On Neon you can’t change it afterwards, so moving means setting up a new database and copying everything across.</li>
+		<li><strong>Backups are between you and the hosting company.</strong> Rocketflare doesn’t take its own. Check what your plan keeps, and for how long.</li>
+		<li><strong>Tools connected straight to the database skip the app’s rules.</strong> Someone with the database password can read every organisation’s records.</li>
+		<li><strong>The database checks who’s asking too.</strong> In an app with many organisations, every lookup names the organisation it’s for. If one forgets, the database still answers with that organisation’s records only. An app made before version 1.16 has to turn this on.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="drivers">Two drivers</h3>
 		<p>
-			<strong>Why two, and why these two.</strong> Hyperdrive allows 25 configurations per account,
-			so a platform running dozens of apps cannot give each one its own; Neon's HTTP path needs none,
-			measured at about 105 ms a query against 95 ms through Hyperdrive, and it works from coding
-			sandboxes that allow no outbound TCP. But a starter for business software cannot require one
-			vendor's database, and a single app gets Hyperdrive's read cache for free. So both stay, and
-			the difference between them is kept to one file.
+			<code>DATABASE_DRIVER</code> picks how the Worker reaches Postgres. A fresh copy’s wrangler files say <code>neon</code>,
+			and a missing value means <code>postgres</code>.
 		</p>
-	</div>
-
-	<h2>Where the two drivers differ, and how that is contained</h2>
-	<p>
-		Almost all data access goes through Drizzle's query builder, which returns the same thing on
-		both. The one real difference is a raw <code>execute()</code>: <code>postgres.js</code> returns the
-		rows as an array, Neon returns an object with a <code>rows</code> field. Code reads a raw result
-		through two helpers, <code>rows()</code> and <code>affected()</code>, and a check in the test gate
-		fails any code that indexes or casts a raw result instead. Raw values read the same under both —
-		arrays, bigints, timestamps as text — because the client normalises them; error codes go through
-		one helper; and session state outside a transaction is refused, because the Neon driver runs each
-		query on a fresh connection.
-	</p>
-	<p>
-		That makes app code driver-agnostic by construction, and one small conformance suite proves it:
-		the test gate runs the whole suite on <code>postgres</code> against Docker, then the conformance
-		suite again on <code>neon</code> through a local Neon proxy, so the path a fresh copy deploys on
-		is tested on every commit. Nothing in that suite may be skipped for one driver. Either way, neither
-		pooler allows <code>LISTEN</code>/<code>NOTIFY</code>, advisory locks or prepared statements on the
-		request path: realtime goes through the Durable Object hub and single-flight locking through KV.
-	</p>
-
-	<h2 id="conventions">Schema conventions: tenant keys, timestamps, enums</h2>
-	<p>
-		One file per table. A shared helper supplies the tenant foreign key — a UUID, cascading on delete,
-		and always the first column of any composite index — and another supplies
-		<code>created_at</code> and <code>updated_at</code> as <code>timestamptz</code>. Both helpers exist
-		because the applications this kit was extracted from had mixed <code>timestamp</code> with
-		<code>timestamptz</code>, and the resulting hour-off bug is tedious to find.
-	</p>
-	<p>
-		Closed sets are Postgres enums, with values appended and never reordered, because a migration
-		cannot use an enum value it adds in the same statement. Flexible metadata is
-		<code>jsonb</code>, typed from a zod schema in the shared package rather than from an interface
-		written twice. Encrypted columns are plain <code>text</code> and are only ever written through the
-		crypto helper.
-	</p>
-
-	<h2 id="pgvector">pgvector: embeddings are ordinary rows</h2>
-	<p>
-		Embeddings live in a <code>vector</code> column with an HNSW index using cosine distance, matching
-		the operator the retrieval queries order by. The extension is created by the migration script
-		before migrations run, not by a migration file, so the same command works against a managed Neon
-		branch and the local <code>pgvector</code> image.
-	</p>
-	<p>
-		The dimension is a constant in the shared package and is part of the column type. Changing it is a
-		new table and a re-embed, never an <code>ALTER</code> — which is why the source text of every
-		document is kept even though the API never returns it. Query vectors are bound parameters and
-		cast, never concatenated into SQL.
-	</p>
-	<div class="note">
+		<table>
+			<thead><tr><th>Compare</th><th><code>neon</code></th><th><code>postgres</code></th></tr></thead>
+			<tbody>
+				<tr><td>Reaches</td><td>Neon only</td><td>Any Postgres, through Hyperdrive</td></tr>
+				<tr><td>A query</td><td>One HTTPS round trip</td><td>postgres.js over a pooled connection</td></tr>
+				<tr><td>A transaction</td><td>Opens a WebSocket</td><td>One of the request’s connections</td></tr>
+				<tr><td>The Worker holds</td><td>The <code>DATABASE_URL</code> secret, pooled host</td><td>The <code>HYPERDRIVE</code> binding, direct host</td></tr>
+				<tr><td>Read cache</td><td>None</td><td>None: Hyperdrive doesn’t cache the kind of statement the kit sends</td></tr>
+				<tr><td>Connections per request</td><td>One</td><td>Up to five, for reads started together</td></tr>
+				<tr><td>Limit</td><td>None</td><td>25 Hyperdrive configs per account, one per environment</td></tr>
+			</tbody>
+		</table>
 		<p>
-			The lexical half of hybrid search computes its <code>tsvector</code> at query time rather than
-			storing a generated column with a GIN index. That is the cheaper default at the sizes a new
-			product has; the upgrade is a migration and no change to the query's shape.
+			Use <code>neon</code> for a Neon database, above all with many apps in one Cloudflare account. Use
+			<code>postgres</code> for any other host. Locally, <code>pnpm dev</code> and the tests
+			run on <code>postgres</code> against a container.
 		</p>
-	</div>
 
-	<h2 id="migrations">Migrations: role first, then tables, then grants</h2>
-	<p>
-		The workflow is: edit the schema, generate the SQL, <em>read</em> the SQL, apply it. Applying it
-		runs three things in order, and the order is the point.
-	</p>
-	<pre><code>db-roles --phase=role   # create the application role
-migrate                 # create the extension, then run the migrations
-db-roles --phase=grants # grant DML, revoke the auth-infrastructure tables</code></pre>
-	<p>
-		The role comes first because a security policy naming that role cannot be created before the role
-		exists. Grants come last because a <code>REVOKE</code> can only name tables that exist. Both halves
-		are idempotent, so re-running the command is safe.
-	</p>
-	<p>
-		The migration script rewrites a pooled Neon host to the direct host before connecting. A pooled
-		backend can carry a stale read-only session setting that blocks DDL, and the resulting failure
-		reads as a permissions problem rather than a routing one. Migrations are forward-only: undoing a
-		schema change means writing the compensating migration.
-	</p>
-
-	<h2 id="rls">Row-level security, shipped inert and ready to switch on</h2>
-	<p>
-		Runtime isolation is the tenant predicate on every query, and that never changes. Alongside it,
-		every tenant table carries an RLS policy, an application role exists that cannot log in, and a
-		scoping helper is ready to wrap work in a transaction that sets the tenant as a scoped session
-		setting. All of it is present, tested and switched off by default, behind
-		<code>TENANT_SCOPE_MODE</code>.
-	</p>
-	<p>
-		A catalog-driven test compares the live database against the schema and fails the build if a
-		tenant table has no policy, or an untenanted table has no recorded reason for being exempt. So the
-		scaffolding cannot rot while it waits.
-	</p>
-	<div class="note">
+		<h3 id="seam">Code that works on both</h3>
 		<p>
-			<strong>What RLS is actually for here.</strong> It catches a forgotten predicate — a query
-			somebody wrote in a hurry without the tenant filter. It is not a defence against SQL injection,
-			because the application role can set the tenant variable itself. Saying so plainly is more
-			useful than implying a second wall that is not there.
+			Your code gets a Drizzle database from <code>ctx.db</code> and can’t tell which driver is behind it.
+			<code>packages/kit-core/src/db/client.ts</code> is the only file where they differ, and a check reports code that
+			depends on one driver. The test run repeats the driver checks under <code>neon</code>.
 		</p>
-	</div>
-	<p>
-		It is off by default because the well-known RLS pattern assumes session-mode pooling, and both
-		poolers the kit deploys through (Hyperdrive, Neon's) reset connections between uses. The setting therefore has to be applied inside a
-		transaction on every request, and the effect on latency and on the pooler's query cache is
-		something to measure on real infrastructure before turning on — not to assume.
-	</p>
+		<table>
+			<thead><tr><th>For</th><th>Use</th></tr></thead>
+			<tbody>
+				<tr><td>A raw <code>execute()</code> result</td><td><code>rows(result)</code> or <code>affected(result)</code></td></tr>
+				<tr><td>A duplicate-key error</td><td><code>isUniqueViolation(err, constraint?)</code></td></tr>
+				<tr><td>Session settings and advisory locks</td><td><code>SET LOCAL</code> and <code>pg_advisory_xact_lock</code>, inside a transaction only</td></tr>
+				<tr><td><code>LISTEN</code> and <code>NOTIFY</code></td><td>A job, or a <a href="/capabilities/background-work/#realtime">live update</a></td></tr>
+			</tbody>
+		</table>
+		<p>
+			Each request, queue message, cron tick and workflow step opens its own client and closes it. Under
+			<code>neon</code> every query costs a round trip, so start independent reads together and never query per row in a loop.
+			A fact that several callers read in one request goes through <code>rememberForRequest</code>, which forgets it when the
+			request ends.
+		</p>
+
+		<h3 id="conventions">Schema conventions</h3>
+		<p>A domain’s tables live in <code>apps/web/src/&lt;domain&gt;/db/schema.ts</code>, under a shared prefix.</p>
+		<table>
+			<thead><tr><th>Convention</th><th>Reason</th></tr></thead>
+			<tbody>
+				<tr><td><code>tenantId: tenantRef(tenants)</code>, first in every composite index</td><td>Every query filters by it. Deleting an organisation cascades to its rows</td></tr>
+				<tr><td><code>tenantIsolation('&lt;table&gt;')</code></td><td>Adds the row-level security policy. A test fails a tenant table without one</td></tr>
+				<tr><td><code>...timestamps()</code></td><td><code>created_at</code> and <code>updated_at</code>, always with a time zone</td></tr>
+				<tr><td>Enum values appended last</td><td>A migration can’t use a value it has just added</td></tr>
+				<tr><td><code>jsonb</code> typed from a Zod schema</td><td>The shape has one definition, in the contracts</td></tr>
+				<tr><td>“Only one of these” as a unique constraint</td><td>Two requests that check first will both find nothing and both insert</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="pgvector">pgvector</h3>
+		<p>
+			Embeddings are ordinary rows. Each passage of a document has a <code>vector(1024)</code> column with an HNSW cosine
+			index. Beside it is a generated <code>tsvector</code> column with a GIN index, for the exact-word half of
+			<a href="/capabilities/knowledge/">search</a>.
+		</p>
+		<p>
+			The width matches the default embeddings model and is part of the column type. A different width means a new table
+			and embedding everything again, which is possible because the source text of each document is kept. Every passage
+			records the model that embedded it, and search compares only passages from the same model.
+		</p>
+
+		<h3 id="migrations">Migrations</h3>
+		<ol>
+			<li>Edit the table file and run <code>pnpm db:generate</code>. It writes the SQL and tries it on a scratch database.</li>
+			<li>Read the SQL.</li>
+			<li>Run <code>pnpm db:migrate</code>.</li>
+		</ol>
+		<p>The last command runs three steps, and all of them are safe to repeat:</p>
+		<CodeBlock
+			lang="sh"
+			code={`db-roles --phase=role    # create the app role: a policy can't name a missing role
+migrate                  # create the extensions, run the migrations, then the SQL supplements
+db-roles --phase=grants  # grant access, and revoke the sign-in tables`}
+		/>
+		<p>
+			Migrations only go forward. To undo one, write another. In a deploy they run before the new code, so each one has to
+			work with the version that’s still live: stop using a column in one release and drop it in the next.
+		</p>
+		<p>
+			They run on the direct host. The script rewrites a pooled Neon address itself, because a pooled connection can carry
+			a leftover read-only setting that blocks schema changes and looks like a permissions fault.
+		</p>
+
+		<h3 id="rls">Row-level security</h3>
+		<p>
+			Every query filters by its organisation, and Postgres row-level security checks again underneath. It’s on by default
+			when <code>TENANCY_MODE</code> is <code>multi</code>. A single-tenant app has no other organisation to keep out, so
+			there it’s off.
+		</p>
+		<p>
+			The Worker keeps one database login, the tables’ owner. Work done for an organisation gets a <code>ctx.db</code> whose
+			every statement runs in a short transaction of its own, as a restricted role:
+		</p>
+		<CodeBlock
+			lang="sql"
+			code={`begin;
+set local role rocketflare_app;
+set local app.tenant_id = 'the-organisation-id';
+-- your statement
+commit;`}
+		/>
+		<p>
+			Both settings end with the transaction, so nothing carries over to the next request on a pooled connection. Requests,
+			jobs with a <code>tenantId</code>, agent runs and MCP calls are all scoped this way. Sign-in, the admin area and sweeps
+			across every organisation use the owner’s handle.
+		</p>
+		<table>
+			<thead><tr><th>You need</th><th>Use</th></tr></thead>
+			<tbody>
+				<tr><td>A read that crosses organisations on purpose</td><td><code>asDatabaseOwner(db, fn)</code>, with a comment saying why. Without it the rows are missing and nothing fails</td></tr>
+				<tr><td>To scope work that has only just found its organisation, such as a public hook</td><td><code>tenantDatabase(db, tenantId)</code></td></tr>
+				<tr><td>To see whether a request was scoped</td><td><code>rls</code> on its log line, and <code>rocketflare.rls.scoped</code> on its spans</td></tr>
+			</tbody>
+		</table>
+		<p>
+			It costs a few milliseconds a query. Measured inside a deployed Worker, with the database in the same city, the median
+			went from 6 to 8 ms on Neon and from 10 to 17 ms through Hyperdrive.
+		</p>
+		<p>
+			It’s there to catch a forgotten filter, so keep the filter in every query. It doesn’t stop SQL injection, because
+			injected SQL could name another organisation.
+		</p>
+		<p>
+			An app made before 1.16 has <code>TENANT_SCOPE_MODE = "off"</code> in its wrangler files, and an upgrade leaves that
+			alone. <a href="https://github.com/rocketflare-dev/rocketflare/blob/main/docs/RLS.md" target="_blank" rel="noopener">docs/RLS.md</a>
+			has the steps for turning it on. Run <code>pnpm db:migrate</code> first, or every scoped statement fails.
+		</p>
+	</Fragment>
 </ConceptLayout>

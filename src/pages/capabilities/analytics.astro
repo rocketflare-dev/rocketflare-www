@@ -1,7 +1,13 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
 import Terminal from '../../components/Terminal.astro'
 import { publicPluginById, installCommand } from '../../data/plugins'
+import dashboardLight from '../../assets/screens/analytics.light.png'
+import dashboardDark from '../../assets/screens/analytics.dark.png'
+import exploreLight from '../../assets/screens/analytics-explore.light.png'
+import exploreDark from '../../assets/screens/analytics-explore.dark.png'
 
 const analytics = publicPluginById('analytics')
 const install = installCommand(analytics)
@@ -12,11 +18,11 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 	sourceRepo={analytics.repo}
 	source={[
 		'plugins/analytics/src/cubes/',
-		'plugins/analytics/src/services/cube-api.ts',
+		'plugins/analytics/src/extensions.ts',
+		'plugins/analytics/src/services/notebook-chat.ts',
 		'plugins/analytics/src/services/fact-tables/',
 		'plugins/analytics/scaffold/apps/web/src/plugins/analytics/dashboards/',
 		'plugins/analytics/tests/api/cube-isolation.test.ts',
-		'plugins/analytics/skills/',
 	]}
 	reference={{
 		href: `${analytics.repo}/tree/main/plugins/analytics`,
@@ -24,224 +30,194 @@ if (!install) throw new Error('The analytics plugin should have an install comma
 	}}
 >
 	<p>
-		Analytics gives each organisation dashboards over its own data, and an Explore page for its
-		own questions: <a href="#semantic">a semantic layer</a> defines each measure once,
-		<a href="#scoping">every query is scoped to the organisation</a>,
-		<a href="#summary-tables">summary tables are rebuilt hourly</a>, <a href="#templates">dashboards start
-		from templates</a> kept as code, and <a href="#mcp">AI clients can query the same measures</a>.
-		It is a plugin you <a href="#plugin">add in one command</a>.
+		This is where people find out how many, how much or how long: on a dashboard
+		that’s already there, in a chart they put together, or by typing the question. Every organisation sees its
+		own figures and nobody else’s.
+	</p>
+	<Screenshot
+		light={dashboardLight}
+		dark={dashboardDark}
+		url="your-app.com/analytics/…"
+		alt="A dashboard called Organisation Overview: four figures along the top for members, owners, admins and active users, a line chart of sign-ups over time and a bar showing members by role"
+		caption="The dashboard that comes with it, showing who uses the app at Acme Logistics."
+		priority
+	/>
+
+	<h2 id="your-records">Report on your own business</h2>
+	<p>
+		The dashboard above only counts people and what they do in the app. The useful reports come from
+		<a href="/capabilities/your-data/">your own records</a>: leads won each month, deliveries that ran late, the
+		value of orders waiting for approval.
+	</p>
+	<p>
+		Your developer sets this up once for each kind of record. They describe what can be counted or added up, and
+		what it can be split by. “Leads won” gets one definition, so two dashboards can’t disagree about what it
+		means.
 	</p>
 
-	<h2 id="plugin">Shipped as the analytics plugin, added in one command</h2>
+	<h2 id="three-ways">Three ways to get an answer</h2>
 	<p>
-		Analytics is not part of the kit. From kit 0.6.0 it is the <strong>analytics plugin</strong> —
-		a repository of its own, copied into your app like any other
-		<a href="/plugins/analytics/">plugin</a>. From kit 0.28.0 it is opt-in: a fresh clone installs
-		no plugin at all, so it starts with no dashboards, no query API and no chart library in either
-		bundle. When you want them, ask your agent for <code>/rf-plugin add analytics</code>, or run the
-		command yourself. An app that already has analytics keeps it.
+		<strong>Open a dashboard.</strong> Everyone can read them, and you can change the dates to look at last week or
+		last quarter. Admins press <span class="ui">New dashboard</span> to make one, or <span class="ui">Edit</span> to
+		change what’s on it.
 	</p>
-	<Terminal
-		title="zsh — your app"
-		lines={[{ cmd: install }, { cmd: `${install} --apply` }]}
-		expect={`Then pnpm db:generate --name plugin-analytics-${analytics.version} && pnpm db:migrate.`}
+	<p>
+		<strong>Build a chart.</strong> On the <span class="ui">Explore</span> page you choose what to count and how to
+		split it, and the chart appears. Anyone can do this. An admin can press
+		<span class="ui">Save to dashboard</span> to keep the result where everyone will see it.
+	</p>
+	<Screenshot
+		light={exploreLight}
+		dark={exploreDark}
+		url="your-app.com/analytics/explore"
+		alt="The Explore page: a bar chart on the left, and on the right a panel with Events chosen as the metric and Event Type as the breakdown"
+		caption="Choose a metric and a breakdown on the right, and the chart on the left follows."
 	/>
 	<p>
-		Nothing below changed when it moved: the code is the same code, in its own package,
-		<code>packages/plugin-analytics/</code>, with its routes, pages and dashboards laid into your
-		app, instead of scattered through the API.
-		What changed is that <strong>the kit's core no longer knows drizzle-cube exists</strong> — a
-		second plugin that wants to contribute cubes, fact tables or dashboard templates declares a
-		dependency on this one and hands them to it.
+		<strong>Ask in plain words.</strong> In <span class="ui">Notebooks</span> you type a question, such as “which
+		carriers had the most late deliveries in May?” The AI works out what to look up and answers from your figures.
+		You can ask follow-up questions, and the notebook is saved. It’s private to you and your admins until you share
+		it.
 	</p>
 
-	<h2 id="semantic">A semantic layer inside the same Worker</h2>
-	<p>
-		Analytics is <a href="https://try.drizzle-cube.dev" target="_blank" rel="noopener">drizzle-cube</a> mounted inside the same Worker as the rest of the API, behind the same
-		authentication. The query API is mounted at <code>/cubejs-api</code>, and every request runs the
-		app's own auth middleware first, then checks that the caller may read analytics, then builds the
-		security context from the session. The same layer also answers AI clients, as three read-only
-		tools offered through the app's <a href="/capabilities/mcp/">MCP server</a>.
-	</p>
-	<p>
-		A cube is a TypeScript definition over the Drizzle schema: a base query, a set of measures and a
-		set of dimensions. The compiler is rebuilt for each request, because the database client it
-		compiles against is the per-request one and cannot outlive the invocation. With a handful of
-		cubes that is cheap, and it keeps the layer honest about where its connection comes from.
-	</p>
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>It’s a plugin.</strong> You add it when you want it. It’s free and its code is yours to change.</li>
+		<li><strong>Restricting a dashboard hides the page and not the numbers.</strong> You can limit a dashboard to certain <a href="/capabilities/tenancy/#who-sees-what">groups</a>, but anyone can look up the same figures in Explore. If some records are private to a team, ask your developer to apply that limit to the reports as well.</li>
+		<li><strong>Some figures can be about an hour old.</strong> Most charts read your records directly. Heavy ones can use a summary, which is rebuilt every hour.</li>
+		<li><strong>Notebooks use AI, which costs money.</strong> Questions count towards the same limits as chat, which your developer sets. <a href="/capabilities/ai-foundations/">AI models and costs</a> has more. An answer can be wrong, so check one you’re about to act on.</li>
+		<li><strong>It doesn’t send reports by email.</strong> People open the app to see them.</li>
+	</ul>
 
-	<div class="why">
+	<Fragment slot="technical">
+		<h3 id="plugin">Installing it</h3>
 		<p>
-			<strong>Why a semantic layer at all.</strong> The alternative is a growing pile of bespoke
-			report endpoints, each with its own hand-written SQL and its own chance to forget the tenant
-			predicate. A cube is declared once; the dashboards, the query builder, agent runs and an
-			AI client over MCP all ask the same layer the same way, and there is exactly one place per table
-			where the scoping lives.
+			A new app starts without analytics. Ask your agent for <code>/rf-plugin add analytics</code>, or run it
+			yourself. The first command prints the plan and the second applies it.
 		</p>
-	</div>
-
-	<h2 id="scoping">Tenant scoping: every cube filters on the tenant id</h2>
-	<p>
-		This is the invariant the whole section rests on: a cube's base query filters by the tenant id
-		taken from the security context, which in turn comes from the authenticated session. For a
-		table that carries <code>tenant_id</code> that is a direct equality. For a global table such as
-		<code>users</code>, the cube narrows through a membership subquery instead — "the users who are
-		members of this tenant" — with the tenant id passed as a bound parameter rather than
-		interpolated into a string.
-	</p>
-	<p>
-		The helper that reads the tenant out of the context throws when there is not one, rather than
-		compiling a comparison against <code>NULL</code>. A query with no tenant is a bug, and a bug
-		that returns zero rows quietly is worse than one that fails loudly.
-	</p>
-
-	<div class="note">
+		<Terminal
+			title="Terminal: your app"
+			lines={[{ cmd: install }, { cmd: `${install} --apply` }]}
+			expect={`Then pnpm db:generate --name plugin-analytics-${analytics.version} && pnpm db:migrate.`}
+		/>
 		<p>
-			Be clear-eyed about what this is: <strong>convention with one line of defence</strong>.
-			drizzle-cube will happily join whatever a query asks for, and there is no second check inside
-			the cube layer that catches an unscoped base query. The defence is a mandatory test that
-			seeds two tenants, runs every cube in the registry through the real HTTP endpoint as each of
-			them, and asserts that each sees only its own rows and that the other tenant's identifiers
-			appear nowhere in the payload. The test's case table is compared against the cube registry,
-			so a new cube without a case fails the suite — you cannot merge one and forget.
+			<code>pnpm provision cloudflare &lt;env&gt;</code> then writes the hourly cron and the
+			<code>/cubejs-api</code> paths into the wrangler files. There are no extra bindings or secrets. The engine lives
+			in <code>packages/plugin-analytics/</code>. The pages, routes and dashboard templates are copied into your app
+			once, and are yours to edit.
 		</p>
-	</div>
 
-	<h2>Why cube member names can never be renamed</h2>
-	<p>
-		A saved dashboard stores references to cube members as strings — <code>Cube.measure</code>,
-		<code>Cube.dimension</code> — inside a JSONB column, in every tenant that has a copy of it.
-		Nothing in the database knows that those strings point at code. Rename a measure and every
-		stored page that used it breaks, silently, everywhere, at once.
-	</p>
-	<p>
-		So the rule is simple and absolute: <strong>add members, never rename them.</strong> A test walks
-		every shipped dashboard template and checks that each member it references still exists in the
-		cube registry, which catches the mistake at build time for the templates. For dashboards a user
-		built themselves, the repair is the reset and recreate actions described below.
-	</p>
-
-	<div class="why">
+		<h3 id="semantic">A semantic layer in the same Worker</h3>
 		<p>
-			<strong>Why store member names rather than ids.</strong> Because a dashboard config is meant
-			to be readable, diffable and hand-editable — a portlet's query is a cube query, in the same
-			shape the API takes. The cost of that legibility is a naming commitment, and naming it out
-			loud is cheaper than a layer of indirection nobody would trust anyway.
+			The engine is <a href="https://try.drizzle-cube.dev" target="_blank" rel="noopener">drizzle-cube</a>. A
+			<em>cube</em> is a TypeScript definition over one Drizzle table: a base query, its measures and its dimensions.
+			Dashboards, Explore, notebooks, agent runs and MCP clients all query the same cubes, so each measure and its
+			organisation filter are written once.
 		</p>
-	</div>
-
-	<h2 id="summary-tables">Fact tables: plain tables rebuilt hourly per tenant</h2>
-	<p>
-		Aggregates that would be expensive to compute on every dashboard load are pre-built into fact
-		tables, rebuilt per tenant by an hourly cron. One ships —
-		<code>analytics_tenant_activity_daily_facts</code>, named after the plugin like every table a
-		plugin owns. They are ordinary tables with a declared grain, a
-		set of measures and a <code>fact_refreshed_at</code> watermark, carrying the same tenant column
-		and the same row-level-security policy as everything else.
-	</p>
-	<p>
-		A refresh runs one transaction per tenant: delete that tenant's rows, then insert the result of
-		a parameterised select. The insert names its target columns from the Drizzle table definition,
-		so if the query and the schema ever drift apart the refresh fails loudly instead of shifting
-		every value one column to the left. Tenants run in sequence and errors are collected per tenant,
-		so one bad organisation cannot abort the run for everybody else.
-	</p>
-
-	<div class="why">
+		<table>
+			<thead><tr><th>Cube that ships</th><th>Counts</th></tr></thead>
+			<tbody>
+				<tr><td><code>TenantUsers</code></td><td>Members, by role and join date</td></tr>
+				<tr><td><code>Users</code></td><td>The people behind those memberships</td></tr>
+				<tr><td><code>ActivityEvents</code></td><td>What happened in the app. Admin-level readers only</td></tr>
+				<tr><td><code>TenantActivityDaily</code></td><td>Activity per person per day, from the summary table</td></tr>
+			</tbody>
+		</table>
 		<p>
-			<strong>Why not a materialised view.</strong> Two reasons, both hard.
-			<code>REFRESH MATERIALIZED VIEW</code> cannot run through the connection pooler the Worker
-			talks to, and a materialised view cannot be refreshed for one tenant — it is all rows or
-			none. A plain table can be rebuilt for a single organisation, in a single transaction, from
-			ordinary application code that is tested like any other service.
+			The query API is Cube.js-compatible, at <code>/cubejs-api/v1</code>, behind the app’s own authentication. A batch
+			holds at most 50 queries and one statement may run for 20 seconds.
 		</p>
-	</div>
 
-	<p>
-		One registry entry per fact table is the only list: the refresh service, the freshness check,
-		the cron task and both commands iterate it. Freshness is measured as lag — the newest source
-		row against the newest watermark — and a table is called stale once that lag passes twice its
-		refresh interval, so one missed cron is tolerated and two are not. The rows are derived data
-		throughout, so a rebuild is always safe.
-	</p>
-	<p>
-		The two operator commands come with the plugin:
-		<code>rocketflare analytics check-facts</code> exits 1 when any table is stale, so a pipeline
-		health check is one line, and <code>rocketflare analytics refresh-facts</code> asks for a
-		rebuild now. Both go through the API for one organisation rather than reaching into the
-		database for every tenant — and the refresh <em>enqueues</em>, because a route never runs long
-		work. An admin-level endpoint reads the same freshness calculation the check does.
-	</p>
-
-	<h2 id="templates">Dashboard templates are TypeScript, copied per tenant</h2>
-	<p>
-		A dashboard template is a typed configuration object in the repository — rows whose widths sum
-		to a twelve-column grid, groups for a strip of headline numbers, and portlets whose queries are
-		cube queries. Templates are registered in one place, and each tenant gets its own copy as a row
-		in <code>analytics_pages</code>, which is what the UI actually edits.
-	</p>
-	<p>
-		Copies are created in two places, deliberately. Once when an organisation is created, as a
-		best-effort step after the transaction commits — a template bug must never break sign-up. And
-		again, idempotently, on every read of the pages list.
-	</p>
-
-	<div class="note">
+		<h3 id="add-a-cube">Adding a cube for your own table</h3>
+		<CodeBlock
+			lang="ts"
+			code={`// a cube over an orders table (shortened)
+export const ordersCube: Cube = defineCube('Orders', {
+  title: 'Orders',
+  sql: ctx => ({ from: orders, where: eq(orders.tenantId, tenantIdOf(ctx)) }),
+  dimensions: {
+    id: { name: 'id', title: 'Order ID', type: 'string', sql: orders.id, primaryKey: true },
+    status: { name: 'status', title: 'Status', type: 'string', sql: orders.status },
+    createdAt: { name: 'createdAt', title: 'Created', type: 'time', sql: orders.createdAt },
+  },
+  measures: {
+    count: { name: 'count', title: 'Orders', type: 'count', sql: orders.id },
+    revenue: { name: 'revenue', title: 'Revenue', type: 'sum', sql: orders.amount },
+  },
+})`}
+		/>
 		<p>
-			That second path is the one that matters. Seeding at creation only ever reaches organisations
-			created after you wrote the template; the lazy repair on read is how a template added today
-			arrives for every customer who signed up last year. It is a conflict-free insert, so running
-			it on every request costs nothing once the rows exist.
+			A domain or another plugin contributes its cubes, isolation cases, fact tables and dashboard templates with
+			<code>extensions: analyticsExtensions({'{ … }'})</code>, without touching the analytics package. The
+			<code>analytics-cubes</code> skill walks your agent through it. Rewrite <code>NOTEBOOK_SUGGESTIONS</code> too, since
+			the suggested questions are about the plugin’s own cubes.
 		</p>
-	</div>
+		<p>
+			<strong>Add members, never rename them.</strong> Saved dashboards store <code>Cube.measure</code> strings as
+			JSON, so a rename breaks every stored page that used the old name.
+		</p>
 
-	<p>
-		Because <code>config</code> is a copy rather than a reference, editing a template does not
-		change any existing page. The two explicit repairs are reset — restore one page from its
-		template — and recreate, which re-copies the whole set for a tenant. Reads are open to every
-		member; writes require dashboard management, which is admin and above. Deleting a page that came
-		from a template is refused, because the next read would simply create it again.
-	</p>
+		<h3 id="scoping">Keeping organisations apart</h3>
+		<p>
+			Every cube filters its base query with <code>tenantIdOf(ctx)</code>, which reads the signed-in session and throws
+			when there’s no organisation. A global table such as <code>users</code> is narrowed through a membership
+			subquery.
+		</p>
+		<p>
+			The cube layer has no second check, so a test does that job. It seeds two organisations, runs every registered
+			cube through the real endpoint as each of them, and fails if either sees the other’s rows. A cube with no case
+			fails the suite.
+		</p>
+		<p>
+			Rows restricted by a <code>visibilityResources</code> entry are <em>not</em> narrowed automatically. Use
+			<code>groupFilter(ctx, 'Department', column)</code> in the cube when a table carries a group column. Someone
+			with no group of that type sees no rows, and admins see them all.
+		</p>
 
-	<h2 id="mcp">MCP tools: the same cubes, for an AI client</h2>
-	<p>
-		The plugin has no MCP endpoint of its own. It offers drizzle-cube's own MCP tools as three tools
-		of the app: <code>analytics_discover</code> to find the cubes and their members,
-		<code>analytics_validate</code> to check a query, and <code>analytics_load</code> to run it. They
-		reach clients through the kit's <a href="/capabilities/mcp/">MCP server</a>, and agent runs through the
-		same tool list, but not the chat panel. All three are read-only, so they are listed under the
-		default read-only exposure.
-	</p>
-	<p>
-		They are not a second implementation. Each call compiles against the same semantic layer as
-		<code>/cubejs-api</code>, under the security context <code>/cubejs-api</code> builds for the same
-		person, inside the same 20-second statement timeout, so a client's <code>analytics_load</code>
-		answers what the query API would answer that person. <code>ActivityEvents</code> stays
-		admin-only, a reader without permission to read analytics is offered no tools, and neither is an
-		agent run with no person behind it.
-	</p>
-	<p>
-		A client connects with OAuth, through the app's own sign-in, at the URL shown in Settings → MCP:
-		<code>&lt;APP_URL&gt;/mcp/t/&lt;slug&gt;</code>. API keys do not work on <code>/mcp</code>, so a
-		client set up against the plugin's old endpoint with an API key has to connect again. drizzle-cube's
-		<code>chart</code> tool is not offered, because it is a UI resource and the app's MCP server
-		serves tools only.
-	</p>
+		<h3 id="summary-tables">Summary tables</h3>
+		<p>
+			A fact table is an ordinary table holding figures that would be slow to work out on every view. A cron at 15
+			minutes past the hour rebuilds each one, an organisation at a time: one transaction deletes the rows and inserts
+			the new ones. An error in one organisation doesn’t stop the others. A materialised view can’t be refreshed for
+			one organisation, or through Hyperdrive.
+		</p>
+		<p>
+			<code>rocketflare analytics check-facts</code> exits 1 when a table is stale, meaning its source is more than two
+			refresh intervals ahead of it. <code>refresh-facts</code> queues a rebuild for one organisation. Don’t run it
+			while the cron is due, because two rebuilds of the same organisation can collide. Past a few hundred
+			organisations, send the rebuilds through the job queue.
+		</p>
 
-	<h2>Skills for your coding agent</h2>
-	<p>
-		The plugin brings four agent skills with it, installed into <code>.claude/skills/</code> alongside
-		the kit's own. <code>analytics</code> checks the plugin is installed and healthy and sends you to
-		the right one of the other three. <code>analytics-cubes</code> adds a measure, models a new table
-		as a cube, adds a fact table or contributes a cube from another plugin — and writes the isolation
-		test that has to come with it. <code>analytics-queries</code> answers a data question through the
-		cubes, calls the query API from a terminal, and connects Claude or ChatGPT to the analytics
-		tools through the app's MCP server. <code>analytics-dashboards</code> builds, shares,
-		resets and templates dashboards.
-	</p>
-	<p>
-		They are adapted from drizzle-cube's own Claude Code plugin and pinned to the drizzle-cube release
-		this plugin ships, so an example that compiles in the skill compiles in your app. drizzle-cube's
-		plugin still works alongside them if you want its extra tools.
-	</p>
+		<h3 id="templates">Dashboard templates</h3>
+		<p>
+			A template is a typed object in your repository. Each organisation gets its own copy as a row in
+			<code>analytics_pages</code>, when it’s created and again whenever the list is opened. That second step brings a
+			new template to organisations you already have.
+		</p>
+		<p>
+			Editing a template doesn’t change existing copies. An admin uses <span class="ui">Reset to template</span> for
+			one page or <span class="ui">Recreate templates</span> for the set, and either loses the edits made to those
+			pages. A page that came from a template can’t be deleted, since the next visit would create it again.
+		</p>
+
+		<h3 id="notebooks">Notebooks</h3>
+		<p>
+			The notebook runs drizzle-cube’s agent loop on the organisation’s chat model, through the kit’s
+			<code>openChat</code>. Its queries run as the reader. Spend is recorded as chat with the label
+			<code>analytics</code>, and the budget is checked before each model call. The limit is 20 requests a minute per
+			person.
+		</p>
+		<p>
+			A saved notebook holds answers worked out with its author’s access. That’s why a new one is visible only to its
+			author and admin-level readers. A member can share it with the whole organisation or with groups they belong to.
+		</p>
+
+		<h3 id="mcp">From agents, Claude and ChatGPT</h3>
+		<p>
+			The plugin adds three read-only tools: <code>analytics_discover</code>, <code>analytics_validate</code> and
+			<code>analytics_load</code>. Agent runs get them, and MCP clients reach them through the app’s
+			<a href="/capabilities/mcp/">MCP server</a>. The chat panel doesn’t. They use the same cubes, access and time
+			limit as the query API. A run with no person behind it isn’t offered them.
+		</p>
+	</Fragment>
 </ConceptLayout>

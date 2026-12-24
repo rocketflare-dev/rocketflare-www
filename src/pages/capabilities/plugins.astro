@@ -1,297 +1,180 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
-import DiagramSequence from '../../components/DiagramSequence.astro'
-
-/** How a capability travels from its own repository into one app (packages/kit-tools/bin/plugin.mjs). */
-const installMessages = [
-	{ from: 0, to: 1, label: 'kit-sdk to build on' },
-	{ from: 2, to: 1, label: 'plugin add <repo>' },
-	{ from: 1, to: 2, label: 'manifest, then a plan' },
-	{ from: 2, to: 2, label: 'read it, then --apply' },
-	{ from: 1, to: 2, label: 'package, plus scaffold' },
-	{ from: 2, to: 2, label: 'generate the migration' },
-	{ from: 0, to: 2, label: 'upgrades check its range' },
-]
+import CodeBlock from '../../components/CodeBlock.astro'
+import DiagramSteps from '../../components/DiagramSteps.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import guideLight from '../../assets/screens/plugin-guide.light.png'
+import guideDark from '../../assets/screens/plugin-guide.dark.png'
 ---
 <ConceptLayout
 	slug="plugins"
 	source={[
+		'.claude/skills/rf-plugin/SKILL.md',
+		'.claude/skills/rf-plugin/reference.md',
 		'apps/web/src/plugins/KIT.md',
 		'docs/plugin-api.md',
-		'packages/plugin-example-feature/',
-		'packages/shared/src/plugins/index.ts',
+		'packages/plugin-example-feature/README.md',
 		'packages/kit-tools/bin/plugin.mjs',
 	]}
 >
-	<h2>A repository copied in, never installed from a registry</h2>
 	<p>
-		A plugin here is a git repository <em>copied into your application</em> as a workspace package,
-		the same way the kit's own packages arrive. Nothing is fetched from npm, and that is the whole
-		premise rather than an implementation detail.
+		Plenty of apps never need a public website or a link to their accounts, so features like those aren’t in your
+		app to begin with. When you do want one, your developer adds the plugin and it becomes part of the app. People
+		use it with the sign-in and roles they already have.
 	</p>
+	<Screenshot
+		light={guideLight}
+		dark={guideDark}
+		url="your-app.com/guide"
+		alt="The User guide page: a list of guide pages on the left, the Getting started page in the middle, and a panel on the right answering the question How do I invite a colleague?"
+		caption="The User guide plugin at Acme Logistics. It added the page, its place in the menu and the panel that answers questions."
+		priority
+	/>
+
+	<h2 id="available">What you can add</h2>
+	<table>
+		<thead><tr><th>Plugin</th><th>What you get</th></tr></thead>
+		<tbody>
+			<tr><td><a href="/plugins/analytics/">Analytics</a></td><td>Reports and dashboards your team can edit. Once your developer connects the data, Acme could chart late deliveries by carrier</td></tr>
+			<tr><td><a href="/plugins/m365/">Microsoft 365</a></td><td>Your company’s people, groups and calendars, copied in every hour</td></tr>
+			<tr><td><a href="/plugins/freeagent/">FreeAgent</a></td><td>Bank transactions, bills and invoices from your FreeAgent accounts</td></tr>
+			<tr><td><a href="/plugins/inbox/">Inbox</a></td><td>An email address for your app. Forward a receipt or a customs notice and it arrives with its attachments</td></tr>
+			<tr><td><a href="/plugins/web-knowledge/">Web knowledge</a></td><td>Chat and agents can search the web and read pages</td></tr>
+			<tr><td><a href="/plugins/global-search/">Global search</a></td><td>One box to find people, documents and chats, or jump to a page</td></tr>
+			<tr><td><a href="/plugins/guide/">User guide</a></td><td>Help pages about your own app, which people can ask questions of</td></tr>
+			<tr><td><a href="/plugins/issue-reports/">Issue reports</a></td><td>Anyone can describe a bug or an idea to an agent, which writes it up for your developers</td></tr>
+			<tr><td><a href="/plugins/sites/">Sites</a> (commercial)</td><td>Public websites run from your app, with a visual editor and forms</td></tr>
+			<tr><td><a href="/plugins/sso/">Single sign-on</a> (commercial)</td><td>Each customer’s staff sign in through their own company login, and leavers lose access</td></tr>
+		</tbody>
+	</table>
 	<p>
-		A plugin has two halves. The <strong>engine</strong> (its tables, services, tools, jobs and
-		components) lands as <code>packages/plugin-&lt;id&gt;/</code>, its <code>plugin.json</code>
-		beside its <code>package.json</code>, byte for byte as released: readable, debuggable and
-		editable source, never a compiled bundle. The <strong>scaffold</strong> (its routes, pages,
-		navigation and their tests) is laid into your app in your own names, and from then on it is
-		yours to rewrite. A later release of the plugin is merged the way a later kit release is: an
-		engine file you never touched is replaced, one you edited is merged with the release's change,
-		and a clash keeps yours.
+		The two commercial ones come through our <a href="/partners/">partners</a>. The rest are free and open source.
 	</p>
+
+	<h2 id="adding">What happens when you add one</h2>
 	<figure class="figure">
-		<DiagramSequence
-			actors={['The kit', 'Plugin repo', 'Your app']}
-			messages={installMessages}
-			describedBy="plugin-install-steps"
-			title="Installing a plugin: the tool reads the plugin's repository, prints a plan, and only copies files into your app once you agree"
+		<DiagramSteps
+			steps={['Choose', 'Read the plan', 'Add it', 'Test', 'Put it live']}
+			describedBy="plugin-add-steps"
+			title="Adding a plugin: choose it, read the plan, add it, test it and put it live"
 		/>
-		<figcaption>
-			Nothing is written until you have read the plan and re-run the command with
-			<code>--apply</code>. The migration is generated afterwards, by your app, from your schema.
-		</figcaption>
 	</figure>
-	<ol id="plugin-install-steps">
-		<li>The plugin is written against the kit's plugin API, <code>@rocketflare/kit-sdk</code>, in its own repository.</li>
-		<li>In your app you run <code>pnpm plugin add &lt;repo&gt;</code> — or a local path, which is how you author one.</li>
-		<li>The tool reads that repository's manifest and prints a plan: what it is, the requirements and kit range it checks, the files, the line each barrel gains, the dependencies, and the steps left to you. Then it stops.</li>
-		<li>You read it. Installing a plugin gives it full access to your Worker and your database, so this is a decision, not a download. On <code>--apply</code> it proceeds.</li>
-		<li>The package is copied in, its scaffold laid into your app in your names, and both recorded.</li>
-		<li>You generate the migration for its tables yourself, read the SQL, and run it.</li>
-		<li>From then on a kit upgrade never writes the plugin's files: it has its own repository and its own releases. What a kit upgrade does is ask whether each plugin still fits the release, and report one that does not.</li>
+	<ol id="plugin-add-steps">
+		<li>You choose a plugin.</li>
+		<li>Your developer asks for a plan, which lists every change the plugin would make. Nothing has changed yet.</li>
+		<li>If they’re happy with it, they add the plugin. Its code is copied into yours.</li>
+		<li>They set up anything it needs, such as a key for another service, and run the app’s tests.</li>
+		<li>It goes live with your next release.</li>
 	</ol>
-	<div class="why">
-		<p>
-			<strong>Why first-party only, for now.</strong> A plugin runs inside your Worker with your
-			database connection. There is no sandbox that would make that otherwise, so installing one is
-			as trusting as merging a pull request — and the honest answer is to say so, print the plan
-			every time, and keep the set to code the kit's own authors wrote, rather than to pretend a
-			review process exists.
-		</p>
-	</div>
 
-	<h2>Six lines are the whole seam</h2>
+	<h2 id="yours">Change it, switch it off or take it out</h2>
 	<p>
-		A plugin reaches the application through six barrel files, one line each, and nothing else.
-		Installing one writes those lines; removing one deletes them. Nothing else in the kit ever names
-		a plugin, which is exactly what makes both directions reversible and reviewable.
-	</p>
-	<table>
-		<thead><tr><th>The barrel</th><th>What it carries</th></tr></thead>
-		<tbody>
-			<tr><td>Shared contracts</td><td>the plugin's schemas, job types, agent and prompt keys, permission subjects and feature flags — read by the composers that build each of those registries</td></tr>
-			<tr><td>Server</td><td>its routes, job handlers, agents, agent tools, scheduled tasks, permission grants, upload targets and post-sign-up hooks</td></tr>
-			<tr><td>Database schema</td><td>one line re-exporting its tables, so the migration tool and the isolation tests see them exactly as they see the kit's own</td></tr>
-			<tr><td>UI</td><td>its pages, navigation entries, settings tabs and query keys</td></tr>
-			<tr><td>Worker exports</td><td>the Durable Object and Workflow classes it brings, which the Worker's entry has to export</td></tr>
-			<tr><td>CLI</td><td>its commands, added after the kit's own</td></tr>
-		</tbody>
-	</table>
-	<p>
-		Every closed list in the kit opens the same way: what was a literal becomes the core list, and
-		the public name becomes the core list plus whatever the plugins contribute. Nothing that
-		<em>reads</em> a registry moves — what moves is where you add to it.
-	</p>
-	<div class="note">
-		<p>
-			The types do more than describe the shape. A plugin that declares three job types and writes
-			two handlers does not compile — the handler table is checked for completeness against the
-			keys that same plugin declared. A missing handler is an error in the plugin rather than a
-			dispatch failure in the application that installed it.
-		</p>
-	</div>
-
-	<p>
-		A plugin that talks to the outside world gets four more things from the kit, and none of them is
-		specific to anyone: a public route under <code>/api/hooks/&lt;plugin id&gt;</code> for a callback or
-		a webhook, with no session behind it and a test that refuses one anywhere else; a signed,
-		expiring token for a round trip through somebody else's site; a check of feature flags from a
-		job or a schedule; and knowledge ingested by its upstream id, so syncing the same item again
-		updates it instead of adding a copy. A plugin that connects an outside service declares an
-		<a href="/capabilities/integrations/">integration</a> instead of its own sign-in, callback and
-		credential store: the kit holds those.
+		The copy in your app is yours. If Acme wants its dashboards to look different, its developer changes them.
+		Plugins get new releases of their own, and those are merged with your changes in the same way as
+		<a href="/capabilities/upgrading/">an upgrade of Rocketflare</a>.
 	</p>
 	<p>
-		A plugin that takes files declares upload targets rather than an upload route. Each target names
-		the permission it needs, which the host checks before anything else, so no target is open to
-		every member by omission. Its id and its storage keys sit under the plugin's id, a key anywhere
-		else is refused, and the plugin never sees the bytes in a request — it is handed the stored
-		object at confirm.
+		An admin can turn a plugin off for their organisation in <span class="ui">Settings → Domains</span>, where the app lists its processes and plugins, or limit it to
+		certain groups. That keeps its data. Removing it from the app is a developer’s job, and it deletes the
+		plugin’s data unless they ask for a copy to be kept.
 	</p>
 
-	<p>
-		A plugin's schedules are hourly at most by default, because each trigger that reads the database
-		wakes it; <code>pnpm plugin check</code> warns about anything more frequent. A schedule that works
-		per organisation is a <code>perTenantTask</code>, which the kit skips for an organisation that has
-		switched the plugin off, and a function other units call is wrapped in <code>definePublic</code>,
-		which refuses while the plugin is off. Both are warnings for plugins today, so nothing published
-		breaks; they are how a plugin honours the <a href="/capabilities/domains/">kill switch</a>.
-	</p>
-
-	<h2>Declared entries both ways, and an id that is a namespace</h2>
-	<p>
-		Outward, a plugin package is what its <code>package.json</code> exports: the server half, the
-		browser half, the shared contracts, the schema and the functions other units may call.
-		Everything else inside it is private. Inward, it reaches the kit only through the declared
-		plugin entries, <code>@rocketflare/kit-sdk</code> and a few contract, command-line and test
-		entries; everything else it needs is handed to it as a context. That is what lets both version
-		numbers promise something: if the kit could reach into a plugin's internals, or a plugin into
-		the kit's, the number would cover a surface nobody could enumerate. <code>pnpm plugin
-		check</code> reports an import past those entries, and fails one that names something the kit
-		does not publish.
-	</p>
-	<p>
-		The other half of living together is namespacing, and the plugin's id does all of it: its
-		tables, its job types, its API prefix, its command, its feature and prompt and agent keys, its
-		query keys and its own streaming events all carry the id. Two plugins in one application
-		therefore cannot collide by construction rather than by luck.
-	</p>
-
-	<h2>Skills travel with the plugin</h2>
-	<p>
-		A plugin can also bring agent skills — instructions your coding agent follows to set up, run
-		and repair what the plugin adds. It declares them in its manifest and keeps each in a
-		<code>skills/</code> directory; installing copies each one to
-		<code>.claude/skills/&lt;name&gt;/</code>, upgrading replaces it, and uninstalling removes it.
-		Skill names are namespaced by the plugin's id like everything else, a name that collides with
-		the kit's own skills or another plugin's is refused, and the check fails a declared skill that
-		is missing, misnamed or has no description. The
-		<a href="/plugins/connectors/">connectors</a> and <a href="/capabilities/analytics/">analytics</a>
-		plugins ship the first ones.
-	</p>
-
-	<h2>What the tool will not do for you</h2>
-	<p>
-		Four refusals, and each of them is a bug it is declining to cause:
-	</p>
+	<h2 id="good-to-know">Good to know</h2>
 	<ul>
-		<li>
-			<strong>It never ships a migration.</strong> Your application generates it, once the schema
-			line exists, and you read the SQL before it runs. A migration snapshot describes a whole
-			cumulative schema, so importing a foreign one would teach the migration tool a current state
-			that has never heard of your own tables — and its next suggestion would be to drop them.
-		</li>
-		<li>
-			<strong>It never edits your deployment files or writes a resource id.</strong> A storage
-			bucket, a queue or a scheduled task the plugin declares becomes a numbered step in the plan:
-			one provisioning command per environment, which creates the resource and writes the block
-			into both files. A binding of a kind the kit cannot provision is refused at install time,
-			naming it — rather than surfacing as an error after a deploy that quietly skipped it.
-		</li>
-		<li>
-			<strong>It never edits your kit files.</strong> What a plugin needs from the dev server and
-			the build — a module alias, a build or watch process of its own — it declares in a
-			<code>dev</code> block in its manifest, and the kit reads it at start-up. Its routes need no
-			proxy: the Worker runs inside the dev server, and a plugin's routes are its declared API
-			prefixes. When a plugin needs something the kit does not offer yet, the kit gains it in an
-			ordinary release: a plugin never carries a change to the kit's core.
-		</li>
-		<li>
-			<strong>It never renames anything across releases.</strong> Add a column, migrate, drop the
-			old one — because the migration tool's rename prompt has no non-interactive answer, and an
-			unattended install would stop dead on it.
-		</li>
+		<li><strong>A plugin can reach everything in your app.</strong> Nothing fences it off from your data. We don’t review plugins other people write, so only add one from someone you trust.</li>
+		<li><strong>Some need an account elsewhere.</strong> Web knowledge, for instance, uses a search service that bills you directly.</li>
+		<li><strong>The list is short.</strong> If yours isn’t there, your developer can build it, as a plugin or as <a href="/capabilities/domains/">a process in your app</a>. For a link to other software, start with <a href="/capabilities/integrations/">integrations</a>.</li>
 	</ul>
-	<p>
-		Uninstalling is the mirror image: the package and its scaffold go, the six lines go, and generating the next
-		migration emits the <code>DROP TABLE</code>s. Tables left behind by a plugin that is no longer
-		there are not a stable state, so dropping is the default and archiving them into a separate
-		schema is the flag you ask for.
-	</p>
 
-	<h2>A plugin tests its behaviour; the app tests that it is a well-formed plugin</h2>
-	<p>
-		A plugin's own tests live inside it and run in your test suite. What the application adds is the
-		set of checks no plugin author could make for themselves, because they are about the
-		<em>combination</em> that one application happens to have installed: that every id really is a
-		namespace, that nothing reaches past the declared entries, that a plugin's tables carry
-		the same tenant isolation policy the kit's own tables do, and that the file loaded for every
-		reader — including the ones who never open the plugin — imports nothing heavy and reaches every
-		page lazily.
-	</p>
-	<p>
-		Compatibility is proved from both ends. A plugin's <code>plugin.json</code> names the kit
-		releases it supports as a range, <code>"kit": "&gt;=1.0.0 &lt;2"</code>. A kit outside the range
-		is a warning, never a refusal: the proof is by name and by build. Every name the plugin imports
-		is checked against the list of public names the kit publishes with each release, and then the
-		plugin package's own typecheck runs against this kit. The kit's own pipeline runs its gate with
-		a set of published plugins installed; a plugin repository runs a workflow the kit ships, which
-		proves the plugin at the oldest and the newest kit release its range admits; and every kit tag
-		runs each published plugin's latest release against itself, one at a time and all together. A
-		red run is the report.
-	</p>
-
-	<h2>Two constraints that were measured, not assumed</h2>
-	<div class="note">
+	<Fragment slot="technical">
+		<h3 id="shape">Engine and scaffold</h3>
 		<p>
-			<strong>A plugin's shared contracts must not import the registries that read them.</strong>
-			Those registries read the plugin barrel, so importing one back closes a cycle — and two
-			schema modules in a cycle do not fail to compile. They crash when the module is evaluated,
-			with one side holding nothing. A type-only import is fine, because it is erased; a value
-			import is not, and a test checks all three ways of spelling it.
+			A plugin is a git repository copied into yours. It isn’t an npm package, so you can read, debug and edit all of it.
 		</p>
-	</div>
-	<div class="note">
+		<table>
+			<thead><tr><th>Part</th><th>Holds</th><th>Lands in</th><th>On upgrade</th></tr></thead>
+			<tbody>
+				<tr><td>Engine</td><td>Tables, services, tools, jobs, components</td><td><code>packages/plugin-&lt;id&gt;/</code></td><td>Merged with your edits. A clash is marked in the file</td></tr>
+				<tr><td>Scaffold</td><td>Routes, pages, nav, commands, their tests</td><td><code>plugins/&lt;id&gt;/</code> in the web and CLI apps</td><td>Merged when clean. Otherwise your file stays and the change is offered beside it</td></tr>
+			</tbody>
+		</table>
 		<p>
-			<strong>A plugin declares database relations for its own tables only.</strong> Adding a
-			second set of relations for one of the kit's tables merges at runtime but not in the type
-			system: the two are intersected, and the result is that the table quietly loses the ability
-			to load its related rows, everywhere in the application. The plugin's own side of the foreign
-			key expresses the relationship completely; only the reverse direction is unavailable.
+			Six barrel files connect it: shared contracts, server, database schema, UI, Worker exports and CLI.
+			<code>pnpm plugin</code> writes them, so don’t edit them by hand. A plugin fills the same
+			<a href="/capabilities/business-apps/#slots">slots</a> as a domain, and can also add sign-in methods, single
+			sign-on policies, public sites and API prefixes outside <code>/api</code>.
 		</p>
-	</div>
 
-	<h2>The commands</h2>
-	<table>
-		<thead><tr><th>Command</th><th>What it does</th></tr></thead>
-		<tbody>
-			<tr><td><code>pnpm plugin add</code></td><td>Install one, from a repository or a local path. Prints the plan and stops until <code>--apply</code></td></tr>
-			<tr><td><code>pnpm plugin upgrade</code></td><td>Take the plugin's later release: its package merged as a kit upgrade merges the kit's, its scaffold replaced only where you have not changed it</td></tr>
-			<tr><td><code>pnpm plugin remove</code></td><td>Delete its package, its scaffold, its six lines and its record; <code>--archive</code> keeps its data first</td></tr>
-			<tr><td><code>pnpm plugin list</code></td><td>What is installed: id, version, where it came from, when. <code>--available</code> lists every published plugin</td></tr>
-			<tr><td><code>pnpm plugin check</code></td><td>Audit the installed set — one line per problem, and a non-zero exit if there is one</td></tr>
-			<tr><td><code>pnpm plugin export</code></td><td>Write a plugin package's list of the kit names it uses and its release manifest, which is how you publish one you wrote</td></tr>
-			<tr><td><code>pnpm plugin convert</code></td><td>Turn a plugin copied as files, the shape before 1.0, into a package</td></tr>
-		</tbody>
-	</table>
-	<p>
-		What is installed is recorded in the same file that records where your copy of the kit came
-		from, and its files in the lock beside it — so an upgrade of the kit never writes a plugin's
-		files, and an upgrade that would leave a plugin outside its range, or without a name it imports,
-		lists it in its report by name. A plugin installed into the kit itself, or with <code>--local</code>, is
-		recorded in a git-ignored file instead: that is an authoring convenience, and committing it
-		would push wiring for files a copy does not have into every copy made afterwards.
-	</p>
-
-	<h2>What exists today</h2>
-	<p>
-		The kit ships one plugin, <code>example-feature</code>, which exists to be read and then
-		deleted. It is a package like any other, <code>packages/plugin-example-feature/</code>, that
-		upgrades with the kit, and it exercises every slot — a tenant-scoped table, a gated set of
-		routes, a background job, a permission subject, an agent and an agent tool, both post-sign-up
-		hooks, a page with a navigation entry, and a command-line command — with its own tests pinning
-		that one organisation cannot see another's rows in it.
-	</p>
-	<p>
-		Over the 0.x releases the kit got smaller and the set grew. Analytics moved out first — the
-		most self-contained subsystem, carrying the largest dependency in the application, and one
-		plenty of apps never want. A fresh copy installs no plugin at all, and analytics is added in
-		one command like the rest. Web knowledge, connectors and the Microsoft 365 provider were written
-		as plugins from the start and are added only when you want them. Chat, agents and knowledge
-		remain core, and every copy has them. Before 1.0 a plugin was copied as files through the app's
-		own folders; in 1.0 every plugin is a package, and <code>pnpm plugin convert</code> turns an
-		older one into one.
-	</p>
-	<p>
-		A plugin is for a capability several apps want. Your app's own processes are
-		<a href="/capabilities/domains/">app domains</a>: the same slots and namespaces, written in place and
-		listed by hand, with no manifest and no install step. Plugins and domains are both units, and one
-		boundary check covers them together.
-	</p>
-	<div class="note">
+		<h3 id="commands">Commands</h3>
+		<CodeBlock
+			lang="sh"
+			code={`pnpm plugin list --available      # what's published
+pnpm plugin add analytics         # prints the plan and stops
+pnpm plugin add analytics --apply
+pnpm db:generate --name plugin-analytics-<version>   # read the SQL
+pnpm db:migrate
+pnpm gate`}
+		/>
+		<table>
+			<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+			<tbody>
+				<tr><td><code>pnpm plugin upgrade &lt;id&gt;</code></td><td>Plans the plugin’s next release, and merges it with <code>--apply</code></td></tr>
+				<tr><td><code>pnpm plugin remove &lt;id&gt;</code></td><td>Takes out its files and connections. The next migration drops its tables; <code>--archive</code> copies them to an <code>archive</code> schema first</td></tr>
+				<tr><td><code>pnpm plugin check</code></td><td>Audits what’s installed: boundaries, names, kit imports and each package’s typecheck</td></tr>
+				<tr><td><code>pnpm plugin export</code></td><td>Writes the list of kit names a plugin uses and its release manifest, for publishing</td></tr>
+			</tbody>
+		</table>
 		<p>
-			There is no third-party trust model — no sandbox, no review, no signature. "First-party only"
-			is the whole of it, and it is the honest description of what a plugin can do once installed.
+			<code>/rf-plugin</code> takes your coding agent through all of these. <code>m365</code> needs
+			<code>connectors</code> installed first.
 		</p>
-	</div>
+
+		<h3 id="left-to-you">What the installer leaves to you</h3>
+		<ul>
+			<li><strong>The migration.</strong> Your app generates it, because a migration snapshot describes the whole schema and a plugin’s copy wouldn’t know about your tables.</li>
+			<li><strong>Cloudflare resources.</strong> The plan lists the buckets, queues and schedules it declares, and <code>pnpm provision cloudflare &lt;env&gt;</code> creates them. D1, Vectorize and Analytics Engine aren’t supported.</li>
+			<li><strong>Secrets.</strong> <code>pnpm provision secrets &lt;env&gt;</code> sets their values.</li>
+			<li><strong>Leftovers after a removal.</strong> Cloudflare resources, wrangler blocks and seeded files stay until you delete them.</li>
+		</ul>
+
+		<h3 id="boundaries">Boundaries and names</h3>
+		<p>
+			A plugin imports the kit through public entries, mostly <code>@rocketflare/kit-sdk</code>, and gets everything
+			else as context. It never imports your app’s code or another plugin’s internals. Its id prefixes its tables, job types,
+			routes, permissions and skills, and <code>pnpm plugin check</code> reports two that claim the same name.
+		</p>
+		<p>
+			Public routes live under <code>/api/hooks/&lt;id&gt;</code>, with a rate limit and a body cap. A plugin that
+			connects a vendor should declare an <a href="/capabilities/integrations/build/">integration</a>, so the kit
+			holds the credentials.
+		</p>
+
+		<h3 id="compatibility">Will it work with this release?</h3>
+		<p>
+			<code>plugin.json</code> gives a range of kit releases, such as <code>&gt;=1.0.0 &lt;2</code>, and the kit names the
+			plugin imports. A kit outside the range is a warning. A name the kit no longer has fails the check. The kit also ships a
+			CI workflow that tests a plugin against the oldest and newest release in its range.
+		</p>
+
+		<h3 id="write-one">Write your own</h3>
+		<p>
+			Choose a plugin when several apps or domains want the same capability. Your app’s own process is a
+			<a href="/capabilities/domains/#unit">domain</a>, with no manifest to maintain. To start, copy
+			<code>packages/plugin-example-feature/</code>, which comes with every app and uses most of the slots. Work on it from a local
+			path with <code>pnpm plugin add ../my-plugin --apply</code>.
+		</p>
+		<p>Three mistakes to avoid:</p>
+		<ul>
+			<li>Don’t read a barrel’s value while a module loads. It’s <code>undefined</code> inside the import cycle, and the compiler can’t see that. Use <code>import type</code>.</li>
+			<li>Don’t rename a published table or column. Add the new one, move the data, then drop the old one in a later release.</li>
+			<li>Don’t skip the isolation test. Every tenant table needs one, and the check doesn’t look for it inside a package.</li>
+		</ul>
+
+		<h3 id="trust">Trust</h3>
+		<p>
+			A plugin runs in your Worker with your database connection. There’s no sandbox, review or signature, so treat
+			installing one like merging a pull request. The plan lists the hooks and scripts that would run on your machine
+			or in CI. Read those first.
+		</p>
+	</Fragment>
 </ConceptLayout>

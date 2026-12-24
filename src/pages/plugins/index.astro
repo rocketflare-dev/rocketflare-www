@@ -4,9 +4,8 @@
  * that file is the only place a plugin is described, so the tour, the personas
  * and this page cannot drift apart.
  *
- * Deliberately not a directory of third-party plugins: a plugin runs inside
- * your Worker with your database connection, so the honest position is
- * first-party only, said out loud rather than implied by an empty list.
+ * Not a directory of other people's plugins: a plugin runs inside the app with
+ * its database connection, which the page says under "Plugins are trusted code".
  */
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import CloudDivider from '../../components/CloudDivider.astro'
@@ -46,22 +45,19 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 		<div class="wrap hero-grid">
 			<div class="hero-copy">
 				<span class="eyebrow">Plugins · {numberWord(OPEN_SOURCE_PLUGINS.length)} open source, {numberWord(COMMERCIAL_PLUGINS.length)} commercial</span>
-				<h1>Capabilities you copy in</h1>
+				<h1>Add something ready-made</h1>
 				<p class="lede">
-					A Rocketflare plugin is a git repository copied into your application as a workspace
-					package, never installed from a registry. Its engine lands byte for byte under
-					<code>packages/</code>, its routes and pages in your own names, and one command takes
-					it back out.
+					Plugins add something ready-made to your app: dashboards, email, a user guide, a link to Microsoft 365. You get the code, it becomes part of your app, and you can take it out again.
 				</p>
 				<p class="hero-links">
-					<a href="/capabilities/plugins/">How the seam works →</a>
+					<a href="/capabilities/plugins/">How plugins work →</a>
 					<a href="#commercial-title">Commercial plugins, for partners →</a>
 				</p>
 			</div>
 			{exampleCmd && (
 				<div class="hero-term">
 					<Terminal
-						title="zsh — your app"
+						title="zsh: your app"
 						lines={[
 							{ cmd: 'pnpm plugin add \\' },
 							{ out: `    ${example.repo}.git@${example.tag ?? example.version} \\` },
@@ -84,7 +80,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 				<input
 					id="plugin-search"
 					type="search"
-					placeholder="Search: calendar, cubes, email, search…"
+					placeholder="Search: calendar, email…"
 					autocomplete="off"
 					spellcheck="false"
 				/>
@@ -195,13 +191,9 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 					<a class="btn btn-secondary" href="/get-started/">Get the kit running</a>
 				</p>
 			</div>
-			<Callout tone="yellow" title="First-party only, and that is a position rather than a stage">
+			<Callout tone="yellow" title="Plugins are trusted code">
 				<p>
-					A plugin runs inside your Worker with your database connection. There is no sandbox that
-					would make that otherwise, so installing one is as trusting as merging a pull request.
-					Every command prints its plan and stops until you re-run it with <code>--apply</code>, and
-					the published set stays code the kit's own authors wrote, instead of a directory that
-					implies a review process nobody is running.
+					The Rocketflare team builds every plugin listed here. A plugin still runs inside your app with access to your database, and nothing walls it off, so have your developer read it before you install it, as they would any code change. The command prints its plan and stops until you run it again with <code>--apply</code>.
 				</p>
 			</Callout>
 		</div>
@@ -245,7 +237,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 		border-block-end: 1px solid var(--border);
 	}
 	.search h2 { font-size: var(--step-3); margin: 0; flex: 1 1 18rem; }
-	.search h2 span { display: block; font-size: 0.95rem; font-weight: 500; color: var(--text-muted); margin-block-start: 0.2rem; }
+	.search h2 span { display: block; font-size: 1.03rem; font-weight: 500; color: var(--text-muted); margin-block-start: 0.2rem; }
 	.search input {
 		flex: 0 1 22rem;
 		min-inline-size: 0;
@@ -258,7 +250,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 	}
 	.search input::placeholder { color: var(--text-muted); }
 	.search input:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
-	.search-count { margin: 0; font-size: 0.88rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+	.search-count { margin: 0; font-size: 0.95rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 	:global(html:not(.js)) .search input,
 	:global(html:not(.js)) .search-count { display: none; }
 
@@ -274,7 +266,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 	.group-head { flex: 1 1 14rem; max-inline-size: 20rem; }
 	.group > .grid { flex: 999 1 36rem; min-inline-size: 0; }
 	.group-head h3 { font-size: var(--step-1); margin: 0 0 0.4rem; color: var(--text-bright); }
-	.group-head p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+	.group-head p { margin: 0; color: var(--text-muted); font-size: 1.03rem; }
 
 	.grid {
 		list-style: none;
@@ -314,7 +306,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 		color: var(--accent);
 	}
 	.chip :global(svg) { inline-size: 20px; block-size: 20px; }
-	.ships { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+	.ships { font-size: 0.95rem; font-weight: 600; color: var(--text-muted); }
 	.pcard h4 { margin: 0 0 0.35rem; font-size: 1.08rem; }
 	/* The whole card is the link's target; the link itself stays the one focusable thing. */
 	.card-link { color: var(--text-bright); text-decoration: none; }
@@ -324,10 +316,10 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 	.summary {
 		margin: 0 0 1rem;
 		color: var(--text-muted);
-		font-size: 0.92rem;
+		font-size: 1rem;
 		line-height: 1.5;
 		display: -webkit-box;
-		-webkit-line-clamp: 3;
+		-webkit-line-clamp: 5;
 		-webkit-box-orient: vertical;
 		overflow: clip;
 	}
@@ -338,10 +330,10 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.2rem 0.9rem;
-		font-size: 0.8rem;
+		font-size: 0.95rem;
 		color: var(--text-muted);
 	}
-	.facts code { font-size: 0.78rem; background: none; padding: 0; color: var(--text); }
+	.facts code { font-size: 0.95rem; background: none; padding: 0; color: var(--text); }
 	.no-match { color: var(--text-muted); }
 
 	/* The ask at the end of the catalogue: icon, a line, one button; the button wraps under when narrow. */
@@ -358,7 +350,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 	}
 	.request > div { flex: 1 1 20rem; }
 	.request h3 { margin: 0 0 0.25rem; font-size: 1.15rem; color: var(--text-bright); }
-	.request p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+	.request p { margin: 0; color: var(--text-muted); font-size: 1.03rem; }
 	.request-chip { --accent: var(--orange); --tint: var(--tint-orange); }
 
 	.commercial { padding-block: 4.5rem; }
@@ -391,7 +383,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 	.ccard .card-link { color: var(--band-ink); }
 	.ccard p { margin: 0; color: var(--band-muted); line-height: 1.55; }
 	.highlights { list-style: none; margin: 0.9rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-	.highlights li { font-size: 0.8rem; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--band-muted); color: var(--band-ink); }
+	.highlights li { font-size: 0.95rem; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--band-muted); color: var(--band-ink); }
 	.ccard .ccard-more { margin-block-start: 1rem; color: var(--cyan); font-weight: 600; }
 
 	.after { padding-block: 4.5rem 5rem; background: var(--bg); }

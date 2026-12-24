@@ -96,12 +96,12 @@ const setupTurns = [
 	{ who: 'you' as const, text: SKILLS.setup },
 	{
 		who: 'agent' as const,
-		text: 'Running the first-run script and explaining each line as it lands. It will fix anything missing — Docker, Node 26, pnpm — and ask whether to log in to Cloudflare or stay offline.',
+		text: 'Running the first-run script and explaining each line as it lands. It installs Node 26 and pnpm if they’re missing, tells you how to get Docker, and asks whether to log in to Cloudflare or stay offline.',
 		checks: BOOTSTRAP_STEPS.map((s) => s.plain),
 	},
 	{
 		who: 'agent' as const,
-		text: `Opened ${APP_URL}. You're signed in as ${DEMO.ownerName}, owner of ${DEMO.org}. Try Chat, Agents or Knowledge.`,
+		text: `Opened ${APP_URL}. You're signed in as ${DEMO.ownerName}, owner of ${DEMO.org}. Try Chat or Knowledge.`,
 	},
 ]
 
@@ -112,7 +112,7 @@ const SECTIONS = [
 	{ id: 'windows', label: 'On Windows' },
 	{ id: 'happened', label: 'What just happened' },
 	{ id: 'deploy', label: 'Deploy it' },
-	{ id: 'honest', label: 'Honest notes' },
+	{ id: 'honest', label: 'Needs and costs' },
 	{ id: 'yours', label: 'Make it yours' },
 	{ id: 'current', label: 'Stay current' },
 ]
@@ -121,8 +121,8 @@ const provisionTurns = [
 	{ who: 'you' as const, text: SKILLS.provision },
 	{
 		who: 'agent' as const,
-		text: `Tokens found in ${PROVISION_ENV_FILE}. Running the phases in order — each one ends in a ${PROVISION_VERIFY_WORD} line I'll show you, and I stop at the first that fails:`,
-		checks: PROVISION_PHASES.map((p) => `${p.name} — ${p.plain}`),
+		text: `Tokens found in ${PROVISION_ENV_FILE}. Running the phases in order. Each one ends in a ${PROVISION_VERIFY_WORD} line I'll show you, and I stop at the first that fails:`,
+		checks: PROVISION_PHASES.map((p) => `${p.name}: ${p.plain}`),
 	},
 	{
 		who: 'agent' as const,
@@ -137,12 +137,12 @@ const provisionTurns = [
 		<div class="wrap">
 			<div class="hero-copy">
 			<span class="eyebrow">From a clone to signed in</span>
-			<h1>Get started</h1>
+			<h1>Install Rocketflare</h1>
 			<p class="lede">
-				You need a Mac or a Linux machine (Windows works through WSL2,
+				This page is for whoever sets it up. New to all this? Read
+				<a href="/capabilities/get-started/">How to build with Rocketflare</a> first. You need a Mac or a Linux machine (Windows works through WSL2,
 				<a href="#windows">below</a>), Docker Desktop running, and a free Cloudflare login the
-				first time it starts. That's the list. Nothing to sign up for beyond that, no keys to
-				paste. Starting a new app? Paste one prompt into Claude Code. Only want to try the kit
+				first time it starts. There's nothing else to sign up for and no keys to paste. Starting a new app? Paste one prompt into Claude Code. Only want to try the kit
 				first? Any of the three paths further down ends in your browser, signed in as the owner of
 				a demo organisation.
 			</p>
@@ -176,22 +176,30 @@ const provisionTurns = [
 			copy={START_PROMPT.join('\n')}
 			wrap
 		/>
-		<p class="after">
-			It clones the kit into <code>my-app</code> (or the name you give it), cuts it loose from the
-			kit's history and gets it running on your machine, one missing prerequisite at a time. Then
-			it holds a design conversation with you: how many organisations, the roles and the words
-			your users use, AI on or off, money, the licence, which existing
-			<a href="/plugins/">plugins</a> already do what you need, the stages, and your brand. It
-			shows the design as pages in your colours, and once you sign it off, renames the kit to your
-			app. Allow {START_DURATION}, most of it the conversation. You can stop after any step and
-			ask for <code>{SKILLS.start}</code> again later to carry on.
-		</p>
+		<ol class="win-steps after">
+			<li>
+				<strong>Paste the prompt.</strong> You'll see it copy Rocketflare into a folder called
+				<code>my-app</code>, or the name you give it, and start it on your machine. If something is
+				missing, it tells you what.
+			</li>
+			<li>
+				<strong>Answer its questions about your app.</strong> It asks who'll use it, what they're
+				allowed to do, the words you use, whether you want AI, and what to build first. It also
+				tells you which <a href="/plugins/">plugins</a> already do part of the job.
+			</li>
+			<li>
+				<strong>Look at the design it shows you.</strong> You'll see pages in your own colours. Ask
+				for changes until it's right, then say yes. It gives the app your name.
+			</li>
+			<li>
+				<strong>Build the first stage.</strong> Start Claude again inside the app and type
+				<code>{SKILLS.build}</code>. It's finished when every rule you gave has a test and every
+				check passes. <a href="/capabilities/building/">See how a build runs</a>.
+			</li>
+		</ol>
 		<p>
-			Then start Claude again inside the app and type <code>{SKILLS.build}</code>. It builds the
-			first stage step by step: your rules numbered in your words, the work handed to helper agents,
-			and done only when every rule has a test and every check passes
-			(<a href="/capabilities/building/">how a build runs</a>). Each later stage, and each feature you
-			ask for, runs the same way.
+			Allow {START_DURATION} for the first three steps, most of it the conversation. You can stop
+			after any of them and type <code>{SKILLS.start}</code> later to carry on.
 		</p>
 	</section>
 
@@ -200,7 +208,7 @@ const provisionTurns = [
 		<SectionHead
 			align="left"
 			title="Other ways in"
-			lede="To try the kit as it ships before you design anything: run one script, ask your coding agent to set it up, or do each step yourself. Same result, your choice of company."
+			lede="To try the kit as it ships before you design anything: run one script, ask your coding agent to set it up, or do each step yourself. All three end in the same place."
 		/>
 		<Tabs
 			tabs={[
@@ -219,16 +227,15 @@ const provisionTurns = [
 				<Terminal title="zsh" lines={[...CLONE_LINES, { cmd: AGENT_CLI_CMD }]} />
 				<p class="step-line">
 					<span class="num">2</span>
-					<span>Type <code>{SKILLS.setup}</code> — or just ask it to set the project up. The skill runs
+					<span>Type <code>{SKILLS.setup}</code>, or ask it to set the project up. The skill runs
 					the same script as the other two paths and narrates it.</span>
 				</p>
 				<AgentChat agent={AGENT_NAME} turns={setupTurns} />
 				<p class="after">
-					Then <code>{SKILLS.adapt}</code> renames everything — package names, the Worker, the
-					database, the command-line tool, the theme — and <code>{SKILLS.provision}</code> deploys
-					it (<a href="#deploy">below</a>). <code>{SKILLS.upgrade}</code> merges later kit releases
+					Then <code>{SKILLS.adapt}</code> renames everything (package names, the Worker, the database, the command-line tool and the theme), and
+					<code>{SKILLS.provision}</code> deploys it (<a href="#deploy">below</a>). <code>{SKILLS.upgrade}</code> merges later kit releases
 					in, and <code>{SKILLS.plugin}</code> installs, upgrades or removes a
-					<a href="/capabilities/plugins/">plugin</a> — the published ones are in the
+					<a href="/capabilities/plugins/">plugin</a>. The published ones are in the
 					<a href="/plugins/">catalogue</a>.
 				</p>
 			</Fragment>
@@ -236,9 +243,8 @@ const provisionTurns = [
 			<Fragment slot="one-command">
 				<p>
 					The installer clones, detaches the kit's history so the copy is yours from the first
-					commit, and runs the bootstrap — one line per step, then your browser opens signed in.
-					<a href={INSTALL_SH_SOURCE_URL} target="_blank" rel="noopener">Read it first</a> — it is
-					short.
+					commit, and runs the bootstrap: one line per step, then your browser opens signed in.
+					<a href={INSTALL_SH_SOURCE_URL} target="_blank" rel="noopener">Read it first</a>. It's short.
 				</p>
 				<Terminal
 					title="zsh"
@@ -329,10 +335,10 @@ const provisionTurns = [
 			numbered={false}
 			steps={[
 				{ title: 'Postgres in Docker', body: 'One container on the first free port from 5432, with the vector extension for search.' },
-				{ title: 'Schema migrated', body: 'Every table, with the row-level policies in place but not yet enforced.' },
+				{ title: 'Schema migrated', body: 'Every table your app starts with.' },
 				{ title: 'Demo organisation seeded', body: `${DEMO.org}: people with roles, documents, chats and activity.` },
 				{ title: 'One dev server on :3000', body: 'The interface, the API and the Worker in one process, reloading as you edit.' },
-				{ title: 'You, signed in as the owner', body: `${DEMO.ownerName} (${DEMO.ownerEmail}) — the dev quick-login, which does not exist when deployed.` },
+				{ title: 'You, signed in as the owner', body: `${DEMO.ownerName}, through a quick login that only exists on your own machine.` },
 			]}
 		/>
 		<Screenshot
@@ -340,7 +346,7 @@ const provisionTurns = [
 			dark={homeDark}
 			alt={`Home, signed in as ${DEMO.ownerName}, owner of ${DEMO.org}: an Ask anything box, a chart of recent agent runs and the newest documents`}
 			url="localhost:3000"
-			caption="Home, the moment the bootstrap finishes."
+			caption="Home in the demo organisation. The agents and Analytics shown here are an example and a plugin you add with a command each."
 			width={960}
 		/>
 	</section>
@@ -351,7 +357,7 @@ const provisionTurns = [
 			audience="builder"
 			align="left"
 			title="Deploy it"
-			lede="Three accounts you create yourself, one domain, one command. The kit can create projects, databases and DNS records inside your accounts — it cannot create the accounts."
+			lede="Three accounts you create yourself, one domain, one command. The kit can create projects, databases and DNS records inside your accounts, but it can't create the accounts."
 		/>
 		<h3>Before anything: three accounts</h3>
 		<ol class="accounts">
@@ -365,7 +371,7 @@ const provisionTurns = [
 						</div>
 						<p class="first">{a.first}</p>
 						<p class="mint">
-							Read by the kit as <span class="vars">{a.envVars.map((v) => <code>{v}</code>)}</span>{a.also && <> — {a.also}</>}
+							Read by the kit as <span class="vars">{a.envVars.map((v) => <code>{v}</code>)}</span>{a.also && <>; {a.also}</>}
 						</p>
 					</div>
 					<ul class="acct-links" aria-label={`${a.name} links`}>
@@ -376,11 +382,11 @@ const provisionTurns = [
 				</li>
 			))}
 		</ol>
-		<h3>Then hand the tokens to the kit — once, in your own terminal</h3>
+		<h3>Then hand the tokens to the kit, once, in your own terminal</h3>
 		<p>
 			<code>{PROVISION_TOKENS_CMD}</code> asks for each token with hidden input, checks it against
 			the service, and writes <code>{PROVISION_ENV_FILE}</code> (git-ignored, readable only by you).
-			Nothing is pasted into a chat. In CI, export the same variables instead — they take precedence.
+			Nothing is pasted into a chat. In CI, export the same variables instead. They take precedence.
 		</p>
 		<Terminal
 			title="your terminal"
@@ -388,17 +394,12 @@ const provisionTurns = [
 				{ cmd: PROVISION_TOKENS_CMD },
 				...DEPLOY_VARS.map((v) => ({ out: `${v.padEnd(22)} paste (hidden) → checked`, ok: true })),
 			]}
-			expect={`Writes ${PROVISION_ENV_FILE}; then /provision, or ${PROVISION_CMD}`}
+			expect={`Writes ${PROVISION_ENV_FILE}; then ${SKILLS.provision}, or ${PROVISION_CMD}`}
 		/>
 		<AgentChat agent={AGENT_NAME} turns={provisionTurns} />
 		<p class="after">
 			Without an agent, the same thing is <code>{PROVISION_CMD}</code> (add
-			<code>{PROVISION_SKIP_EMAIL_FLAG}</code> when there is no Resend account). It creates the
-			Neon project and its staging branch; KV, the queue and the R2 bucket (plus Hyperdrive if you
-			choose the postgres driver); writes the
-			ids into both wrangler files; runs the migrations; sets the GitHub environment secrets;
-			deploys staging; sets the Worker secrets over stdin; and creates and verifies the Resend
-			domain with its DNS records on Cloudflare. The step-by-step manual path is
+			<code>{PROVISION_SKIP_EMAIL_FLAG}</code> when there is no Resend account). It sets up the database, file storage, email and a test site for you. The manual steps are in
 			<a href={SETUP_PART3_URL} target="_blank" rel="noopener">SETUP.md Part 3</a>.
 		</p>
 	</section>
@@ -407,8 +408,8 @@ const provisionTurns = [
 	<section class="honest" id="honest">
 		<SectionHead
 			align="left"
-			title="Honest notes"
-			lede="Four things that are true and worth knowing before you start."
+			title="What you need, and what it costs"
+			lede="Trying it is free. Putting it live needs a paid Cloudflare plan."
 		/>
 		<div class="notes">
 			<Callout tone="blue" title="macOS or Linux">
@@ -421,7 +422,7 @@ const provisionTurns = [
 			</Callout>
 			<Callout tone="orange" title="The Cloudflare login, and what it costs">
 				<ConceptIcon slot="icon" name="cloud" />
-				<p>The built-in AI runs on Workers AI, which always calls Cloudflare, so the first <code>pnpm dev</code> asks for a login — a free account is enough. Every AI call is billed to that account: 10 000 free neurons a day, then metered. Start with <code>--offline</code> and it is never asked for; chat, agents and search then wait for a key of your own.</p>
+				<p>The built-in AI runs on Workers AI, which always calls Cloudflare, so the first <code>pnpm dev</code> asks for a login. A free account is enough. Every AI call is billed to that account: 10 000 free neurons a day, then metered. Start with <code>--offline</code> and it is never asked for; chat, agents and search then wait for a key of your own.</p>
 			</Callout>
 			<Callout tone="yellow" title="Deploying needs Workers Paid">
 				<ConceptIcon slot="icon" name="rocket" />
@@ -434,11 +435,11 @@ const provisionTurns = [
 	<section class="yours" id="yours">
 		<h2>Then make it yours</h2>
 		<p class="measure">
-			A fresh copy is still called Rocketflare in a few dozen places — package names, the Worker,
+			A fresh copy is still called Rocketflare in a few dozen places: package names, the Worker,
 			the database, the command-line tool, the theme colours, the email sender.
 			<code>{SKILLS.adapt}</code> renames the mechanical ones in one reviewable commit and walks
 			you through the handful that need a person. The same list, for doing it by hand, is
-			<a href={ADAPTING_URL} target="_blank" rel="noopener">docs/ADAPTING.md</a>.
+			<a href={ADAPTING_URL} target="_blank" rel="noopener">the renaming guide</a>.
 		</p>
 		<p class="measure">
 			After that, the kit is your app. The command-line tool speaks to it at
@@ -459,10 +460,9 @@ const provisionTurns = [
 			release into what you changed, kit code and scaffold alike, as git would.
 		</p>
 		<p class="measure">
-			The part that makes this safe is what it refuses to do. Delete the example agent, the
-			reference plugin or the command-line commands you did not want — or add a
-			<a href="/plugins/">plugin</a>, which has its own releases — and an upgrade will never bring
-			back what you removed, nor write a plugin's files. It leaves your database, your Cloudflare
+			Delete the reference plugin or the commands you didn't want, and an upgrade won't bring them
+			back. <a href="/plugins/">Plugins</a> have their own releases, and an upgrade never writes
+			their files. It leaves your database, your Cloudflare
 			configuration and your version number alone, never commits, and lists only the porting steps
 			that apply to your app. Every release ships a note in <code>{UPGRADE_NOTES_DIR}</code>; the
 			<a href="/changelog/">changelog</a> is the list, and
@@ -496,7 +496,7 @@ const provisionTurns = [
 	.gs-main { min-width: 0; }
 	.side { position: sticky; top: 5.5rem; min-width: 0; padding-top: 3.4rem; }
 	.side-head {
-		font-size: 0.72rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
@@ -521,7 +521,7 @@ const provisionTurns = [
 		display: flex;
 		gap: 0.5rem;
 		padding: 0.34rem 0.9rem;
-		font-size: 0.9rem;
+		font-size: 1rem;
 		line-height: 1.4;
 		color: var(--text-muted);
 		border-left: 2px solid transparent;
@@ -529,7 +529,7 @@ const provisionTurns = [
 		white-space: nowrap;
 	}
 	.side-link:hover { color: var(--text-bright); text-decoration: none; }
-	.side-num { flex: none; font-family: var(--mono); font-size: 0.76rem; padding-top: 0.15em; }
+	.side-num { flex: none; font-family: var(--mono); font-size: 0.95rem; padding-top: 0.15em; }
 	.side-link.current { color: var(--orange-ink); font-weight: 600; border-left-color: var(--orange); }
 
 	/* One rhythm for every section of the body; a rule separates them
@@ -553,7 +553,7 @@ const provisionTurns = [
 		width: 28px;
 		height: 28px;
 		border-radius: 50%;
-		font-size: 0.85rem;
+		font-size: 0.95rem;
 		font-weight: 800;
 		color: var(--on-accent);
 		background: linear-gradient(150deg, var(--orange), var(--red));
@@ -562,6 +562,8 @@ const provisionTurns = [
 
 	/* --------------------------------------------------------- windows -- */
 	.win-steps { max-width: 62ch; padding-left: 1.3rem; display: grid; gap: 0.8rem; margin: 0 0 1.2rem; }
+	.win-steps a { text-decoration: underline; text-underline-offset: 0.18em; }
+	.deploy h3 { margin-top: 2.2rem; }
 	.win-steps strong { color: var(--text-bright); }
 	.win-steps code, .windows .measure code { overflow-wrap: anywhere; }
 
@@ -569,7 +571,7 @@ const provisionTurns = [
 		width: 100%;
 		border-collapse: collapse;
 		margin: 0.4rem 0 0;
-		font-size: 0.92rem;
+		font-size: 1rem;
 	}
 	.flags caption {
 		caption-side: top;
@@ -619,11 +621,11 @@ const provisionTurns = [
 	.acct-body { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
 	.acct-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; }
 	.accounts strong { color: var(--text-bright); font-size: 1.15rem; }
-	.accounts .role { font-size: 0.88rem; color: var(--text-muted); }
-	.accounts .first { font-size: 0.95rem; margin: 0; max-width: 60ch; }
-	.accounts .mint { font-size: 0.88rem; margin: 0; color: var(--text-muted); }
+	.accounts .role { font-size: 0.95rem; color: var(--text-muted); }
+	.accounts .first { font-size: 1.03rem; margin: 0; max-width: 60ch; }
+	.accounts .mint { font-size: 0.95rem; margin: 0; color: var(--text-muted); }
 	.accounts .vars { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; vertical-align: middle; }
-	.accounts .vars code { font-size: 0.78rem; }
+	.accounts .vars code { font-size: 0.95rem; }
 	.acct-links {
 		list-style: none;
 		margin: 0;
@@ -632,7 +634,7 @@ const provisionTurns = [
 		display: flex;
 		flex-direction: column;
 		gap: 0.45rem;
-		font-size: 0.92rem;
+		font-size: 1rem;
 	}
 	.acct-links a { font-weight: 600; text-decoration: none; }
 	.acct-links a:hover { text-decoration: underline; }

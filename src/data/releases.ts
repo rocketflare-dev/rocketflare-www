@@ -213,6 +213,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['plugins', 'config'],
 	},
+	{
+		version: '1.16.0',
+		date: '2026-12-24',
+		summary:
+			'In an app with many customers, the database itself now keeps each organisation’s data apart, underneath the checks the app already makes. New apps get this by default, and existing ones have steps to turn it on. Apps that reach Postgres through Cloudflare Hyperdrive also get a fix for requests that could hang, so we recommend moving to version 4 of the postgres.js client if you had stayed on 3.4.',
+		breaking: false,
+		migrations: true,
+		areas: ['db', 'api', 'jobs', 'agents', 'mcp', 'config', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */

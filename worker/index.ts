@@ -62,6 +62,11 @@ const MOVED: Record<string, string> = {
 	'/integrations/webhooks-out/': '/capabilities/integrations/webhooks-out/',
 	'/integrations/approvals/': '/capabilities/integrations/approvals/',
 	'/integrations/build/': '/capabilities/integrations/build/',
+	// Who it's for and the use cases became the guide's "What people build" group.
+	'/who-is-it-for/': '/capabilities/use-cases/',
+	'/use-cases/internal-tool/': '/capabilities/use-cases/internal-tool/',
+	'/use-cases/customer-portal/': '/capabilities/use-cases/customer-portal/',
+	'/use-cases/analytics-product/': '/capabilities/use-cases/data-product/',
 	// The AI layer split into Chat, Agents, Knowledge and search, Tracing, Evals and AI foundations;
 	// Chat opens by naming the rest.
 	'/capabilities/ai/': '/capabilities/chat/',

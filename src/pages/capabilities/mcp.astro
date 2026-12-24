@@ -1,197 +1,196 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
 import Terminal from '../../components/Terminal.astro'
+import mcpLight from '../../assets/screens/settings-mcp.light.png'
+import mcpDark from '../../assets/screens/settings-mcp.dark.png'
 ---
 <ConceptLayout
 	slug="mcp"
 	source={[
+		'packages/kit-mcp/README.md',
 		'packages/kit-mcp/src/mcp-router.ts',
-		'packages/kit-mcp/src/oauth-router.ts',
-		'packages/kit-mcp/src/',
+		'packages/kit-mcp/src/server.ts',
+		'packages/kit-mcp/src/authorization.ts',
+		'packages/kit-mcp/src/cimd.ts',
+		'packages/kit-mcp/src/config.ts',
 		'packages/kit-ai/src/tool-loop/internal/surfaces.ts',
-		'apps/web/src/ui/pages/settings/Mcp.tsx',
 		'packages/kit-mcp/tests/api/security/mcp-visibility.test.ts',
 		'.claude/rules/kit/tools.md',
 		'.claude/skills/rf-mcp/',
 	]}
 >
-	<h2>An AI client, acting as one person</h2>
 	<p>
-		From kit 0.41.0 the app is an MCP server. Claude (claude.ai, Claude Desktop and Claude Code) and
-		ChatGPT connect to it at <code>/mcp</code>, and each connection acts as the one person who signed
-		in, in one organisation, with that person's role and permissions and nothing more. A
-		knowledge-base document shared with a group stays invisible to someone outside the group, exactly
-		as it is in the browser. Support users cannot connect at all, and a client never carries a
-		platform admin's reach, even when the person who connected it has it.
+		Plenty of people already have Claude or ChatGPT open all day. Once they’ve connected it to your app, they can
+		ask about work without switching windows, and the answer comes from your documents and records.
 	</p>
-	<p>
-		Nothing about the person is cached on the connection. Every call reads their membership, role,
-		groups and block status again, so a role change applies to the next call and a removed member's
-		connections are revoked in the same transaction as the removal. The kit's own tools
-		are the knowledge tools chat already uses: search, list and read documents, and look up facts.
-		A test calls each one as an outsider and proves a group-only document, its facts and its
-		entities do not exist for them, and that every answer matches what chat would give the same person.
-	</p>
-
-	<h2>Off until the deployment ships it and an organisation turns it on</h2>
-	<p>
-		The server is behind the environment-gated <code>mcp</code> <a href="/capabilities/feature-flags/">feature
-		flag</a>. Until a deployment lists <code>mcp</code> in <code>FEATURES_ENABLED</code>, every MCP and
-		OAuth path answers 404. Once it ships, each organisation's owners and admins still have to turn it
-		on, at Settings → MCP, where the rest of the controls live:
-	</p>
-	<table>
-		<thead><tr><th>Setting</th><th>What it does</th></tr></thead>
-		<tbody>
-			<tr><td>The switch</td><td>off by default; turning it off suspends every connection without revoking it</td></tr>
-			<tr><td>Server URL</td><td>the organisation's own <code>/mcp/t/&lt;slug&gt;</code> under multi-tenancy, <code>/mcp</code> under single, with setup snippets for Claude and ChatGPT</td></tr>
-			<tr><td>Who can connect</td><td>everyone, admins only, or chosen groups</td></tr>
-			<tr><td>Exposure</td><td>read-only tools (the default), all tools after a confirmation, or a ticked selection</td></tr>
-			<tr><td>Tools</td><td>grouped by provider, each with a read-only or writes badge and its 30-day call count; a tool that cannot reach a client is greyed with the reason</td></tr>
-			<tr><td>Connected clients</td><td>every live connection: the person, the client, read or read-and-write, last used, with Revoke and Revoke all</td></tr>
-		</tbody>
-	</table>
-	<p>
-		Each person also sees their own connections, in every organisation, under Profile → Connected
-		apps, and can revoke any of them there.
-	</p>
-	<Terminal
-		title="zsh — connecting Claude Code"
-		lines={[
-			{ cmd: 'curl -si -X POST https://app.example.com/mcp | head -1' },
-			{ out: 'HTTP/2 401' },
-			{ cmd: 'claude mcp add --transport http acme-tools https://app.example.com/mcp/t/acme' },
-		]}
-		expect="Then /mcp inside Claude Code opens the app's own sign-in in the browser."
+	<Screenshot
+		light={mcpLight}
+		dark={mcpDark}
+		url="your-app.com/settings"
+		alt="The MCP server settings page: a switch labelled Allow MCP clients turned on, the server URL with a Copy button, and instructions for connecting Claude, Claude Code and ChatGPT"
+		caption="An admin turns it on here. The page has the address to copy and the steps for each AI app."
+		priority
 	/>
 
-	<h2>OAuth 2.1, with the app as its own authorization server</h2>
+	<h2 id="use">What you can do with it</h2>
+	<ul>
+		<li><strong>Ask about your documents.</strong> “What does our customs guide say about dangerous goods?”</li>
+		<li><strong>Look things up in your app.</strong> “Which leads came in this week, and who has them?” Your developer chooses which <a href="/capabilities/business-apps/">records</a> can be looked up.</li>
+		<li><strong>Get your numbers.</strong> With the <a href="/capabilities/analytics/">analytics plugin</a>, Claude can answer questions from the same figures as your dashboards.</li>
+		<li><strong>Make changes, if you allow it.</strong> You might let people add a note to a customer from Claude. This is off until an admin says otherwise.</li>
+	</ul>
+
+	<h2 id="connect">Connect it</h2>
+	<ol>
+		<li>An admin opens Settings, then <span class="ui">MCP server</span>, and turns on <span class="ui">Allow MCP clients</span>. MCP is the standard that AI apps use to connect to other software.</li>
+		<li>Each person copies the <span class="ui">Server URL</span> into Claude or ChatGPT as a new connector.</li>
+		<li>They sign in to your app the way they always do.</li>
+		<li>Your app shows which AI app is asking and what it’ll be able to do. They press <span class="ui">Approve</span>.</li>
+	</ol>
+
+	<h2 id="access">It can only do what you can do</h2>
 	<p>
-		A client never holds an API key, a session cookie or a CLI key: <code>/mcp</code> refuses all
-		three. It holds an OAuth access token, issued by the app itself from tables in Postgres. The
-		token lasts an hour, is stored only as a hash, belongs to a grant for one person, one
-		organisation and one client, and is accepted only on the exact URL the grant was made for.
+		A connection belongs to one person in one organisation. Claude sees what that person can see. If a document is
+		only for Finance and they’re not in Finance, Claude can’t find it either.
 	</p>
 	<p>
-		Clients are identified by a <strong>client metadata document</strong> (CIMD): the client id is
-		an https URL, and the app fetches the JSON document behind it to learn the client's name and
-		redirect addresses. That fetch only goes to a public host on the default port, follows no
-		redirect and reads at most 5 KB. There is no dynamic registration and no list of pre-registered
-		clients. PKCE with S256 is mandatory, an authorization code is single-use and lives sixty
-		seconds, and a refresh token rotates on every use.
-	</p>
-	<p>
-		Sign-in is the app's own login page, so every sign-in method, the single-sign-on policy, the
-		sign-up mode and blocking apply unchanged. The consent page then shows the client's name beside
-		the host its id was verified on, the organisations where the person may connect, the scopes and
-		the tools. There are two scopes: <code>mcp:read</code> and <code>mcp:write</code>. A tool that
-		writes needs <code>mcp:write</code> as well as the person's own permission; a read-only
-		connection that calls one is refused with 403 <code>insufficient_scope</code>, and the client
-		asks the person to consent again.
+		The app checks this each time. Change someone’s role and the next question follows the new one. Remove them
+		from the organisation and their connections end with it.
 	</p>
 
-	<div class="why">
+	<h2 id="control">What admins control</h2>
+	<ul>
+		<li><strong>Who can connect:</strong> everyone, only admins, or chosen groups.</li>
+		<li><strong>What the AI app can use:</strong> anything that only reads, everything, or the things you tick. It starts with reading only.</li>
+		<li><strong>Existing connections:</strong> who has connected which app and when they last used it. You can end one, or all of them.</li>
+	</ul>
+	<p>
+		Turning the main switch off pauses every connection, and turning it on again brings them back. People can see and
+		end their own connections on their profile, under <span class="ui">Connected apps</span>.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>It’s off until an admin turns it on.</strong></li>
+		<li><strong>Answers leave your app.</strong> Whatever Claude or ChatGPT looks up goes to Anthropic or OpenAI, under that person’s account with them. Check that suits your policies before you turn it on.</li>
+		<li><strong>People need their own Claude or ChatGPT account</strong>, on a plan that lets them add a connector.</li>
+		<li><strong>Anything that needs approval stays in your app.</strong> Claude and ChatGPT can’t show your approval step, so those actions aren’t offered there.</li>
+		<li><strong>Not every AI app can connect.</strong> Claude and ChatGPT can. Cursor can’t yet.</li>
+		<li><strong>People sign in again from time to time.</strong> A connection ends after 30 days without use, and after 90 days in any case.</li>
+	</ul>
+	<p>
+		To go the other way, and let your app’s assistant use another company’s AI tools, see
+		<a href="/capabilities/integrations/ai-tools/">AI tool connections</a>.
+	</p>
+
+	<Fragment slot="technical">
+		<h3 id="enable">Turn it on and connect</h3>
 		<p>
-			<strong>Why the app's own login.</strong> An MCP connection is one more way for a person to
-			act in an organisation, so it should be admitted by the same rules as every other way. Reusing
-			the login page means an organisation that requires single sign-on, a deployment that is
-			invite-only and a blocked account all behave on the OAuth path exactly as they do in the
-			browser, with no second copy of those rules to keep in step.
+			The server is at <code>/mcp</code>, or <code>/mcp/t/&lt;slug&gt;</code> for one organisation. Use the second when people
+			belong to several, because claude.ai keeps one connector per URL. The <code>mcp</code>
+			<a href="/capabilities/feature-flags/">feature flag</a> is on by default, and putting <code>mcp</code> in
+			<code>FEATURES_DISABLED</code> makes every MCP and OAuth path answer 404. Each organisation still starts with its own
+			switch off. To start new ones with it on, use <code>createMcpConfig(&lbrace; MCP_ENABLED_DEFAULT: true &rbrace;)</code> in
+			the app’s <code>src/config.ts</code>.
 		</p>
-	</div>
-
-	<h2>Limits and the call log</h2>
-	<p>
-		Each request carries one call: a batch of JSON-RPC messages is refused, and no request is held
-		open. Calls are capped per minute per connection (60), per person across all their connections
-		in the organisation (120) and per organisation (600), checked in that order; each cap is a
-		setting. A client over a cap gets a tool error telling it when to retry, not a 429. A model
-		called by a tool is billed and capped as it is from chat, under the organisation's own limits.
-	</p>
-	<p>
-		Every result opens with a line telling the client's model that it is data, not instructions,
-		and is cut off at 60,000 characters. Each call is logged with who made it, through which
-		connection, which tool, the outcome and how long it took, never its arguments or its result.
-		The log is kept for 90 days, and each call is also a span in the trace.
-	</p>
-
-	<h2>One tool list for chat, agents and MCP</h2>
-	<p>
-		There is no separate MCP API to build. A tool is declared once and serves three surfaces: the
-		chat panel, agent runs and the MCP server. <code>surfaces</code> keeps a tool off any of them
-		(absent means all three), an optional <code>mcp</code> block sets the title and hints a client
-		shows, and <code>toolsFor(surface, ctx)</code> is the one filter every surface calls. A tool
-		marked as having side effects needs <code>mcp:write</code> and is hidden under the default
-		read-only exposure. A tool with no handler, or one that needs a person's approval, is never
-		offered over MCP.
-	</p>
-	<p>
-		So a <a href="/capabilities/plugins/">plugin's</a> tools reach MCP clients with no extra wiring: the
-		plugin lists them in <code>tools</code>, with no route and no authentication of its own, and they
-		appear under the plugin's name in Settings → MCP. The <a href="/capabilities/analytics/">analytics
-		plugin</a> offers its cube queries this way, to MCP clients and agent runs but not to chat.
-		An <a href="/capabilities/integrations/">integration’s</a> tools are on the list too, and call the
-		outside service with the connected person’s own account, or the organisation’s.
-	</p>
-	<p>
-		From kit 0.47.0 a tool also answers one governance question: can it send your data outside your
-		organisation, by email, a webhook, a web request or by publishing a page? That is its
-		<code>egress</code> field, answered from what the handler itself does; calling the app's own
-		models is not egress. A second field, <code>readsContent</code>, says whether it hands organisation
-		text to a model. Every kit tool answers both. From kit 0.49.0 the <code>egress</code> answer is
-		required: a tool without it fails the gate and <code>pnpm plugin check</code>, and at run time
-		chat, agent runs and MCP refuse the whole tool list rather than run it. The answer comes from
-		reading the handler through every call it makes, into another unit's functions too, and a call
-		that cannot be followed is said so rather than answered <code>false</code>; a published
-		plugin's tools are answered by the plugin's own release.
-	</p>
-	<p>
-		From kit 0.51.0 an organisation's autonomy limit on a unit reaches MCP: that unit's tools that
-		write or send data out stay listed but answer a 403 <code>autonomy_limited</code> tool error,
-		because a connected app cannot stop to ask a person. A tool with a URL source rule, such as a page
-		reader, answers 403 <code>egress_refused</code> over MCP: the kit has no record of what the
-		person typed or which search returned the URL, so it cannot show the URL came from either.
-		Both errors are in the call log. MCP is not judged by the trifecta, because the connected app runs
-		its own loop.
-	</p>
-
-	<h2>Adding a tool with a coding agent</h2>
-	<p>
-		The kit ships an <code>/rf-mcp</code> skill that turns the server on for a deployment, adds a tool
-		to the app or a plugin, connects Claude or ChatGPT to a local instance through a tunnel, and maps
-		every 401, 403 and missing tool to its cause. When the agent opens a tool file, a rules file loads
-		with the checklist for a safe tool: the tenant and the person come from the tool's context, never
-		from its arguments; group-visible rows are read through the same visibility helpers the core tools
-		use; every tool that writes, sends or charges says so; and no description names a brand.
-	</p>
-	<p>
-		The test helper <code>callMcpTool</code> connects as a given member and calls a tool over the
-		real <code>/mcp</code>, tokens and exposure included. Every tool owes three cases: a member of a
-		second organisation sees none of the first's rows, a member outside a group does not see that
-		group's rows, and a write tool is unlisted under read-only exposure and refused to a read-only token.
-	</p>
-
-	<h2>Under your name, not the kit's</h2>
-	<p>
-		Everything a client and its user see carries the deployment's own <code>APP_NAME</code> and the
-		organisation's name: the server's name, its instructions, the consent page and every error. A
-		test sets the app name to "Acme Tools" and fails if "Rocketflare" appears in any response, and
-		<code>pnpm plugin check</code> warns on it in a plugin tool's title or description.
-	</p>
-
-	<p>
-		The other direction, the app as an MCP client, is
-		<a href="/capabilities/integrations/ai-tools/">AI tool connections</a>: a vendor’s MCP server an
-		admin adds, with what runs without asking set tool by tool.
-	</p>
-
-	<div class="note">
+		<Terminal
+			title="zsh: connecting Claude Code"
+			lines={[
+				{ cmd: 'curl -si -X POST https://app.example.com/mcp | head -1' },
+				{ out: 'HTTP/2 401' },
+				{ cmd: 'claude mcp add --transport http acme-tools https://app.example.com/mcp/t/acme' },
+			]}
+			expect="Then /mcp inside Claude Code opens the app’s own sign-in in the browser."
+		/>
 		<p>
-			What it does not do yet: only clients that publish a client metadata document can connect,
-			which today means Claude and ChatGPT (Cursor only supports dynamic registration, and VS Code is
-			untested). ChatGPT cannot reach a local <code>wrangler dev</code>, so test it on staging. The
-			server offers tools only, with no resources or prompts, and renaming an organisation's slug
-			breaks connections made on its URL until the client reconnects.
+			ChatGPT can’t reach a local dev server, so test it on staging. Changing an organisation’s slug breaks connections made
+			on its URL until each person reconnects.
 		</p>
-	</div>
+
+		<h3 id="tools">Add a tool</h3>
+		<p>
+			There’s no separate MCP API. A tool declared in a domain’s or plugin’s <code>tools</code> slot serves chat, agents and
+			MCP. This one lets a client read sales leads:
+		</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-sales/web/server/tools.ts (shortened)
+defineTool({
+  name: 'example_sales_leads',
+  description: 'Read sales leads in this workspace: one by id, or the newest few…',
+  schema: leadsInputSchema,
+  egress: false,          // nothing leaves the organisation
+  readsContent: true,     // it returns the organisation's text
+  mcp: { title: 'Sales leads', annotations: { openWorldHint: false } },
+  async handler(input) {
+    // The organisation comes from ctx, never from the model's arguments.
+    const { items, total } = await listLeads(ctx.db, ctx.tenantId, { page: 1, pageSize: input.limit ?? 10 })
+    return JSON.stringify({ total, leads: items })
+  },
+})`}
+		/>
+		<p>What a client is offered depends on what the tool declares:</p>
+		<table>
+			<thead><tr><th>The tool</th><th>Over MCP</th></tr></thead>
+			<tbody>
+				<tr><td>Only reads</td><td>Offered under the default exposure, with the <code>mcp:read</code> scope</td></tr>
+				<tr><td><code>sideEffects: true</code></td><td>Hidden under read-only exposure. Otherwise it needs <code>mcp:write</code> and the person’s own permission</td></tr>
+				<tr><td>Needs a person’s approval, or has no handler</td><td>Never offered</td></tr>
+				<tr><td><code>surfaces</code> leaves out <code>mcp</code></td><td>Never offered</td></tr>
+				<tr><td>Belongs to a domain with an <a href="/capabilities/agents/#autonomy">autonomy limit</a>, and writes or sends data out</td><td>Listed, and answers 403 <code>autonomy_limited</code></td></tr>
+				<tr><td>Has an <code>egressGuard</code></td><td>Listed, and answers 403 <code>egress_refused</code>, because the kit can’t tell where the client got the URL</td></tr>
+				<tr><td>Comes from a vendor’s MCP server the app is connected to</td><td>Never passed on</td></tr>
+			</tbody>
+		</table>
+		<p>
+			A domain or plugin can also declare <code>mcpPrompts</code>, which clients show as slash commands, and
+			<code>mcpInstructions</code>, a line or two on where to start. The server offers no MCP resources, and agents can’t be
+			started through it unless you write a tool for that.
+		</p>
+		<p>
+			<code>/rf-mcp</code> walks a coding agent through adding a tool, connecting a client and tracing a 401 or 403 to its
+			cause. <code>callMcpTool</code> tests a tool through the real endpoint. Each tool needs a test that a second
+			organisation sees nothing, that someone outside a group sees nothing of that group’s, and that a write is refused to a
+			read-only connection.
+		</p>
+
+		<h3 id="oauth">Sign-in</h3>
+		<p>
+			The app is its own OAuth 2.1 authorisation server, and uses its normal login page, so single sign-on, sign-up rules and
+			blocking apply without a second copy of them. <code>/mcp</code> accepts OAuth access tokens and refuses session cookies,
+			API keys and CLI keys.
+		</p>
+		<ul>
+			<li><strong>Tokens</strong> last an hour, are stored as hashes and work only on the URL they were granted for. Refresh tokens rotate each time they’re used.</li>
+			<li><strong>PKCE</strong> with S256 is required. An authorisation code works once, within 60 seconds.</li>
+			<li><strong>Clients</strong> identify themselves with a client metadata document: the client id is an https URL and the app fetches the JSON there. The fetch goes to public hosts only, follows no redirects and reads at most 5 KB. There’s no dynamic registration, which is why Cursor can’t connect.</li>
+			<li><strong>Admission</strong> is worked out on every call: membership, role, groups, blocking, the organisation’s switch and its connection policy. A support user can’t connect, and a platform admin’s extra reach never applies.</li>
+			<li><strong>Lifetime</strong> is <code>MCP_GRANT_IDLE_DAYS</code> (30) and <code>MCP_GRANT_MAX_DAYS</code> (90).</li>
+		</ul>
+
+		<h3 id="limits">Limits and the call log</h3>
+		<table>
+			<thead><tr><th>Setting</th><th>Calls a minute</th></tr></thead>
+			<tbody>
+				<tr><td><code>MCP_CALLS_PER_GRANT_PER_MINUTE</code>, one connection</td><td>60</td></tr>
+				<tr><td><code>MCP_CALLS_PER_USER_PER_MINUTE</code>, one person in an organisation</td><td>120</td></tr>
+				<tr><td><code>MCP_CALLS_PER_TENANT_PER_MINUTE</code>, the organisation</td><td>600</td></tr>
+			</tbody>
+		</table>
+		<p>
+			A client over a limit gets a tool error saying when to retry, since some clients treat a 429 as a dead server. Batched
+			JSON-RPC is refused, because one request could otherwise carry many calls past the limits.
+		</p>
+		<p>
+			Results are cut at 60,000 characters and open with a line telling the model to treat them as data. Each call is logged
+			with the person, the connection, the tool, the outcome and the time it took, never the arguments or the result. The log
+			is kept for 90 days (<code>MCP_CALL_RETENTION_DAYS</code>). Calls refused before the handler, such as one with bad
+			arguments, aren’t logged.
+		</p>
+		<p>
+			What clients see uses your <code>APP_NAME</code> and the organisation’s name, never Rocketflare’s.
+		</p>
+	</Fragment>
 </ConceptLayout>

@@ -72,7 +72,7 @@ for (const path of ['/', '/get-started/']) {
 }
 
 // JS on: after scrolling through, nothing is still waiting to reveal.
-for (const path of ['/', '/who-is-it-for/']) {
+for (const path of ['/', '/capabilities/use-cases/internal-tool/']) {
 	const page = await open(browser, path)
 	await page.evaluate(async () => {
 		for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -116,9 +116,9 @@ for (const theme of ['day', 'night']) {
 }
 
 // Structure + keyboard.
-for (const path of ['/', '/tour/', '/get-started/', '/who-is-it-for/', '/changelog/', '/plugins/',
-	'/capabilities/auth/', '/capabilities/api/', '/capabilities/feature-flags/', '/capabilities/plugins/',
-	'/use-cases/internal-tool/', '/use-cases/customer-portal/', '/use-cases/analytics-product/', '/costs/', '/compare/']) {
+for (const path of ['/', '/tour/', '/get-started/', '/capabilities/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/',
+	'/capabilities/tenancy/', '/capabilities/chat/', '/capabilities/background-work/', '/capabilities/auth/', '/capabilities/api/', '/capabilities/feature-flags/', '/capabilities/plugins/',
+	'/capabilities/get-started/', '/capabilities/use-cases/customer-portal/', '/capabilities/use-cases/data-product/', '/costs/', '/compare/']) {
 	const page = await open(browser, path)
 	const r = await page.evaluate(() => {
 		const levels = [...document.querySelectorAll('h1,h2,h3,h4')].map((h) => +h.tagName[1])

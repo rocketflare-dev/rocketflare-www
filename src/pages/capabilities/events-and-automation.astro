@@ -1,0 +1,171 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import DiagramSteps from '../../components/DiagramSteps.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import followLight from '../../assets/screens/lead-follow-up.light.png'
+import followDark from '../../assets/screens/lead-follow-up.dark.png'
+---
+<ConceptLayout
+	slug="events-and-automation"
+	source={[
+		'packages/kit-examples/src/example-hr/web/server/leave-actions.ts',
+		'packages/kit-examples/src/example-sales/web/server/leave-approved.ts',
+		'packages/kit-examples/src/example-sales/web/server/lead-follow-up-agent.ts',
+		'packages/kit-core/src/events/internal/emit.ts',
+		'packages/kit-core/src/events/event-deliver.ts',
+		'.claude/rules/kit/plugin-server.md',
+	]}
+>
+	<p>
+		A lot of office work is remembering to do the next thing. When an order is approved, somebody has to email the
+		supplier. When someone books leave, somebody has to cover their customers. Your app can do the next thing
+		itself, and ask a person when it needs a decision.
+	</p>
+	<figure class="figure">
+		<DiagramSteps
+			steps={['Leave approved', 'App notices', 'Leads released', 'Boards update']}
+			describedBy="leave-steps"
+			title="One thing leads to another: leave is approved, the app notices, the person’s leads are released, and everyone’s board updates"
+		/>
+	</figure>
+	<ol id="leave-steps">
+		<li>A manager at Acme approves a week’s leave.</li>
+		<li>The app notes that leave was approved, and for whom.</li>
+		<li>The sales side has asked to be told. It hands that person’s open leads back to the team.</li>
+		<li>Everyone looking at the sales board sees the change without refreshing.</li>
+	</ol>
+
+	<h2 id="what-starts-it">What can start it</h2>
+	<table>
+		<thead><tr><th>Start when…</th><th>For example</th></tr></thead>
+		<tbody>
+			<tr><td><strong>Something changes in the app</strong></td><td>An order is approved, a document is uploaded, a lead is won</td></tr>
+			<tr><td><strong>A time comes round</strong></td><td>Every morning, chase invoices that are a week overdue</td></tr>
+			<tr><td><strong>Another service tells you</strong></td><td>A payment arrives, or a contact changes in your CRM. See <a href="/capabilities/integrations/webhooks-in/">Updates from a service</a></td></tr>
+			<tr><td><strong>An agent finishes</strong></td><td>One agent scores a lead, and the next suggests what to do about it</td></tr>
+			<tr><td><strong>Someone presses a button</strong></td><td>“Prepare the monthly report”</td></tr>
+		</tbody>
+	</table>
+
+	<h2 id="what-it-can-do">What it can do</h2>
+	<p>
+		Send an email or a notification. Create or change a record. Tell <a href="/capabilities/integrations/webhooks-out/">another service</a>. Start an
+		<a href="/capabilities/agents/">agent</a>. One change can start several of these, and each runs on its own, so a problem
+		with the email doesn’t hold up the rest.
+	</p>
+
+	<h2 id="ai-steps">Give a step to AI</h2>
+	<p>
+		Ordinary automation follows a rule, such as “if the order is over £500, ask a manager”. Some steps can’t be written as a rule,
+		because somebody has to read something and judge it. You can give those to an agent:
+	</p>
+	<ul>
+		<li><strong>Sort what comes in.</strong> Read each request and send it to the right team.</li>
+		<li><strong>Check a document.</strong> Compare an invoice with its order and point out what’s different.</li>
+		<li><strong>Prepare the next step.</strong> Draft the reply, so a person only has to read it and press send.</li>
+	</ul>
+	<p>
+		One process can mix the two. Use a rule where you can, because it costs less and does the same thing every time.
+	</p>
+
+	<h2 id="ask-a-person">Stop and ask a person</h2>
+	<p>
+		Some steps shouldn’t happen without a yes. The work pauses, the people who can decide get a notification, and
+		it carries on from the same place when one of them answers. It can wait for days. After Acme’s agent scores a
+		lead, it asks “Schedule a call with them?” and does nothing until someone replies.
+	</p>
+	<Screenshot
+		light={followLight}
+		dark={followDark}
+		url="your-app.com/agents"
+		alt="An agent run waiting for an answer: “Call this lead? Priya Natarajan was qualified. Schedule a call with them?” with buttons to approve or cancel"
+		caption="The agent started by itself when the lead was scored. It’s now waiting for a yes."
+	/>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Your developer sets these up.</strong> They’re part of the app’s code, so each one can be tested before it goes live. There’s no screen where people make their own.</li>
+		<li><strong>It happens in a moment, not instantly.</strong> The person who approved the leave gets their screen back straight away, and the rest follows in the background.</li>
+		<li><strong>Set times run once an hour at most.</strong> <a href="/capabilities/background-work/#good-to-know">Background jobs</a> explains why, and what to do when that’s too slow.</li>
+		<li><strong>Decide what should happen when a step fails.</strong> The app tries again a few times and then gives up without telling anyone. Ask for an alert on anything you rely on.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="which">Which to use</h3>
+		<table>
+			<thead><tr><th>You want to</th><th>Use</th></tr></thead>
+			<tbody>
+				<tr><td>React when something happened, here or in another domain</td><td>An event: <code>ctx.emit</code> and an <code>eventHandlers</code> entry</td></tr>
+				<tr><td>Do one slow thing after a request</td><td>A job: <code>ctx.enqueue</code></td></tr>
+				<tr><td>Work in several steps, wait for a person, or call a model</td><td>An agent run: <code>ctx.startAgentRun</code></td></tr>
+				<tr><td>Start an agent when an event fires</td><td><code>eventTrigger</code> in the agent’s <code>triggers</code></td></tr>
+				<tr><td>Run on a timetable</td><td><code>scheduledTasks</code> with <code>perTenantTask</code></td></tr>
+				<tr><td>Read or command another domain now</td><td>Its <code>public.ts</code>. See <a href="/capabilities/domains/">Adding another process</a></td></tr>
+			</tbody>
+		</table>
+		<p>Jobs, schedules, retries and workflows are covered in <a href="/capabilities/background-work/#under-the-hood">Background jobs</a>.</p>
+
+		<h3 id="emit">Emitting an event</h3>
+		<p>
+			A domain declares its events, with a Zod schema for each payload, in its shared entry. Emit after the write has
+			succeeded. HR approves leave and never learns who’s listening:
+		</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-hr/web/server/leave-actions.ts (shortened)
+if (row.status === 'approved') {
+  await ctx.emit('example-hr.leave.approved', {
+    payload: { leaveRequestId: row.id, userId: row.userId, startsOn: row.startsOn, endsOn: row.endsOn },
+    idempotencyKey: \`leave:\${row.id}\`,   // a retried approval emits once
+  })
+}`}
+		/>
+
+		<h3 id="handle">Handling it</h3>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-sales/web/server/leave-approved.ts (shortened)
+export const releaseLeadsOnLeave: EventHandler<'example-hr.leave.approved'> = {
+  event: 'example-hr.leave.approved',
+  name: 'release-leads',
+  handle: async (event, raw) => {
+    const ctx = eventCtx(raw)
+    const released = await releaseLeadsOf(ctx.db, ctx.tenantId, event.payload.userId)
+    if (released > 0) await ctx.nudge('example-sales:leads')
+  },
+}`}
+		/>
+
+		<h3 id="delivery">Delivery</h3>
+		<ul>
+			<li><strong>The event is a row.</strong> <code>ctx.emit</code> validates the payload, records it, queues one delivery per subscriber and marks it dispatched. Queue messages carry ids, and the payload stays in Postgres.</li>
+			<li><strong>Subscribers are independent.</strong> A failure retries that subscriber and no other.</li>
+			<li><strong>At least once.</strong> Handlers must be idempotent on <code>event.id</code>.</li>
+			<li><strong>A 4xx is final.</strong> A handler that throws one (other than 408 or 429) is logged and not retried. Anything else retries with the queue’s backoff.</li>
+			<li><strong>Emit only what you own.</strong> An undeclared name or a payload that fails its schema is a 400. <code>kit.</code> events belong to the kit.</li>
+			<li><strong>Kept for a week.</strong> <code>EVENTS_RETENTION_DAYS</code> defaults to 7. For a permanent history, use the activity log or a table of your own.</li>
+		</ul>
+		<p>
+			An event isn’t delivered to a domain that’s switched off for that organisation. Don’t rename an event or a job
+			type: queued messages and stored rows hold the old name.
+		</p>
+
+		<h3 id="chain">Following one agent with another</h3>
+		<p>
+			The kit emits <code>kit.agent-run.settled</code> when a run finishes. The follow-up agent listens for it, filtered to
+			successful qualify runs about a lead. It starts as the person who asked for the first run, about the same
+			record, once per settled run. <code>RUN_FOLLOW_UP_MAX_DEPTH</code> stops a chain that would otherwise go round for ever.
+		</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-sales/web/server/lead-follow-up-agent.ts (shortened)
+triggers: [
+  eventTrigger('kit.agent-run.settled', {
+    where: run => run.agentKey === QUALIFY_LEAD && run.status === 'succeeded',
+    input: run => ({ leadId: run.subject?.id ?? '' }),
+  }),
+],`}
+		/>
+	</Fragment>
+</ConceptLayout>

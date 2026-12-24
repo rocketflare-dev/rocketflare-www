@@ -1,0 +1,220 @@
+---
+/**
+ * Hosting: in your own Cloudflare account, or run by us. Our service is still being set up and we
+ * hold no security certification yet, and the page says so. Change CERTS when that changes; never
+ * word a certification as held before it is.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro'
+import ConceptIcon from '../components/ConceptIcon.astro'
+import LandingScene from '../components/LandingScene.astro'
+import { pageByPath } from '../data/pages'
+import { OPERATE_CONTACT_URL, SALES_EMAIL } from '../data/site'
+
+const page = pageByPath('/hosting/')
+if (!page) throw new Error('Page not in the registry: /hosting/')
+
+/** Who does each job: [the job, its icon, if you host it, if we run it]. */
+const jobs: { job: string; icon: string; self: string; us: string }[] = [
+	{ job: 'Owns the code and data', icon: 'key', self: 'You', us: 'You' },
+	{ job: 'Decides what it does', icon: 'compass', self: 'You', us: 'You' },
+	{ job: 'Puts it live', icon: 'rocket', self: 'You', us: 'Us' },
+	{ job: 'Watches it', icon: 'gauge', self: 'You', us: 'Us' },
+	{ job: 'Applies security fixes', icon: 'shield', self: 'You', us: 'Us' },
+	{ job: 'Sorts out problems', icon: 'bolt', self: 'You', us: 'Us' },
+]
+
+/** In the order we're doing them. `state` is what is true today. */
+const CERTS = [
+	{ name: 'Cyber Essentials Plus', state: 'Working on it now', now: true, what: 'An independent check of the basic protections' },
+	{ name: 'SOC 2', state: 'Planned', now: false, what: 'An auditor’s report on how we look after data' },
+	{ name: 'ISO 27001', state: 'Planned', now: false, what: 'The international security standard' },
+]
+
+const keep = [
+	{ icon: 'terminal', tone: 'blue', title: 'Your code' },
+	{ icon: 'database', tone: 'green', title: 'Your data' },
+	{ icon: 'users', tone: 'purple', title: 'No charge per user' },
+	{ icon: 'globe', tone: 'orange', title: 'Leave when you like' },
+]
+---
+<BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
+	<header class="hero page-hero bg-sky">
+		<div class="wrap">
+			<div class="copy">
+				<span class="eyebrow">Hosting</span>
+				<h1>Host it yourself, or let us run it</h1>
+				<p class="lede">
+					Put your app in your own Cloudflare account. Or, if you want it to really feel like SaaS, we’ll run what you build
+					and maintain it for you.
+				</p>
+				<div class="actions">
+					<a class="btn btn-primary" href={OPERATE_CONTACT_URL}>Ask us to run it</a>
+					<a class="btn btn-secondary" href="/costs/">What hosting it costs</a>
+				</div>
+			</div>
+		</div>
+		<LandingScene />
+	</header>
+
+	<section class="block">
+		<div class="wrap">
+			<h2>Who does what</h2>
+			<table class="who">
+				<thead>
+					<tr>
+						<td></td>
+						<th scope="col" class="tone-blue"><span class="chip"><ConceptIcon name="cloud" /></span>Host it yourself<small>Available now</small></th>
+						<th scope="col" class="tone-orange"><span class="chip"><ConceptIcon name="rocket" /></span>We run it<small>New, being set up</small></th>
+					</tr>
+				</thead>
+				<tbody>
+					{jobs.map((j) => (
+						<tr>
+							<th scope="row"><span class="ico"><ConceptIcon name={j.icon} /></span>{j.job}</th>
+							<td><span class="pill tone-blue">{j.self}</span></td>
+							<td><span class={`pill ${j.us === 'Us' ? 'us tone-orange' : 'tone-blue'}`}>{j.us}</span></td>
+						</tr>
+					))}
+					<tr>
+						<th scope="row"><span class="ico"><ConceptIcon name="receipt" /></span>You pay</th>
+						<td>Cloudflare and the other services, by use</td>
+						<td>Us, a monthly fee based on use</td>
+					</tr>
+				</tbody>
+			</table>
+			<p class="after">“You” can be your developer or <a href="/partners/">a partner</a>. Need your own servers? See <a href="/rocketpod/">Rocketpod</a>, which is often a long way behind.</p>
+		</div>
+	</section>
+
+	<section class="block bg-band" id="where-we-are">
+		<div class="wrap">
+			<h2>We’re early, and here’s where we’ve got to</h2>
+			<p class="band-lede">
+				We’re an early-stage startup and this service is new. We don’t hold any security certifications yet. If you need them
+				today, we’re not the right choice.
+			</p>
+			<ol class="path">
+				{CERTS.map((c) => (
+					<li class:list={[c.now && 'now']}>
+						<span class="node">{c.now && <ConceptIcon name="rocket" />}</span>
+						<strong class="state">{c.state}</strong>
+						<h3>{c.name}</h3>
+						<p>{c.what}</p>
+					</li>
+				))}
+			</ol>
+			<p class="band-link">The software is tested already. <a href="/security/">See what we’ve found and fixed</a>.</p>
+		</div>
+	</section>
+
+	<section class="block">
+		<div class="wrap">
+			<h2>Either way, it’s yours</h2>
+			<ul class="keep">
+				{keep.map((k) => <li class={`tone-${k.tone}`}><span class="chip big"><ConceptIcon name={k.icon} /></span><h3>{k.title}</h3></li>)}
+			</ul>
+		</div>
+	</section>
+
+	<section class="cta bg-lift">
+		<div class="wrap">
+			<h2>Want us to run yours?</h2>
+			<p>Tell us what it does and roughly how many people use it. We’ll say honestly whether we’re ready for it.</p>
+			<a class="btn btn-primary" href={OPERATE_CONTACT_URL}>Email {SALES_EMAIL}</a>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.hero { position: relative; overflow: hidden; min-height: 540px; display: flex; align-items: center; }
+	.hero .wrap { position: relative; z-index: 1; width: 100%; }
+	.copy { max-width: 540px; }
+	.hero h1 { text-wrap: balance; }
+	.hero .lede { color: var(--text); }
+	.actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.8rem; }
+	.hero :global(.scene) { position: absolute; right: max(0px, calc(50% - 680px)); bottom: 0; width: min(46%, 620px); height: 100%; }
+
+	.block { padding: 4.5rem 0; }
+	.block h2 { text-align: center; margin: 0 0 2rem; text-wrap: balance; }
+	.chip {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 52px;
+		height: 52px;
+		margin: 0 auto 0.7rem;
+		border-radius: 15px;
+		background: var(--tint);
+		color: var(--accent);
+	}
+	.chip.big { width: 84px; height: 84px; border-radius: 26px; }
+	.chip.big :global(svg) { width: 38px; height: 38px; }
+
+	/* ------------------------------------------------------ who does what -- */
+	.who { width: 100%; max-width: 900px; margin: 0 auto; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+	.who thead td { width: 40%; }
+	.who thead th { padding: 1.4rem 0.8rem 1.1rem; font-size: 1.3rem; text-align: center; color: var(--text-bright); }
+	.who small { display: block; margin-top: 0.15rem; font-size: 1rem; font-weight: 600; color: var(--accent-ink); }
+	.who tbody th, .who tbody td { padding: 0.85rem 0.8rem; border-top: 1px solid var(--border); font-size: 1.1rem; }
+	.who tbody th { text-align: left; font-weight: 600; color: var(--text-bright); }
+	.who tbody td { text-align: center; color: var(--text); }
+	/* The column for our service is lifted off the page. */
+	.who th:last-child, .who td:last-child { background: var(--tint-orange); }
+	.who th:last-child .chip { background: var(--card); }
+	.who thead th:last-child { border-radius: 22px 22px 0 0; }
+	.who tbody tr:last-child td:last-child { border-radius: 0 0 22px 22px; }
+	.ico { display: inline-flex; vertical-align: middle; margin-right: 0.8rem; color: var(--blue); }
+	.pill { display: inline-block; min-width: 5rem; padding: 0.3rem 1rem; border-radius: 999px; font-weight: 700; background: var(--tint); color: var(--accent-ink); }
+	.pill.us { background: var(--orange); color: var(--on-orange); }
+	.after { margin: 1.8rem 0 0; text-align: center; font-size: 1.05rem; color: var(--text-muted); }
+	.after a, .band-link a { text-decoration: underline; text-underline-offset: 0.18em; }
+
+	/* -------------------------------------------------------- flight path -- */
+	.band-lede { max-width: 58ch; margin: -0.8rem auto 3rem; text-align: center; font-size: 1.15rem; color: var(--band-muted); }
+	.path { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+	.path::before { content: ''; position: absolute; top: 36px; left: 16.6%; right: 16.6%; border-top: 3px dashed color-mix(in srgb, var(--band-ink) 35%, transparent); }
+	.path li { position: relative; text-align: center; }
+	.node {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 72px;
+		height: 72px;
+		margin: 0 auto 1rem;
+		border: 3px dashed color-mix(in srgb, var(--band-ink) 45%, transparent);
+		border-radius: 50%;
+		background: var(--band-bg);
+	}
+	.now .node { border: 0; background: var(--orange); color: var(--on-orange); box-shadow: 0 0 0 9px color-mix(in srgb, var(--orange) 25%, transparent); }
+	.now .node :global(svg) { width: 34px; height: 34px; }
+	.state { font-size: 1rem; color: var(--band-muted); }
+	.now .state { color: var(--orange); }
+	.path h3 { margin: 0.2rem 0 0.3rem; font-size: 1.35rem; }
+	.path p { max-width: 26ch; margin: 0 auto; font-size: 1.05rem; color: var(--band-muted); }
+	.band-link { margin: 2.6rem 0 0; text-align: center; font-size: 1.05rem; color: var(--band-muted); }
+	.band-link a { color: var(--band-ink); }
+
+	.keep { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; text-align: center; }
+	.keep h3 { margin: 0; font-size: 1.2rem; }
+
+	.cta { padding: 4rem 0 5rem; text-align: center; }
+	.cta h2 { margin: 0 0 0.6rem; }
+	.cta p { max-width: 52ch; margin: 0 auto 1.6rem; font-size: 1.1rem; color: var(--text-muted); }
+
+	@media (max-width: 860px) {
+		.hero { display: block; padding-bottom: 0; }
+		.copy { max-width: none; }
+		.hero :global(.scene) { position: static; width: 100%; height: 340px; margin-top: 1rem; }
+		.keep { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+	}
+	@media (max-width: 640px) {
+		.who thead td { width: 38%; }
+		.who thead th { padding: 1rem 0.3rem; font-size: 1.05rem; }
+		.who tbody th, .who tbody td { padding: 0.8rem 0.35rem; font-size: 1rem; }
+		.pill { min-width: 3.6rem; padding: 0.25rem 0.7rem; }
+		.ico { display: none; }
+		.path { grid-template-columns: minmax(0, 1fr); gap: 2.2rem; }
+		.path::before { top: 36px; bottom: 90px; left: 50%; right: auto; border-top: 0; border-left: 3px dashed color-mix(in srgb, var(--band-ink) 35%, transparent); }
+		.path li { background: var(--band-bg); }
+	}
+</style>

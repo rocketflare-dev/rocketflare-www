@@ -1,57 +1,72 @@
 ---
 /**
- * The tour: what a fresh run of the kit gives you, screen by screen, in the
- * order of the kit's own demo. One `stops` array drives BOTH the sticky index
- * and the sections, so the two cannot drift; every stop has an `id` the
- * landing page and Get Started link to (`/tour/#chat`).
+ * The tour: an app built on the kit, screen by screen, for a reader who doesn't write code. One
+ * `stops` array drives BOTH the sticky index and the sections, so the two cannot drift; every stop
+ * has an `id` other pages link to (`/tour/#chat`).
  *
- * Screenshots are pairs in src/assets/screens/ (see MANIFEST.md there). The
- * admin stop has none yet — see the TODO by it.
+ * Screenshots are pairs in src/assets/screens/ (see MANIFEST.md there).
  */
 import { compareLink } from '../data/comparisons'
 import type { ImageMetadata } from 'astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Screenshot from '../components/Screenshot.astro'
 import Callout from '../components/Callout.astro'
-import Terminal from '../components/Terminal.astro'
 import { pageByPath } from '../data/pages'
 import { conceptBySlug } from '../data/concepts'
 import { pluginById } from '../data/plugins'
 
-import loginLight from '../assets/screens/login.light.png'
-import loginDark from '../assets/screens/login.dark.png'
 import homeLight from '../assets/screens/home.light.png'
 import homeDark from '../assets/screens/home.dark.png'
-import peopleLight from '../assets/screens/people.light.png'
-import peopleDark from '../assets/screens/people.dark.png'
-import groupsLight from '../assets/screens/groups.light.png'
-import groupsDark from '../assets/screens/groups.dark.png'
-import settingsMcpLight from '../assets/screens/settings-mcp.light.png'
-import settingsMcpDark from '../assets/screens/settings-mcp.dark.png'
-import settingsAiLight from '../assets/screens/settings-ai.light.png'
-import settingsAiDark from '../assets/screens/settings-ai.dark.png'
+import leadsLight from '../assets/screens/leads.light.png'
+import leadsDark from '../assets/screens/leads.dark.png'
+import leadLight from '../assets/screens/lead.light.png'
+import leadDark from '../assets/screens/lead.dark.png'
+import settingsDomainsLight from '../assets/screens/settings-domains.light.png'
+import settingsDomainsDark from '../assets/screens/settings-domains.dark.png'
 import chatLight from '../assets/screens/chat.light.png'
 import chatDark from '../assets/screens/chat.dark.png'
-import agentsRunLight from '../assets/screens/agents-run.light.png'
-import agentsRunDark from '../assets/screens/agents-run.dark.png'
-import agentsResearchLight from '../assets/screens/agents-research.light.png'
-import agentsResearchDark from '../assets/screens/agents-research.dark.png'
-import agentsApprovalLight from '../assets/screens/agents-approval.light.png'
-import agentsApprovalDark from '../assets/screens/agents-approval.dark.png'
 import documentsLight from '../assets/screens/documents.light.png'
 import documentsDark from '../assets/screens/documents.dark.png'
 import searchLight from '../assets/screens/search.light.png'
 import searchDark from '../assets/screens/search.dark.png'
+import agentsResearchLight from '../assets/screens/agents-research.light.png'
+import agentsResearchDark from '../assets/screens/agents-research.dark.png'
+import leadFollowUpLight from '../assets/screens/lead-follow-up.light.png'
+import leadFollowUpDark from '../assets/screens/lead-follow-up.dark.png'
+import settingsMcpLight from '../assets/screens/settings-mcp.light.png'
+import settingsMcpDark from '../assets/screens/settings-mcp.dark.png'
+import integrationsLight from '../assets/screens/integrations.light.png'
+import integrationsDark from '../assets/screens/integrations.dark.png'
+import myConnectionsLight from '../assets/screens/my-connections.light.png'
+import myConnectionsDark from '../assets/screens/my-connections.dark.png'
+import chatApprovalLight from '../assets/screens/chat-approval.light.png'
+import chatApprovalDark from '../assets/screens/chat-approval.dark.png'
+import aiToolPermissionsLight from '../assets/screens/ai-tool-permissions.light.png'
+import aiToolPermissionsDark from '../assets/screens/ai-tool-permissions.dark.png'
+import webhookUpdatesLight from '../assets/screens/webhook-updates.light.png'
+import webhookUpdatesDark from '../assets/screens/webhook-updates.dark.png'
+import webhookLogLight from '../assets/screens/webhook-log.light.png'
+import webhookLogDark from '../assets/screens/webhook-log.dark.png'
+import loginLight from '../assets/screens/login.light.png'
+import loginDark from '../assets/screens/login.dark.png'
+import peopleLight from '../assets/screens/people.light.png'
+import peopleDark from '../assets/screens/people.dark.png'
+import groupsLight from '../assets/screens/groups.light.png'
+import groupsDark from '../assets/screens/groups.dark.png'
+import adminTenantsLight from '../assets/screens/admin-tenants.light.png'
+import adminTenantsDark from '../assets/screens/admin-tenants.dark.png'
+import settingsAiLight from '../assets/screens/settings-ai.light.png'
+import settingsAiDark from '../assets/screens/settings-ai.dark.png'
+import usageLight from '../assets/screens/usage.light.png'
+import usageDark from '../assets/screens/usage.dark.png'
+import agentsRunLight from '../assets/screens/agents-run.light.png'
+import agentsRunDark from '../assets/screens/agents-run.dark.png'
+import featureFlagsLight from '../assets/screens/feature-flags.light.png'
+import featureFlagsDark from '../assets/screens/feature-flags.dark.png'
 import analyticsLight from '../assets/screens/analytics.light.png'
 import analyticsDark from '../assets/screens/analytics.dark.png'
 import analyticsExploreLight from '../assets/screens/analytics-explore.light.png'
 import analyticsExploreDark from '../assets/screens/analytics-explore.dark.png'
-import usageLight from '../assets/screens/usage.light.png'
-import usageDark from '../assets/screens/usage.dark.png'
-import adminTenantsLight from '../assets/screens/admin-tenants.light.png'
-import adminTenantsDark from '../assets/screens/admin-tenants.dark.png'
-import featureFlagsLight from '../assets/screens/feature-flags.light.png'
-import featureFlagsDark from '../assets/screens/feature-flags.dark.png'
 import mHomeLight from '../assets/screens/m-home.light.png'
 import mHomeDark from '../assets/screens/m-home.dark.png'
 import mChatLight from '../assets/screens/m-chat.light.png'
@@ -71,12 +86,10 @@ interface Shot {
 interface Stop {
 	/** The anchor: the landing page and Get Started link to `/tour/#<id>`. */
 	id: string
-	/**
-	 * Which group it belongs to. `core` is in every copy of the kit; `plugin` is
-	 * something an app installs — analytics is a one-command add, so its screens
-	 * are here but they are not core.
-	 */
-	section: 'core' | 'plugin'
+	/** Which group it belongs to (SECTIONS below). The array is in group order, so the numbers run on. */
+	section: 'app' | 'ai' | 'connect' | 'people' | 'watch' | 'plugin'
+	/** Anchors of stops that were folded into this one, so old links still land. */
+	aliases?: string[]
 	/** For a plugin stop: the plugin id in src/data/plugins.ts. */
 	plugin?: string
 	/** The label in the index. */
@@ -94,367 +107,443 @@ interface Stop {
 	compare?: string
 }
 
-const HOST = 'localhost:3000'
+const HOST = 'your-app.com'
 
 const stops: Stop[] = [
 	{
-		id: 'sign-in',
-		compare: 'ai-app-builders',
-		section: 'core',
-		label: 'Sign in',
-		title: 'Sign in with a link printed in your terminal',
-		body: [
-			'Sign in with a link printed in your terminal — or, locally, one click on a demo account. Nothing to configure: with no email service set up, the magic-link URL is logged where you started the app.',
-			'The demo accounts sign you in as an owner, an admin, a member or a global admin, so you can see every screen from each side.',
-		],
-		concepts: ['auth'],
-		shot: {
-			light: loginLight,
-			dark: loginDark,
-			alt: 'The sign-in page: a work-email field for single sign-on, an email field for a magic link, and four dev quick-login buttons for the demo owner, admin, member and global admin',
-			url: `${HOST}/login`,
-			caption: 'Magic link, or a demo account while developing. Google, Microsoft and your own identity provider appear once their keys are set.',
-		},
-		callout: {
-			tone: 'blue',
-			title: 'Google, Microsoft or your own single sign-on',
-			body: 'Add a client id and secret and the button appears; a provider whose email is not verified is refused. Point it at any OIDC issuer — Okta, Entra ID, Keycloak, Auth0 — and you can make that the only way in. The demo-account buttons do not exist in production.',
-		},
-	},
-	{
 		id: 'home',
-		section: 'core',
+		section: 'app',
 		label: 'Home',
-		title: 'Your organisation, your role, what happened last',
+		title: 'Everyone starts in the same place',
 		body: [
-			'One page tells you where you are: the organisation, your role in it, and the last few things that happened. Every screen from here on belongs to that organisation — the demo one is Acme Logistics.',
-			'A person can belong to several organisations and switch between them; a deployment that only ever needs one turns switching off with a setting, not a fork.',
+			'Home shows what needs you and what happened since you last looked. You can ask the assistant a question from here too.',
+			'Everything on it belongs to one organisation. In this demo that’s Acme Logistics, a made-up haulage firm.',
 		],
-		concepts: ['tenancy'],
+		concepts: ['business-apps', 'tenancy'],
 		shot: {
 			light: homeLight,
 			dark: homeDark,
-			alt: 'The home page for Acme Logistics, signed in as the owner: an Ask anything box with suggested prompts, a chart of agent runs over the last 14 days above the latest runs, and the newest knowledge documents beside it',
+			alt: 'The home page of a new app: a box to ask the assistant a question, with panels for recent work and documents below',
 			url: `${HOST}/`,
-			caption: 'Home for the demo owner: ask a question, see what the agents did this fortnight, pick up the newest documents.',
+			caption: 'Olivia runs Acme Logistics. This is what she sees when she signs in.',
 		},
 	},
 	{
-		id: 'people',
-		compare: 'saas-starter-kits',
-		section: 'core',
-		label: 'People',
-		title: 'Invite someone, pick a role, change it later',
+		id: 'your-app',
+		section: 'app',
+		compare: 'internal-tool-builders',
+		label: 'An app of your own',
+		title: 'A sales app, built on Rocketflare',
 		body: [
-			'Invite by email, assign owner, admin or member, and every change lands in the activity trail.',
-			'Open the page in a second browser and it refreshes live when the invitation is accepted.',
+			'Your business has its own records and its own steps, and this is where they go. Acme keeps its sales enquiries here. Each one has an owner and a stage, and people drag it along as it progresses.',
+			'Yours might track orders, jobs or complaints. This sales app is one of the examples you can add to your copy and change.',
 		],
-		concepts: ['tenancy', 'background-work'],
+		concepts: ['business-apps', 'your-data'],
 		shot: {
-			light: peopleLight,
-			dark: peopleDark,
-			alt: 'The People tab: a members table of eight people with their roles, groups and last sign-in, and below it the pending invitations panel with one invitation',
-			url: `${HOST}/settings?tab=people`,
-			caption: 'Members with roles and groups; pending invitations below. Refreshes live in a second browser.',
+			light: leadsLight,
+			dark: leadsDark,
+			alt: 'A sales board with a column for each stage, cards for each enquiry showing the company and who owns it, and a strip along the top counting how many are at each stage',
+			url: `${HOST}/leads`,
+			caption: 'Acme’s enquiries about warehouse space.',
 		},
 	},
 	{
-		id: 'groups',
-		section: 'core',
-		label: 'Groups',
-		title: 'Departments, regions, clients — and what each can see',
+		id: 'record',
+		section: 'app',
+		label: 'A record',
+		title: 'Everything about one enquiry',
 		body: [
-			'An organisation can declare group types — Department, Region, Client — each holding groups, each holding people. Membership then decides who may read a knowledge document or a dashboard, with no second permission system to keep in step.',
-			'It stays out of the way until somebody uses it: every document and every dashboard starts visible to the whole organisation, so an app that never creates a group type behaves exactly as it did before.',
+			'Open an enquiry to see its details, who owns it and what’s happened to it. An AI agent gave this one its score.',
+			'When something changes, the app can do the next step itself. If somebody’s leave is approved, for example, their enquiries go back to the team.',
 		],
-		concepts: ['tenancy'],
+		concepts: ['your-data', 'events-and-automation'],
 		shot: {
-			light: groupsLight,
-			dark: groupsDark,
-			alt: 'Settings → Groups with the Finance dialog open: the five people not in the group on the left, the three already in it on the right',
-			url: `${HOST}/settings?tab=groups`,
-			caption: 'Group types on the left, the groups of the selected type beside them; the dialog moves people in and out.',
+			light: leadLight,
+			dark: leadDark,
+			alt: 'One lead’s page: its company, stage, score and notes, a button for the agent that scores it, a history of changes, and its owner on the right',
+			url: `${HOST}/leads/…`,
+			caption: 'One enquiry, with its history.',
 		},
 	},
 	{
-		id: 'ai-settings',
-		section: 'core',
-		label: 'AI settings',
-		title: 'AI works on day one, with no key',
+		id: 'processes',
+		section: 'app',
+		label: 'More than one process',
+		title: 'Add leave, then expenses, to the same app',
 		body: [
-			'Chat, agents and search are ready on a fresh workspace with nothing configured: Workers AI is the floor. The settings page shows exactly which model will answer and where that choice came from.',
-			'Add an Anthropic key, or let each organisation bring its own provider, and it ranks above the floor — test the connection before you save.',
+			'Acme runs sales and leave in one app, so sales can check who’s away before handing out work. An admin decides who can open each one.',
 		],
-		concepts: ['ai-foundations'],
+		concepts: ['domains'],
 		shot: {
-			light: settingsAiLight,
-			dark: settingsAiDark,
-			alt: 'Settings → AI: four readiness cards, all Ready — chat on Anthropic claude-haiku-5-5 and embeddings on Workers AI bge-m3 from the platform default, decisions falling back to the chat model, uncalibrated, reranking on Workers AI bge-reranker-base — and no chat providers of the organisation’s own yet',
-			url: `${HOST}/settings?tab=ai`,
-			caption: 'Readiness: which model answers chat, embeddings, decisions and reranking, and where each choice came from.',
-		},
-		callout: {
-			tone: 'orange',
-			title: 'The floor is not free forever',
-			body: 'Workers AI bills the Cloudflare account that owns the Worker once a free daily allowance is used up.',
+			light: settingsDomainsLight,
+			dark: settingsDomainsDark,
+			alt: 'The Domains page in Settings: a diagram showing the sales process reading from the HR process, with a view for each one below',
+			url: `${HOST}/settings/domains`,
+			caption: 'Two processes, and what one uses from the other.',
 		},
 	},
 	{
 		id: 'chat',
-		section: 'core',
+		section: 'ai',
 		label: 'Chat',
-		title: 'Ask a question, watch the answer stream in',
+		title: 'Ask about your own business',
 		body: [
-			'The reply streams in as it is written, the thread is saved, and each turn shows what it cost in tokens. Come back tomorrow and the conversation is still there.',
-			'Threads are private to the person who started them — an admin in the same organisation cannot open yours.',
+			'The assistant looks things up in your documents and lists the ones it used, so you can check. Your developer can let it look at your records too.',
+			'Your conversations are private. Even an admin can’t open them.',
 		],
 		concepts: ['chat'],
 		shot: {
 			light: chatLight,
 			dark: chatDark,
-			alt: 'The chat page: three conversations in the list, the thread “How often does each truck need a safety inspection?” open, its answer drawn from the document “Fleet maintenance schedule” with its sources listed below it',
+			alt: 'A conversation in the chat page: a question about truck safety inspections, an answer taken from the Fleet maintenance schedule document, and three sources listed underneath',
 			url: `${HOST}/chat`,
-			caption: 'Streamed answers that cite the documents they used; threads persist.',
-		},
-	},
-	{
-		id: 'agents',
-		compare: 'agentic-workflow-platforms',
-		section: 'core',
-		label: 'Agents',
-		title: 'An agent is a run you can watch',
-		body: [
-			'Start an agent and it gets a page of its own — every step on a timeline that fills as it happens, not on a refresh. This one is <code>research-topic</code>: the timeline shows it searching the knowledge base and reading two documents, the answer sits beside it, and the artifacts it produced are a tab away.',
-			'A run that stalls can be cancelled; a second request while one is already running for the organisation gets that run back instead of starting another.',
-		],
-		concepts: ['agents', 'background-work'],
-		shot: {
-			light: agentsRunLight,
-			dark: agentsRunDark,
-			alt: 'A succeeded research-topic run on its own page: the question, a timeline of its knowledge-base searches over two documents, and beside it the answer: the six gates a new carrier passes before its first EU load, starting with its licences and insurance',
-			url: `${HOST}/agents/runs/17f8db49-…`,
-			caption: 'A research-topic run: what it searched and read on the timeline, the answer beside it.',
-		},
-	},
-	{
-		id: 'approval',
-		section: 'core',
-		label: 'Approval',
-		title: 'An agent that stops and asks you first',
-		body: [
-			'An agent can pause mid-run and wait for a person — approve, choose, or fill in a form — then carry on from where it stopped. The run suspends durably: it costs nothing while it waits, survives a deploy, and holds its place for as long as you give it.',
-			'Here <code>summarize-text</code> has written its summary and is asking before it puts it in the knowledge base. Declining stops the run rather than answering it, because a refusal to act is not an answer.',
-		],
-		concepts: ['agents', 'background-work', 'integrations/approvals'],
-		shot: {
-			light: agentsApprovalLight,
-			dark: agentsApprovalDark,
-			alt: 'A summarize-text run marked Awaiting input: a panel above the timeline asks “Index this summary?” with Index it and Cancel the run, and the Agents nav item carries a badge of one',
-			url: `${HOST}/agents/runs/343db00e-…`,
-			caption: 'The decision comes first, above the timeline — and the nav says one run is waiting on you.',
+			caption: 'An answer from Acme’s own fleet policy.',
 		},
 	},
 	{
 		id: 'knowledge',
+		section: 'ai',
 		compare: 'backend-platforms',
-		section: 'core',
 		label: 'Knowledge',
-		title: 'Drop in a PDF and watch it go Indexing → Indexed',
+		title: 'Give it something to read',
 		body: [
-			'Upload PDFs, Word and Excel files, HTML, Markdown or plain text — or paste text — and each row goes Indexing → Indexed within seconds. The original is kept and downloadable.',
-			'Behind the row, the text is split into passages and embedded, so search and every agent can find it. Documents belong to the organisation that uploaded them and to nobody else.',
+			'Upload PDFs, Word and Excel files, or paste some text. A minute later people can search them and the assistant can use them.',
+			'Everyone in the organisation can see a document until you limit it to certain groups.',
 		],
 		concepts: ['knowledge', 'email-and-files'],
 		shot: {
 			light: documentsLight,
 			dark: documentsDark,
-			alt: 'The Knowledge page: a table of five documents, one shown as Indexing and four Indexed with their passage counts, and the paste-text form below',
+			alt: 'The Knowledge page: a table of five documents, four marked Indexed and one marked Indexing, each with a padlock and a delete button, and the Paste text and Upload file tabs below',
 			url: `${HOST}/documents`,
-			caption: 'Five documents, one still indexing; paste or upload the next one below.',
-		},
-		callout: {
-			tone: 'green',
-			title: 'Conversion is free',
-			body: 'PDF and Office files are turned into text by Workers AI on the same binding as the embeddings, at no charge for documents. Images are not accepted — their conversion is the one that bills.',
+			caption: 'Five of Acme’s documents, one still being read.',
 		},
 	},
 	{
 		id: 'search',
-		section: 'core',
+		section: 'ai',
 		label: 'Search',
-		title: 'Search by meaning and by words, ranked',
+		title: 'Find it without the exact words',
 		body: [
-			'One box searches by meaning and by exact words at once and fuses the two rankings into one order, with the matching words highlighted. A phrase from a PDF you uploaded a minute ago is already findable.',
-			'Each passage says which document it came from and where in it, so a reader — or an agent — can jump straight to the spot.',
+			'Search looks for the meaning as well as the words. “Customs paperwork” finds the right passage even if the document puts it another way.',
 		],
 		concepts: ['knowledge'],
 		shot: {
 			light: searchLight,
 			dark: searchDark,
-			alt: 'The Search page with the query “customs paperwork EU shipments”: 10 passages from 2 documents, the first group “Customs paperwork: EU shipments” with the matching words highlighted, and filters by document, source, type and date on the left',
+			alt: 'The search page with the query “customs paperwork EU shipments”: ten passages from two documents, grouped by document with matching words highlighted, and filters for document, source, type and date on the left',
 			url: `${HOST}/search`,
-			caption: 'Hybrid search: passages grouped by document, best first, with filters beside them.',
+			caption: 'The best matches come first, grouped by document.',
 		},
 	},
 	{
-		id: 'research',
-		section: 'core',
-		label: 'Research',
-		title: 'An agent that reads your documents and cites them',
+		id: 'agents',
+		section: 'ai',
+		aliases: ['research'],
+		compare: 'agentic-workflow-platforms',
+		label: 'Agents',
+		title: 'Hand over a whole job',
 		body: [
-			'Ask <code>research-topic</code> a question and it searches the knowledge base itself, reads what it needs and answers in Markdown with sources. This is the agentic example: a tool loop over the same search you just used.',
-			'Citations are checked against the documents the tools actually returned, so an invented one is dropped rather than shown.',
+			'An agent is an AI helper that does one job from start to finish. This one was asked which documents an EU shipment needs. It searched, read and wrote an answer with its source.',
+			'You can watch the steps or come back when it’s done. It’s one of the example agents, which you add to your copy with a command. A new app doesn’t have any until you do.',
 		],
-		concepts: ['agents', 'knowledge'],
+		concepts: ['agents', 'use-cases/ai-process'],
 		shot: {
 			light: agentsResearchLight,
 			dark: agentsResearchDark,
-			alt: 'A succeeded research-topic run: the Markdown answer listing the documents an EU shipment needs and who signs each, and under Source the citation “Customs paperwork: EU shipments”',
-			url: `${HOST}/agents/runs/9be4d5cc-…`,
-			caption: 'research-topic: the answer and its citation to the document it read.',
+			alt: 'A finished agent run: the question about EU shipment documents at the top, a timeline of steps on the left, and on the right a numbered answer with its source document linked underneath',
+			url: `${HOST}/agents`,
+			caption: 'The answer, and the document it came from.',
+		},
+	},
+	{
+		id: 'approval',
+		section: 'ai',
+		label: 'Asking first',
+		title: 'It stops when there’s a decision to make',
+		body: [
+			'An agent can pause and wait for a person. Here one has looked into an enquiry and is asking whether to schedule a call. Nothing happens until somebody answers.',
+			'It waits for a week, or up to 30 days if your developer changes the setting.',
+		],
+		concepts: ['agents', 'events-and-automation'],
+		shot: {
+			light: leadFollowUpLight,
+			dark: leadFollowUpDark,
+			alt: 'An agent run waiting for an answer: “Call this lead? Priya Natarajan was qualified. Schedule a call with them?” with buttons to approve or cancel',
+			url: `${HOST}/agents`,
+			caption: 'Somebody at Acme has to say yes.',
 		},
 	},
 	{
 		id: 'mcp',
-		section: 'core',
-		label: 'MCP',
-		title: 'Claude and ChatGPT, signed in as one of your people',
+		section: 'ai',
+		label: 'Claude and ChatGPT',
+		title: 'Use it from the AI you already have',
 		body: [
-			'Turn on the MCP server and anyone you allow can connect Claude or ChatGPT to their organisation. The client signs in through your app, asks for the person’s consent, and from then on acts as that person: their role, their permissions, and only the documents their groups can see.',
-			'Admins choose who may connect and which tools a client is offered; read-only is the default. The same tools chat and agents use are on offer, plugins’ included, under your app’s name rather than the kit’s.',
+			'People can connect Claude or ChatGPT and ask about their work there. It acts as them, so it can’t see anything they couldn’t open themselves.',
+			'An admin turns it on and decides who can connect.',
 		],
 		concepts: ['mcp'],
 		shot: {
 			light: settingsMcpLight,
 			dark: settingsMcpDark,
-			alt: 'Settings → MCP for Acme Logistics: the Allow MCP clients switch on, the server URL ending /mcp/t/acme with a Copy button, and how to connect Claude, Claude Code and ChatGPT',
-			url: 'localhost:3600/settings?tab=mcp',
-			caption: 'One switch, one URL per organisation, and the steps for each client.',
+			alt: 'The MCP server settings page: a switch labelled Allow MCP clients turned on, the server URL with a Copy button, and instructions for connecting Claude, Claude Code and ChatGPT',
+			url: `${HOST}/settings`,
+			caption: 'One switch, and the steps for each AI app.',
 		},
 	},
 	{
 		id: 'integrations',
-		section: 'core',
+		section: 'connect',
 		label: 'Integrations',
-		title: 'Connect the services your customers already use',
+		title: 'Connect the software you already use',
 		body: [
-			'An agent is only as useful as what it can reach: the customer is in the CRM, the follow-up goes on a calendar, the bill in the accounting package. An admin connects Microsoft 365, a CRM or any service with an API from Settings → Integrations, and each person can connect their own account under My connections. Each card has one status in plain words and the one button that fixes it.',
-			'Agents and chat use the account of the person who asked, or the organisation’s, and every call is on the record. A service can <a href="/capabilities/integrations/webhooks-in/">tell the app when something changes</a>, the app can <a href="/capabilities/integrations/webhooks-out/">tell other services</a>, an admin can <a href="/capabilities/integrations/ai-tools/">add a vendor’s AI tools</a>, and the assistant <a href="/capabilities/integrations/approvals/">asks before it changes anything</a>.',
+			'Acme keeps its customers in a CRM. Once that’s connected, the assistant, the agents and your own screens can look things up in it and get things done there.',
+			'Each service has a page that says what the connection can do and whether it’s working. If it breaks, the people who can fix it get a message.',
 		],
-		concepts: ['integrations'],
-		// TODO(screenshot): integrations-settings (Settings → Integrations with one connected card and one
-		// "Reconnect needed"), once the card redesign lands. Add it as `shot` here.
+		concepts: ['integrations', 'integrations/services'],
+		shot: {
+			light: integrationsLight,
+			dark: integrationsDark,
+			alt: 'The Kestrel CRM page in Settings: a Connected badge with Test connection and Turn off buttons, what the connection can do in plain sentences, a switch letting people connect their own account, and a list of recent updates. Other services are listed on the left',
+			url: `${HOST}/settings`,
+			caption: 'What Kestrel CRM can do for Acme. Kestrel is made up for this demo.',
+		},
+	},
+	{
+		id: 'my-connections',
+		section: 'connect',
+		label: 'Your own accounts',
+		title: 'Let people connect their own accounts',
+		body: [
+			'Olivia has connected her calendar. When she asks the assistant about her week, it uses her account and sees what she can see.',
+			'Nobody else can use her connection, and she can remove it whenever she likes.',
+		],
+		concepts: ['integrations/services'],
+		shot: {
+			light: myConnectionsLight,
+			dark: myConnectionsDark,
+			alt: 'The My connections page: Portside Calendar is connected, with Test connection and Turn off buttons and a list of what it can do. Kestrel CRM and Quayside Helpdesk are listed on the left with a dot because they aren’t connected yet',
+			url: `${HOST}/my-connections`,
+			caption: 'Olivia’s calendar is connected. Two other services are waiting for her.',
+		},
+	},
+	{
+		id: 'approve-in-chat',
+		section: 'connect',
+		label: 'Approvals in chat',
+		title: 'See what it’s about to do',
+		body: [
+			'Ask the assistant to log a call in the CRM and it shows you what it will send. You approve it or cancel it.',
+			'Looking something up doesn’t need a yes. Changing something does, unless someone has chosen otherwise for that action.',
+		],
+		concepts: ['integrations/approvals'],
+		shot: {
+			light: chatApprovalLight,
+			dark: chatApprovalDark,
+			alt: 'A chat where Olivia asked to log a call with Dana. The assistant found Harbour Foods and shows a card titled Log this call in Kestrel CRM, with the note, contact and customer, and Approve and Cancel buttons',
+			url: `${HOST}/chat`,
+			caption: 'Nothing reaches the CRM until Olivia approves it.',
+		},
+	},
+	{
+		id: 'ai-tools',
+		section: 'connect',
+		label: 'AI tool connections',
+		title: 'Add another company’s AI tools',
+		body: [
+			'Some companies already offer tools for AI assistants to use. An admin can add one in Settings, with no code.',
+			'You go through its tools one at a time and decide which can run, which have to ask and which stay off.',
+		],
+		concepts: ['integrations/ai-tools'],
+		shot: {
+			light: aiToolPermissionsLight,
+			dark: aiToolPermissionsDark,
+			alt: 'The Quayside Helpdesk connection in Settings. Three read-only tools are set to Always allow. Of four tools that change things, two need approval, one is always allowed and Delete a ticket is off',
+			url: `${HOST}/settings`,
+			caption: 'Deleting a ticket is switched off here.',
+		},
+	},
+	{
+		id: 'updates',
+		section: 'connect',
+		label: 'Updates in and out',
+		title: 'Hear about changes, and pass them on',
+		body: [
+			'When something changes in the CRM, it can tell your app, and that can start some work. It goes the other way too: your app can tell another service when something happens.',
+			'Both keep a log, so you can see what arrived, what was sent and what failed.',
+		],
+		concepts: ['integrations/webhooks-in', 'integrations/webhooks-out'],
+		shot: {
+			light: webhookUpdatesLight,
+			dark: webhookUpdatesDark,
+			alt: 'Updates from Kestrel CRM in Settings: the address to give the service, then a list of recent updates with when each arrived, that it’s done, whether it started a run, and a Replay button',
+			url: `${HOST}/settings`,
+			caption: 'Updates from the CRM, and what each one started.',
+		},
+		extraShot: {
+			light: webhookLogLight,
+			dark: webhookLogDark,
+			alt: 'Sends to Kestrel CRM in Settings: When a lead is qualified is on and working, When an account manager is away is off, and a list of recent sends shows six sent and one failed, each with a Replay button',
+			url: `${HOST}/settings`,
+			caption: 'What the app sent out. One was refused.',
+		},
+	},
+	{
+		id: 'sign-in',
+		section: 'people',
+		compare: 'ai-app-builders',
+		label: 'Signing in',
+		title: 'Sign in with an email link',
+		body: [
+			'Type your email address and click the link you’re sent. You can add Google, Microsoft or your company’s own login.',
+		],
+		concepts: ['auth'],
+		shot: {
+			light: loginLight,
+			dark: loginDark,
+			alt: 'The sign-in page: an email field with the button Email me a sign-in link, and two options marked development only',
+			url: `${HOST}/login`,
+			caption: 'The buttons at the bottom are demo accounts. A live app doesn’t have them.',
+		},
+	},
+	{
+		id: 'people',
+		section: 'people',
+		compare: 'saas-starter-kits',
+		label: 'People',
+		title: 'Invite someone and choose what they can do',
+		body: [
+			'Invite people by email and give each one a role. You can change it later. The <span class="ui">Activity</span> page records who did what.',
+		],
+		concepts: ['tenancy'],
+		shot: {
+			light: peopleLight,
+			dark: peopleDark,
+			alt: 'Settings, People tab for Acme Logistics: eight members with their roles and groups, an Invite button, and one pending invitation below',
+			url: `${HOST}/settings`,
+			caption: 'Acme’s people, their roles and their groups.',
+		},
+	},
+	{
+		id: 'groups',
+		section: 'people',
+		label: 'Groups',
+		title: 'Keep some things to one team',
+		body: [
+			'Set up groups for departments, regions or clients, and limit a document to the ones who need it.',
+		],
+		concepts: ['tenancy'],
+		shot: {
+			light: groupsLight,
+			dark: groupsDark,
+			alt: 'The Finance group’s dialog: people who can be added on the left, the three people already in the group on the right',
+			url: `${HOST}/settings`,
+			caption: 'Adding someone to Finance.',
+		},
+	},
+	{
+		id: 'admin',
+		section: 'people',
+		label: 'All your customers',
+		title: 'If you sell the app, see every customer',
+		body: [
+			'Each customer company gets its own private space. Your staff have an admin area that lists them all.',
+			'They can step inside one to help, and the customer can see that they’re there.',
+		],
+		concepts: ['tenancy', 'use-cases/customer-portal'],
+		shot: {
+			light: adminTenantsLight,
+			dark: adminTenantsDark,
+			alt: 'The admin area listing three organisations with their member counts and when each was last active',
+			url: `${HOST}/admin`,
+			caption: 'Three demo customers.',
+		},
+	},
+	{
+		id: 'ai-settings',
+		section: 'watch',
+		label: 'AI settings',
+		title: 'AI that works on the first day',
+		body: [
+			'Chat and search start on Cloudflare’s own AI models, so you don’t need an account with an AI company. You can switch to Anthropic, OpenAI or another provider when you want a stronger one.',
+		],
+		concepts: ['ai-foundations'],
+		shot: {
+			light: settingsAiLight,
+			dark: settingsAiDark,
+			alt: 'Settings, AI tab: four cards marked Ready for chat, embeddings, decisions and reranking, each naming its provider and model, with an empty list of chat providers below',
+			url: `${HOST}/settings`,
+			caption: 'Which model does which job.',
+		},
+		callout: {
+			tone: 'orange',
+			title: 'There’s a free allowance each day',
+			body: 'After that, Cloudflare charges for what you use. You can set a daily limit.',
+		},
 	},
 	{
 		id: 'usage',
-		section: 'core',
-		label: 'Usage',
-		title: 'Every AI call, priced',
+		section: 'watch',
+		label: 'What the AI costs',
+		title: 'Know what the AI costs',
 		body: [
-			'Every model call is a row: which feature, which provider and model, how many tokens in and out, what it cost. The last thirty days add up at the top.',
-			'Prices live in one table in the repo and are frozen onto each row when it is written; a model the table does not know is counted as unpriced, never guessed.',
+			'Every time the app uses AI, it notes who for, which model and roughly what it cost.',
 		],
 		concepts: ['ai-foundations'],
 		shot: {
 			light: usageLight,
 			dark: usageDark,
-			alt: 'Settings → Usage: 32 AI calls in the last 30 days, 97,020 tokens in and 11,449 out, $0.0118 estimated, with eight priced rows across Anthropic and Workers AI for chat, the agents, embeddings and reranking',
-			url: `${HOST}/settings?tab=usage`,
-			caption: 'Thirty-two calls, two providers, about a cent — with the estimate labelled as one.',
+			alt: 'Settings, Usage tab: 32 calls in 30 days with an estimated cost of $0.0118, then a table of cost by provider, model and feature',
+			url: `${HOST}/settings`,
+			caption: 'Thirty-two uses in a month came to about one cent.',
 		},
 	},
 	{
 		id: 'traces',
-		section: 'core',
-		label: 'Traces',
-		title: 'Every run, traced — and readable from a terminal',
+		section: 'watch',
+		aliases: ['evals'],
+		label: 'What the AI did',
+		title: 'Check how it got there',
 		body: [
-			'Every chat turn, agent run and AI job is recorded as a tree of spans: each model call with its tokens and latency, each tool call with its arguments and result, each retrieval and embedding beneath the tool that asked for it. It lands in Postgres with zero configuration, so <code>rocketflare traces show &lt;run id&gt;</code> works on a laptop with no account anywhere.',
-			'The same record can go to the observability tool you already use, such as Langfuse, and one switch keeps prompts and answers out of it.',
+			'If an answer looks wrong, open the work and follow it: what it searched for, what it read and how long each step took.',
+			'Developers can also <a href="/capabilities/evals/">test the AI on a list of questions</a> after a change, to see whether the answers got worse.',
 		],
-		concepts: ['tracing'],
-		callout: {
-			tone: 'blue',
-			title: 'Written for the agent debugging it',
-			body: 'The trace store exists so Claude Code can read a failed run the way you would: find the red span, read what the tool was asked and what it answered, spot the turn that burned the tokens. The kit ships an <code>/rf-traces</code> skill that does exactly that, and walks you through picking a backend.',
-		},
-	},
-	{
-		id: 'evals',
-		section: 'core',
-		label: 'Evals',
-		title: 'Know whether a prompt change made the answers worse',
-		body: [
-			'Changing a prompt or switching models should not be a matter of trying three questions and hoping. <code>pnpm eval</code> runs suites of cases against the real chat route and the real agent runtime, and prints a score, the tokens, the cost and the time for every case.',
-		],
-		concepts: ['evals'],
-		callout: {
-			tone: 'green',
-			title: 'Your agent writes and runs them',
-			body: 'The kit ships an <code>/rf-evals</code> skill. Ask Claude Code whether a prompt change is better and it runs the suites, reads the judges’ reasons for each failure, compares models on score, cost and speed, and turns thumbs-down answers into new cases.',
-		},
-	},
-	{
-		id: 'admin',
-		compare: 'internal-tool-builders',
-		section: 'core',
-		label: 'Admin',
-		title: 'Every organisation from one place',
-		body: [
-			'A global admin sees every organisation from one screen — the demo seeds three: Acme Logistics, Northwind Freight and Bluebird Clinics — plus the access requests waiting for a decision.',
-			'To help a customer, “enter” their organisation: that creates a real support membership, visible to them by design, and everything you do there is logged like any other member’s actions.',
-		],
-		concepts: ['tenancy'],
+		concepts: ['tracing', 'evals'],
 		shot: {
-			light: adminTenantsLight,
-			dark: adminTenantsDark,
-			alt: 'Admin → Organisations: the three demo organisations with their member counts, when each was last active and when it was created',
-			url: `${HOST}/admin/tenants`,
-			caption: 'Every organisation on the deployment, with Open to enter one as support.',
-		},
-		callout: {
-			tone: 'yellow',
-			title: 'The only cross-organisation screen',
-			body: 'The admin area is the one place that queries across organisations, on purpose — so the code that can see everything is one file, not a habit.',
+			light: agentsRunLight,
+			dark: agentsRunDark,
+			alt: 'A finished agent run: the question at the top, a timeline of its steps on the left, and the answer on the right with tabs for Output, Artifacts, Usage and Inspect',
+			url: `${HOST}/agents`,
+			caption: 'The steps are on the left, and the answer is on the right.',
 		},
 	},
 	{
 		id: 'feature-flags',
-		section: 'core',
+		section: 'watch',
 		label: 'Feature flags',
-		title: 'Ship it dark, then turn it on one customer at a time',
+		title: 'Try something new on one customer first',
 		body: [
-			'A half-built surface can go to production switched off, and be turned on later for one organisation without shipping anything. A flag is on, off, or on for a percentage of organisations.',
-			'An override beats the percentage in both directions: the design partner who must have it on day one, and the customer who must never get it. Removing the override puts that organisation back on the platform setting.',
+			'Put a new feature live but switched off. Turn it on for one organisation, then for everyone when you’re happy with it.',
 		],
 		concepts: ['feature-flags'],
 		shot: {
 			light: featureFlagsLight,
 			dark: featureFlagsDark,
-			alt: 'Admin → Feature flags: the Knowledge facts flag off for everyone, its per-organisation overrides open with two organisations forced on, and the Contextual search flag below it',
-			url: `${HOST}/admin/feature-flags`,
-			caption: 'Off, on or a percentage rollout, with an override that pins one organisation either way.',
+			alt: 'The Feature flags page: a flag called Knowledge facts set to Off, with Off, On and Rollout buttons, and two organisations listed underneath as Forced on',
+			url: `${HOST}/admin`,
+			caption: 'One feature is on for two organisations and off for the rest.',
 		},
 	},
 	{
-		id: 'cli',
-		section: 'core',
-		label: 'CLI',
-		title: 'The same app from a terminal',
-		body: [
-			'The CLI logs in through your browser and ends up with an API key scoped to one organisation; from then on it calls the same routes the UI does and parses the same schemas.',
-			'<code>--json</code> prints only the response, so any command pipes into <code>jq</code> — and the key is revocable from the same settings page as every other.',
-		],
-		concepts: ['cli'],
-	},
-	{
 		id: 'security',
-		section: 'core',
+		section: 'watch',
+		aliases: ['cli'],
 		label: 'Security',
-		title: 'Isolation you can audit yourself',
+		title: 'See how it’s tested',
 		body: [
-			'Every screen above stays inside one organisation because every query names it, and tests fail when one does not. API keys stay in their organisation, roles are checked on the server, and the model only ever acts for the person asking.',
-			'The kit ships the audit it is tested with: <code>/rf-security</code>, a review by AI agents that check each other’s findings with a proof. The number of findings fixed so far, and the releases that fixed them, are on <a href="/security/">the security page</a>.',
+			'Everything you’ve seen stays inside one organisation, and automatic tests look for places where a developer has missed that check.',
+			'AI agents also try to break in before releases that touch sign-in or permissions. <a href="/security/">The security page</a> says how many problems they’ve found and which releases fixed them.',
 		],
 		concepts: ['tenancy', 'auth'],
 	},
@@ -462,44 +551,39 @@ const stops: Stop[] = [
 		id: 'analytics',
 		section: 'plugin',
 		plugin: 'analytics',
-		label: 'Analytics',
-		title: 'A dashboard every organisation gets on its first visit',
+		label: 'Reports and dashboards',
+		title: 'Reports and dashboards',
 		body: [
-			'This is the <a href="/plugins/analytics/">analytics plugin</a>. A fresh clone does not have it: you add it in one command — <code>/rf-plugin add analytics</code> asks your agent to do it — then generate and run its migration.',
-			'The seeded Organisation Overview shows members, sign-ups over time, roles and daily activity — copied from a template the first time an organisation opens the page. Explore is for your own questions: pick a measure and a breakdown and get a chart. Every number is computed inside one organisation; no organisation can see another’s.',
+			'Every organisation gets a dashboard, and people can build their own charts. They can also type a question into a notebook and have AI answer it from the figures.',
+			'This comes from the free <a href="/plugins/analytics/">analytics plugin</a>, which your developer adds.',
 		],
-		concepts: ['analytics'],
+		concepts: ['analytics', 'use-cases/data-product'],
 		shot: {
 			light: analyticsLight,
 			dark: analyticsDark,
-			alt: 'The Organisation Overview dashboard: a KPI strip of members, owners, admins and active users, a sign-ups-over-time line and a members-by-role bar',
+			alt: 'A dashboard called Organisation Overview: four figures along the top for members, owners, admins and active users, a line chart of sign-ups over time and a bar showing members by role',
 			url: `${HOST}/analytics`,
-			caption: 'Organisation Overview, the default dashboard: KPIs, sign-ups, roles.',
+			caption: 'The dashboard that comes with it. Yours would show your own figures.',
 		},
 		extraShot: {
 			light: analyticsExploreLight,
 			dark: analyticsExploreDark,
-			alt: 'Explore: a query with the measure ActivityEvents.count broken down by ActivityEvents.type, rendered as a bar chart',
+			alt: 'The Explore page: a bar chart on the left, and on the right a panel with Events chosen as the metric and Event Type as the breakdown',
 			url: `${HOST}/analytics/explore`,
-			caption: 'Explore: one measure, one breakdown, a chart.',
+			caption: 'Choose what to count and how to split it.',
 		},
 	},
 	{
 		id: 'plugins',
-		compare: 'open-source-saas-starters',
 		section: 'plugin',
-		plugin: 'example-feature',
-		label: 'Plugins',
-		title: 'Add a capability by copying a repository in',
+		compare: 'open-source-saas-starters',
+		label: 'More plugins',
+		title: 'More you can add',
 		body: [
-			'Everything above ships in every copy. A plugin is the other way to get a capability: a git repository copied into your app as a package — never installed from npm — with its routes and pages laid into your app in your own names.',
+			'There are plugins for Microsoft 365 calendars, accounting with FreeAgent, bug reports from your users and more. Our <a href="/partners/">partners</a> can add a website builder and single sign-on for large companies.',
+			'<a href="/plugins/">See all the plugins</a>, or have your developer build one.',
 		],
 		concepts: ['plugins'],
-		callout: {
-			tone: 'yellow',
-			title: 'Analytics has already moved out, and one plugin exists to be deleted',
-			body: 'Analytics was the first real subsystem to leave the kit — it is the <a href="/plugins/analytics/">analytics plugin</a> now, and it took its chart libraries with it. Beside it the kit ships <code>example-feature</code>, its own package — a table, a gated route, a job, an agent tool, a page and a command — so the seam is shown on something small and removable. Chat, agents and knowledge stay in the kit.',
-		},
 	},
 ]
 
@@ -510,23 +594,14 @@ for (const s of stops) if (s.plugin) pluginById(s.plugin)
 
 const total = stops.length
 
-/**
- * The tour is presented in two groups. Core is what every copy of the kit has;
- * Plugins is what you can add on top. The plugin stops are kept
- * last in the array so both groups number contiguously; every `/tour/#<id>`
- * anchor is the stop's id and is unaffected by where it sits.
- */
+/** The groups, in the order of the page. Every stop in `stops` is in the same order. */
 const SECTIONS = [
-	{
-		key: 'core' as const,
-		title: 'Core: what every copy has',
-		lede: 'Nothing on this list is optional or installed — it is in the repository the moment you clone it.',
-	},
-	{
-		key: 'plugin' as const,
-		title: 'Plugins: what you add on top',
-		lede: 'A capability copied in from its own repository, on top of everything above. Two are shown here: analytics, which you add in one command when you want dashboards, and the reference plugin, which is in the kit already and exists to be deleted.',
-	},
+	{ key: 'app' as const, title: 'Your own app', lede: 'Your records, your steps and your people, in one place.' },
+	{ key: 'ai' as const, title: 'AI that works with it', lede: 'The assistant and the agents use the same documents and records as your people, and follow the same permissions.' },
+	{ key: 'connect' as const, title: 'Your other software', lede: 'The app can work with the systems you already have. The services shown here are made up for the demo; your developer adds the ones you use.' },
+	{ key: 'people' as const, title: 'People and access', lede: 'Who can get in, and what they can do.' },
+	{ key: 'watch' as const, title: 'Keeping an eye on it', lede: 'What the AI costs, how it reached an answer, and how the app is kept safe.' },
+	{ key: 'plugin' as const, title: 'Things you can add', lede: 'Plugins are ready-made features that aren’t in every copy.' },
 ]
 
 /** Each group with its stops, keeping every stop's position in the whole tour. */
@@ -550,10 +625,12 @@ const pad = (n: number) => String(n).padStart(2, '0')
 				<span class="eyebrow">Tour · {total} stops</span>
 				<h1>Take the tour</h1>
 				<p class="lede">
-					Every screenshot below is from a fresh <code>pnpm bootstrap</code> with the demo
-					workspace seeded — nothing configured, no keys pasted — and, for the analytics stop, the
-					analytics plugin added. Light and dark follow this site's
-					theme toggle; the app has both.
+					See what an app built on Rocketflare looks like: your own records, AI that works with them, and
+					connections to your other software.
+				</p>
+				<p class="hero-note">
+					These are real screens with demo data. The sales app, the leave process and the agents are examples you can add to
+					your copy, and the dashboards come from a plugin.
 				</p>
 			</div>
 		</div>
@@ -565,7 +642,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 			<nav aria-label="Tour stops">
 				{groups.map((g) => (
 					<Fragment>
-						<p class="side-group">{g.key === 'core' ? 'Core' : 'Plugins'}</p>
+						<p class="side-group">{g.title}</p>
 						{g.stops.map(({ s, i }) => (
 							<a href={`#${s.id}`} class="side-link" data-stop={s.id}>
 								<span class="side-num">{pad(i + 1)}</span> {s.label}
@@ -580,7 +657,6 @@ const pad = (n: number) => String(n).padStart(2, '0')
 			{groups.map((g) => (
 			<Fragment>
 			<section class="group-head reveal" aria-labelledby={`group-${g.key}-title`}>
-				<span class="eyebrow">{g.key === 'core' ? 'In every copy' : 'Installed'}</span>
 				<h2 id={`group-${g.key}-title`}>{g.title}</h2>
 				<p>{g.lede}</p>
 			</section>
@@ -599,95 +675,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 							</div>
 						)}
 						<div class="text">
+							{s.aliases?.map((a) => <span id={a} class="alias" />)}
 							<span class="eyebrow">Stop {i + 1} of {total}</span>
-							<h2 id={`${s.id}-title`}>{s.title}</h2>
+							<h3 id={`${s.id}-title`}>{s.title}</h3>
 							{s.body.map((p) => <p set:html={p} />)}
-							{s.id === 'plugins' && (
-								<Terminal
-									title="zsh — myapp"
-									lines={[
-										{ cmd: 'pnpm plugin add issue-reports' },
-										{ out: 'issue-reports \u2192 https://github.com/rocketflare-dev/rocketflare-plugins.git@issue-reports-v4.0.0 --subdir plugins/issue-reports', muted: true },
-										{ out: 'Add plugin issue-reports 4.0.0 (a package) in myapp' },
-										{ out: '  verified: every file hashes as its release.json lists.', muted: true },
-										{ out: ' ' },
-										{ out: 'Package (byte for byte, never translated; kit:verify lists a file the app later edits)' },
-										{ out: '  packages/plugin-issue-reports/  41 file(s)', muted: true },
-										{ out: ' ' },
-										{ out: 'Scaffold added (the app\u2019s from now on)' },
-										{ out: '  apps/web/src/plugins/issue-reports/api/router.ts', muted: true },
-										{ out: '  apps/web/src/plugins/issue-reports/server.ts', muted: true },
-										{ out: '  apps/web/src/plugins/issue-reports/ui.ts', muted: true },
-										{ out: '  apps/web/src/plugins/issue-reports/ui/pages/ReportIssuePage.tsx', muted: true },
-										{ out: '  apps/web/src/plugins/issue-reports/ui/pages/ReportConversationPage.tsx', muted: true },
-										{ out: ' ' },
-										{ out: 'Barrel lines' },
-										{ out: "+ packages/shared/src/plugins/index.ts  import { issueReportsShared } from '@rocketflare/plugin-issue-reports/contracts'", muted: true },
-										{ out: "+ apps/web/src/plugins/server.ts  import { issueReportsServer } from './issue-reports/server'", muted: true },
-										{ out: "+ apps/web/src/plugins/ui.ts  import { issueReportsUi } from './issue-reports/ui'", muted: true },
-										{ out: ' ' },
-										{ out: 'Secrets (Worker secrets this plugin reads; `pnpm provision secrets <env>` asks you for each value)' },
-										{ out: '  ISSUE_REPORTS_GITHUB_REPO', muted: true },
-										{ out: '  ISSUE_REPORTS_GITHUB_TOKEN', muted: true },
-										{ out: ' ' },
-										{ out: 'Undo after --apply: git checkout -- . && git clean -fd.' },
-									]}
-								/>
-							)}
-							{s.id === 'traces' && (
-								<Terminal
-									title="zsh — myapp"
-									lines={[
-										{ cmd: 'pnpm cli traces list --status error' },
-										{ out: 'Started           Trace                             Name                         Status  Took  Spans' },
-										{ out: '2026-09-25 10:02  3f9c2b1e8d4a4c6b9e2f1a2b3c4d5e6f  invoke_agent research-topic  error   14.2s 9', muted: true },
-										{ cmd: 'pnpm cli traces show 3f9c2b1e-8d4a-4c6b-9e2f-1a2b3c4d5e6f' },
-										{ out: 'invoke_agent research-topic  14.2s  ERROR The agent asked for input too many times' },
-										{ out: '  \u2514 execute#0  13.9s' },
-										{ out: '    \u2514 chat claude-sonnet-5  1840\u2192212 tok  2.1s' },
-										{ out: '    \u2514 execute_tool search_knowledge  0.4s' },
-										{ out: '        in:  {"query":"volcano monitoring"}', muted: true },
-										{ out: '      \u2514 retrieval search_chunks  0.3s' },
-										{ out: '        \u2514 embeddings @cf/baai/bge-m3  0.1s' },
-										{ out: '    \u2514 chat claude-sonnet-5  4210\u219296 tok  3.4s' },
-									]}
-								/>
-							)}
-							{s.id === 'evals' && (
-								<Terminal
-									title="zsh — myapp"
-									lines={[
-										{ cmd: 'pnpm eval knowledge --compare' },
-										{ out: 'suite             case                avg   Trajectory  Contains  Faithfulness  Rubric  tokens  cost     ms' },
-										{ out: 'chat · knowledge  refund-window       1.00  1.00        1.00      1.00          1.00    3120    $0.0142  4210', muted: true },
-										{ out: 'chat · knowledge  greeting-no-search  1.00  1.00        —         —             1.00    410     $0.0019  980', muted: true },
-										{ out: 'chat · knowledge  not-covered ✗       0.33  0.00        —         0.00          1.00    620     $0.0031  1640', muted: true },
-										{ out: 'chat · knowledge  oncall-followup     0.95  1.00        1.00      0.90          0.90    3870    $0.0170  5020', muted: true },
-										{ out: '4/5 passed · mean score 0.84 · 10640 tokens · $0.0481 · 16.9s of target time' },
-										{ out: 'compared with baseline:' },
-										{ out: 'REGRESSIONS (drop > 0.1):' },
-										{ out: 'chat · knowledge  not-covered  Trajectory    1.00 → 0.00  expected search_knowledge, got no tool call' },
-										{ out: 'chat · knowledge  not-covered  Faithfulness  1.00 → 0.00  claims a 60-day window no passage supports' },
-									]}
-								/>
-							)}
-							{s.id === 'cli' && (
-								<Terminal
-									title="zsh — myapp"
-									lines={[
-										{ cmd: 'pnpm cli login --server http://localhost:3000' },
-										{ out: 'Opening the browser… signed in, key stored in ~/.rocketflare/config.json', ok: true },
-										{ cmd: 'pnpm cli whoami' },
-										{ out: 'user   owner@example.test' },
-										{ out: 'tenant Acme Logistics' },
-										{ out: 'key    rocketflare_…' },
-										{ cmd: "pnpm cli members list --json | jq '.items[].email'" },
-										{ out: '"owner@example.test"', muted: true },
-										{ out: '"admin@example.test"', muted: true },
-										{ out: '"member@example.test"', muted: true },
-									]}
-								/>
-							)}
 						</div>
 						{/* The callout and the "Behind it" line are their own full-width row
 						    beneath both columns: inside .text a long callout stretches that
@@ -698,14 +689,14 @@ const pad = (n: number) => String(n).padStart(2, '0')
 							</Callout>
 						)}
 						<p class="behind">
-							<span>Behind it →</span>
+							<span>Read more:</span>
 							{links.map((l, j) => (
 								<Fragment>{j > 0 && <span class="sep" aria-hidden="true">·</span>}<a href={l.href}>{l.title}</a></Fragment>
 							))}
 							{s.compare && (
 								<Fragment>
 									<span class="sep" aria-hidden="true">·</span>
-									<span>Compare →</span>
+									<span>Compare:</span>
 									<a href={compareLink(s.compare, 2).href}>{compareLink(s.compare, 2).label}</a>
 								</Fragment>
 							)}
@@ -718,9 +709,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 			<section class="phones reveal" aria-labelledby="phones-title">
 				<div class="phones-text">
-					<span class="eyebrow">Also</span>
 					<h2 id="phones-title">It works on a phone too</h2>
-					<p>The same app at 390 pixels: home and a chat thread. Nothing here is a second front end — one UI, one set of routes.</p>
+					<p>It’s the same app in the phone’s browser, so there’s nothing to install.</p>
 				</div>
 				<div class="phones-grid">
 					<Screenshot light={mHomeLight} dark={mHomeDark} alt="Home on a phone: the Ask anything box with its suggested prompts, and the agent runs chart below it" frame="none" width={300} />
@@ -729,11 +719,11 @@ const pad = (n: number) => String(n).padStart(2, '0')
 			</section>
 
 			<section class="close reveal" aria-labelledby="close-title">
-				<h2 id="close-title">Now run it yourself</h2>
-				<p>One command on a laptop with Docker gets you to the first stop, signed in. The capability pages explain how each one works, and the decisions behind it.</p>
+				<h2 id="close-title">Start your own</h2>
+				<p>You can describe your app to a coding agent and have it running on your computer today. The guide explains how that works, without the jargon.</p>
 				<div class="actions">
-					<a class="btn btn-primary" href="/get-started/">Get started</a>
-					<a class="btn btn-ghost" href="/capabilities/">Read how it works</a>
+					<a class="btn btn-primary" href="/capabilities/get-started/">Get started</a>
+					<a class="btn btn-ghost" href="/capabilities/">Read the guide</a>
 					<a class="btn btn-ghost" href="/compare/">How it compares</a>
 				</div>
 			</section>
@@ -749,15 +739,25 @@ const pad = (n: number) => String(n).padStart(2, '0')
 	   this page does not import a layout built for a different kind of page. */
 	.tour-body {
 		display: grid;
-		grid-template-columns: 220px minmax(0, 1fr);
+		grid-template-columns: 240px minmax(0, 1fr);
 		gap: 3rem;
 		padding-top: 3rem;
 		padding-bottom: 5rem;
 		align-items: start;
 	}
-	.side { position: sticky; top: 5.5rem; min-width: 0; }
+	/* Its own scroll: the list is taller than most windows, and must not need the page to move. */
+	.side {
+		position: sticky;
+		top: 5.5rem;
+		min-width: 0;
+		max-height: calc(100vh - 6.5rem);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		padding-bottom: 1rem;
+	}
 	.side-head {
-		font-size: 0.72rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
@@ -782,7 +782,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 		display: flex;
 		gap: 0.5rem;
 		padding: 0.34rem 0.9rem;
-		font-size: 0.9rem;
+		font-size: 0.98rem;
 		line-height: 1.4;
 		color: var(--text-muted);
 		border-left: 2px solid transparent;
@@ -790,13 +790,13 @@ const pad = (n: number) => String(n).padStart(2, '0')
 		white-space: nowrap;
 	}
 	.side-link:hover { color: var(--text-bright); text-decoration: none; }
-	.side-num { flex: none; font-family: var(--mono); font-size: 0.76rem; padding-top: 0.15em; }
+	.side-num { flex: none; font-family: var(--mono); font-size: 0.85rem; padding-top: 0.15em; }
 	.side-link.current { color: var(--orange-ink); font-weight: 600; border-left-color: var(--orange); }
 
 	.side-group {
 		margin: 1.1rem 0 0.35rem;
 		padding: 0 0.9rem;
-		font-size: 0.72rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -836,9 +836,12 @@ const pad = (n: number) => String(n).padStart(2, '0')
 	.extra { margin-top: 1.2rem; }
 	.extra :global(.shot) { margin-left: auto; margin-right: auto; }
 	.text { min-width: 0; }
+	.alias { position: absolute; }
+	.hero-note { margin-top: 0.9rem; max-width: 62ch; color: var(--text-muted); }
+	.text :global(.ui) { font-weight: 650; }
 	.text .eyebrow { margin-bottom: 0.5rem; }
-	.text h2 { font-size: var(--step-2); margin-bottom: 0.6rem; }
-	.text p { color: var(--text); }
+	.text h3 { font-size: var(--step-2); margin-bottom: 0.6rem; }
+	.text p { color: var(--text); font-size: 1.1rem; }
 	.text :global(.terminal) { margin: 1.2rem 0 1.4rem; }
 	/* Row two, spanning both columns. `order` rather than `grid-row`, because the
 	   even stops reorder .media to swap sides and auto-placement follows order. */
@@ -856,7 +859,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 		flex-wrap: wrap;
 		gap: 0.45rem;
 		align-items: baseline;
-		font-size: 0.92rem;
+		font-size: 1rem;
 		font-weight: 600;
 		margin: 0;
 	}
@@ -907,7 +910,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 		   widen the column to its content and push the frames off-screen. */
 		.tour-body { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; padding-top: 2rem; }
 		/* The index becomes a scrolling strip. */
-		.side { position: static; }
+		.side { position: static; max-height: none; overflow: visible; padding-bottom: 0; }
 		.side nav {
 			flex-direction: row;
 			gap: 0.3rem;
@@ -935,13 +938,20 @@ const pad = (n: number) => String(n).padStart(2, '0')
 	const links = new Map<string, HTMLElement>()
 	for (const a of document.querySelectorAll<HTMLElement>('.side-link[data-stop]')) links.set(a.dataset.stop ?? '', a)
 	const stops = document.querySelectorAll<HTMLElement>('.stop[id]')
+	const side = document.querySelector<HTMLElement>('.side')
 	if ('IntersectionObserver' in window && stops.length) {
 		const io = new IntersectionObserver(
 			(entries) => {
 				for (const e of entries) {
 					if (!e.isIntersecting) continue
 					links.forEach((a) => a.classList.remove('current'))
-					links.get(e.target.id)?.classList.add('current')
+					const link = links.get(e.target.id)
+					link?.classList.add('current')
+					// Keep it in view by moving the list, never the page.
+					if (side && link && side.scrollHeight > side.clientHeight) {
+						const y = link.getBoundingClientRect().top - side.getBoundingClientRect().top
+						if (y < 40 || y > side.clientHeight - 60) side.scrollTop += y - side.clientHeight / 2
+					}
 				}
 			},
 			{ rootMargin: '-35% 0px -55% 0px', threshold: 0 }

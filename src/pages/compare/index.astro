@@ -48,7 +48,7 @@ const FAQS = [
 	},
 	{
 		q: 'What makes Rocketflare different from all of them?',
-		a: 'It is a whole application rather than a service you rent or a set of parts you assemble. Sign-in, organisations and roles, an AI layer with agents and durable workflows, a knowledge base with search, dashboards, background jobs and an admin area are already written and tested, in one repository you own. It deploys as one Cloudflare Worker over a normal Postgres database, in your own accounts.',
+		a: 'It is a whole application rather than a service you rent or a set of parts you assemble. Sign-in, organisations and roles, an AI layer with agents and workflows that pick up where they left off, a knowledge base with search, background jobs and an admin area are already written and tested, in one repository you own. Dashboards come as a free plugin. You build your own app on top: your records, your rules, and what happens when something changes. It deploys as one Cloudflare Worker over a normal Postgres database, in your own accounts.',
 	},
 	{
 		q: 'Is Rocketflare a no-code tool?',
@@ -165,7 +165,7 @@ const faqLd = {
 			</dl>
 			<div class="next-actions">
 				<a class="btn btn-primary" href="/get-started/">Try it for two minutes</a>
-				<a class="btn btn-ghost" href="/who-is-it-for/">See who it’s for</a>
+				<a class="btn btn-ghost" href="/capabilities/use-cases/">See what people build</a>
 			</div>
 		</div>
 	</section>
@@ -207,7 +207,7 @@ const faqLd = {
 	.card h2 a { color: var(--text-bright); }
 	/* The whole card is the link's hit area; the heading stays the accessible name. */
 	.card h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 18px; }
-	.card-names { margin: 0 0 0.7rem; font-size: 0.85rem; font-weight: 600; color: var(--accent-ink); }
+	.card-names { margin: 0 0 0.7rem; font-size: 0.95rem; font-weight: 600; color: var(--accent-ink); }
 	.card p:last-child { margin: 0; color: var(--text-muted); }
 
 	.which { padding: 4.5rem 0; }
@@ -235,13 +235,13 @@ const faqLd = {
 		gap: 1.5rem 1.8rem;
 	}
 	.criteria-grid h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
-	.criteria-grid p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+	.criteria-grid p { margin: 0; color: var(--text-muted); font-size: 1.03rem; }
 
 	.az { padding: 2rem 0 2rem; }
 	.az-list { list-style: none; margin: 1rem 0 0; padding: 0; columns: 3 260px; column-gap: 2.5rem; }
 	.az-list li { display: flex; flex-direction: column; padding: 0.45rem 0; break-inside: avoid; }
 	.az-list a { font-weight: 600; }
-	.az-cat { font-size: 0.8rem; color: var(--text-muted); }
+	.az-cat { font-size: 0.95rem; color: var(--text-muted); }
 
 	.faq { padding: 3rem 0 5rem; }
 	.faq-list { margin: 1.2rem 0 2.2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); column-gap: 2.5rem; }

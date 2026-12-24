@@ -69,7 +69,7 @@ const table = {
 		{ row: 'Licence', cells: ['Commercial', 'Commercial', 'Commercial, strictest', 'Commercial', 'MIT'] },
 		{ row: 'Hand the code to a client', cells: ['Not stated', 'Agency tier', 'Client needs a licence', 'Client needs a licence', 'Yes'] },
 		{ row: 'Organisations and roles', cells: ['No', 'Yes', 'Yes', 'Yes', 'Yes, with groups'] },
-		{ row: 'Isolation between organisations', cells: ['n/a', 'Not documented', 'Postgres RLS (Supabase kit)', 'Application code', 'Every query scoped; a CI test fails if one is not'] },
+		{ row: 'Isolation between organisations', cells: ['n/a', 'Not documented', 'Postgres RLS (Supabase kit)', 'Application code', 'Every query scoped and checked in CI, with Postgres RLS underneath'] },
 		{ row: 'SSO with a company’s identity provider', cells: ['No', 'Not advertised', 'Not advertised', 'Not found', 'Any OIDC issuer'] },
 		{ row: 'Billing', cells: ['Stripe, Lemon Squeezy', 'Five providers', 'Stripe, Lemon Squeezy', 'Stripe', 'Not included'] },
 		{ row: 'AI in the product', cells: ['None', 'Chatbot example', 'None (tooling for developers)', 'Chat and agents with tools', 'Chat, durable agents with approvals, knowledge base, evals, cost ledger'] },
@@ -107,10 +107,10 @@ const differences = [
 ]
 
 const pickThem = [
-	{ who: 'You need to take money on day one.', when: 'Rocketflare has no billing. Supastarter has five payment providers wired in; ShipFast and Makerkit have Stripe and Lemon Squeezy. That can be worth more than everything else on this page.' },
+	{ who: 'You need to take money on day one.', when: 'Rocketflare has no billing yet. Supastarter has five payment providers wired in; ShipFast and Makerkit have Stripe and Lemon Squeezy. That can be worth more than everything else on this page.' },
 	{ who: 'You are selling to individuals.', when: 'A single-user consumer product gains nothing from organisations. ShipFast is built for exactly that.' },
 	{ who: 'Your team writes Python.', when: 'SaaS Pegasus is mature, maintained and has real AI features. Fighting a TypeScript stack you do not know costs more than any head start.' },
-	{ who: 'You will not run on Cloudflare.', when: 'Rocketflare deploys to Cloudflare Workers and nowhere else. Supastarter runs on Vercel or Docker, Pegasus on any VPS or PaaS.' },
+	{ who: 'You will not run on Cloudflare.', when: 'Rocketflare runs only on Cloudflare. Rocketpod is a version for your own servers, though it’s often a long way behind. Supastarter runs on Vercel or Docker, Pegasus on any VPS or PaaS.' },
 	{ who: 'You want a mobile app in the same repository.', when: 'Makerkit has an Expo kit. Rocketflare has no native mobile client.' },
 ]
 
@@ -133,7 +133,7 @@ const faqs = [
 	},
 	{
 		q: 'Does Rocketflare include Stripe billing?',
-		a: 'No, and none is planned. If you need subscriptions and a checkout on day one, a kit built around Stripe will get you there faster.',
+		a: 'Not yet. A billing plugin is on the roadmap, with no date. If you need subscriptions and a checkout on day one, a kit built around Stripe will get you there faster.',
 	},
 ]
 

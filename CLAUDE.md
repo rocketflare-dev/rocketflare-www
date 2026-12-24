@@ -3,7 +3,8 @@
 A static Astro 6 site for [Rocketflare](https://github.com/rocketflare-dev/rocketflare), served from
 one Cloudflare Worker (`worker/index.ts` adds a single `/api/github-stars` route). No UI framework,
 no client bundles, one design-token file. `README.md` is the human overview; this file is the
-working rules.
+working rules. **Read `docs/VOICE.md` before writing or changing any copy**: who we write for, how we
+sound, the words we avoid and the shape of each kind of page.
 
 ## Commands
 
@@ -48,7 +49,7 @@ installed Google Chrome headless with a throwaway profile, and read `BASE` / `CH
 environment if the defaults are wrong). All three exit 1 on a miss:
 
 ```bash
-node scripts/verify/lighthouse.mjs   # mobile + desktop on /, /tour/, /get-started/, /who-is-it-for/, /changelog/, /capabilities/auth/
+node scripts/verify/lighthouse.mjs   # mobile + desktop on /, /tour/, /get-started/, a use case, /changelog/, /capabilities/auth/
                                      # → one row per run, ≥ 95 in every category; failing audits listed under it
 node scripts/verify/axe.mjs          # axe in BOTH themes on those + /capabilities/ — the contrast gate (Lighthouse only sees day)
 node scripts/verify/checks.mjs       # everything else, one ok/FAIL line each:
@@ -73,13 +74,15 @@ scripts prove the mechanics, not the taste.
 |---|---|
 | `astro.config.mjs` | `site`, the sitemap filter, the two font families (Fonts API) |
 | `src/layouts/BaseLayout.astro` | **every token**, both themes, the global utilities, the theme boot script |
-| `src/layouts/ConceptLayout.astro` | the shell of every /capabilities/ page: the page's header (crumb, kicker, icon, h1, lede) at the top of the centre column, the grouped left nav, prose styles, Read next for an Integrations page, pager, and an "On this page" rail built from the page's h2/h3 (a heading with no id gets one from its text; one a page set is kept; every page has the rail, even with one section). Both rails stick exactly where they start (`--site-nav-h` + `--body-top`) and fill the window from there; readable sizes come first (rows ≥ 24px, Lighthouse target-size): a tall window shows the whole list, a shorter one scrolls it; the left nav keeps the scroll position the reader left it at from page to page (sessionStorage, restored by an inline script before first paint, the one other `is:inline` script) and never scrolls itself. From 1360px the grid is three columns with the prose centred between equal rails; below that "On this page" goes first (a page with its own in-page contents, like the build guide, hides it from 1360px), and the left nav at 900px, where a menu button before the logo (Nav.astro's `start` slot, filled through BaseLayout's `nav-start`) opens the same list and the page's sections in a modal `<dialog>` drawer; without a script that button is a link to /capabilities/ |
+| `src/layouts/CapabilitiesShell.astro` | the frame of the whole /capabilities/ section, index included: the grouped left nav (`CapabilitiesNav.astro`, also in the drawer) with Overview first, the page's title at the top of the centre column (`header` slot), and the "On this page" rail (`wide` leaves it out, as on the index). Both rails stick exactly where they start (`--site-nav-h` + `--body-top`); rows ≥ 24px (Lighthouse target-size); a tall window shows the whole list, a shorter one scrolls it; the left nav keeps its scroll position from page to page (sessionStorage, restored by an inline script before first paint, the one other `is:inline` script). Body text is 18px, tables and cards 16px, the nav and captions 15px or more: don't go smaller. The frame is the window's full width, like the site nav: the left nav sits at the left edge, "On this page" at the right, and the content is centred between them (74ch, or 1000px on the index). "On this page" shows from 1360px; below that "On this page" goes first (a page with its own in-page contents, like the build guide, hides it from 1360px), and the left nav at 900px, where a menu button before the logo (Nav.astro's `start` slot, filled through BaseLayout's `nav-start`) opens the same list and the page's sections in a modal `<dialog>` drawer; without a script that button is a link to /capabilities/ |
+| `src/layouts/ConceptLayout.astro` | a capability page inside that shell: the crumb, icon, h1 and lede, prose styles, the "Under the hood" section (the page's `technical` slot), Read next for an Integrations page, pager, and the headings for the rail, read from the page's h2/h3 (a heading with no id gets one from its text; one a page set is kept) |
 | `src/data/pages.ts` | the page registry — nav, footer, llms.txt and the sitemap filter read it |
-| `src/data/concepts.ts` | the Capabilities list: groups, order, numbering, paths, the Integrations pages' longer titles; `CONCEPT_COUNT`, `numberWord()` |
+| `src/data/concepts.ts` | the Guide's list (the nav says **Guide**, the URL stays `/capabilities/`): groups (each with a colour and icon its pages share), order, paths, the Integrations pages' longer titles; `CONCEPT_COUNT`, `numberWord()` |
 | `src/data/site.ts` | every external URL |
 | `src/pages/index.astro` | the landing page |
-| `src/pages/{tour,get-started,who-is-it-for}.astro` | the tour, Get started (literals from `src/data/get-started.ts`), who it's for |
+| `src/pages/{tour,get-started}.astro` | the tour; Install Rocketflare (literals from `src/data/get-started.ts`). The "Get started" buttons go to `/capabilities/get-started/`, the plain-English page |
 | `src/pages/changelog.astro` | the kit's releases + how one reaches an existing copy; entries from `src/data/releases.ts`, which mirrors the kit's `docs/upgrades/*.md` frontmatter — regenerate with `npm run sync:releases`, gate with `npm run check:releases` before a release. Porting instructions stay in the kit and are linked, never restated |
+| `src/pages/hosting.astro` | the two ways to host: your own Cloudflare account, or run by us. Our service is new and we hold no security certification yet: `STATUS` says where each one is, and nothing on the site may word one as held before it is |
 | `src/pages/plugins/{index,[id]}.astro` | the plugin catalogue (a searchable grid of small cards) and one page per plugin. Facts — requires, skills — come from `src/data/plugins.ts`; a public plugin's version, install tag, `kit` range and its own changelog entries come from `src/data/plugin-releases.ts`, generated by `npm run sync:plugins` from the repository's tags (each plugin's latest of `<id>-vX.Y.Z` and the plain lockstep `X.Y.Z` tags up to 3.14.0), the manifest at that tag (`plugin.json`; a release before 4.0.0 has `rocketflare-plugin.json`, whose `minKit` is read as `>=minKit`) and `CHANGELOG.md` on `main` (a `## <id> X.Y.Z` section is that plugin's; a lockstep `## X.Y.Z` section is split by its `**<id>** —` paragraphs). Never hand-edit a version. The prose below them is the plugin's own README, synced into `src/content/plugins/<id>.md` by `npm run sync:plugins` (from GitHub `main` by default, `--ref <tag>` to pin — READMEs are docs and improve without a plugin release). `npm run check:plugins` fails when a synced copy is stale; the build fails when a plugin declares `readme` and has no copy. Edit the README in rocketflare-plugins, never the synced file. A commercial plugin (`availability: 'partners'`) has no repository, changelog or README fields: it sits in its own Commercial band on the catalogue and says it is for partners, the sync skips it, and the site never names its private repository. An entry in `src/data/plugin-showcases.ts` (copy, feature sub-navigation, screenshots) gives it a wide card and the `PluginShowcase.astro` page; without one it keeps the plain template |
 | `src/pages/security.astro`, `src/pages/security/**` | /security/ (posture from `src/data/security-posture.ts`, every line one the kit's docs state; actors mirror `docs/THREAT-MODEL.md`), the track record (`src/data/security.ts`) and the kit's three security docs at `/security/{threat-model,audit,policy}/`, rendered by `[doc].astro` from `src/content/security/*.md`. Those copies are vendored by `npm run sync:security` from a local kit checkout (`git show <ref>:<path>`, kit `../rocketflare` or `--kit`, ref `SECURITY_DOCS_TAG` or `--ref`), which maps every link (between the three → their pages, `CONCEPTS.md#section` → its concept page, anything else → GitHub at the tag) and fails on one it cannot map. The three are never linked on GitHub. Edit them in the kit, never the copies |
 | `src/pages/og.astro` | the 1200×630 template `public/og-image.png` is captured from (noindex, not in the registry) |
@@ -96,7 +99,7 @@ scripts prove the mechanics, not the taste.
 | `src/components/Screenshot.astro` | day + night `<Picture>` pair in a browser frame |
 | `src/components/Diagram*.astro`, `diagram-text.ts` | inline-SVG diagrams. Steps, Fanout and Cascade size their pills from the label (`textWidth` in `diagram-text.ts`) and carry a second, stacked drawing that a container query swaps in below 600px; Sequence keeps a minimum width and scrolls in its own region. Arrowheads are `markerUnits="userSpaceOnUse"`, `ARROW` units, tip on the line's end |
 | `src/components/ConceptIcon.astro` | the icon set (add a glyph before using a new name) |
-| `src/components/{SkyScene,CloudDivider,LogoMark,Nav,Footer,GitHubStars}.astro` | the shell |
+| `src/components/{SkyScene,LandingScene,CloudDivider,LogoMark,Nav,Footer,GitHubStars}.astro` | the shell |
 | `src/assets/screens/` | screenshot sources + `MANIFEST.md` |
 | `public/` | `favicon.svg` (3-fill mark) + PNGs, `logo.svg` (full mark), `og-image.png`, `site.webmanifest` |
 | `worker/index.ts` | the only server code: the canonical host, `/api/github-stars`, and `MOVED` (301s for renamed pages and their `.md` twins) |
@@ -149,6 +152,7 @@ per page, inlined by Astro because it's small) — `is:inline` only for the pre-
 `dist/_astro/*.js` ever appears, a script crossed the inline limit: shrink it.
 
 ### Styles
+**No panels with a coloured or thick top border, anywhere.** Set a section apart with its heading, an icon and space.
 Astro scoped `<style>` per component; `:global()` only to reach slotted content or `html`. Respect
 the existing rhythm (`.wrap` 1140px, `.wrap-narrow` 860px, section padding ≈ 5rem, radii 12–20px).
 
@@ -160,11 +164,15 @@ sitemap, still linked) + `src/pages/<slug>.astro`. Flip `ready` when the content
 because Astro bundles its config with esbuild before evaluating it; plain Node could not load it.
 
 ### Adding a capability page (+ diagram)
-1. Entry in `src/data/concepts.ts` (slug, title, blurb, tone, icon, group, `docs/CONCEPTS.md` anchor; the
-   number and path are worked out). One anchor belongs to one page: `sync:security` maps it there, so a
+1. Entry in `src/data/concepts.ts` (slug, title, blurb, icon, group, `docs/CONCEPTS.md` anchor; the
+   colour comes from the group and the path is worked out). One anchor belongs to one page: `sync:security` maps it there, so a
    page that shares a section uses `referenceAnchor`. Counts in copy derive from `CONCEPT_COUNT` — never type "thirteen".
-2. `src/pages/capabilities/<slug>.astro` with `ConceptLayout`; copy `tenancy.astro`'s shape: `<h2>`
-   sections, `<div class="why">` for a decision, `<div class="note">` for a caveat, `source={[…]}`.
+   `title` and `blurb` are plain English; search terms go in `seoTitle` / `seoDescription`.
+2. `src/pages/capabilities/<slug>.astro` with `ConceptLayout`; copy `tenancy.astro`'s shape: a first half
+   anyone can read (`<h2>` sections, a screenshot, "Good to know"), then `<Fragment slot="technical">` with
+   `<h3>` sections, which the layout draws as the "Under the hood" section (heading and icon) with `source={[…]}` inside it.
+   `docs/VOICE.md` says what goes where. A page not yet rewritten has no `technical` slot and keeps the old
+   layout, `.why` and `.note` boxes included.
 3. A diagram is one of the `Diagram*` components with a data table or list beneath it; pass the
    table's id as `describedBy` (it becomes `aria-describedby`, and the `<title>` id derives from it —
    so it must be unique on the page). Inline SVG only, `var()` fills, `role="img"`. Stay under ~120

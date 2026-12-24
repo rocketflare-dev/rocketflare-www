@@ -51,7 +51,7 @@ const shipsAs = partnerOnly
 		: p.shipsAs === 'vendored'
 			? 'Ships in the kit'
 			: 'Add it when you need it'
-const title = `${p.label} plugin — Rocketflare`
+const title = `${p.label}: a Rocketflare plugin`
 const showcase = isPartnerOnly(p) ? showcaseFor(p.id) : undefined
 /** The newest few releases are listed; the rest fold away under them. */
 const RECENT = 5
@@ -159,8 +159,7 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 								and <code>--apply</code> writes it.
 							</p>
 							<p>
-								It adds tables, so after installing, generate and run its migration —
-								<code>pnpm db:generate --name plugin-{p.id}-{p.version}</code> and
+								It adds tables, so after installing, generate and run its migration: <code>pnpm db:generate --name plugin-{p.id}-{p.version}</code> and
 								<code>pnpm db:migrate</code>.
 							</p>
 							<p class="partner-links">
@@ -176,7 +175,7 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 								</p>
 							)}
 							<Terminal
-								title="zsh — your app"
+								title="zsh: your app"
 								lines={[{ cmd: install }, { cmd: `${install} --apply` }]}
 								expect="The first prints the plan and stops; the second writes it."
 							/>
@@ -187,9 +186,8 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 								</p>
 							) : (
 								<p class="install-note">
-									Then generate and run its migration —
-									<code>pnpm db:generate --name plugin-{p.id}-{p.version}</code> and
-									<code>pnpm db:migrate</code> — and do the handful of steps the plan lists that a
+									Then generate and run its migration (<code>pnpm db:generate --name plugin-{p.id}-{p.version}</code> and
+									<code>pnpm db:migrate</code>), and do the handful of steps the plan lists that a
 									plugin may not do for you.
 								</p>
 							)}
@@ -199,8 +197,7 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 							Nothing to install: it ships in the kit as the package
 							<code>packages/plugin-{p.id}/</code>, with its routes and pages under
 							<code>apps/web/src/plugins/{p.id}/</code>, and upgrades with the kit. It exists to be
-							read and then deleted — <code>pnpm plugin remove {p.id} --apply</code>, then a
-							migration.
+							read and then deleted: <code>pnpm plugin remove {p.id} --apply</code>, then a migration.
 						</p>
 					)}
 				</section>
@@ -241,8 +238,7 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 					<article class="readme" aria-labelledby="readme-title">
 						<h2 id="readme-title" class="readme-head">From the README</h2>
 						<p class="readme-source">
-							Synced from <a href={String(readme.frontmatter.source)} target="_blank" rel="noopener">the plugin's README</a>
-							— the plugin's own documentation, kept in step with its repository.
+							Synced from <a href={String(readme.frontmatter.source)} target="_blank" rel="noopener">the plugin's README</a>, its own documentation.
 						</p>
 						<readme.Content />
 					</article>
@@ -259,7 +255,7 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 		padding-bottom: 7rem;
 		background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 60%, var(--bg));
 	}
-	.crumbs { font-size: 0.9rem; margin-bottom: 1rem; color: var(--text-muted); }
+	.crumbs { font-size: 1rem; margin-bottom: 1rem; color: var(--text-muted); }
 
 	.plugin-shot { padding: 1rem 0 3.5rem; background: var(--bg); }
 	.detail { padding: 0 0 5rem; background: var(--bg); }
@@ -280,22 +276,22 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 	}
 	.facts-card h2 { font-size: 1rem; margin: 0 0 0.9rem; }
 	.facts { display: grid; gap: 0.7rem; margin: 0; }
-	.facts dt { color: var(--text-muted); font-size: 0.8rem; }
-	.facts dd { margin: 0.15rem 0 0; font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
-	.links { margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: 0.9rem; }
+	.facts dt { color: var(--text-muted); font-size: 0.95rem; }
+	.facts dd { margin: 0.15rem 0 0; font-size: 1rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+	.links { margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: 1rem; }
 	.links span { color: var(--text-muted); }
 
 	.main-col { max-width: 78ch; min-width: 0; }
 	.main-col > section + section, .main-col > section + .readme { margin-top: 2.6rem; }
 	.main-col h2 { font-size: 1.5rem; margin: 0 0 0.8rem; }
-	.install-note { font-size: 0.92rem; color: var(--text-muted); margin: 0.9rem 0 0; }
+	.install-note { font-size: 1rem; color: var(--text-muted); margin: 0.9rem 0 0; }
 	.install-note.first { margin: 0 0 0.4rem; }
 	.commercial-badge {
 		display: inline-block;
 		margin: 0.2rem 0 0.9rem;
 		padding: 0.25rem 0.75rem;
 		border-radius: 999px;
-		font-size: 0.74rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
@@ -315,17 +311,17 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 
 	.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 	.release-head { margin: 0 0 0.2rem; display: flex; gap: 0.6rem; align-items: baseline; }
-	.release-head span { color: var(--text-muted); font-size: 0.85rem; }
-	.release-body :global(p) { margin: 0 0 0.4rem; line-height: 1.55; font-size: 0.95rem; }
+	.release-head span { color: var(--text-muted); font-size: 0.95rem; }
+	.release-body :global(p) { margin: 0 0 0.4rem; line-height: 1.55; font-size: 1.03rem; }
 	.release-body :global(a) { text-decoration: underline; text-underline-offset: 0.18em; }
 	.release-body :global(code) { overflow-wrap: anywhere; }
 	.no-change .release-body { color: var(--text-muted); }
 	.older { margin-top: 1rem; }
-	.older summary { cursor: pointer; color: var(--text-muted); font-size: 0.92rem; }
+	.older summary { cursor: pointer; color: var(--text-muted); font-size: 1rem; }
 	.older .releases { margin-top: 1rem; }
 
 	.readme { border-top: 1px solid var(--border); padding-top: 2.2rem; }
-	.readme-source { font-size: 0.88rem; color: var(--text-muted); margin: -0.3rem 0 1.6rem; }
+	.readme-source { font-size: 0.95rem; color: var(--text-muted); margin: -0.3rem 0 1.6rem; }
 	/* The synced README: its `##` sections sit under "From the README", so they read one step down. */
 	.readme :global(h2:not(.readme-head)) { font-size: 1.2rem; margin: 2.2rem 0 0.6rem; }
 	.readme :global(h3) { font-size: 1.05rem; margin: 1.6rem 0 0.5rem; }
@@ -334,7 +330,7 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 	.readme :global(a), .readme-source a, .install-note a { text-decoration: underline; text-underline-offset: 0.18em; }
 	.readme :global(ul), .readme :global(ol) { padding-left: 1.2rem; }
 	.readme :global(li + li) { margin-top: 0.35rem; }
-	.readme :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+	.readme :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; }
 	.readme :global(code) { overflow-wrap: anywhere; }
 	.readme :global(blockquote) {
 		margin: 1rem 0;
@@ -346,11 +342,11 @@ const shot = isPartnerOnly(p) ? undefined : shotFor(p.id)
 		width: 100%;
 		border-collapse: collapse;
 		margin: 1.2rem 0;
-		font-size: 0.9rem;
+		font-size: 1rem;
 	}
 	.readme :global(th) {
 		text-align: left;
-		font-size: 0.74rem;
+		font-size: 0.85rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--text-muted);

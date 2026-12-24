@@ -1,137 +1,136 @@
 ---
-/**
- * AI tool connections: a remote MCP server an admin adds at run time. Checked against the kit's
- * docs/CONCEPTS.md §17, .claude/rules/kit/integrations.md ("MCP servers: three kinds of use"),
- * docs/upgrades/unreleased/integrations-core.md, packages/kit-ui/src/display/mcp.ts (the words on
- * screen) and scripts/mcp-conformance{.mjs,-baseline.yml}, on the 1.15.0 MCP branch.
- */
+/** AI tool connections: a remote MCP server an admin adds at run time. */
+import permsDark from '../../../assets/screens/ai-tool-permissions.dark.png'
+import permsLight from '../../../assets/screens/ai-tool-permissions.light.png'
+import settingDark from '../../../assets/screens/ai-tool-connections.dark.png'
+import settingLight from '../../../assets/screens/ai-tool-connections.light.png'
+import Screenshot from '../../../components/Screenshot.astro'
 import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 ---
 <ConceptLayout
 	slug="integrations/ai-tools"
-	lede="Many services now publish an MCP server: a ready-made set of tools an AI assistant can use. An admin adds one in Settings, with no code, and decides tool by tool what the assistant may do without asking."
+	source={[
+		'packages/kit-integrations/src/mcp.ts',
+		'packages/kit-integrations/src/mcp-personal.ts',
+		'packages/kit-integrations/src/client/mcp-tools.ts',
+		'packages/kit-integrations/src/client/mcp-transport.ts',
+		'packages/kit-ui/src/display/mcp.ts',
+		'scripts/mcp-conformance-baseline.yml',
+	]}
 >
-	<div class="lead-box">
-		<p>
-			<strong>Use it when</strong> a service your organisation already uses offers an MCP server, and you want
-			the assistant and your agents to use its tools today. Nobody writes code, and each organisation decides
-			for itself which tools to trust.
-		</p>
-	</div>
-
-	<h2 id="what">What it is</h2>
 	<p>
-		MCP, the Model Context Protocol, is the open standard AI assistants use to call tools in other systems.
-		On screen the app never says MCP: an admin adds an <strong>AI tool connection</strong>. Its tools then
-		reach the assistant in chat and your agent runs, under the rules below. They are never passed on to AI
-		clients that connect to your app’s own <a href="/capabilities/mcp/">MCP server</a>.
+		Plenty of companies now publish a set of tools that AI assistants can use with their product. The standard
+		they follow is called MCP. If your helpdesk has one, an admin can add its address in Settings, and the assistant
+		can search tickets for you the same day. Nobody writes any code.
 	</p>
+	<Screenshot
+		light={permsLight}
+		dark={permsDark}
+		url="your-app.com/settings"
+		alt="The Quayside Helpdesk connection in Settings. Three read-only tools are set to Always allow. Of four tools that change things, two need approval, one is always allowed and Delete a ticket is off"
+		caption="Acme lets the assistant read tickets freely, asks before it replies to a customer, and never lets it delete anything."
+		priority
+	/>
 
-	<h2 id="admin">What an admin sees</h2>
+	<h2 id="admin">Choose what each tool may do</h2>
 	<p>
-		Under <span class="ui">Settings → Integrations</span>, the item <span class="ui">AI tool connections</span>
-		holds two things:
+		The tools come in two groups: those that only read, and those that change things. Each one has a setting.
 	</p>
 	<ul>
-		<li>
-			<strong>The organisation’s setting</strong>, which is <span class="ui">Off</span> until an admin chooses:
-			<span class="ui">Off</span>, <span class="ui">On, every tool asks first</span>, or <span class="ui">On</span>.
-		</li>
-		<li>
-			<strong><span class="ui">Add an AI tool connection</span></strong>: the server’s address, a short name
-			agents know its tools by, and how it signs in: <span class="ui">No sign-in</span>,
-			<span class="ui">A key</span>, or <span class="ui">Sign in with the service</span>. A service that
-			offers sign-in is found from its own address; there is nothing to register first.
-		</li>
+		<li><span class="ui">Always allow</span> means the assistant uses it without asking anyone.</li>
+		<li><span class="ui">Needs approval</span> means it <a href="/capabilities/integrations/approvals/">asks a person</a> each time.</li>
+		<li><span class="ui">Off</span> means it never uses it.</li>
 	</ul>
 	<p>
-		Each connection is then its own item, headed by the service’s logo, its name and
-		<span class="ui">AI tool connection · its domain</span>. Its card works like any other integration’s:
-		one status, <span class="ui">Test connection</span>, <span class="ui">Connect</span> or
-		<span class="ui">Reconnect</span>, <span class="ui">Turn off</span> and <span class="ui">Remove</span>.
-		Below it are the tools, in two groups: <span class="ui">Read-only tools</span> and
-		<span class="ui">Tools that change things</span>. Each tool has one choice:
-	</p>
-	<table>
-		<thead><tr><th>Choice</th><th>What agents do</th></tr></thead>
-		<tbody>
-			<tr><td><span class="ui">Always allow</span></td><td>use it without asking anyone</td></tr>
-			<tr><td><span class="ui">Needs approval</span></td><td>ask a person before each use</td></tr>
-			<tr><td><span class="ui">Off</span></td><td>never use it</td></tr>
-		</tbody>
-	</table>
-	<p>
-		A tool the service marks as read-only starts as <span class="ui">Always allow</span>; every other tool
-		starts as <span class="ui">Needs approval</span>. Each group’s heading sets all its tools at once and shows
-		<span class="ui">Mixed</span> when they differ. Setting a tool that changes things to
-		<span class="ui">Always allow</span> asks for confirmation first, in a sentence that says the AI could
-		then change data in the service without asking anyone. <span class="ui">Check for new tools</span>
-		fetches the list again.
-	</p>
-	{/* TODO(screenshot): integrations-ai-tools, one AI tool connection's page: logo header, the card, both tool groups. */}
-
-	<h2 id="setting">The organisation’s setting over each tool</h2>
-	<p>The organisation’s setting is laid over each tool’s choice, and the stricter of the two applies:</p>
-	<table>
-		<thead><tr><th>Organisation’s setting</th><th>A tool set to Always allow</th><th>Needs approval</th><th>Off</th></tr></thead>
-		<tbody>
-			<tr><td><span class="ui">Off</span></td><td>not offered</td><td>not offered</td><td>not offered</td></tr>
-			<tr><td><span class="ui">On, every tool asks first</span></td><td>asks first</td><td>asks first</td><td>not offered</td></tr>
-			<tr><td><span class="ui">On</span></td><td>runs</td><td>asks first</td><td>not offered</td></tr>
-		</tbody>
-	</table>
-
-	<h2 id="people">What each person sees</h2>
-	<p>
-		A connection that takes a personal account appears under <span class="ui">My connections</span>, where
-		each person signs in with their own account. There they can make the tools stricter for themselves: a tool
-		the admin set to <span class="ui">Always allow</span> can become <span class="ui">Needs approval</span> or
-		<span class="ui">Off</span> for their own account, never looser than the admin chose. What applies to a call
-		is the strictest of the organisation’s setting, the admin’s choice and the person’s. Personal choices apply
-		only to that person’s own connection, never to the organisation’s.
-	</p>
-	<p>
-		Home’s <span class="ui">Connect your accounts</span> lists the accounts agents would use for that person
-		and that they have not connected yet, or that need reconnecting, with the logo, a plain reason and one
-		button. The account menu’s <span class="ui">My connections</span> shows the count.
+		Reading tools start as <span class="ui">Always allow</span> and everything else starts as
+		<span class="ui">Needs approval</span>. If you let a tool change things without asking, the app warns you what
+		that means and has you confirm it.
 	</p>
 
-	<h2 id="who-acts">Whose account acts</h2>
+	<h2 id="setting">One setting for the whole organisation</h2>
 	<p>
-		The same rule as every integration. When a person asks, the call uses their own connection, else the
-		organisation’s where the server allows it. When nobody asked, or an automation acts for a person, it
-		uses the organisation’s connection only. Every call is one entry on the activity record, saying which
-		connection was used and whom it acted for.
+		All of this is <span class="ui">Off</span> until an admin turns it on. There’s a careful middle option,
+		<span class="ui">On, every tool asks first</span>, which overrides anything set to
+		<span class="ui">Always allow</span>. It’s a good place to start. Switching back to
+		<span class="ui">Off</span> stops every one of these connections at once.
+	</p>
+	<Screenshot
+		light={settingLight}
+		dark={settingDark}
+		url="your-app.com/settings"
+		alt="The AI tool connections page in Settings, with three choices: Off, On with every tool asking first, and On. Below them, Quayside Helpdesk is listed as connected with 6 of 7 tools on"
+		caption="The organisation’s setting comes first. The connections it covers are listed underneath."
+	/>
+
+	<h2 id="people">Your own account</h2>
+	<p>
+		A connection can use one shared account, each person’s own, or either. People sign in to theirs under
+		<span class="ui">My connections</span>. There they can make a tool stricter for themselves, so the assistant
+		checks with them before it replies to a customer even if the admin allows it. They can’t make one looser.
 	</p>
 
-	<h2 id="code">What a developer writes</h2>
-	<p>
-		Nothing. An AI tool connection is added at run time by each organisation. If your app should ship a
-		vendor’s MCP server for every customer, or call its tools from a workflow, see
-		<a href="/capabilities/integrations/mcp-in-code/">MCP in your own code</a>.
-	</p>
-
-	<h2 id="safeguards">The safeguards</h2>
+	<h2 id="good-to-know">Good to know</h2>
 	<ul>
-		<li><strong>Off until someone decides.</strong> The organisation’s setting starts <span class="ui">Off</span>, so nothing is offered to agents until an admin turns it on.</li>
-		<li><strong>The rules are read before every call</strong>, so a tool turned off stops at the next call, not the next deploy.</li>
-		<li><strong>What the server says is treated as data.</strong> A tool’s result is marked as coming from the server and capped in size; its input schema is checked before the tool is offered.</li>
-		<li><strong>Calls stay on the server’s host.</strong> Every request goes through the same pinned client as any integration, and every address it finds must be a public one.</li>
-		<li><strong>The logo is fetched by the app’s server, never your browser</strong>: a small PNG, ICO, WebP or JPEG, checked by its first bytes. SVG is refused. It appears on the card, the sidebar and the chat cards.</li>
-		<li><strong>Writes ask in chat.</strong> A tool that needs approval shows the person an <a href="/capabilities/integrations/approvals/">approval card</a> before it runs.</li>
+		<li><strong>You’re trusting the other company.</strong> It decides what its tools do and which ones it calls read-only. If you don’t know the company well, set every tool to ask first.</li>
+		<li><strong>The list of tools can change.</strong> Press <span class="ui">Check for new tools</span> to fetch it again. A new one starts with the same defaults, so have a look at what’s been added.</li>
+		<li><strong>Changing the address or the sign-in starts again.</strong> Everyone is signed out, and you choose the tools afresh.</li>
+		<li><strong>It can’t tell your app about changes.</strong> For that you need <a href="/capabilities/integrations/webhooks-in/">updates from the service</a>.</li>
 	</ul>
 
-	<h2 id="standard">The latest MCP revision, tested with the official suite</h2>
-	<p>
-		The app speaks MCP 2026-07-28 and falls back to the 2025 revisions for servers that have not moved yet. It is
-		tested with the official MCP conformance suite. The scenarios it does not take part in are listed in the
-		kit with a reason each: it lists and calls tools only (no resources, prompts, sampling or questions put to
-		the person mid-call), and optional extensions such as DPoP are not used.
-	</p>
-	<div class="note">
+	<Fragment slot="technical">
+		<h3 id="what">What’s added</h3>
 		<p>
-			The app’s command-line tool has no command to add an AI tool connection: an admin adds it in Settings,
-			where the choices above are made with it.
+			An AI tool connection is a remote MCP server added at run time. The setting and
+			<span class="ui">Add an AI tool connection</span> are at Settings, AI tool connections, in the AI group. Each
+			connection is then its own item in the Integrations group. The CLI can’t add one.
 		</p>
-	</div>
+		<p>
+			The form takes the server’s address, a name, a short name for its tools, how it signs in (none, a key, or
+			the service’s own sign-in) and whose account it uses. A sign-in is discovered from the server, so there’s no
+			app to register.
+		</p>
+
+		<h3 id="effective">Which setting wins</h3>
+		<table>
+			<thead><tr><th>Organisation’s setting</th><th>Stored as</th><th>Always allow</th><th>Needs approval</th><th>Off</th></tr></thead>
+			<tbody>
+				<tr><td>Off</td><td><code>off</code></td><td>not offered</td><td>not offered</td><td>not offered</td></tr>
+				<tr><td>On, every tool asks first</td><td><code>trusted_only</code></td><td>asks</td><td>asks</td><td>not offered</td></tr>
+				<tr><td>On</td><td><code>any</code></td><td>runs</td><td>asks</td><td>not offered</td></tr>
+			</tbody>
+		</table>
+		<p>
+			A person’s own choice is a third layer, and the strictest of the three applies. It covers only their own
+			connection. <code>INTEGRATIONS_MCP_SERVERS_DEFAULT</code> sets where an organisation starts until its admins
+			save a choice.
+		</p>
+
+		<h3 id="who-acts">Whose account acts</h3>
+		<p>
+			A person’s call uses their own connection, then the organisation’s where the server allows either. A run
+			nobody asked for uses the organisation’s, and so does a run with <code>actAs</code>. These tools reach chat
+			and agent runs. They’re never offered through your app’s own <a href="/capabilities/mcp/">MCP server</a>.
+		</p>
+
+		<h3 id="safeguards">Safeguards</h3>
+		<ul>
+			<li>The organisation’s setting, the switch and the tool’s choice are read again before each call.</li>
+			<li>A result is marked as untrusted content and capped in size. A tool whose input schema can’t be used is listed under Cannot be used.</li>
+			<li>Every address, including those found during sign-in discovery, must be https on a public host.</li>
+			<li>The logo is fetched by the server, never by the browser. It can be a PNG, ICO, WebP, JPEG or SVG of up to 64 KB. An SVG is refused if anything in it could load or run.</li>
+		</ul>
+
+		<h3 id="standard">MCP versions</h3>
+		<p>
+			The client speaks MCP 2026-07-28 and falls back to the 2025 revisions. It lists and calls tools only, with no
+			resources, prompts, subscriptions, sampling or elicitation. It’s run against the official MCP conformance
+			suite, and the scenarios it’s known to fail are listed in the kit with a reason each.
+		</p>
+
+		<h3 id="code">When to write code instead</h3>
+		<p>
+			To ship a vendor’s server to every organisation, or to call its tools from a job, use
+			<a href="/capabilities/integrations/mcp-in-code/">MCP in your own code</a>.
+		</p>
+	</Fragment>
 </ConceptLayout>

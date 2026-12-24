@@ -9,7 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import SectionHead from '../components/SectionHead.astro'
 import ConceptIcon from '../components/ConceptIcon.astro'
 import { pageByPath } from '../data/pages'
-import { OPERATE_CONTACT_URL } from '../data/site'
+import { OPERATE_CONTACT_URL, SALES_EMAIL } from '../data/site'
 
 const page = pageByPath('/costs/')
 if (!page) throw new Error('Page not in the registry: /costs/')
@@ -78,8 +78,8 @@ const growth = [
 
 const runs = [
 	{ title: 'Hosting', body: 'Deployed and kept running on Cloudflare.' },
-	{ title: 'Security and patching', body: 'Updates to the kit, its dependencies and the platform applied as they land.' },
-	{ title: 'Incident response', body: 'Monitoring, alerting and a team that responds when something goes wrong.' },
+	{ title: 'Security and patching', body: 'Security fixes applied to the app and what it’s built on.' },
+	{ title: 'Incident response', body: 'We watch the app and deal with it when something goes wrong.' },
 	{ title: 'Upgrades', body: 'Each new Rocketflare release applied to your app.' },
 	{ title: 'Support', body: 'Optionally, a branded first line of support for your users.' },
 ]
@@ -97,7 +97,7 @@ const runs = [
 				<a class="path" href="#start">
 					<span class="path-label">On your laptop</span>
 					<strong class="path-price">Free</strong>
-					<span class="path-body">No accounts, no keys and no card. Build your whole first feature for nothing.</span>
+					<span class="path-body">No card. A free Cloudflare login turns the AI on. Build your whole first feature for nothing.</span>
 				</a>
 				<a class="path" href="#start">
 					<span class="path-label">Deployed by you</span>
@@ -107,7 +107,7 @@ const runs = [
 				<a class="path path-us" href="#run-it">
 					<span class="path-label">Run by us</span>
 					<strong class="path-price">We operate it for you</strong>
-					<span class="path-body">Hosting, security patching, incident response and support, from a team that has run SaaS at global scale.</span>
+					<span class="path-body">Hosting, updates and support for a monthly fee. It’s a new service, and we’re still setting it up.</span>
 					<span class="path-cta">How it works <span aria-hidden="true">↓</span></span>
 				</a>
 			</div>
@@ -165,17 +165,16 @@ const runs = [
 		<div class="wrap">
 			<div class="run tone-orange">
 				<div class="run-intro">
-					<span class="eyebrow">A service we offer</span>
 					<h2>Or let us run it for you</h2>
 					<p class="run-lede">
-						The bill above is the infrastructure. Someone also has to patch it, watch it, upgrade it
-						and respond when something breaks. That can be us.
+						The bill above is for the services. Somebody also has to watch the app, update it and sort things out
+						when they break. That can be us.
 					</p>
 					<p>
-						Our team has deep experience running global-scale B2C and B2B SaaS, so your app gets the
-						security and incident response you would expect from a large provider.
+						It’s a new service and we’re still setting it up. <a href="/hosting/">The hosting page</a> says what we’d do
+						and how far along we are.
 					</p>
-					<a class="btn btn-primary" href={OPERATE_CONTACT_URL}>Talk to us about running your app</a>
+					<a class="btn btn-primary" href={OPERATE_CONTACT_URL}>Email {SALES_EMAIL}</a>
 				</div>
 				<ul class="run-list">
 					{runs.map((r) => (
@@ -194,7 +193,7 @@ const runs = [
 			<div>
 				<h2>Try it before you pay anything</h2>
 				<p>The local run is the whole app with demo data in it, and it takes about two minutes.</p>
-				<p>Can't run on Cloudflare? <a href="/rocketpod/">Rocketpod</a> is the same kit as one container on Node, Postgres and S3, for your own infrastructure.</p>
+				<p>Can't run on Cloudflare? <a href="/rocketpod/">Rocketpod</a> is a separate version for your own servers. It’s often a long way behind.</p>
 				<p>Comparing this with per-seat or per-credit pricing? See <a href="/compare/">how Rocketflare compares</a> with agent platforms, AI app builders and internal tool builders.</p>
 			</div>
 			<a class="btn btn-ghost" href="/get-started/">Get it running locally <span aria-hidden="true">→</span></a>
@@ -228,14 +227,14 @@ const runs = [
 	}
 	.path:hover { text-decoration: none; transform: translateY(-3px); border-color: var(--blue); }
 	.path-label {
-		font-size: 0.72rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		color: var(--text-muted);
 	}
 	.path-price { font-size: 1.35rem; line-height: 1.25; color: var(--text-bright); letter-spacing: -0.01em; }
-	.path-body { font-size: 0.92rem; color: var(--text-muted); }
+	.path-body { font-size: 1rem; color: var(--text-muted); }
 	.path-us { border: 2px solid var(--orange); box-shadow: var(--shadow); }
 	.path-us:hover { border-color: var(--orange); }
 	.path-us .path-label { color: var(--orange-ink); }
@@ -266,9 +265,9 @@ const runs = [
 		box-shadow: var(--shadow-sm);
 	}
 	.line h3 { margin: 0.9rem 0 0.35rem; font-size: 1.1rem; }
-	.line p { color: var(--text-muted); font-size: 0.93rem; margin: 0 0 1rem; }
-	.line a { margin-top: auto; font-size: 0.88rem; font-weight: 600; }
-	.laptop-note { margin: 1.6rem 0 0; color: var(--text-muted); font-size: 0.93rem; }
+	.line p { color: var(--text-muted); font-size: 1rem; margin: 0 0 1rem; }
+	.line a { margin-top: auto; font-size: 0.95rem; font-weight: 600; }
+	.laptop-note { margin: 1.6rem 0 0; color: var(--text-muted); font-size: 1rem; }
 
 	/* ------------------------------------------------------------ growth -- */
 	.growth {
@@ -305,7 +304,7 @@ const runs = [
 	.run-intro .btn { margin-top: 0.6rem; }
 	.run-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
 	.run-list h3 { font-size: 1.05rem; margin: 0 0 0.15rem; }
-	.run-list p { color: var(--text-muted); margin: 0; font-size: 0.93rem; }
+	.run-list p { color: var(--text-muted); margin: 0; font-size: 1rem; }
 
 	/* -------------------------------------------------------------- next -- */
 	.next { padding-top: 1rem; padding-bottom: 5rem; }

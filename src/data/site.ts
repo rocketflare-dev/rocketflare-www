@@ -2,12 +2,14 @@
 export const GITHUB_URL = 'https://github.com/rocketflare-dev/rocketflare'
 /** Rocketpod: the same kit on Node, Postgres and S3 (`/rocketpod/`). */
 export const ROCKETPOD_GITHUB_URL = 'https://github.com/rocketflare-dev/rocketpod'
+/** Rocketpod's latest release, shown beside Rocketflare's. Update it when a port ships. */
+export const ROCKETPOD_VERSION = '0.46.4'
 export const DRIZZLE_CUBE_URL = 'https://try.drizzle-cube.dev'
 
 const DOCS = `${GITHUB_URL}/blob/main`
 export const CONCEPTS_URL = `${DOCS}/docs/CONCEPTS.md`
 export const SETUP_URL = `${DOCS}/SETUP.md`
-export const ADAPTING_URL = `${DOCS}/docs/ADAPTING.md`
+export const ADAPTING_URL = `${DOCS}/.claude/skills/rf-adapt/adapting.md`
 export const DEPLOY_URL = `${DOCS}/docs/DEPLOY.md`
 export const CHANGELOG_URL = `${DOCS}/CHANGELOG.md`
 /** The 1.x porting notes, one per release from 1.0.0 on. */
@@ -47,7 +49,8 @@ export const LAUNCH_GITHUB_URL = 'https://github.com/rocketflare-dev/rocketflare
 /** The Launch meta-kit: the smallest app that conforms to the Launch kit contract, to fork. */
 export const LAUNCH_KIT_URL = 'https://github.com/rocketflare-dev/launch-kit'
 /** Having us operate and support a deployed app. */
-export const OPERATE_CONTACT_URL = 'mailto:clifton@guidemode.dev?subject=Operating%20a%20Rocketflare%20app'
+export const SALES_EMAIL = 'sales@rocketflare.dev'
+export const OPERATE_CONTACT_URL = `mailto:${SALES_EMAIL}?subject=Running%20our%20app`
 /** Commercial plugins and partner support. */
 export const PARTNER_CONTACT_URL = 'mailto:partners@rocketflare.dev?subject=Becoming%20a%20Rocketflare%20partner'
 /** Security contact: where to request a run's detailed report (individual issues are not published). */
@@ -65,7 +68,7 @@ export const PLUGINS_GITHUB_URL = 'https://github.com/rocketflare-dev/rocketflar
  * `npm run sync:security` vendors by default. They render at /security/<doc>/ and are never linked
  * on GitHub. Move the tag, re-sync and commit when a later release changes them.
  */
-export const SECURITY_DOCS_TAG = '1.14.0'
+export const SECURITY_DOCS_TAG = '1.16.0'
 /** GitHub private vulnerability reporting, one form per repository. */
 export const REPORT_KIT_VULN_URL = `${GITHUB_URL}/security/advisories/new`
 export const REPORT_PLUGINS_VULN_URL = `${PLUGINS_GITHUB_URL}/security/advisories/new`

@@ -1,10 +1,10 @@
 ---
 /**
  * The landing page. No two neighbours share a layout family:
- * hero (sky) → the story (five alternating chapters, the rocket diving down the gutter between
+ * hero (sky) → the story (six alternating chapters, the rocket diving down the gutter between
  * them) → yours to keep (dark band, three paths) → first run (the prompt | the chat, on a
- * card between two cloud edges) → already built (five group cards) → under the hood (dark band)
- * → who it is for (four cards) → before you start (three callouts) → questions → call to action.
+ * card between two cloud edges) → already built (group cards) → under the hood (dark band)
+ * → who it is for (four cards) → questions → call to action.
  *
  * Every kit literal quoted here comes from src/data/get-started.ts.
  */
@@ -17,14 +17,11 @@ import SectionHead from '../components/SectionHead.astro'
 import Screenshot from '../components/Screenshot.astro'
 import AgentChat from '../components/AgentChat.astro'
 import Terminal from '../components/Terminal.astro'
-import Callout from '../components/Callout.astro'
-import { numberWord } from '../data/concepts'
 import { pageByPath } from '../data/pages'
 import {
 	AGENT_NAME,
 	APP_URL,
 	BOOTSTRAP_EXPECT,
-	BOOTSTRAP_STEPS,
 	INSTALL_CMD,
 	START_DURATION,
 	START_PROMPT,
@@ -35,6 +32,10 @@ import agentsLight from '../assets/screens/agents-run.light.png'
 import agentsDark from '../assets/screens/agents-run.dark.png'
 import analyticsLight from '../assets/screens/analytics.light.png'
 import analyticsDark from '../assets/screens/analytics.dark.png'
+import leadsLight from '../assets/screens/leads.light.png'
+import leadsDark from '../assets/screens/leads.dark.png'
+import integrationsLight from '../assets/screens/integrations.light.png'
+import integrationsDark from '../assets/screens/integrations.dark.png'
 import peopleLight from '../assets/screens/people.light.png'
 import peopleDark from '../assets/screens/people.dark.png'
 
@@ -42,7 +43,7 @@ const page = pageByPath('/')
 if (!page) throw new Error('Page not in the registry: /')
 
 const description =
-	'Turn a problem or a prototype into real software you own: AI at its core, secure from the first day, built to grow, and run for you if you want. Build it yourself, have a partner build it, or let us run it.'
+	'Build your own business app, with AI that works on your records and connections to the software you already use. The code is yours. Build it yourself, have a partner build it, or let us run it.'
 
 /**
  * The story under the hero, for a reader who is not an engineer: one chapter per promise,
@@ -56,80 +57,89 @@ const chapters: {
 	body: string[]
 	href: string
 	linkLabel: string
-	/** A screenshot; or `checks`, drawn as a ticked list; or `modules`, drawn as parts that snap in. */
+	/** A screenshot; or `checks`, drawn as a ticked list. */
 	light?: ImageMetadata
 	dark?: ImageMetadata
 	alt?: string
 	url?: string
 	checks?: string[]
-	modules?: string[]
 }[] = [
-	{
-		id: 'real',
-		tone: 'purple',
-		eyebrow: 'Real software',
-		title: 'Built properly. Not just built quickly.',
-		body: [
-			'A prototype is a brilliant way to show an idea. It is a less brilliant way to run a business. Rocketflare gives your idea the foundations real software needs, designed by an experienced CTO and engineers who have run software at global scale.',
-			'Every change is checked before it goes live, whoever made it, human or AI. So when your IT team, or an investor’s due diligence, looks under the hood, they nod instead of wince.',
-		],
-		href: '/capabilities/',
-		linkLabel: 'How it is built',
-		checks: [
-			'Each customer’s data kept separate',
-			'People see only what their role allows',
-			'Every change tested before it goes live',
-			'AI use tracked and costed',
-			'Constantly tested for security holes',
-			'Every design choice written down',
-		],
-	},
 	{
 		id: 'build',
 		tone: 'orange',
-		eyebrow: 'Build anything',
-		title: 'Build anything. Start with the boring bits done.',
+		eyebrow: 'Your own app',
+		title: 'Build the app your business needs',
 		body: [
-			'Your app is made of modules that snap together. A public website, dashboards, sign-in with work accounts, your accounting system, Microsoft 365 calendars: add the module, skip the six-month project.',
-			'Then build the part only your business has: an internal tool, a product you sell, or both. New modules keep arriving, and your app keeps up with them.',
+			'Keep track of whatever you deal with: orders, enquiries, leave requests, jobs. Decide who can see and change what. Then say what happens next, so that when a request is approved, the email goes out and the job gets booked.',
+			'It can be a tool for your own team, a portal for your customers or a product you sell. If you can describe the process, you can build it.',
 		],
-		href: '/plugins/',
-		linkLabel: 'See the modules',
-		modules: [
-			'Website builder',
-			'Dashboards',
-			'Company sign-in',
-			'Accounting',
-			'Microsoft 365',
-			'Search',
-			'Feedback',
-			'Your own',
-		],
+		href: '/capabilities/business-apps/',
+		linkLabel: 'What you can build',
+		light: leadsLight,
+		dark: leadsDark,
+		alt: 'A sales board: enquiries as cards, in a column for each stage',
+		url: 'your-app.com/leads',
 	},
 	{
 		id: 'ai',
 		tone: 'red',
 		eyebrow: 'AI at the core',
-		title: 'AI that does the work, not just the chat.',
+		title: 'AI that works on your own records',
 		body: [
-			'Most software bolts AI on as a chat box in the corner. Here it is built in. AI agents take on whole tasks, show their working, and answer from your own documents, receipts included.',
-			'They can only see and do what the person using them is allowed to, so you can put them to work without a nervous call to legal. Your team can even use the app from Claude or ChatGPT.',
+			'AI is one of the parts you build with. The assistant answers from your documents and your live records. Agents take on whole jobs, such as reading every new enquiry, and stop to ask you when there’s a decision to make.',
+			'They can only see and do what the person using them is allowed to. Your team can use the app from Claude or ChatGPT too.',
 		],
-		href: '/capabilities/agents/',
-		linkLabel: 'How the AI fits in',
+		href: '/capabilities/business-apps/#ai',
+		linkLabel: 'How AI fits in',
 		light: agentsLight,
 		dark: agentsDark,
 		alt: 'An AI agent’s task: the timeline of its steps and an answer drawn from the documents it read',
 		url: 'your-app.com/agents',
 	},
 	{
+		id: 'connect',
+		tone: 'cyan',
+		eyebrow: 'Your other software',
+		title: 'It works with what you already have',
+		body: [
+			'Your customers are in a CRM and your invoices are in an accounting package. Connect them, and the assistant, the agents and your own screens can look things up there and get things done.',
+			'Each person can connect their own account. The assistant shows you what it’s about to change and waits for a yes, and you hear about it if a connection breaks.',
+		],
+		href: '/capabilities/integrations/',
+		linkLabel: 'How connections work',
+		light: integrationsLight,
+		dark: integrationsDark,
+		alt: 'The settings page for a connected CRM: whether it’s working, what it can do and its recent updates',
+		url: 'your-app.com/settings',
+	},
+	{
+		id: 'real',
+		tone: 'purple',
+		eyebrow: 'Real software',
+		title: 'Something you can run a business on',
+		body: [
+			'A prototype shows the idea. Running a business on it needs sign-in, permissions, testing and a way to fix things safely, and those are already here. They were designed by an experienced CTO and engineers who have run software at global scale.',
+			'If your IT team or an investor wants to look inside, the design decisions are written down with the reasons.',
+		],
+		href: '/capabilities/',
+		linkLabel: 'How it’s built',
+		checks: [
+			'Each customer’s data kept separate',
+			'People see only what their role allows',
+			'Automatic tests that run before a change goes live',
+			'AI use tracked and costed',
+			'Security testing, with the results published',
+			'Design decisions written down',
+		],
+	},
+	{
 		id: 'secure',
 		tone: 'blue',
 		eyebrow: 'Secure from the first day',
-		title: 'Your customers’ data stays theirs.',
+		title: 'Your customers’ data stays theirs',
 		body: [
-			'Sell to many customers and each one’s data is kept strictly apart. Run it for one company and it gets its own app and its own database, shared with no one.',
-			'People sign in with their work Google or Microsoft account and see only what their role allows. Meanwhile, automated security testers keep trying to break in, so the holes are found by us, not by someone less friendly.',
+			'If you sell to many customers, each one gets a private space. If the app is for one company, it has its own app and its own database.',
+			'People sign in with an email link, or with their work Google or Microsoft account, and see only what their role allows. Before a release that touches sign-in or permissions, AI agents try to break in. We publish how many problems they’ve found and fixed.',
 		],
 		href: '/security/',
 		linkLabel: 'How we keep it secure',
@@ -142,10 +152,10 @@ const chapters: {
 		id: 'ready',
 		tone: 'green',
 		eyebrow: 'Ready for real use',
-		title: 'Grows with you. Looked after once it’s live.',
+		title: 'Looked after once it’s live',
 		body: [
-			'It runs on Cloudflare’s worldwide network, so it is quick wherever your users are, and it grows from your first ten users to thousands without a rebuild.',
-			'Dashboards show how it is used and what the AI is costing you, before the bill does. Rather not run it yourself? We will: hosting, updates, security fixes and support, priced on what the app uses, not on how many people use it. Keep your weekends.',
+			'It runs on Cloudflare’s worldwide network, so it’s quick wherever your users are, and it can grow from your first ten users to thousands without a rebuild.',
+			'You can see what the AI costs as it’s used, and add dashboards for the rest. If you’d rather not run it yourself, we can do the hosting, updates, security fixes and support. The price follows what the app uses, however many people use it.',
 		],
 		href: '/costs/',
 		linkLabel: 'What running it costs',
@@ -172,9 +182,9 @@ const paths = [
 	},
 	{
 		title: 'Let us run it',
-		body: 'We host, patch, monitor and support it, however it was built. A monthly fee that follows real usage, with transparent metrics, and no per-user licences. Want it back? It’s yours. It always was.',
-		href: '/costs/',
-		linkLabel: 'How running it works',
+		body: 'We can host, update, monitor and support it, whoever built it. The service is new, so talk to us first. A monthly fee that follows real usage, and you can see the figures it’s based on. There’s no charge per user, and you can take it back whenever you like.',
+		href: '/hosting/',
+		linkLabel: 'About hosting',
 	},
 ]
 
@@ -184,15 +194,15 @@ const audiences = [
 		tone: 'orange',
 		icon: 'rocket',
 		title: 'You have an idea, maybe a prototype',
-		body: 'And you’d like it to survive contact with real customers. Build it properly from the first day, with AI doing the heavy lifting.',
+		body: 'Turn it into something real customers can use, with a coding agent doing most of the building.',
 		href: '#first-run',
 		linkLabel: 'Start with one prompt',
 	},
 	{
 		tone: 'blue',
 		icon: 'building',
-		title: 'Your business rents software that almost fits',
-		body: 'Swap the workarounds and the per-seat invoices for an app built around how you actually work. A partner can build it, and we can run it.',
+		title: 'You rent software that almost fits',
+		body: 'Replace the workarounds and the charge for every user with an app that follows the way you work. A partner can build it, and we can run it.',
 		href: '/partners/',
 		linkLabel: 'Talk to a partner',
 	},
@@ -200,7 +210,7 @@ const audiences = [
 		tone: 'green',
 		icon: 'puzzle',
 		title: 'You build software for clients',
-		body: 'Deliver applications your clients own, on foundations you don’t rebuild every time. Partners get commercial plugins and support from the people who build the kit.',
+		body: 'Give your clients apps they own, without rebuilding the same foundations every time. Partners get commercial plugins and support from the people who make Rocketflare.',
 		href: '/partners/',
 		linkLabel: 'Become a partner',
 	},
@@ -208,14 +218,27 @@ const audiences = [
 		tone: 'purple',
 		icon: 'shield',
 		title: 'You’re the one who has to sign it off',
-		body: 'IT, security or technical due diligence. Every design decision is written down with its reasons, and how we test security is published. Bring your hardest questions.',
-		href: '/capabilities/',
-		linkLabel: 'Every decision, with its reasons',
+		body: 'You look after IT or security, or you’re checking it for an investor. The design decisions, the threat model and the security testing are all published.',
+		href: '/security/',
+		linkLabel: 'Read about security',
 	},
 ]
 
-/** What is already built: the whole inventory, in five groups, in words a non-engineer reads. */
+/** What is already built: the whole inventory, group by group, in words a non-engineer reads. */
 const built = [
+	{
+		title: 'Your own business app',
+		icon: 'rocket',
+		tone: 'orange',
+		href: '/tour/#your-app',
+		items: [
+			'Your own records and screens',
+			'Rules about who can do what',
+			'When this happens, do that',
+			'Work that runs on a schedule',
+			'Several processes in one app, such as sales and leave',
+		],
+	},
 	{
 		title: 'People and access',
 		icon: 'users',
@@ -224,7 +247,7 @@ const built = [
 		items: [
 			'Sign-in with an email link, Google, Microsoft or your company’s single sign-on',
 			'Invite people, give them roles, change your mind later',
-			'Groups for departments, regions or clients, each seeing only its own',
+			'Groups for departments, regions or clients, to limit who sees a document',
 			'An admin area to see every customer and step in to help',
 			'Switches to turn a new feature on one customer at a time',
 		],
@@ -236,43 +259,55 @@ const built = [
 		href: '/tour/#chat',
 		items: [
 			'Chat that answers as it types and remembers the thread',
-			'Agents that run whole tasks while you watch the steps',
-			'Agents that stop and ask before anything important',
+			'Agents that do whole jobs, on your records and documents',
+			'Agents that stop and ask when it matters',
 			'Upload your documents, get answers with sources',
 			'Search by meaning, not just by keyword',
 			'Use the app from Claude or ChatGPT, as yourself',
-			'Agents that use your connected services, as the person who asked',
+		],
+	},
+	{
+		title: 'Your other software',
+		icon: 'plug',
+		tone: 'cyan',
+		href: '/tour/#integrations',
+		items: [
+			'Connect a CRM, a calendar or anything else with an API',
+			'Each person can connect their own account',
+			'The assistant shows you a change before it makes it',
+			'Add another company’s AI tools and choose what they can do',
+			'Hear when something changes there, and pass on what changes here',
 		],
 	},
 	{
 		title: 'Knowing what’s going on',
 		icon: 'gauge',
-		tone: 'orange',
+		tone: 'yellow',
 		href: '/tour/#usage',
 		items: [
-			'A dashboard for every customer from day one',
-			'Every AI call priced, before the bill arrives',
-			'Every agent run recorded, step by step',
-			'Tests that catch a worse AI answer before your customers do',
+			'What the AI costs, use by use',
+			'Each step an agent took, kept so you can check it',
+			'A record of who did what',
+			'Tests you can run to see if the AI’s answers got worse',
+			'Dashboards for every customer, once you add the analytics plugin',
 		],
 	},
 	{
-		title: 'The plumbing, done',
+		title: 'The groundwork',
 		icon: 'bolt',
-		tone: 'cyan',
+		tone: 'purple',
 		href: '/capabilities/',
 		items: [
 			'Emails for sign-in and invitations',
 			'File uploads, stored safely',
 			'Long jobs run in the background, and pages update live',
-			'One command to staging, one to production',
+			'A test copy, to try changes before they go live',
 			'A command line and API keys for automation',
-			'Connect any service with an API from Settings, keys kept sealed',
-			'Tests that fail if one customer could ever see another’s data',
+			'Tests that look for places where customers’ data isn’t kept apart',
 		],
 	},
 	{
-		title: 'Modules you can add',
+		title: 'Plugins you can add',
 		icon: 'puzzle',
 		tone: 'green',
 		href: '/plugins/',
@@ -315,43 +350,47 @@ const installLines = [{ cmd: INSTALL_CMD }]
 const FAQS: { q: string; a: string }[] = [
 	{
 		q: 'What is Rocketflare?',
-		a: 'A free, open-source web app you copy and make your own. Sign-in, organisations, teams and permissions, an AI assistant that answers from your own documents, file uploads and background jobs are already built and tested, and dashboards are one command away. You add the product. It runs as one Cloudflare Worker over a normal Postgres database, under the MIT licence.',
+		a: 'A free, open-source app that you copy and make your own. Sign-in, teams, permissions, an AI assistant, connections to other software and background work are already built. You add your own records, screens and rules, for any process your business runs.',
 	},
 	{
 		q: 'Do I need to be a developer to use it?',
-		a: 'You need to be comfortable running commands in a terminal, and you will be editing code eventually — this is a codebase, not a no-code builder. You do not need to know Cloudflare, Postgres or any of the libraries beforehand. The repository is written to be driven by a coding agent such as Claude Code: paste the prompt from the Get started page and it sets the app up, designs it with you and renames it, showing each step as it goes. Deploying is one more skill, /rf-provision, which you run yourself.',
+		a: 'No, but somebody has to build your app. That can be you with a coding agent such as Claude Code, your own developer or one of our partners. If you do it yourself, have a developer check it before real people rely on it. There’s no drag-and-drop builder.',
 	},
 	{
 		q: 'What does it cost?',
-		a: 'The kit is free. Running it on your laptop costs nothing at all. Deploying it costs the Cloudflare Workers Paid plan, because the database connection pool and the workflows the agents run on are paid features, plus a Postgres database — a free Neon tier is enough to start. The built-in AI is billed per call to your own Cloudflare account, with a free daily allowance, and you can switch it off or bring your own key.',
+		a: 'Rocketflare is free, and so is running it on your own computer. The coding agent is a separate subscription. Putting the app live needs a paid Cloudflare plan, and the database, email and AI are charged by how much you use. The costs page has the detail.',
 	},
 	{
 		q: 'Can I use it for a commercial product or for client work?',
-		a: 'Yes. It is MIT licensed: build a product on it, charge for that product, keep your changes private, and you owe nothing and need not credit anyone. Take a copy, cut it loose from the original history, and it is your codebase.',
-	},
-	{
-		q: 'Do I need a Cloudflare account?',
-		a: 'To run it on your laptop, a free one — and only because the built-in AI runs on Cloudflare, so the first start asks you to log in. Run the bootstrap with --offline and no account is needed at all; chat and agents then wait for an AI key of your own. Deploying needs a Workers Paid plan.',
+		a: 'Yes. Under the MIT licence you can sell what you build and keep your changes private. You don’t owe us anything. If you pass the code on, keep the licence notice with it.',
 	},
 	{
 		q: 'Is it for my own business, or for a product I sell to other businesses?',
-		a: 'Either. Build an internal tool for your own company, or run a platform where each customer company signs in to its own private space, with its own people and its own data. One setting switches between the two, and you can change your mind later without moving any data.',
+		a: 'Either. You can build a tool for your own company, or a product where each customer signs in to its own private space. One setting switches between the two, and you can change it later without moving any data.',
+	},
+	{
+		q: 'Can the AI see everything in my app?',
+		a: 'It sees what the person using it is allowed to see. Your developer decides which records it can look up and what it can change. The text it works on goes to the AI service you’ve chosen, which is Cloudflare’s until you pick another.',
+	},
+	{
+		q: 'Does it work with the software we already use?',
+		a: 'Yes, if that software has an API, which is a way for other programs to connect to it. Your developer adds the connection once. A few are ready as plugins, including Microsoft 365 calendars and FreeAgent.',
 	},
 	{
 		q: 'What is not included?',
-		a: 'Billing and subscriptions: there is no Stripe integration, no plans and no metering of your customers yet. That is on the roadmap. There is no native mobile app either; the app works in a phone’s browser. Two things you might expect to find missing are available as partner plugins: a website builder with forms and several languages, and enterprise single sign-on with SAML and SCIM. Everything underneath a business app is included: sign-in, roles, files, email, background jobs, AI, and dashboards you add in one command.',
+		a: 'Taking payments isn’t included yet. A billing plugin is on our roadmap; until then, a developer can connect a billing service. There’s no app for the app stores, but it works in a phone’s browser. Dashboards are a free plugin. A website builder and single sign-on for large companies are partner plugins.',
 	},
 	{
 		q: 'How is it different from other SaaS starter kits?',
-		a: 'Three things. Multi-tenancy is the foundation rather than an add-on, so every row belongs to an organisation and the tests fail if one does not. The AI layer — chat, agents and search over your own documents — is built in and works on a fresh copy with no API key. And a copy keeps a link home: when the kit gains a release, one command ports it into your renamed app without recreating anything you deleted, so starting from a template does not mean falling behind it.',
+		a: 'AI is part of it from the start: the assistant, the agents and Claude or ChatGPT can all work with your records, under the same permissions as your people. Customers’ data is kept apart from the first day. And when we release a new version, a command brings it into your copy and keeps your changes.',
 	},
 	{
-		q: 'Is it for one product, or for many?',
-		a: 'As many as you have ideas. Copy the kit once per product: each copy is renamed to its own app, deploys on its own, and keeps taking the kit’s releases and plugins, so the tenth product starts as current as the first. One kit and a coding agent, turning out SaaS products for as long as you keep having ideas: an infinite SaaS factory rather than a one-off template.',
+		q: 'Can I build more than one app with it?',
+		a: 'Yes. Make a copy for each one. Every copy has its own name, runs separately and can take new releases and plugins.',
 	},
 	{
 		q: 'What does “agent-first” mean?',
-		a: 'The kit is written to be worked on by a coding agent: a map at the root of the repository, rules that load with the files they apply to, a guide in every important folder, and one test gate that enforces them. Ask the agent to set up, rename or deploy the project and it follows the same steps a person would, showing each result as it goes.',
+		a: 'It’s written so that a coding agent can work on it well. The code comes with instructions, examples and automatic checks, so the agent follows the same rules a developer would.',
 	},
 ]
 
@@ -424,7 +463,7 @@ const faqLd = {
 					<div class="chapter-shot reveal">
 						{ch.checks ? (
 							<div class="checks-card">
-								<p class="checks-head">Checked on every change</p>
+								<p class="checks-head">What you start with</p>
 								<ul class="checks">
 									{ch.checks.map((c) => (
 										<li>
@@ -433,15 +472,6 @@ const faqLd = {
 										</li>
 									))}
 								</ul>
-								<p class="checks-foot">All checks passed. Every time.</p>
-							</div>
-						) : ch.modules ? (
-							<div class="checks-card">
-								<p class="checks-head">Add what you need</p>
-								<ul class="modules">
-									{ch.modules.map((m, j) => <li class:list={[j === ch.modules!.length - 1 && 'module-own']}>{j === ch.modules!.length - 1 ? `+ ${m}` : m}</li>)}
-								</ul>
-								<p class="checks-foot">Or build your own. We won’t be offended.</p>
 							</div>
 						) : (
 							ch.light && ch.dark && ch.alt && <Screenshot light={ch.light} dark={ch.dark} alt={ch.alt} url={ch.url} crop="top" width={620} />
@@ -459,7 +489,7 @@ const faqLd = {
 				<SectionHead
 					eyebrow="The SaaS you own"
 					title="Your software. Your IP."
-					lede="Build anything you like. Then it runs like SaaS: we handle hosting, updates, security and support, for a monthly fee that scales with what the app actually uses. You see the same metrics we do, and nobody counts seats. The app, the code and the data stay yours, and you can move them to your own team, a partner or another host whenever you like. We keep your business the old-fashioned way: by being worth keeping."
+					lede="Build anything you like. If you’d like us to run it, we handle hosting, updates, security and support for a monthly fee that follows what the app uses. You see the same figures we do, and there’s no charge per user. The app, the code and the data stay yours, and you can move them to your own team, a partner or another host whenever you like."
 				/>
 			</div>
 			<ol class="paths reveal reveal-stagger">
@@ -482,7 +512,7 @@ const faqLd = {
 				<SectionHead
 					audience="builder"
 					title="Start with one prompt"
-					lede="Install Claude Code, open it in the folder where you keep your projects, and paste this."
+					lede="Claude Code is a coding agent made by Anthropic. Open it, paste this in, and it sets everything up and asks you about your app."
 				/>
 			</div>
 			<div class="split">
@@ -494,11 +524,10 @@ const faqLd = {
 						wrap
 					/>
 					<p class="next">
-						It gets the app running on your machine, then holds a design conversation with you: how
-						many organisations, the roles and the words your users use, AI on or off, money, the
-						licence, which existing plugins already do what you need, the stages, and your brand. It
-						shows the design as pages in your colours, then renames the kit to your app. Allow
-						{START_DURATION}, most of it the conversation.
+						It gets the app running on your computer. Then it asks who’ll use it, what they do and what should come
+						first, and shows you the plan as pages in your colours. Allow {START_DURATION}, most of it the
+						conversation. Running it on your own computer is free. Putting it live needs a paid Cloudflare plan and a
+						database.
 					</p>
 				</div>
 				<div class="split-chat reveal">
@@ -506,16 +535,14 @@ const faqLd = {
 				</div>
 			</div>
 			<div class="strip reveal">
-				<h3 class="strip-head">Only want to try the kit first?</h3>
+				<h3 class="strip-head">Only want to look around first?</h3>
 				<p>
-					The installer clones it, makes the history yours from the first commit, and runs the
-					bootstrap: {numberWord(BOOTSTRAP_STEPS.length)} checked steps, then {APP_URL} opens, signed
-					in as the demo owner. Design and rename it later.
+					This command installs the demo app and opens it at {APP_URL}, signed in. You can make it your own later.
 				</p>
 				<Terminal title="zsh" lines={installLines} expect={BOOTSTRAP_EXPECT} />
 			</div>
 			<p class="strip-more">
-				<a href="/get-started/">Every path, step by step, and the Windows steps <span aria-hidden="true">→</span></a>
+				<a href="/capabilities/get-started/">How to build with Rocketflare <span aria-hidden="true">→</span></a> <a href="/get-started/">What you need, and other ways to install <span aria-hidden="true">→</span></a>
 			</p>
 		</div>
 		<CloudDivider fill="var(--bg)" />
@@ -528,7 +555,7 @@ const faqLd = {
 				<SectionHead
 					eyebrow="Out of the box"
 					title="Already built, so you don’t have to"
-					lede="Everything a serious app needs on day one, before you’ve written a word of your own. Partner plugins come with a partner agreement. The tour shows every screen."
+					lede="What’s there for your app to use from the first day. Partner plugins come with a partner agreement."
 				/>
 			</div>
 			<div class="built reveal reveal-stagger">
@@ -549,7 +576,7 @@ const faqLd = {
 				))}
 				<article class="built-group built-missing tone-purple">
 					<h3><span class="chip"><ConceptIcon name="sparkles" /></span>Not on the list?</h3>
-					<p>Then it’s probably the bit that makes your business yours. Describe it and build it with AI, or have a partner build it for you. That’s rather the point.</p>
+					<p>Then it’s probably your own process, and that’s what Rocketflare is for. Describe it to a coding agent, or have a partner build it for you.</p>
 					<a href="/partners/">Talk to a partner <span aria-hidden="true">→</span></a>
 				</article>
 			</div>
@@ -564,7 +591,7 @@ const faqLd = {
 				<SectionHead
 					audience="engineer"
 					title="The stack, and why each piece is there"
-					lede={`One Worker, one router, one database, one contract package — and every choice written down, one capability page at a time, so you can disagree with it on purpose.`}
+					lede="One Cloudflare Worker and one Postgres database. Each page of the guide has the detail, with the reasons behind the choices."
 				/>
 			</div>
 			<ol class="flow reveal" aria-label="How a request travels">
@@ -592,7 +619,7 @@ const faqLd = {
 	<section class="who">
 		<div class="wrap">
 			<div class="reveal">
-				<SectionHead title="Who it’s for" lede="Pick the one that sounds like you. Some people are two of them before lunch." />
+				<SectionHead title="Who it’s for" lede="Pick the one that sounds like you." />
 			</div>
 			<div class="who-grid reveal reveal-stagger">
 				{audiences.map((a) => (
@@ -604,30 +631,7 @@ const faqLd = {
 					</article>
 				))}
 			</div>
-			<p class="who-more reveal"><a href="/who-is-it-for/">More on who it’s for, and who it isn’t <span aria-hidden="true">→</span></a></p>
-		</div>
-	</section>
-
-	<!-- ============================================ 8 · before you start -->
-	<section class="before">
-		<div class="wrap">
-			<div class="reveal">
-				<SectionHead title="Before you start" lede="Three things worth knowing, so nothing surprises you." />
-			</div>
-			<div class="notes reveal reveal-stagger">
-				<Callout tone="blue" title="A Mac, Linux or WSL2, with Docker running">
-					<svg slot="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
-					<p>Postgres runs in a container on your laptop, so Docker Desktop (or colima) has to be up. On Windows, set up WSL2 with a normal (not root) user, turn on Docker Desktop's WSL integration for that distro, and install Node through nvm inside WSL. Don't rely on Windows' own node or pnpm: they leak into WSL through the PATH. <a href="/get-started/#windows">The Windows steps</a>.</p>
-				</Callout>
-				<Callout tone="orange" title="A free Cloudflare login the first time it starts">
-					<ConceptIcon slot="icon" name="cloud" />
-					<p>The built-in AI runs on Workers AI, which always calls Cloudflare — 10 000 free neurons a day, then metered, billed to that account. Start with <code>--offline</code> and it is never asked for; chat and agents then wait for a key of your own.</p>
-				</Callout>
-				<Callout tone="yellow" title="Workers Paid to deploy">
-					<ConceptIcon slot="icon" name="rocket" />
-					<p>Running it on your laptop costs nothing. Deploying needs the paid Workers plan, because the database connection pool and the workflows the agents run on are paid features.</p>
-				</Callout>
-			</div>
+			<p class="who-more reveal"><a href="/capabilities/use-cases/">What people build, and when to choose something else <span aria-hidden="true">→</span></a></p>
 		</div>
 	</section>
 
@@ -637,7 +641,7 @@ const faqLd = {
 			<div class="reveal">
 				<SectionHead
 					title="Questions people ask first"
-					lede="Before you spend an evening on it — what it costs, what it does not do, and who it is for."
+					lede="What it costs, what it doesn’t do and who it’s for."
 				/>
 			</div>
 			<div class="faq-list reveal reveal-stagger">
@@ -773,7 +777,7 @@ const faqLd = {
 		align-items: center;
 		gap: 0.7rem;
 		margin: 0 0 0.8rem;
-		font-size: 0.82rem;
+		font-size: 0.92rem;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -790,6 +794,8 @@ const faqLd = {
 		color: var(--accent-ink, var(--accent));
 		letter-spacing: 0;
 	}
+	.chapter-copy > p:not(.chapter-eyebrow), .who-card p, .paths p, .faq-item p, .next, .strip p { font-size: 1.1rem; }
+	.strip-more a + a { margin-left: 1.4rem; }
 	.chapter h2 { font-size: var(--step-2); margin-bottom: 1rem; text-wrap: balance; }
 	.chapter-copy p { color: var(--text-muted); line-height: 1.65; max-width: 52ch; }
 	.chapter-link { font-weight: 600; color: var(--accent-ink, var(--accent)); }
@@ -817,36 +823,7 @@ const faqLd = {
 		color: var(--green);
 		background: var(--tint-green);
 	}
-	.chapter-shot :global(.checks-foot) {
-		margin: 1.2rem 0 0;
-		padding-top: 0.9rem;
-		border-top: 1px solid var(--border);
-		font-size: 0.9rem;
-		color: var(--text-muted);
-	}
 
-	.chapter-shot :global(.modules) {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.7rem;
-	}
-	.chapter-shot :global(.modules li) {
-		padding: 0.85rem 1rem;
-		border-radius: 12px;
-		background: var(--tint);
-		color: var(--text-bright);
-		font-weight: 600;
-		border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
-	}
-	.chapter-shot :global(.modules li.module-own) {
-		background: transparent;
-		border-style: dashed;
-		border-color: var(--accent);
-		color: var(--accent-ink, var(--accent));
-	}
 
 	/* The flight path: a faint dashed line down the gutter, and the rocket held in view on it. */
 	.story-track {
@@ -978,7 +955,7 @@ const faqLd = {
 	.built-group li {
 		position: relative;
 		padding-left: 1.2rem;
-		font-size: 0.95rem;
+		font-size: 1.03rem;
 		color: var(--text-muted);
 		line-height: 1.5;
 	}
@@ -994,6 +971,7 @@ const faqLd = {
 		transform: rotate(45deg);
 	}
 	.built-group a { font-weight: 600; color: var(--accent-ink, var(--accent)); }
+	@media (min-width: 1000px) { .built-missing { grid-column: span 2; } }
 	.built-missing { background: transparent; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
 	.built-missing p { flex: 1; margin: 0 0 1.1rem; color: var(--text-muted); line-height: 1.55; }
 	.partner-tag {
@@ -1001,7 +979,7 @@ const faqLd = {
 		margin-left: 0.25rem;
 		padding: 0.05rem 0.5rem;
 		border-radius: 999px;
-		font-size: 0.72rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 		letter-spacing: 0.02em;
 		vertical-align: 0.1em;
@@ -1046,7 +1024,7 @@ const faqLd = {
 		border: 1px solid color-mix(in srgb, var(--band-ink) 18%, transparent);
 	}
 	.node strong { color: var(--band-ink); font-size: 1.05rem; }
-	.node span { color: var(--band-muted); font-size: 0.85rem; }
+	.node span { color: var(--band-muted); font-size: 0.95rem; }
 	.arrow { color: var(--cyan); font-size: 1.6rem; font-weight: 700; line-height: 1; }
 	.chips {
 		list-style: none;
@@ -1059,7 +1037,7 @@ const faqLd = {
 	}
 	.chips li {
 		font-family: var(--mono);
-		font-size: 0.82rem;
+		font-size: 0.92rem;
 		color: var(--band-ink);
 		padding: 0.4rem 0.9rem;
 		border-radius: 999px;
@@ -1097,20 +1075,7 @@ const faqLd = {
 	@media (max-width: 760px) { .who-grid { grid-template-columns: 1fr; } }
 
 	/* ----------------------------------------------- 8 · before you start -- */
-	.before {
-		padding: 4.5rem 0 5.5rem;
-		background: var(--card-alt);
-		border-top: 1px solid var(--border);
-	}
-	.notes {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.2rem;
-		align-items: stretch;
-	}
 	/* The component's own vertical margin, unwanted in a row. */
-	.notes :global(.callout) { margin: 0; flex-direction: column; }
-	.notes :global(.callout code) { font-size: 0.82em; }
 	@media (max-width: 900px) { .notes { grid-template-columns: 1fr; max-width: 620px; margin: 0 auto; } }
 
 	/* ---------------------------------------------------------- 9 · cta -- */

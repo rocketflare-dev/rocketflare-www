@@ -9,10 +9,10 @@ import { AXE, launch, open } from './lib.mjs'
 
 const pages = process.argv.slice(2).length
 	? process.argv.slice(2)
-	: ['/', '/tour/', '/get-started/', '/who-is-it-for/', '/changelog/', '/plugins/', '/plugins/analytics/', '/plugins/connectors/',
-		'/plugins/example-feature/', '/capabilities/',
+	: ['/', '/tour/', '/get-started/', '/capabilities/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/', '/plugins/analytics/', '/plugins/connectors/',
+		'/plugins/example-feature/', '/capabilities/', '/capabilities/tenancy/', '/capabilities/chat/', '/capabilities/background-work/',
 		'/capabilities/auth/', '/capabilities/feature-flags/', '/capabilities/plugins/',
-		'/use-cases/internal-tool/', '/use-cases/customer-portal/', '/use-cases/analytics-product/', '/costs/', '/compare/']
+		'/capabilities/get-started/', '/capabilities/use-cases/customer-portal/', '/capabilities/use-cases/data-product/', '/costs/', '/compare/']
 const browser = await launch()
 let violations = 0
 for (const theme of ['day', 'night']) {

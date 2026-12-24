@@ -3,12 +3,14 @@
  * Rocketpod: the same kit on Node, Postgres and S3, for teams that cannot run on Cloudflare.
  * Deliberately low-key (footer only, not the nav): Rocketflare is the kit this site is about,
  * and this page is for the reader who has already decided Cloudflare is not an option for them.
+ * It lags Rocketflare, often by a lot, and the page says so with both version numbers.
  * Every claim here must hold for Rocketpod's README and docs/FORK.md.
  */
 import BaseLayout from '../layouts/BaseLayout.astro'
 import SectionHead from '../components/SectionHead.astro'
 import { pageByPath } from '../data/pages'
-import { ROCKETPOD_GITHUB_URL } from '../data/site'
+import { LATEST_RELEASE } from '../data/releases'
+import { ROCKETPOD_GITHUB_URL, ROCKETPOD_VERSION } from '../data/site'
 
 const page = pageByPath('/rocketpod/')
 if (!page) throw new Error('Page not in the registry: /rocketpod/')
@@ -16,6 +18,7 @@ if (!page) throw new Error('Page not in the registry: /rocketpod/')
 const FORK_URL = `${ROCKETPOD_GITHUB_URL}/blob/main/docs/FORK.md`
 const DEPLOY_URL = `${ROCKETPOD_GITHUB_URL}/blob/main/docs/DEPLOY.md`
 const RELEASES_URL = `${ROCKETPOD_GITHUB_URL}/releases`
+const ISSUE_URL = `${ROCKETPOD_GITHUB_URL}/issues/new`
 
 interface Row {
 	what: string
@@ -36,49 +39,68 @@ const rows: Row[] = [
 <BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
 	<header class="hero page-hero bg-sky">
 		<div class="wrap">
-			<span class="eyebrow">Can't use Cloudflare?</span>
-			<h1>Rocketpod: the same kit, in a container</h1>
+			<span class="eyebrow">Can’t use Cloudflare?</span>
+			<h1>Rocketpod: Rocketflare for your own servers</h1>
 			<p class="lede">
-				Rocketpod is Rocketflare ported to Node, Postgres and an S3-compatible store. It is one
-				image you run on your own infrastructure, with the same product inside.
+				Rocketpod is a separate version of Rocketflare that runs on your own servers or in your own cloud account. It’s
+				often a long way behind.
 			</p>
 		</div>
 	</header>
 
-	<section class="block">
+	<section class="block" id="behind">
 		<div class="wrap">
-			<SectionHead align="left" eyebrow="The same" title="Everything you build on stays the same" />
 			<div class="split">
 				<div class="main">
+					<h2>It’s behind, and we can catch it up</h2>
 					<p>
-						Tenancy, sign-in, roles and permissions, chat and agents over your documents, the CLI, the
-						in-app Guide and the codebase written for a coding agent are all in Rocketpod, and work
-						the same way.
+						We bring changes over from Rocketflare by hand, and we don’t do it for every release. Rocketpod can be missing whole
+						features, so check it has what you need before you choose it.
 					</p>
 					<p>
-						Plugins install into both. <code>pnpm plugin add</code> translates a Rocketflare plugin
-						into Rocketpod's names as it copies it in, and a plugin reaches jobs, storage and realtime
-						through its context, so it never needs to know which runtime it is on.
+						<strong>If you need it brought up to date, raise an issue on GitHub.</strong> Tell us what you’re building and which features you’re
+						waiting for, and we can bring it up to date.
+					</p>
+					<div class="actions">
+						<a class="btn btn-primary" href={ISSUE_URL} target="_blank" rel="noopener">Ask us to update it</a>
+						<a class="btn btn-ghost" href={ROCKETPOD_GITHUB_URL} target="_blank" rel="noopener">Rocketpod on GitHub</a>
+					</div>
+				</div>
+				<dl class="versions">
+					<div><dt>Rocketflare</dt><dd>{LATEST_RELEASE?.version}</dd></div>
+					<div class="old"><dt>Rocketpod</dt><dd>{ROCKETPOD_VERSION}</dd></div>
+				</dl>
+			</div>
+		</div>
+	</section>
+
+	<section class="block">
+		<div class="wrap">
+			<div class="split">
+				<div class="main">
+					<h2>When to pick it</h2>
+					<p>
+						Pick it when the app has to run on your company’s own systems, or your data can’t leave them. If Cloudflare is
+						an option, choose Rocketflare. It gets every change first, and it’s what the rest of this site describes.
 					</p>
 				</div>
-				<aside class="why">
-					<h3>When to pick it</h3>
+				<div class="main">
+					<h2>What’s in it</h2>
 					<p>
-						When your company runs its own Kubernetes or AWS, or your data has to stay in your own
-						cloud account. If Cloudflare is an option, start with Rocketflare. It is the kit this
-						site documents, and it gets every change first.
+						Organisations and roles, sign-in, chat, agents and document search. The latest Rocketflare features aren’t there, and
+						neither are the <a href="/plugins/">plugins in our catalogue</a>, which need Rocketflare 1.0 or later.
 					</p>
-				</aside>
+				</div>
 			</div>
 		</div>
 	</section>
 
 	<section class="block bg-band">
 		<div class="wrap">
-			<SectionHead align="left" eyebrow="Different" title="What runs underneath" />
+			<SectionHead align="left" title="What runs underneath" />
 			<table class="compare">
 				<thead>
-					<tr><th scope="col"></th><th scope="col">Rocketflare</th><th scope="col">Rocketpod</th></tr>
+					<tr><td></td><th scope="col">Rocketflare</th><th scope="col">Rocketpod</th></tr>
 				</thead>
 				<tbody>
 					{rows.map((r) => (
@@ -87,40 +109,14 @@ const rows: Row[] = [
 				</tbody>
 			</table>
 			<p class="note">
-				Rocketpod's <a href={DEPLOY_URL} target="_blank" rel="noopener">deploy guide</a> covers
-				Compose, the Helm chart and ECS.
+				For developers: the <a href={DEPLOY_URL} target="_blank" rel="noopener">deploy guide</a>, the
+				<a href={RELEASES_URL} target="_blank" rel="noopener">releases</a> and
+				<a href={FORK_URL} target="_blank" rel="noopener">what changed from Rocketflare</a>. It’s MIT licensed, on the
+				<a href="/license/">same terms</a>.
 			</p>
 		</div>
 	</section>
 
-	<section class="block">
-		<div class="wrap">
-			<SectionHead align="left" eyebrow="Kept in step" title="It follows every Rocketflare release" />
-			<div class="split">
-				<div class="main">
-					<p>
-						Each Rocketflare release is ported into Rocketpod by hand, with its tests, and Rocketpod
-						takes the same version number. So a plugin that needs kit 0.46.0 means the same thing in
-						both.
-					</p>
-					<p>
-						What each change became on Node is recorded in
-						<a href={FORK_URL} target="_blank" rel="noopener">docs/FORK.md</a>, and Rocketpod's own
-						releases are on <a href={RELEASES_URL} target="_blank" rel="noopener">GitHub</a>.
-					</p>
-				</div>
-				<aside class="why">
-					<h3>Same licence</h3>
-					<p>
-						Rocketpod is MIT too, on the <a href="/license/">same terms</a> as Rocketflare.
-					</p>
-				</aside>
-			</div>
-			<div class="actions">
-				<a class="btn btn-primary" href={ROCKETPOD_GITHUB_URL} target="_blank" rel="noopener">Rocketpod on GitHub</a>
-			</div>
-		</div>
-	</section>
 </BaseLayout>
 
 <style>
@@ -136,16 +132,13 @@ const rows: Row[] = [
 		gap: 2.5rem;
 		align-items: start;
 	}
-	.main p:first-child { margin-top: 0; }
-	.why {
-		padding: 1.4rem 1.6rem;
-		border: 1px solid var(--border);
-		border-radius: 18px;
-		background: var(--card);
-		box-shadow: var(--shadow-sm);
-	}
-	.why h3 { margin: 0 0 0.5rem; font-size: 1.05rem; color: var(--text-bright); }
-	.why p { color: var(--text-muted); margin: 0; }
+	.main h2 { margin: 0 0 0.7rem; font-size: var(--step-2); }
+	.main p { font-size: 1.1rem; }
+	.versions { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; text-align: center; }
+	.versions div { padding: 1.8rem 1rem; border-radius: 20px; background: var(--tint-blue); }
+	.versions .old { background: var(--tint-orange); }
+	.versions dt { font-size: 1.05rem; font-weight: 600; color: var(--text); }
+	.versions dd { margin: 0.3rem 0 0; font-size: var(--step-3); font-weight: 800; color: var(--text-bright); }
 	.actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 1.6rem; }
 
 	.compare { width: 100%; border-collapse: collapse; margin-top: 1.2rem; }
@@ -162,11 +155,12 @@ const rows: Row[] = [
 	.compare tbody th { color: var(--band-ink); font-weight: 600; }
 	.compare td { color: var(--band-muted); }
 	.note { margin-top: 1.2rem; }
+	.note a { color: var(--band-ink); text-decoration: underline; text-underline-offset: 0.18em; }
 
 	@media (max-width: 900px) {
 		.split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 	}
 	@media (max-width: 640px) {
-		.compare th, .compare td { padding-right: 0.6rem; font-size: 0.93rem; }
+		.compare th, .compare td { padding-right: 0.6rem; font-size: 1rem; }
 	}
 </style>

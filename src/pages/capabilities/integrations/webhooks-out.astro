@@ -1,112 +1,139 @@
 ---
-/**
- * Sending to a service: outbound webhooks. Checked against the kit's .claude/rules/kit/integrations.md
- * ("Sending webhooks"), docs/CONCEPTS.md §17, docs/upgrades/unreleased/integrations-core.md,
- * docs/kit-sdk/integrations.md (on, IntegrationOutboundContext) and
- * packages/kit-testkit/src/fixtures/outbound-vendor.ts, on the 1.15.0 outbound branch.
- */
+/** Sending to a service: outbound webhooks. */
+import logDark from '../../../assets/screens/webhook-log.dark.png'
+import logLight from '../../../assets/screens/webhook-log.light.png'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DiagramSteps from '../../../components/DiagramSteps.astro'
+import Screenshot from '../../../components/Screenshot.astro'
 import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
-const declaration = `import { defineIntegration, noAuth, on } from '@rocketflare/kit-sdk/integrations'
+const declaration = `// apps/web/src/shipping/integrations/team-chat.ts
+import { defineIntegration, noAuth, on } from '@rocketflare/kit-sdk/integrations'
 
 export const teamChat = defineIntegration({
   id: 'team-chat',
   title: 'Team chat',
-  description: 'Posts to a channel when an order is placed.',
+  description: 'Posts to a channel when a shipment is delayed.',
   hosts: [],
   baseUrl: { by: 'admin', label: 'Incoming webhook address' },
   auth: [noAuth],
   ownership: 'org',
   outbound: {
-    order_placed: on('shop.order_placed', 'When an order is placed', async (event, ctx) => {
-      const { orderId, total } = event.payload as OrderPlaced
-      // Only what the channel may see: an id and a few facts, never the whole row.
+    shipment_delayed: on('shipping.shipment_delayed', 'When a shipment is delayed', async (event, ctx) => {
+      const { reference, hours } = event.payload as ShipmentDelayed
+      // Only what the channel may see, never the whole row.
       await ctx.client.fetch(ctx.client.baseUrl!, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: \`Order \${orderId} placed: \${total}\` }),
+        body: JSON.stringify({ text: \`Shipment \${reference} is running \${hours} hours late\` }),
       })
     }, { target: 'admin' }),
   },
 })`
 
-const signed = `const body = JSON.stringify({ id: event.id, type: event.name, data: { orderId } })
-// The same id on every retry and every Replay, so the receiver can drop a repeat.
+const signed = `const body = JSON.stringify({ id: event.id, type: event.name, data: { reference } })
+// The id is the same on every retry and every Replay, so the receiver can drop a repeat.
 const headers = await standardWebhooks.sign(secret, ctx.deliveryId, new Date(), body)`
 ---
 <ConceptLayout
 	slug="integrations/webhooks-out"
-	lede="The other direction: when something happens in your app, it tells another system. A new order posts to the team’s chat channel, a signed contract updates the CRM. Your developers decide what can be sent; each organisation’s admin decides whether it is."
+	source={[
+		'packages/kit-integrations/src/outbound.ts',
+		'packages/kit-integrations/src/outbound-job.ts',
+		'packages/kit-integrations/src/config.ts',
+		'packages/kit-testkit/src/fixtures/outbound-vendor.ts',
+	]}
 >
-	<div class="lead-box">
+	<p>
+		When Acme marks a lead as qualified, the CRM should have it too, without anyone typing it in twice. When a
+		shipment is delayed, the operations channel should hear straight away. Your developer sets up what can be sent.
+		An admin at each organisation decides whether to switch it on.
+	</p>
+	<Screenshot
+		light={logLight}
+		dark={logDark}
+		url="your-app.com/settings"
+		alt="Sends to Kestrel CRM in Settings: When a lead is qualified is on and working, When an account manager is away is off, and a list of recent sends shows six sent and one failed, each with a Replay button"
+		caption="One of these sends was refused by the CRM. Once the cause is fixed, an admin can press Replay."
+		priority
+	/>
+
+	<h2 id="what">Switching sends on and off</h2>
+	<p>
+		Each send has a plain name, such as <span class="ui">When a lead is qualified</span>, and its own switch. They
+		all start off, so adding one to your app sends nothing until somebody chooses to.
+	</p>
+	<p>
+		Some sends go to an address an admin fills in. That’s how you’d post to a Slack or Teams channel: create an
+		incoming webhook address there, then paste it into Settings.
+	</p>
+
+	<h2 id="admin">When a send fails</h2>
+	<p>
+		If the other service is busy or down, your app tries again, up to four times in all. If the service says the
+		message itself is wrong, it stops at once, because trying again won’t help.
+		<span class="ui">Recent sends</span> shows which ones got through.
+	</p>
+	<p>
+		After ten failures in a row, the app turns that send off and tells the admins. They can fix the cause and press
+		<span class="ui">Turn on again</span>.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Admins can’t invent new sends.</strong> A developer adds each one. If you want to hear about something new, ask them.</li>
+		<li><strong>The log doesn’t show the message.</strong> You see when it went and whether it worked, but the contents aren’t kept.</li>
+		<li><strong>Missed sends aren’t caught up.</strong> Things that happen while a send is off aren’t sent when you turn it back on.</li>
+		<li><strong>They can arrive out of order.</strong> Two changes a second apart might land the wrong way round.</li>
+		<li><strong>Replaying can create duplicates.</strong> If the first one did arrive, the other service needs to recognise the repeat.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="flow">How a send works</h3>
+		<figure class="figure">
+			<DiagramSteps
+				steps={['Something happens', 'Admin turned it on', 'The app sends', 'Logged']}
+				retryFrom={2}
+				retryLabel="retried"
+				describedBy="outbound-steps"
+				title="A send: an event in the app, only if an admin turned it on, sent and retried, then logged"
+			/>
+		</figure>
+		<ol id="outbound-steps">
+			<li>Your code emits an <a href="/capabilities/events-and-automation/">event</a>.</li>
+			<li>The kit checks that the send is on for that organisation.</li>
+			<li>It queues one delivery per organisation connection. That’s unique on connection, send and event, so an event delivered twice inside the app still sends once.</li>
+			<li>The delivery is logged with a digest of what went out, never the body.</li>
+		</ol>
+
+		<h3 id="code">The declaration</h3>
 		<p>
-			<strong>Use it when</strong> another system should hear about something as it happens in your app.
-			Developers call these outbound webhooks; on screen they are <span class="ui">Sends to</span> the service.
+			Each send is an event, a title for the switch and a handler. <code>ctx.client</code> is pinned to the declared
+			<code>hosts</code>, or with <code>target: 'admin'</code> to the address the admin entered and nothing else.
 		</p>
-	</div>
+		<CodeBlock code={declaration} />
+		<p>For a receiver that expects Standard Webhooks, sign the exact string you send:</p>
+		<CodeBlock code={signed} />
 
-	<h2 id="what">How a send works</h2>
-	<figure class="figure">
-		<DiagramSteps
-			steps={['Something happens', 'Admin turned it on', 'The app sends', 'Logged']}
-			retryFrom={2}
-			retryLabel="retried"
-			describedBy="outbound-steps"
-			title="A send: an event in the app, only if an admin turned it on, sent and retried, then logged"
-		/>
-	</figure>
-	<ol id="outbound-steps">
-		<li><strong>Something happens</strong> in the app, such as an order being placed.</li>
-		<li><strong>The app checks the switch.</strong> Nothing is sent until an admin of that organisation turns the send on.</li>
-		<li><strong>It sends</strong>, once for each of the organisation’s connections to the service. A failure is tried again with growing waits, up to four tries; a request the service rejects as wrong fails at once.</li>
-		<li><strong>The send is logged</strong>, with a fingerprint of what went out but never the contents.</li>
-	</ol>
+		<h3 id="results">Results and retries</h3>
+		<table>
+			<thead><tr><th>What the receiver does</th><th>What the kit does</th></tr></thead>
+			<tbody>
+				<tr><td>answers 2xx</td><td>marks it sent and resets the failure count</td></tr>
+				<tr><td>answers 5xx or 429, or times out</td><td>retries with growing waits, four tries at most</td></tr>
+				<tr><td>answers any other 4xx</td><td>marks it failed at once</td></tr>
+				<tr><td>fails <code>INTEGRATIONS_OUTBOUND_MAX_FAILURES</code> deliveries in a row (default 10)</td><td>turns the send off with a reason and tells the admins once</td></tr>
+			</tbody>
+		</table>
+		<p>Replay runs the handler again on the same event, with the same <code>ctx.deliveryId</code>.</p>
 
-	<h2 id="admin">What an admin sees</h2>
-	<p>
-		The admin does not create sends or invent addresses: the developer declared each one. Under
-		<span class="ui">Details</span> on the integration’s card, <span class="ui">Sends to</span> the service shows:
-	</p>
-	<ul>
-		<li><strong>A switch per send</strong>, such as <span class="ui">When an order is placed</span>, with On or Off beside it. Each starts Off.</li>
-		<li><strong><span class="ui">Recent sends</span></strong>: whether each went through, with <strong>Replay</strong> to send one again.</li>
-		<li><strong><span class="ui">Turn on again</span></strong>, after the app turned a send off by itself.</li>
-	</ul>
-	<p>
-		The app turns a send off by itself after a run of failed deliveries in a row (ten unless the deployment sets
-		another number), records why, and tells the admins once. One delivery that goes through resets the count.
-	</p>
-	<p>
-		When a send goes to an address the admin chooses, the admin enters it on the card: a full incoming-webhook
-		address from Slack or Microsoft Teams works as entered, path and query included. To watch test deliveries
-		arrive, point it at an address from a tool such as Svix Play. Only people who manage the integration see more
-		than the address’s host, because some services put their token in it.
-	</p>
-	{/* TODO(screenshot): integrations-webhooks-out, "Sends to <Vendor>" open under Details: one switch On, Recent sends with Replay. */}
-
-	<h2 id="code">What a developer writes</h2>
-	<p>
-		Each send is one line of the integration’s declaration: the event it follows, the title the admin sees
-		beside the switch, and a handler that makes the request. The handler sends through the integration’s
-		client, which is pinned to the declared hosts or, as here, to the address the admin entered and nothing
-		else.
-	</p>
-	<CodeBlock code={declaration} />
-	<p>
-		For a receiver that expects Standard Webhooks,
-		sign the exact body you send with the kit’s helper, using the delivery’s id:
-	</p>
-	<CodeBlock code={signed} />
-
-	<h2 id="safeguards">The safeguards</h2>
-	<ul>
-		<li><strong>Off until an admin turns it on</strong>, per organisation and per send. An app that declares sends changes nothing until then.</li>
-		<li><strong>No address of the model’s or the event’s choosing.</strong> A send can reach only the declared hosts, or the one address the admin entered: https, a public host, no port or user name.</li>
-		<li><strong>Only what the receiver may see.</strong> A handler runs as the app, not as a person, so it picks the fields to send, ids and a few facts, never a whole record.</li>
-		<li><strong>Sent once per event.</strong> Each event and connection has one delivery, so an event delivered twice inside the app still sends once; retries and Replay reuse its id so the receiver can drop a repeat.</li>
-		<li><strong>The log holds no contents.</strong> It keeps a fingerprint of what went out and a reason in fixed words, and is deleted after the app’s retention period.</li>
-		<li><strong>The organisation’s, not a person’s.</strong> An integration of people’s own accounts sends nothing. Sends are not batched, and their order is not guaranteed.</li>
-	</ul>
+		<h3 id="safeguards">What to watch for</h3>
+		<ul>
+			<li>A handler runs as the app, not as a person, so row access rules don’t narrow what it reads. Choose the fields it sends.</li>
+			<li>Never build a URL from the event, and never put a body or an address in an error you throw.</li>
+			<li>The admin’s address is kept whole, path and query included. It must be https on a public host with no port, user name or fragment. Only people who manage the integration see more than its host.</li>
+			<li>An integration with <code>ownership: 'user'</code> sends nothing.</li>
+			<li>Log rows are deleted after <code>INTEGRATIONS_RETENTION_DAYS</code> (default 30).</li>
+		</ul>
+	</Fragment>
 </ConceptLayout>

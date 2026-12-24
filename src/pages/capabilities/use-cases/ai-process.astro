@@ -1,0 +1,71 @@
+---
+import ConceptLayout from '../../../layouts/ConceptLayout.astro'
+import Screenshot from '../../../components/Screenshot.astro'
+import followUpLight from '../../../assets/screens/lead-follow-up.light.png'
+import followUpDark from '../../../assets/screens/lead-follow-up.dark.png'
+---
+<ConceptLayout
+	slug="use-cases/ai-process"
+	source={[
+		'packages/kit-examples/src/example-sales/',
+		'packages/kit-agents/',
+	]}
+>
+	<p>
+		Some work follows the same steps every time, and most of those steps are reading and checking. Someone opens an email, looks up the customer,
+		compares it with a policy and decides what happens next. AI can do the reading and checking, and leave the decision to a person.
+	</p>
+	<Screenshot
+		light={followUpLight}
+		dark={followUpDark}
+		url="your-app.com/agents"
+		alt="An agent’s work on a sales lead, stopped at the question Call this lead? with a button to go ahead and one to decline"
+		caption="An agent at Acme Logistics has looked into a new enquiry. It’s asking whether to go ahead with the call."
+		priority
+	/>
+
+	<h2 id="example">What it looks like at Acme</h2>
+	<ol>
+		<li>An enquiry about warehouse space arrives.</li>
+		<li>An <a href="/capabilities/agents/">agent</a> reads it and checks whether the person who’d handle it is on leave.</li>
+		<li>It gives the enquiry a score, writes down why, and moves it to the right column.</li>
+		<li>If the enquiry looks good, it asks a person whether to call. Nothing more happens until they answer.</li>
+	</ol>
+	<p>The sales team starts the day with the reading done, and the reasons are there for anyone who disagrees with a score.</p>
+
+	<h2 id="other-work">Other work that suits it</h2>
+	<ul>
+		<li>Checking supplier invoices against orders, and asking about the ones that don’t match.</li>
+		<li>Reading a new carrier’s paperwork and listing what’s missing.</li>
+		<li>Drafting a reply to a complaint, with the customer’s order history to hand.</li>
+		<li>Going through contracts to find the ones that renew next quarter.</li>
+	</ul>
+
+	<h2 id="in-charge">How you stay in charge</h2>
+	<ul>
+		<li><strong>You choose where it stops.</strong> It can ask before sending, paying, deleting or anything else that matters to you.</li>
+		<li><strong>It has the access of the person it works for.</strong> If they can’t open a file, neither can the agent. If nobody started it, it reads only what the whole organisation can see.</li>
+		<li><strong>You can see each step,</strong> including what it read. <a href="/capabilities/tracing/">See what the AI did</a> shows how.</li>
+		<li><strong>You can cap the cost</strong> of one piece of work or a whole day.</li>
+	</ul>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Agents are built for you.</strong> A new app doesn’t have any. There are examples to copy, and your developer writes the ones you need.</li>
+		<li><strong>It will get some wrong.</strong> Run it beside your current way of working for a while, and <a href="/capabilities/evals/">test it</a> on cases where you know the answer.</li>
+		<li><strong>The text goes to an AI service.</strong> That’s Cloudflare until you <a href="/capabilities/ai-foundations/">choose another</a>. Read its terms before you send it contracts or personal details.</li>
+		<li><strong>Start with something that’s easy to undo.</strong> Sorting enquiries is a better first job than paying invoices.</li>
+		<li><strong>If the rule is simple, you may not need AI.</strong> “Email me when stock drops below ten” is an ordinary <a href="/capabilities/events-and-automation/">automation</a>. It’s cheaper, and it does the same thing every time.</li>
+	</ul>
+	<p>Already looking at Dust, Copilot Studio or n8n? <a href="/compare/agentic-workflow-platforms/">Here’s how they compare</a>.</p>
+
+	<Fragment slot="technical">
+		<h3 id="parts">What it’s made of</h3>
+		<ul>
+			<li>An <a href="/capabilities/events-and-automation/">event</a>, a schedule or a <a href="/capabilities/integrations/webhooks-in/">webhook</a> starts the run.</li>
+			<li>The agent runs on a durable workflow, so it can wait days for an answer. <a href="/capabilities/agents/">Agents</a> covers <code>ctx.interrupt</code>, tools and budgets.</li>
+			<li>It reaches other systems through <a href="/capabilities/integrations/">integrations</a>, which keep the credentials.</li>
+			<li>The example on this page is <code>example-sales</code>. Add it with <code>pnpm examples add example-hr example-sales example-agents --apply</code>.</li>
+		</ul>
+	</Fragment>
+</ConceptLayout>
