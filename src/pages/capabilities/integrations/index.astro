@@ -199,8 +199,9 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 		<h3 id="m365">Microsoft 365 and Google</h3>
 		<p>
 			The published <a href="/plugins/m365/">m365</a> and <a href="/plugins/connectors/">connectors</a> plugins
-			(4.0.0) sync a Microsoft 365 directory and calendars. They keep their own connection code, so they don’t
-			use the client or the Settings pages described here. There’s no Google Workspace provider.
+			sync a Microsoft 365 directory and calendars. From version 5.0.0 they connect the way every other
+			integration here does: an admin connects Microsoft 365 in Settings → Integrations, the kit keeps the
+			credentials, and the plugins only do the syncing. There’s no Google Workspace provider yet.
 		</p>
 	</Fragment>
 </ConceptLayout>

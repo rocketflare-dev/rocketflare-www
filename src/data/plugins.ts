@@ -204,10 +204,10 @@ export const PLUGINS: Plugin[] = [
 		summary:
 			'Brings an organisation’s staff directory and calendars into your app. An admin agrees to it once, and they stay in step from then on. It needs a second plugin for the service itself, which today is Microsoft 365.',
 		adds: [
-			'<strong>A connection per organisation</strong>: Settings → Connections: pick a provider, send the organisation’s admin through consent, and watch the sync. Disconnecting deletes everything that was synced.',
+			'<strong>A connection per organisation</strong>: an admin connects the service in Settings → Integrations, like any other integration, and the first sync starts straight away. The app keeps the credentials; this plugin never holds them.',
 			'<strong>The directory and calendars</strong>: people, groups and memberships, plus the calendars of people who are members of your app, matched to them by email. Members see only their own events; admins see everyone’s.',
-			'<strong>Delta sync on a schedule</strong>: hourly, each resource resumes from where the provider’s own change feed left off, with a claim row so two runs never sync the same thing at once.',
-			'<strong>Seven tables</strong>: installations, connections, sync cursors, users, groups, memberships and events, each organisation’s kept separate. Secrets are encrypted at rest and never sent back.',
+			'<strong>Delta sync</strong>: every hour, or within seconds when the provider reports a change. Each resource resumes from where the provider’s own change feed left off, with a claim row so two runs never sync the same thing at once.',
+			'<strong>Five tables</strong>: sync cursors, users, groups, memberships and events, each organisation’s kept separate.',
 			'<strong>Commands</strong>: <code>rocketflare connectors status</code> for counts and sync progress, and <code>rocketflare connectors sync</code> to run one now.',
 			'<strong>An agent skill</strong>: <code>connectors</code> registers the Entra app for you with the Azure CLI, stores the secret without printing it, walks a customer’s admin through consent, and turns an <code>AADSTS</code> error into the fix.',
 		],
@@ -230,8 +230,8 @@ export const PLUGINS: Plugin[] = [
 		summary:
 			'Links your app to Microsoft 365, so people, groups and calendars come across by themselves. Each customer’s admin approves it once. It works with the connectors plugin, so install that first.',
 		adds: [
-			'<strong>Admin consent, once</strong>: a customer’s admin clicks Connect, consents in Microsoft’s own screen, and is sent back. No app registration on their side, no secret to paste.',
-			'<strong>App-only access</strong>: a client-credentials token per organisation, cached encrypted, with read-only permissions for users, groups and calendars.',
+			'<strong>Admin consent, once</strong>: a customer’s admin clicks Connect in Settings → Integrations, agrees on Microsoft’s own screen, and signs in there once more to prove the organisation is theirs. No app registration on their side, no secret to paste.',
+			'<strong>App-only access</strong>: read-only permissions for users, groups and calendars. The app fetches, encrypts and refreshes the token itself; this plugin never holds one.',
 			'<strong>Graph delta queries</strong>: users, groups with their memberships, and each member’s calendar over a rolling window from 30 days back to 90 ahead. A throttled call waits as long as Microsoft asks; an expired change token starts a full pass.',
 			'<strong>Two secrets</strong>: <code>M365_CLIENT_ID</code> and <code>M365_CLIENT_SECRET</code>, your Entra app. An organisation can bring its own app instead.',
 		],

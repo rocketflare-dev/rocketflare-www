@@ -199,10 +199,19 @@ export const RELEASES: Release[] = [
 		version: '1.15.1',
 		date: '2026-12-24',
 		summary:
-			'Fixes and tighter security. An agent run now stops if the person who asked for it has left the organisation or been blocked. The approval card in chat shows everything a tool will act on, and approving runs exactly that. If an admin changes an integration’s address, people reconnect their own accounts to it.',
+			'The fixes from the latest security audit: agents, chat approvals and connected services now act only for the people allowed to use them, and the app shell carries the same security headers as everything else.',
 		breaking: false,
 		migrations: false,
 		areas: ['ai', 'agents', 'ui', 'security', 'api', 'roles', 'docs', 'config'],
+	},
+	{
+		version: '1.15.2',
+		date: '2026-12-24',
+		summary:
+			'A fix to one of the kit’s own checks, so plugins whose integrations send their own events, such as Microsoft 365, install cleanly.',
+		breaking: false,
+		migrations: false,
+		areas: ['plugins', 'config'],
 	},
 ]
 
