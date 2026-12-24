@@ -81,7 +81,7 @@ const table = {
 		{ row: 'Single sign-on with a company’s identity provider', cells: ['An OIDC client, token checks and account linking of your own', 'Any OIDC issuer (Okta, Entra ID, Keycloak, Auth0) from a few settings'] },
 		{ row: 'Your customers’ Microsoft 365', cells: ['An app registration, a consent flow and a sync engine of your own', 'Two plugins: one admin consent, then directory and calendars sync by delta'] },
 		{ row: 'A fix in the template reaching existing copies', cells: ['By hand, copy by copy', 'One command merges each release into a renamed copy and skips what it deleted'] },
-		{ row: 'Billing and subscriptions', cells: ['Yours, whenever you want it', 'Not included. Add Stripe yourself'] },
+		{ row: 'Billing and subscriptions', cells: ['Yours, whenever you want it', 'Not yet: a plugin is on the roadmap. Until then, add Stripe yourself'] },
 		{ row: 'Stack choice', cells: ['Anything you like', 'Cloudflare Workers, Hono, React, Postgres'] },
 		{ row: 'Who owns the decisions', cells: ['You, all of them', 'You inherit a few hundred, written down so you can change them'] },
 	],
@@ -143,7 +143,7 @@ const sources = [
 	lede="The question is not whether you could write all of this. You could. The question is what the first month costs you, whether the thing you build in it is the thing anyone is paying you for, and, if it becomes the template for every team, who keeps the copies up to date."
 	glance={[
 		{ label: 'Already written', body: 'Organisations and roles, sign-in, invitations, an activity log, a job queue, durable agents, file storage, email, realtime, an AI layer and a command line tool. Dashboards are a free plugin.' },
-		{ label: 'Not included', body: 'Billing. If you need plans and a checkout on day one, a kit built around Stripe will beat this one.' },
+		{ label: 'Not included', body: 'Billing, for now: a plugin is on the roadmap. If you need plans and a checkout on day one, a kit built around Stripe will beat this one.' },
 		{ label: 'The trade', body: 'A few hundred decisions you did not make, each written down, so you can change it.' },
 	]}
 	shortAnswer="Write your own when your product is not shaped like organisations with members, or your company runs everything on another cloud. Otherwise start from Rocketflare: the platform work is already written and tested, it is MIT licensed, and later releases port into your renamed copy, so your apps don’t drift apart."
