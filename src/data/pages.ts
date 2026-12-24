@@ -315,10 +315,10 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/rocketpod/',
-		title: 'Rocketpod — the same kit on Node, Postgres and S3',
+		title: 'Rocketpod: Rocketflare for your own servers',
 		nav: 'Rocketpod',
 		description:
-			'Can’t run on Cloudflare? Rocketpod is Rocketflare ported to one Node container over Postgres and an S3-compatible store, deployed with Compose, Helm or AWS ECS. The same product and plugins, kept in step with every release.',
+			'Can’t run on Cloudflare? Rocketpod is Rocketflare ported to one Node container over Postgres and an S3-compatible store, deployed with Compose, Helm or AWS ECS. It’s often a long way behind Rocketflare; if you need it brought up to date, raise an issue.',
 		audience: 'engineer',
 		// Footer only, after License terms (12): it is for the reader who has ruled Cloudflare out.
 		order: 12.5,

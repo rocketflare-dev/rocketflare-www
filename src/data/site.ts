@@ -2,6 +2,8 @@
 export const GITHUB_URL = 'https://github.com/rocketflare-dev/rocketflare'
 /** Rocketpod: the same kit on Node, Postgres and S3 (`/rocketpod/`). */
 export const ROCKETPOD_GITHUB_URL = 'https://github.com/rocketflare-dev/rocketpod'
+/** Rocketpod's latest release, shown beside Rocketflare's. Update it when a port ships. */
+export const ROCKETPOD_VERSION = '0.46.4'
 export const DRIZZLE_CUBE_URL = 'https://try.drizzle-cube.dev'
 
 const DOCS = `${GITHUB_URL}/blob/main`
