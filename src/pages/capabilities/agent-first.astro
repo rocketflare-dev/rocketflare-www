@@ -5,193 +5,149 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 	slug="agent-first"
 	source={[
 		'KIT.md',
-		'.claude/rules/kit/api.md',
+		'.claude/rules/kit/',
+		'packages/kit-testkit/checks/',
+		'packages/kit-tools/src/gate/gate-lib.mjs',
 		'docs/CONCEPTS.md',
-		'docs/ADAPTING.md',
-		'packages/kit-core/README.md',
 	]}
 >
-	<h2>Why an agent needs a different starting point</h2>
 	<p>
-		Most of your code from here on will be written with a coding agent in the loop. That changes
-		what a good starting point looks like. An agent does not absorb a codebase by working in it for
-		six months; it arrives with an empty head, reads what is in front of it, and acts. Whatever you
-		did not write down, it will invent — plausibly, consistently, and wrong.
-	</p>
-	<p>
-		So the conventions of this kit are not folklore in somebody's head or a style guide nobody
-		opens. They are files placed where the agent will actually read them, written in the imperative,
-		and backed by a check that fails when they are ignored. That is the whole idea: <strong>the
-		documentation is an interface, and the test suite is its enforcement.</strong>
+		Most of the code in your app will probably be written by AI, with a developer telling it what to do. So it’s fair
+		to ask whether you can trust the result. You can trust it further than an app built from a blank page, for
+		reasons you can check, and there are things a person still has to look at.
 	</p>
 
-	<div class="why">
-		<p>
-			<strong>Why write it down rather than rely on review.</strong> An agent will produce a route
-			that works, passes its own test, and quietly breaks a rule you care about — a query without a
-			tenant filter, a long job run inline, a response type declared in the route instead of the
-			shared package. Catching that in review, every time, does not scale. Stating the rule where
-			the agent reads it, and failing the build when it is broken, does.
-		</p>
-	</div>
-
-	<h2>One root brief, loaded every session</h2>
+	<h2 id="already-written">The risky parts are already there</h2>
 	<p>
-		<code>KIT.md</code> at the repository root is the map: the stack, the commands that matter,
-		where each kind of code goes, and a short list of non-negotiables. It is deliberately dense and
-		deliberately short — it is read on every single turn, so every line has to earn its place.
+		The AI doesn’t invent how people sign in, how one customer’s records are kept from another’s, or how permissions
+		work. Those come with Rocketflare and have their own tests. The AI adds
+		<a href="/capabilities/business-apps/">your business</a> on top: your records, your rules and your screens.
 	</p>
 	<p>
-		<code>CLAUDE.md</code> imports it on its first line, and everything below that line is your
-		app's: what the app is, its domains, where it differs from the kit. The split is what lets a
-		kit upgrade replace the kit's text without touching a word of yours. <code>AGENTS.md</code> is
-		a symlink to <code>CLAUDE.md</code>; different tools look for different names, and there is
-		exactly one document behind both.
+		It also gets written instructions for this project, and they turn up as it opens the part they’re about. If it’s
+		working on a list of deliveries, it’s told that every list has to be limited to one organisation, and shown a
+		finished example to copy.
 	</p>
 
-	<h2>Path-scoped rules that load with the files they cover</h2>
+	<h2 id="checks">Mistakes get caught</h2>
 	<p>
-		A single enormous instruction file is a bad interface: most of it is irrelevant to whatever you
-		are touching, and the part that matters gets lost. So the detail lives in
-		<code>.claude/rules/kit/</code>, one file per layer, each carrying a frontmatter list of paths:
-	</p>
-	<pre><code>---
-paths:
-  - apps/web/src/api/**
-  - apps/web/src/worker.ts
-  - packages/kit-core/src/**
-  - packages/shared/src/**
----
-
-# API Patterns</code></pre>
-	<p>
-		Open a route and the API rules are in context: the middleware order and the reason for each
-		position, the fact that routes enqueue and never run long work, the one sanctioned way to read
-		the authenticated context. Open a schema file and you get the database rules instead — tenant
-		reference first in every index, <code>timestamptz</code> not <code>timestamp</code>,
-		append-only enums. The kit's rule files cover the API, the database, the UI, the CLI, agent
-		tools, testing, Cloudflare, code quality and writing a plugin; your app's own go beside them in
-		<code>.claude/rules/app/</code>, where an upgrade never looks.
-	</p>
-
-	<div class="why">
-		<p>
-			<strong>Why globs rather than one long file.</strong> Attention is the scarce resource. Rules
-			scoped to a path arrive exactly when they apply and cost nothing when they do not — and the
-			glob list doubles as documentation of which layer a file belongs to.
-		</p>
-	</div>
-
-	<h2>A guide in every significant directory</h2>
-	<p>
-		Every significant directory carries its own guide. Each kit package has a
-		<code>README.md</code> saying what it holds and where a new thing goes, with a
-		<code>CLAUDE.md</code> in the folders that need one — the database, permissions, jobs, the AI
-		models, the agent runtime. The app's own folders (the agents, the plugin seam, the CLI, the
-		shared package) carry the kit's <code>KIT.md</code> beside a <code>CLAUDE.md</code> that is
-		yours. A plugin brings its own: with analytics added, its cubes and dashboards have one too.
-		Each describes the local shape: what a file in this folder looks like, what it must not do,
-		and what to copy when adding another.
-	</p>
-	<p>
-		The effect is that "add a cube" or "add an agent" is a mechanical path rather than an
-		archaeology exercise. The agent opens the folder, finds the guide, follows the shape, and the
-		result reads like the code beside it.
-	</p>
-
-	<h2>CONCEPTS.md: the reasoning behind each decision</h2>
-	<p>
-		<code>docs/CONCEPTS.md</code> — the same material these capability pages are drawn from — records
-		one section per subsystem: what it does, the invariant it protects, and the decision behind it.
-		It exists because an agent asked to change something needs to know which parts are load-bearing
-		and which are arbitrary.
-	</p>
-	<p>
-		A rule tells you what to do. The reasoning tells you when the rule stops applying — which is the
-		difference between an agent that adapts a pattern intelligently and one that cargo-cults it into
-		a place it does not belong.
-	</p>
-
-	<h2>The test gate: verify, lint, typecheck, test, build</h2>
-	<p>
-		Instructions that nothing enforces decay within a month. So the conventions that matter most are
-		tests, and one command runs all of them:
-	</p>
-	<pre><code>pnpm gate</code></pre>
-	<p>
-		That gate runs verify, lint, typecheck, test and build; the first step lists any kit package
-		file you edited, so an edit to the kit is never invisible. It is the same command before every commit, as
-		the single CI job, and in a coding sandbox's ship gate, so nothing passes in one place and fails
-		in another. It starts its own test database, and each checkout gets a database of its own on
-		it, so two worktrees running the suite at once never touch each other's tables.
-	</p>
-	<p>
-		While you work, <code>pnpm gate --changed</code> runs the same steps over only what your
-		branch changed: lint on the changed files, typecheck and build in the packages the change
-		reaches, and the tests whose imports reach it. A one-line change to a page gates in about half
-		the time of the full run. When it cannot be sure (a dependency, a config file, a migration, the
-		test harness), it runs the full gate instead. The full gate still runs before a push and in CI.
-	</p>
-	<p>
-		Several of the gate's checks exist specifically to catch the mistakes an agent makes:
+		Instructions can be missed, so there’s a set of automatic checks as well. One command runs them all, and the agent
+		is told to get a pass before it hands work over. Here’s what some of them look for:
 	</p>
 	<table>
-		<thead><tr><th>Check</th><th>What it refuses to let through</th></tr></thead>
+		<thead><tr><th>If the AI does this</th><th>What happens</th></tr></thead>
 		<tbody>
-			<tr><td>Row-level-security coverage</td><td>a new tenant table that arrived without a policy, or an untenanted one without a stated reason</td></tr>
-			<tr><td>Cube isolation (analytics plugin)</td><td>a new cube with no two-tenant isolation case — the test compares the cases to the registry</td></tr>
-			<tr><td>Unscoped-query allow-list</td><td>cross-tenant SQL appearing anywhere it was not already sanctioned</td></tr>
-			<tr><td>Wrangler parity</td><td>a binding, cron or variable added to one environment and not the other</td></tr>
-			<tr><td>Dashboard templates (analytics plugin)</td><td>a renamed cube member that would silently break every saved dashboard</td></tr>
-			<tr><td>Bundle check</td><td>a Node-only dependency that type-checks but cannot run on the platform</td></tr>
-			<tr><td>Driver seam</td><td>raw SQL that works on the local driver and breaks on the deployed one — a hand-read error code, session state outside a transaction — and any skipped or driver-specific test in the conformance suite that proves both drivers agree</td></tr>
+			<tr><td>Looks up records without saying whose they are</td><td>The checks fail and name the file</td></tr>
+			<tr><td>Changes the roles so that people can do something they never should</td><td>The checks fail and name the rule it broke</td></tr>
+			<tr><td>Uses something that works on a laptop and not once it’s live</td><td>The checks fail before anyone tries to put it live</td></tr>
+			<tr><td>Breaks a feature that already has a test</td><td>That test fails</td></tr>
 		</tbody>
 	</table>
 	<p>
-		Each of those is a rule from the documents above, expressed as a failure. The agent does not have
-		to remember them; it finds out immediately when it forgets.
+		The release process that comes with your app makes sure a version has passed before it goes to your test copy. It
+		goes live when a person publishes it.
 	</p>
 
-	<div class="note">
-		<p>
-			The kit also states plainly that a behaviour change updates the matching document in the same
-			change — the concepts file, the setup walkthrough, the deploy reference or the layer's rules.
-			It is the least glamorous convention here and the one that keeps every other one true.
-		</p>
-	</div>
-
-	<h2>The loop: contract, schema, route, page, command</h2>
-	<p>
-		Because contracts live in one shared package and the API, the UI and the CLI all consume them,
-		adding a feature is a fixed sequence rather than an open-ended design problem: a schema in the
-		shared package, a route that validates with it, a page that parses with it, optionally a CLI
-		command that does the same. Every step has a rule file, a directory guide and an existing
-		example beside it.
-	</p>
-	<p>
-		That is the pay-off of everything above. The next feature is a short, well-lit path — for you,
-		and for the agent working alongside you.
-	</p>
-
-	<h2>Setup, rename and deploy as agent skills</h2>
-	<p>
-		The same approach covers the first hour, and the first deploy. Ask a coding agent
-		<strong>"help me set up this project"</strong> and the root brief routes it to a skill that
-		drives the bootstrap script for you — showing each step's line as it passes, stopping on the
-		first failure, and fixing a missing prerequisite rather than reporting it. Skills ship in
-		<code>.claude/skills/</code> for each moment where a person used to follow a checklist:
-	</p>
+	<h2 id="your-part">What a person still has to do</h2>
 	<ul>
-		<li><code>/rf-setup</code> — the first run on a machine. Drives <code>packages/kit-tools/bin/bootstrap.sh</code>: toolchain, Postgres, migrations, demo data, and a browser signed in as the demo owner.</li>
-		<li><code>/rf-preflight</code> — read-only diagnosis when <code>pnpm dev</code>, the migrations or the tests misbehave. It changes nothing; it names the failure and the fix.</li>
-		<li><code>/rf-adapt</code> — the rename. <code>packages/kit-tools/bin/rename.mjs</code> does the mechanical rows of <code>docs/ADAPTING.md</code> in one pass and reports the handful that need a person. Your app starts at version 0.1.0 with its own changelog; the kit version it came from stays in <code>.rocketflare.json</code>.</li>
-		<li><code>/rf-build</code> — every build after the design: a stage, a feature or a change. It runs <code>pnpm map</code>, which keeps your rules, the phases and each helper agent's brief on disk, and finishes only when every rule has a test (<a href="/capabilities/building/">Building with the map</a>).</li>
-		<li><code>/rf-provision</code> — from a laptop to a URL: Cloudflare resources, a Neon project and branches, Resend, the secrets, migrations and the first staging deploy.</li>
-		<li><code>/rf-upgrade</code> — later, when the kit has moved on: it plans the release, replaces the kit code you never touched, merges the release into the kit code you edited, leaves your own scaffold alone with the kit's diff beside it, and skips every part you deleted rather than putting it back.</li>
+		<li><strong>Say what you want.</strong> The checks can’t know that refunds over £500 need a manager. If nobody says so, the app won’t do it. <a href="/capabilities/building/">From rules to a working feature</a> covers how your rules get tested.</li>
+		<li><strong>Try it.</strong> Use the test copy the way your staff will. Passing the checks doesn’t make a screen easy to use.</li>
+		<li><strong>Have a developer read the parts that matter,</strong> such as anything to do with money, personal details or who can see what.</li>
 	</ul>
-	<p>
-		Each is a written procedure with a verification line at every step, in the same imperative
-		style as the rules — so the agent walking it, and the person watching, both know what "done"
-		looks like before it is claimed.
-	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>No set of checks finds everything.</strong> There’s a deeper security review you can run before a big release. It costs money to run, and one pass finds about half of what’s there, so a clean result isn’t proof.</li>
+		<li><strong>It’s set up for Claude Code first.</strong> Other coding agents can read the main instructions and run the same checks. They miss the prompts that appear while Claude Code works.</li>
+		<li><strong>You pay for the coding agent</strong> separately, from whoever makes it.</li>
+		<li><strong>You’re not tied to AI.</strong> It’s ordinary code in your own repository, and a developer can write it by hand. <a href="/partners/">A partner</a> can build it for you too.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="instructions">What the agent reads, and when</h3>
+		<table>
+			<thead><tr><th>File</th><th>Loaded</th><th>Holds</th></tr></thead>
+			<tbody>
+				<tr><td><code>KIT.md</code></td><td>Every session</td><td>The commands, where each kind of code goes and the rules that aren’t negotiable</td></tr>
+				<tr><td><code>CLAUDE.md</code></td><td>Every session</td><td>An import of <code>KIT.md</code>, then your app’s own guidance. <code>AGENTS.md</code> is a symlink to it</td></tr>
+				<tr><td><code>.claude/rules/kit/</code></td><td>When a matching file is opened</td><td>One file per layer: API, database, UI, domains, agents, testing and more</td></tr>
+				<tr><td><code>.claude/rules/app/</code></td><td>The same way</td><td>Your own conventions</td></tr>
+				<tr><td><code>README.md</code> and <code>CLAUDE.md</code> in a package</td><td>When working in that folder</td><td>What the folder holds and how to add to it</td></tr>
+				<tr><td><code>docs/CONCEPTS.md</code></td><td>When asked for</td><td>What each subsystem does and its known gaps</td></tr>
+			</tbody>
+		</table>
+		<p>
+			A rule file lists the paths it applies to, so opening a route loads the API rules and opening a table file loads
+			the database ones. An upgrade replaces the kit’s files and leaves yours alone.
+		</p>
+
+		<h3 id="gate">The gate</h3>
+		<p>
+			<code>pnpm gate</code> runs five steps in order: <code>verify</code> (which lists any kit package file you’ve
+			edited), <code>lint</code>, <code>typecheck</code>, <code>test</code> and <code>build</code>. The CI job runs a
+			secrets scan and then the same command. Deploying a tag runs it first if that commit has no green run.
+		</p>
+		<p>
+			While you work, <code>pnpm gate --changed</code> covers what the branch touched, and falls back to the full gate for
+			a dependency, a migration, configuration or the test setup. After a failure, <code>pnpm gate --failed</code> re-runs
+			only the tests that failed. Neither replaces a full pass before a push.
+		</p>
+		<p>
+			Tests run against a real Postgres. Each checkout has its own database on it, so agents in separate worktrees don’t
+			touch each other’s data.
+		</p>
+
+		<h3 id="kit-checks">Checks that run in every app</h3>
+		<p>
+			These are part of the test step, and they read whatever your app contains. Things that do harm fail the gate.
+			Matters of taste print a warning.
+		</p>
+		<table>
+			<thead><tr><th>Check</th><th>What it stops</th></tr></thead>
+			<tbody>
+				<tr><td><code>unscoped-allowlist</code></td><td>A query on a tenant table, in a function that never mentions a tenant</td></tr>
+				<tr><td><code>rls-coverage</code></td><td>A tenant table with no isolation policy. (The policies aren’t enforced yet: see <a href="/capabilities/database/">Database</a>)</td></tr>
+				<tr><td><code>roles-conformance</code></td><td>A role matrix that breaks something every app relies on</td></tr>
+				<tr><td><code>route-conformance</code></td><td>A kit route that no longer keeps its contract, sign-in and tenant isolation included</td></tr>
+				<tr><td><code>tool-egress</code>, <code>tool-governance</code></td><td>An AI tool that doesn’t say whether it sends data out, or an unsafe combination of tools</td></tr>
+				<tr><td><code>job-payloads</code></td><td>Content on the queue, where only ids belong</td></tr>
+				<tr><td><code>wrangler-parity</code></td><td>A binding, cron or variable in one environment and missing from the other</td></tr>
+				<tr><td><code>node-apis</code></td><td>Node-only code that can’t run on Workers</td></tr>
+				<tr><td><code>driver</code></td><td>SQL that works on one database driver and fails on the other</td></tr>
+			</tbody>
+		</table>
+		<p>
+			The unscoped check works a function at a time, so one that filters its first query and forgets the second gets past
+			it. That’s why each domain’s API tests also have to show that another organisation can’t read, list or delete its
+			records. The kit’s rules ask for those tests, and nothing can write them for you.
+		</p>
+
+		<h3 id="guard">The guard</h3>
+		<p>
+			Claude Code hooks watch edits as they happen. A generated file is refused, with the command that regenerates it.
+			The first edit to a kit package gets a note about using a supported extension point. UI files are checked for design
+			slips. An edit made through a shell command is only seen at the end of the turn. The full list is in
+			<code>packages/kit-tools/README.md</code>, and <code>guard.enabled: false</code> in <code>.rocketflare.json</code>
+			turns it off.
+		</p>
+
+		<h3 id="skills">Skills for each job</h3>
+		<table>
+			<thead><tr><th>Skill</th><th>For</th></tr></thead>
+			<tbody>
+				<tr><td><code>/rf-start</code></td><td>A new app from a fresh copy: set up, design, rename</td></tr>
+				<tr><td><code>/rf-how-do-i</code></td><td>A plan for a feature, with no code</td></tr>
+				<tr><td><code>/rf-build</code></td><td>Building a stage, a feature or a change</td></tr>
+				<tr><td><code>/rf-integrate</code>, <code>/rf-plugin</code></td><td>Connecting a vendor, or adding a plugin</td></tr>
+				<tr><td><code>/rf-preflight</code></td><td>Finding out why it won’t run, without changing anything</td></tr>
+				<tr><td><code>/rf-security</code></td><td>A multi-agent security audit, once a person agrees the budget</td></tr>
+				<tr><td><code>/rf-provision</code></td><td>The first deployment. Only you can start it</td></tr>
+				<tr><td><code>/rf-upgrade</code></td><td>Taking a <a href="/capabilities/upgrading/">later release</a></td></tr>
+			</tbody>
+		</table>
+		<p>
+			Extend one in <code>docs/app/skills/&lt;skill&gt;.md</code>. You can add steps there, but can’t loosen its safety
+			rules.
+		</p>
+	</Fragment>
 </ConceptLayout>
