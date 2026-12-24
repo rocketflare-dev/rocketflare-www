@@ -222,6 +222,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['db', 'api', 'jobs', 'agents', 'mcp', 'config', 'docs'],
 	},
+	{
+		version: '1.16.1',
+		date: '2026-12-24',
+		summary:
+			'Upgrading an existing multi-tenant app no longer turns row-level security on by accident: your own setting stays as you left it.',
+		breaking: false,
+		migrations: false,
+		areas: ['upgrade', 'tests', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */

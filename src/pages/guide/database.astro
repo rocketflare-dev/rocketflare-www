@@ -54,13 +54,18 @@ import CodeBlock from '../../components/CodeBlock.astro'
 				<tr><td>The Worker holds</td><td>The <code>DATABASE_URL</code> secret, pooled host</td><td>The <code>HYPERDRIVE</code> binding, direct host</td></tr>
 				<tr><td>Read cache</td><td>None</td><td>None: Hyperdrive doesn’t cache the kind of statement the kit sends</td></tr>
 				<tr><td>Connections per request</td><td>One</td><td>Up to five, for reads started together</td></tr>
-				<tr><td>Limit</td><td>None</td><td>25 Hyperdrive configs per account, one per environment</td></tr>
+				<tr><td>Limit</td><td>None</td><td>100 Hyperdrive configs per account on Workers Paid, one per environment</td></tr>
 			</tbody>
 		</table>
 		<p>
 			Use <code>neon</code> for a Neon database, above all with many apps in one Cloudflare account. Use
 			<code>postgres</code> for any other host. Locally, <code>pnpm dev</code> and the tests
 			run on <code>postgres</code> against a container.
+		</p>
+		<p>
+			Before you move an app to <code>postgres</code>, check that it’s pinned to
+			<a href="/guide/deployment/#placement">the database’s region</a>. A query takes more round trips this way, so a background job
+			running far from the database slows down more than it would on <code>neon</code>.
 		</p>
 
 		<h3 id="seam">Code that works on both</h3>
