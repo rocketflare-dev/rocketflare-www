@@ -195,6 +195,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'database', 'config', 'ui', 'security', 'plugins', 'roles', 'docs'],
 	},
+	{
+		version: '1.15.1',
+		date: '2026-12-24',
+		summary:
+			'The fixes from the latest security audit: agents, chat approvals and connected services now act only for the people allowed to use them, and the app shell carries the same security headers as everything else.',
+		breaking: false,
+		migrations: false,
+		areas: ['ai', 'agents', 'ui', 'security', 'api', 'roles', 'docs', 'config'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
