@@ -1,9 +1,9 @@
 /**
- * The Capabilities section: every page under /capabilities/, in the order the
+ * The Guide: every page under /guide/, in the order the
  * index and the sidebar present them — `CONCEPT_COUNT` of them, and every page
  * that says how many derives it from here. Each has its own page at `path`
- * (`/capabilities/<slug>/`; the Integrations pages nest under
- * `/capabilities/integrations/`); `anchor` points at the matching section of
+ * (`/guide/<slug>/`; the Integrations pages nest under
+ * `/guide/integrations/`); `anchor` points at the matching section of
  * docs/CONCEPTS.md on GitHub for the full reference.
  *
  * The section was /concepts/ and /integrations/ until they merged:
@@ -15,9 +15,9 @@
  * A page takes its colour from its group.
  */
 export interface Concept {
-	/** The path under /capabilities/, e.g. `tenancy` or `integrations/services`. */
+	/** The path under /guide/, e.g. `tenancy` or `integrations/services`. */
 	slug: string
-	/** `/capabilities/<slug>/`, worked out below: never typed. */
+	/** `/guide/<slug>/`, worked out below: never typed. */
 	path: string
 	title: string
 	/** One line, used on the index grid and as the page's lead. */
@@ -52,7 +52,7 @@ export interface ConceptGroup {
 	lede: string
 }
 
-/** The headings on /capabilities/ and in its sidebar, in display order. */
+/** The headings on /guide/ and in its sidebar, in display order. */
 export const CONCEPT_GROUPS: ConceptGroup[] = [
 	{
 		key: 'start',
@@ -249,7 +249,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		anchor: '2-auth',
 		group: 'people',
 	},
-	// The AI pages were one page, /capabilities/ai/ (was /concepts/ai/), until they split: worker/index.ts
+	// The AI pages were one page, /guide/ai/ (was /concepts/ai/), until they split: worker/index.ts
 	// 301s it to Chat. Those with a `referenceAnchor` share the CONCEPTS.md §9 section; AI models and costs
 	// owns its anchor.
 	{
@@ -590,7 +590,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 
 /** Every page in display order, in its group's colour. */
 export const CONCEPTS: Concept[] = CONCEPT_GROUPS.flatMap((g) =>
-	ENTRIES.filter((c) => c.group === g.key).map((c) => ({ ...c, tone: g.tone, path: `/capabilities/${c.slug}/` })),
+	ENTRIES.filter((c) => c.group === g.key).map((c) => ({ ...c, tone: g.tone, path: `/guide/${c.slug}/` })),
 )
 
 /** The concepts under one heading, in order. */

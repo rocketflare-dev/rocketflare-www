@@ -1,0 +1,138 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import DiagramSteps from '../../components/DiagramSteps.astro'
+
+const evalCase = `// one line of apps/evals/datasets/knowledge-chat.jsonl, spread out to read
+{
+  "id": "refund-window",
+  "input": "How long do customers have to ask for a refund?",
+  "context": [{ "title": "Refund policy", "text": "…" }],
+  "expected": {
+    "tools": ["search_knowledge"],
+    "contains": ["30 days"],
+    "rubric": "States the 30-day refund window counted from delivery…"
+  }
+}`
+
+const commands = `pnpm eval knowledge              # run the suites that match a name
+pnpm eval --model <id>           # the same cases on another model
+pnpm eval --compare              # list what dropped against the baseline
+pnpm eval:baseline knowledge     # accept the latest run as the new normal
+pnpm eval:view                   # read transcripts and scores in a browser`
+---
+<ConceptLayout
+	slug="evals"
+	source={[
+		'apps/evals/',
+		'packages/kit-evals/README.md',
+		'packages/kit-evals/src/judges.ts',
+		'.claude/skills/rf-evals/reference.md',
+		'packages/kit-cli/src/commands/evals.ts',
+	]}
+>
+	<p>
+		A small change to the AI’s instructions can improve one answer and spoil three others. Trying a couple of
+		questions by hand won’t show you that. So you keep a list of questions with the answers you’d accept, and
+		run the whole list whenever something changes. Developers call these evals.
+	</p>
+	<figure class="figure">
+		<DiagramSteps
+			steps={['Collect questions', 'Agree good answers', 'Run the test', 'Compare scores']}
+			describedBy="eval-steps"
+			title="Checking the AI: collect questions, agree what a good answer is, run the test, then compare the scores with last time"
+		/>
+	</figure>
+	<ol id="eval-steps">
+		<li>Collect questions people really ask, such as “How often does each truck need a safety inspection?”</li>
+		<li>Agree what a good answer has to say, and which document it should come from.</li>
+		<li>Your developer runs the test. The app answers every question, and each answer gets a score.</li>
+		<li>Compare the scores with the last run you were happy with. Anything that got worse is listed.</li>
+	</ol>
+
+	<h2 id="when">When it’s worth running</h2>
+	<ul>
+		<li><strong>Before you change the instructions.</strong> See whether the new wording helps across the board.</li>
+		<li><strong>Before you switch models.</strong> Run the same questions on both, then weigh the scores against the cost and the time each took. A cheaper model may do just as well on your work. <a href="/guide/ai-foundations/">AI models and costs</a> covers how to switch.</li>
+		<li><strong>After a bad answer.</strong> Add the question to the list, so you’ll know if the mistake comes back.</li>
+	</ul>
+
+	<h2 id="your-part">Where you come in</h2>
+	<p>
+		Your developer sets up the test and runs it. Deciding what counts as a good answer is a job for someone who
+		knows the business. At Acme Logistics, that’s whoever looks after the trucks. Five to ten questions are
+		enough to begin with. Include one the AI should say it can’t answer.
+	</p>
+	<p>
+		The people using the app help too. They can give an answer a thumbs up or down, and your developer can pull
+		out the thumbs down and turn them into new questions.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>There’s no screen for this in the app.</strong> It’s a tool your developer runs, and they can show you the report in a browser.</li>
+		<li><strong>Each run costs money.</strong> Every question calls the AI, and some answers are scored by a second AI.</li>
+		<li><strong>Scores move a little by themselves.</strong> The same question can get a slightly different answer each time, so look at the answers behind a drop before you act on it.</li>
+		<li><strong>Real questions can contain customer details.</strong> Remove names and addresses before they go on the list.</li>
+		<li><strong>You can leave it until later.</strong> It starts to matter once people rely on the answers.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="evals">How a run works</h3>
+		<p>
+			<code>pnpm eval</code> runs the real chat route and the real agent runtime in-process, against the test
+			database. Each case gets its own organisation holding only the documents the case brings, so search can’t find
+			anything else. A shared corpus is the exception: its documents are ingested once for all its cases.
+		</p>
+		<CodeBlock code={commands} lang="sh" />
+		<p>
+			It needs a model key in <code>apps/web/.dev.vars</code>. With no key, every suite skips and says why. Evals
+			aren’t part of the gate, because a model’s variation from run to run shouldn’t block a merge.
+		</p>
+
+		<h3 id="cases">Cases and judges</h3>
+		<CodeBlock code={evalCase} lang="js" />
+		<p>
+			A judge scores a case only when the case declares something for it. The case passes when the mean of its
+			judges reaches the suite’s threshold, 0.7 by default.
+		</p>
+		<table>
+			<thead><tr><th>Judge</th><th>Checks</th><th>Calls a model</th></tr></thead>
+			<tbody>
+				<tr><td>Contains, Matches, Schema</td><td>The text or shape of the output</td><td>No</td></tr>
+				<tr><td>Trajectory</td><td>Which tools were called, and in what order</td><td>No</td></tr>
+				<tr><td>Budget</td><td>Time, tokens and cost</td><td>No</td></tr>
+				<tr><td>Rubric</td><td>Criteria in plain language</td><td>Yes</td></tr>
+				<tr><td>Faithfulness</td><td>Whether each claim is supported by what search returned</td><td>Yes</td></tr>
+				<tr><td>Reference</td><td>Agreement with a reference answer</td><td>Yes</td></tr>
+			</tbody>
+		</table>
+		<p>
+			There are also judges for typed decisions and for search ranking. The model judges use the
+			<code>evals-judge</code> prompt, and <code>--judge-model</code> changes their model. Use the free judges first,
+			and a model judge only for what a string check can’t see. An agent run that stops to ask a person is cancelled
+			and scores as a miss.
+		</p>
+
+		<h3 id="baselines">Baselines and CI</h3>
+		<p>
+			Each run is a JSON file stamped with the commit, the models and a hash of each prompt. A run you’ve read and
+			agreed with can become a committed baseline. <code>--compare</code> then exits 1 when a judge’s score drops by
+			more than 0.1, which <code>--threshold</code> changes. The optional <code>evals.yml</code> workflow runs the
+			comparison on a pull request labelled <code>run-evals</code>, or by hand.
+		</p>
+
+		<h3 id="promote">Turning feedback into cases</h3>
+		<p>
+			<code>pnpm cli feedback list --rating down</code> lists the answers people disliked, for admins.
+			<code>pnpm cli evals promote &lt;id&gt; --dataset &lt;name&gt;</code> drafts a case from one, with the question,
+			the earlier turns, the passages, the tools called and the answer. It asks first, because that copies an
+			organisation’s data into the repository. The drafted answer is the one somebody disliked, so correct it before
+			you commit.
+		</p>
+		<p>
+			The <code>/rf-evals</code> skill lets a coding agent write suites, run them, explain failures and try prompt
+			changes. It stops for a person before it changes an expected answer or a baseline.
+		</p>
+	</Fragment>
+</ConceptLayout>

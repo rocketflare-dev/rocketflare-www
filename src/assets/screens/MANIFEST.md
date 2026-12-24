@@ -23,7 +23,7 @@ Every kit frame below, `settings-mcp`, `analytics` and `analytics-explore` inclu
 
 1. Run the kit from a clean demo seed (`bash packages/kit-tools/bin/bootstrap.sh` from 1.0, `bash scripts/bootstrap.sh` on a 0.x checkout, or the steps under "Stack" above) with the analytics plugin added and `FEATURES_ENABLED=mcp`, and sign in as the account above. Repeat the six UI steps above — the seed has none of them. From 1.0, `pnpm dev` is one server on one port (`DEV_PORT`, default 3000; set `APP_URL` to match): the Vite + wrangler port pair under "Stack" describes the 0.x stack those frames were taken on
 2. `. capture.sh`, then `nav <route>` from the table, `waitfor "<text>"` for the text the row lists, and `both <stem>` — light, then dark, hiding the dev-only chrome before each shot.
-3. Copy the pair here, update the row and the kit commit above, and look at the frame in both themes on the page that uses it (`/tour/`, `/capabilities/use-cases/`, the use-case pages).
+3. Copy the pair here, update the row and the kit commit above, and look at the frame in both themes on the page that uses it (`/tour/`, `/guide/use-cases/`, the use-case pages).
 
 Theme flip (persisted by the app in `localStorage.theme`; done by clicking the app's own toggle so its icon stays in sync, with a manual fallback):
 
@@ -77,7 +77,7 @@ Wait strategy: poll `document.body.innerText.includes('<text>')` once a second (
 
 Every stop with a frame now has one; the tour's CLI stop is text only by choice (it is a terminal, and `Terminal.astro` renders that better than a screenshot would).
 
-## Business app captures (2026-12-24, used by `/capabilities/`)
+## Business app captures (2026-12-24, used by `/guide/`)
 
 - Kit 1.15.0 (`2d558a295`), a fresh clone: `bootstrap.sh --offline --no-demo --no-dev --no-open`, then
   `pnpm examples add example-hr example-sales example-agents --apply`, `pnpm db:generate`, `pnpm db:migrate`,
@@ -111,7 +111,7 @@ service was changed from `http://localhost:3700` to `https://your-app.com` befor
 | `webhook-updates` | `/settings?tab=integration-kestrel-crm`, scrolled to Updates | Four "Started 1 run", one "No action" | integrations/webhooks-in |
 | `webhook-log` | same route, scrolled to Sends, Recent sends expanded | Seven sends, one Failed (422) | integrations/webhooks-out |
 
-### `start-claude` (2026-12-24, used by `/capabilities/get-started/`)
+### `start-claude` (2026-12-24, used by `/guide/get-started/`)
 
 One file for both themes: the Claude desktop app after "I want to build an app using rocketflare.dev." Supplied by the site's
 owner, who is happy for the account name in it to be shown. Scaled to 2880 px wide, otherwise unedited.

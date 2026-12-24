@@ -1,0 +1,122 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import runLight from '../../assets/screens/agents-run.light.png'
+import runDark from '../../assets/screens/agents-run.dark.png'
+
+const readTraces = `# newest first
+pnpm cli traces list --status error
+
+# by trace, agent run or chat message id
+pnpm cli traces show <id>`
+---
+<ConceptLayout
+	slug="tracing"
+	source={[
+		'packages/kit-core/src/observability/',
+		'packages/kit-agents/src/evals/traces.ts',
+		'packages/kit-cli/src/commands/traces.ts',
+		'apps/web/src/ui/pages/agents/RunPage.tsx',
+		'docs/DEPLOY.md',
+	]}
+>
+	<p>
+		When an answer looks wrong, you want to know how the AI got there. It may have read an old document, or
+		missed the right one. The app keeps a record as it works, so you can go back and look.
+	</p>
+	<Screenshot
+		light={runLight}
+		dark={runDark}
+		url="your-app.com/agents/runs"
+		alt="A finished agent run: the question at the top, a timeline of its steps on the left, and the answer on the right with tabs for Output, Artifacts, Usage and Inspect"
+		caption="An agent worked out what a new carrier must provide. The timeline on the left shows it called the AI three times and consulted two documents."
+		priority
+	/>
+
+	<h2 id="agents">Follow an agent’s work</h2>
+	<p>
+		Every time an <a href="/guide/agents/">agent</a> runs, it gets a page of its own with a timeline. Open
+		a step to see what it searched for, which documents it found and how long it took. You can watch this while
+		it’s still working, or come back to it afterwards.
+	</p>
+	<p>
+		You can open the runs you started. Admins can open everyone’s, and they get an extra
+		<span class="ui">Inspect</span> tab with every record the run left and what it cost.
+	</p>
+
+	<h2 id="chat">Check a chat answer</h2>
+	<p>
+		In <a href="/guide/chat/">chat</a>, the documents behind an answer are listed underneath it. Admins can
+		also open <span class="ui">Stats</span> in their own conversations, which shows the model that answered and
+		what the conversation has cost.
+	</p>
+
+	<h2 id="problems">Get to the bottom of a problem</h2>
+	<p>
+		Suppose an agent tells Acme Logistics that a truck needs inspecting every year, and the policy says every
+		six months. Your developer can pull up the full record of that run: each search, each time the AI was asked
+		something, how long it took and where it failed. That usually shows whether to fix the document, the
+		instructions or the code.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>It’s already on.</strong> Chat, agents and background AI work are all recorded, with no other service to sign up for.</li>
+		<li><strong>The full record has no screen in the app.</strong> Your developer reads it with a command, or in a monitoring tool you connect.</li>
+		<li><strong>The full record is kept for 14 days,</strong> unless you change that. The shorter history of what agents did and who approved it is separate, and lasts 190.</li>
+		<li><strong>Questions and answers are left out of it</strong> unless your developer switches that on. They can be personal, so decide who should be able to read them first. Agent pages and saved conversations still show their own text.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="tracing">What’s in a trace</h3>
+		<p>
+			Each chat turn, agent run and AI job is a tree of spans. Under the root are the model calls, with tokens and
+			latency, and the tool calls. Retrieval and embeddings sit under the tool that asked for them. Tools are traced
+			by the function that runs them, and the rest nest under whichever span is active, so you don’t instrument
+			your own tools.
+		</p>
+		<p>
+			An agent run executes as separate Workflow steps. Its trace id is derived from the run id, so every step works
+			out the same one and joins the same trace. The root span is written when the run settles. A trace with no root
+			is still running, or waiting for a person.
+		</p>
+
+		<h3 id="read">Reading one</h3>
+		<CodeBlock code={readTraces} lang="sh" />
+		<p>
+			Both commands need an admin’s key. The same data is at <code>/api/traces</code>. The <code>/rf-traces</code>
+			skill has a coding agent find the failing span, explain it and suggest a fix without editing anything.
+		</p>
+
+		<h3 id="content">Content and retention</h3>
+		<p>
+			Spans go to the <code>ai_spans</code> table, scoped to the organisation. A nightly job deletes them after
+			<code>OBSERVABILITY_SPAN_RETENTION_DAYS</code> (14).
+		</p>
+		<p>
+			<code>OBSERVABILITY_CAPTURE_CONTENT</code> is off by default, so spans hold the shape, timings and token counts.
+			Set it to <code>true</code> and prompts, completions and tool input and output are recorded too, in the table
+			and in any backend you export to.
+		</p>
+
+		<h3 id="export">Sending traces somewhere else</h3>
+		<p>
+			The same spans can be exported over OTLP with OpenTelemetry’s GenAI conventions. The exporter uses plain
+			<code>fetch</code>, with no SDK. There’s one backend per deployment, and a failed export never fails a request.
+		</p>
+		<table>
+			<thead><tr><th>Backend</th><th>Set</th></tr></thead>
+			<tbody>
+				<tr><td>Langfuse Cloud</td><td><code>LANGFUSE_PUBLIC_KEY</code> and <code>LANGFUSE_SECRET_KEY</code></td></tr>
+				<tr><td>Langfuse, self-hosted</td><td>Those two and <code>LANGFUSE_BASE_URL</code></td></tr>
+				<tr><td>Arize Phoenix</td><td><code>OBSERVABILITY_PRESET=phoenix</code> and <code>OTEL_EXPORTER_OTLP_ENDPOINT</code></td></tr>
+				<tr><td>Any OTLP/HTTP collector</td><td><code>OBSERVABILITY_PRESET=generic</code> and <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>, with sign-in in <code>OTEL_EXPORTER_OTLP_HEADERS</code></td></tr>
+			</tbody>
+		</table>
+		<p>
+			To send spans or logs to a vendor of your own as well, add a sink through <code>platform.telemetry</code>.
+			Metrics aren’t exported.
+		</p>
+	</Fragment>
+</ConceptLayout>

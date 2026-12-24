@@ -507,7 +507,7 @@ const stops: Stop[] = [
 		title: 'Check how it got there',
 		body: [
 			'If an answer looks wrong, open the work and follow it: what it searched for, what it read and how long each step took.',
-			'Developers can also <a href="/capabilities/evals/">test the AI on a list of questions</a> after a change, to see whether the answers got worse.',
+			'Developers can also <a href="/guide/evals/">test the AI on a list of questions</a> after a change, to see whether the answers got worse.',
 		],
 		concepts: ['tracing', 'evals'],
 		shot: {
@@ -614,7 +614,7 @@ const conceptLinks = (slugs: string[]) =>
 	slugs.map((slug) => {
 		const c = conceptBySlug(slug)
 		if (!c) throw new Error(`Unknown concept slug in tour: ${slug}`)
-		return { href: `/capabilities/${c.slug}/`, title: c.title }
+		return { href: `/guide/${c.slug}/`, title: c.title }
 	})
 const pad = (n: number) => String(n).padStart(2, '0')
 ---
@@ -722,8 +722,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
 				<h2 id="close-title">Start your own</h2>
 				<p>You can describe your app to a coding agent and have it running on your computer today. The guide explains how that works, without the jargon.</p>
 				<div class="actions">
-					<a class="btn btn-primary" href="/capabilities/get-started/">Get started</a>
-					<a class="btn btn-ghost" href="/capabilities/">Read the guide</a>
+					<a class="btn btn-primary" href="/guide/get-started/">Get started</a>
+					<a class="btn btn-ghost" href="/guide/">Read the guide</a>
 					<a class="btn btn-ghost" href="/compare/">How it compares</a>
 				</div>
 			</section>

@@ -1,0 +1,392 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import peopleLight from '../../assets/screens/people.light.png'
+import peopleDark from '../../assets/screens/people.dark.png'
+import groupsLight from '../../assets/screens/groups.light.png'
+import groupsDark from '../../assets/screens/groups.dark.png'
+import adminLight from '../../assets/screens/admin-tenants.light.png'
+import adminDark from '../../assets/screens/admin-tenants.dark.png'
+---
+<ConceptLayout
+	slug="tenancy"
+	source={[
+		'.claude/skills/rf-how-do-i/roles.md',
+		'docs/roles-table.md',
+		'packages/kit-core/src/permissions/README.md',
+		'packages/kit-core/src/db/internal/columns.ts',
+		'apps/web/src/api/routes/admin.ts',
+		'packages/kit-core/src/http/middleware/auth.ts',
+		'packages/kit-core/src/permissions/internal/access.ts',
+	]}
+>
+	<p>
+		An organisation is a company or team that uses your app. Its people, documents, conversations and
+		settings belong to it. The app can serve just one organisation, or as many as you like, each kept apart from the rest.
+	</p>
+	<Screenshot
+		light={peopleLight}
+		dark={peopleDark}
+		url="your-app.com/settings"
+		alt="Settings, People tab for Acme Logistics: eight members with their roles and groups, an Invite button, and one pending invitation below"
+		caption="The people in Acme Logistics, with each person’s role and groups."
+		priority
+	/>
+
+	<h2 id="one-or-many">One organisation, or many</h2>
+	<p>
+		Whoever sets the app up makes this choice. You may hear developers call the two options
+		single-tenant and multi-tenant, where a “tenant” is an organisation.
+	</p>
+	<table>
+		<thead><tr><th>What changes</th><th>One organisation (single-tenant)</th><th>Many organisations (multi-tenant)</th></tr></thead>
+		<tbody>
+			<tr><td><strong>Choose it for</strong></td><td>An internal tool for your own company</td><td>A product or portal used by lots of customers</td></tr>
+			<tr><td><strong>Example</strong></td><td>Acme Logistics runs an app for its own staff</td><td>A software company sells an app to Acme Logistics, Northwind Freight and Bluebird Clinics</td></tr>
+			<tr><td><strong>What people see</strong></td><td>They sign in and they’re in. Nothing on screen mentions switching organisation</td><td>They see their own organisation, and can switch if they belong to more than one</td></tr>
+			<tr><td><strong>Who sees the data</strong></td><td>Your company, with roles and groups to limit who sees what</td><td>Each customer sees only its own, with the same roles and groups inside</td></tr>
+		</tbody>
+	</table>
+	<p>
+		With many organisations, all your customers share one app and one database, so there’s one thing to run
+		and update. The app checks which organisation someone is in every time it looks something up. For now that check is the only thing keeping customers apart: the database has a second one of its own, which isn’t ready to switch on.
+	</p>
+	<p>
+		You aren’t locked in. If your internal tool turns into something you sell, your developer changes a
+		setting and your existing data stays as it is.
+	</p>
+
+	<h2 id="invite">Invite people and choose what they can do</h2>
+	<p>
+		An owner or admin goes to <span class="ui">Settings → People</span>, chooses <span class="ui">Invite</span>
+		and picks a role. They can change it later from the same page. An invitation lasts seven days, and
+		they can resend it or take it back.
+	</p>
+	<table>
+		<thead><tr><th>Role</th><th>What they can do</th></tr></thead>
+		<tbody>
+			<tr><td><strong>Owner</strong></td><td>Everything in the organisation. Only an owner can add another owner or delete the organisation.</td></tr>
+			<tr><td><strong>Admin</strong></td><td>Runs the organisation day to day: people, settings and content.</td></tr>
+			<tr><td><strong>Member</strong></td><td>Uses the app and manages the things they created.</td></tr>
+		</tbody>
+	</table>
+	<p>These three are a starting point. Your developer can change what each one is allowed to do, and add new ones.</p>
+
+	<h2 id="your-own-rules">Make the rules fit your business</h2>
+	<p>
+		Every organisation has rules like “managers approve, everyone else asks” or “the auditor can look but not
+		touch”. You tell your developer the rule in a sentence, and they write it into the app once. Some examples:
+	</p>
+	<table>
+		<thead><tr><th>The rule</th><th>What it uses</th></tr></thead>
+		<tbody>
+			<tr><td>An <strong>auditor</strong> can read documents and can’t change anything</td><td>A new role</td></tr>
+			<tr><td><strong>Finance</strong> looks after the link to Xero, and no other connection</td><td>A new role, limited to one thing</td></tr>
+			<tr><td>A <strong>member</strong> can start two particular agents and sees only their own runs</td><td>A condition on what the role can do</td></tr>
+			<tr><td>Only a lead’s <strong>owner</strong> or an admin can delete it</td><td>A rule about the record itself</td></tr>
+			<tr><td>Members see colleagues’ names and roles, and <strong>not their email addresses</strong></td><td>A limit on which details are shown</td></tr>
+			<tr><td>The <strong>finance team</strong> runs expenses and has no extra say elsewhere</td><td>A group made admins of <a href="/guide/domains/#who-can-use-it">one process</a></td></tr>
+			<tr><td>A <strong>supplier</strong> can reach one page and nothing else in the app</td><td>A role for outsiders</td></tr>
+		</tbody>
+	</table>
+	<p>
+		The rules sit in one place and the whole app follows them: screens, buttons, search, the
+		assistant, agents, and anything that connects from outside. If someone’s role doesn’t let them do something, asking the AI to do it for them won’t work either. Reports are the exception. If some records are private to a team, your developer has to apply that limit to <a href="/guide/analytics/">reports and dashboards</a> too.
+	</p>
+	<p>
+		Day to day, your admins don’t need a developer. They give people roles, put them in groups, and choose
+		who can open each process.
+	</p>
+
+	<h2 id="who-sees-what">Decide who can see what</h2>
+	<p>
+		Roles cover what someone can do. Groups mostly cover what they can see, though an admin can also
+		put a group in charge of one process. An admin might set up departments, regions or clients and put
+		people in them. A document can then be shared with Finance only.
+	</p>
+	<Screenshot
+		light={groupsLight}
+		dark={groupsDark}
+		url="your-app.com/settings"
+		alt="The Finance group’s dialog: people who can be added on the left, the three people already in the group on the right"
+		caption="Three people are in Finance. Anything shared with Finance is visible to them, and to owners and admins."
+	/>
+	<p>
+		The AI follows the same rules. If someone can’t open a document, the assistant won’t quote it to them and an
+		agent they start won’t read it.
+	</p>
+	<p>
+		Groups are optional. Until something is restricted, everyone in the organisation can see it.
+	</p>
+
+	<h2 id="joining">Choose how new people get in</h2>
+	<p>When someone signs in without an invitation, one of three things happens. Whoever sets the app up picks which.</p>
+	<ul>
+		<li><strong>Invite only.</strong> They see a waiting page and go no further. This is how the app starts out.</li>
+		<li><strong>Ask first.</strong> They can request access, and someone who runs the app approves the request or turns it down.</li>
+		<li><strong>Open.</strong> They’re let straight in. With many organisations they get a new one of their own, which suits a product people sign up to themselves. With one, they join it as a member.</li>
+	</ul>
+	<p>Your developer can also limit the app to certain email domains, so only addresses at your company can sign in.</p>
+
+	<h2 id="look-after">Look after all your customers in one place</h2>
+	<p>
+		If you run the app for other businesses, your own staff get an admin area that lists every
+		organisation. From there they can approve access requests, suspend an organisation, or step inside
+		one to help.
+	</p>
+	<Screenshot
+		light={adminLight}
+		dark={adminDark}
+		url="your-app.com/admin"
+		alt="The admin area listing three organisations with their member counts and when each was last active"
+		caption="The admin area, with three customers."
+	/>
+	<p>
+		Customers can see when that happens. While your colleague is inside, they show up in the customer’s
+		own list of people, marked as support. They can help with settings and content, but they can’t open
+		anyone’s <a href="/guide/chat/">chat conversations</a>.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>One person can belong to several organisations</strong> and switch from the name at the top of the page.</li>
+		<li><strong>The rules are part of the app.</strong> Changing what a role can do is a small job for your developer. It’s tested and put live like any other change, and there’s a record of who changed it.</li>
+		<li><strong>Every organisation in your app has the same roles.</strong> If you run it for many customers, you can’t yet give one of them a role the others don’t have.</li>
+		<li><strong>Groups control who can see something.</strong> Being in the group doesn’t let someone edit it. That stays with the person who created it, and with admins.</li>
+		<li><strong>Your company’s own login can manage this for you</strong>, including who belongs to which organisation and with what role. Groups are still set in the app. See <a href="/guide/auth/">Signing in</a>.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="modes">Single-tenant or multi-tenant: one schema for both</h3>
+		<p>
+			Every row of domain data carries a tenant id, and the schema is the same in both modes.
+			<code>TENANCY_MODE</code> chooses:
+		</p>
+		<ul>
+			<li>
+				<code>multi</code>: people belong to many organisations through <code>tenant_users</code>, and the
+				session carries the current one.
+			</li>
+			<li>
+				<code>single</code>: one organisation is created at bootstrap and every admitted user joins it. The
+				switcher and the tenant-select screen go from the UI and answer 404 on the server. Members, roles,
+				invitations and settings stay.
+			</li>
+		</ul>
+		<p>
+			Going from <code>single</code> to <code>multi</code> needs no migration, because the tenant column was
+			always there. Retrofitting one means auditing every query on the day a second customer arrives.
+		</p>
+
+		<h3 id="signup">Sign-up modes</h3>
+		<p><code>SIGNUP_MODE</code> decides what an uninvited login gets. The default is <code>invite_only</code>.</p>
+		<table>
+			<thead><tr><th>Mode</th><th>Uninvited login</th></tr></thead>
+			<tbody>
+				<tr><td><code>invite_only</code></td><td>A user row and a pending screen. No organisation is created and there’s nothing to review.</td></tr>
+				<tr><td><code>approval</code></td><td>The same, plus one access request. A global admin approves it into a new or existing organisation, or rejects it with a note.</td></tr>
+				<tr><td><code>open</code></td><td>A personal organisation. Under <code>single</code>, they join the one organisation as a member.</td></tr>
+			</tbody>
+		</table>
+		<p>
+			The access request is written once the email address is verified. Typing a stranger’s address into the
+			login box doesn’t add anything to the queue. <code>ALLOWED_EMAIL_DOMAINS</code> restricts sign-in and
+			invitations to exact domains.
+		</p>
+		<p>
+			Pending invitations are handled first on every login path, in all three modes. The fallbacks check for
+			“has no memberships”, which also covers someone who has just lost their last organisation.
+		</p>
+
+		<h3 id="roles">Roles and permissions</h3>
+		<p>
+			Permissions are <a href="https://casl.js.org/" target="_blank" rel="noopener">CASL</a> abilities, built on the server for each
+			request from one <em>role matrix</em>: for every role, what it may do to every kind of record. The matrix is your
+			app’s data, in <code>apps/web/src/kit.ts</code>. The browser gets the same rules with the session, so a nav item, a
+			page guard and the route behind them agree. API keys, the CLI, MCP clients and agent runs go through it too, as the
+			person they act for.
+		</p>
+		<p>
+			The built-in roles are <code>owner</code>, <code>admin</code>, <code>member</code> and <code>support</code> (platform staff visiting
+			from the admin area). <code>users.isGlobalAdmin</code> is a flag on the person, separate from any role.
+			<code>docs/roles-table.md</code> is generated from your matrix and lists every role against every subject.
+		</p>
+
+		<h3 id="decision">What decides whether you may do something</h3>
+		<p>Each layer can only refuse. Passing one doesn’t skip the next.</p>
+		<table>
+			<thead><tr><th>Question</th><th>Decided by</th><th>Changed in</th></tr></thead>
+			<tbody>
+				<tr><td>Is it this organisation’s record?</td><td>The tenant filter on every query</td><td>Never</td></tr>
+				<tr><td>Is this process open to you?</td><td>The domain’s access mode and off switch</td><td>Settings → Domains</td></tr>
+				<tr><td>May your role do this kind of thing?</td><td>A cell in the matrix, or the domain’s <code>grants</code></td><td>Code</td></tr>
+				<tr><td>To this record?</td><td>A <code>when</code> condition, or a check in the service</td><td>Code</td></tr>
+				<tr><td>Can you see this one?</td><td>Its <a href="#groups">visibility and groups</a></td><td>The record’s sharing settings</td></tr>
+				<tr><td>May the AI do it without asking?</td><td>The tool’s approval rule and <a href="/guide/domains/#inventory">autonomy tier</a></td><td>Code, and lowered in Settings</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="matrix">Changing what a role can do</h3>
+		<p>
+			A cell is a list of actions (<code>create</code>, <code>read</code>, <code>update</code>, <code>delete</code>, or <code>manage</code> for all of
+			them), or a list of rules with conditions. <code>withCells</code> replaces the cells you name and leaves the rest:
+		</p>
+		<CodeBlock
+			lang="ts"
+			code={`// apps/web/src/kit.ts
+let roles = withAppRoles(kitRoles, contracts.roles)
+
+// Members read documents without adding any, and don't see invitations.
+roles = withCells(roles, 'member', { Document: ['read'], Invitation: [] })
+
+// Members start two agents, and see, answer and cancel only their own runs.
+roles = withCells(roles, 'member', {
+  AgentRun: [
+    { actions: ['create'], when: { agentKey: { $in: ['orders.draft-reply', 'orders.triage'] } } },
+    { actions: ['manage'], when: { requestedByUserId: actorRef('userId') } },
+  ],
+})
+
+// The People page shows members' names and roles, no email or last sign-in.
+roles = withCells(roles, 'member', {
+  TenantMember: [{ actions: ['read'], fields: ['userId', 'name', 'role', 'avatarUrl'] }],
+})`}
+		/>
+		<p>
+			A cell is replaced whole, and an empty list takes the subject away. There’s no <code>cannot</code>: in CASL a later rule can
+			undo an earlier one, so a narrower role is a cell with fewer actions. Lists turn the same conditions into SQL
+			with <code>rulesToSql</code>, so a list returns the rows an individual check would allow.
+		</p>
+		<table>
+			<thead><tr><th>Subject</th><th>Conditions can test</th></tr></thead>
+			<tbody>
+				<tr><td><code>AgentRun</code></td><td><code>agentKey</code>, <code>requestedByUserId</code>, <code>domain</code></td></tr>
+				<tr><td><code>Document</code>, <code>File</code></td><td><code>ownerUserId</code>, on update and delete</td></tr>
+				<tr><td><code>Integration</code></td><td><code>integrationId</code></td></tr>
+				<tr><td><code>IntegrationConnection</code></td><td><code>integrationId</code>, <code>ownerType</code>, <code>ownerUserId</code></td></tr>
+			</tbody>
+		</table>
+		<p>
+			A test is a value, <code>actorRef('userId')</code> for the person asking, or <code>$eq</code>, <code>$ne</code>, <code>$in</code> or
+			<code>$nin</code>. Work with no person behind it, such as a schedule, matches no rule that names one. Field rules exist
+			for the member list only.
+		</p>
+
+		<h3 id="new-role">Adding a role</h3>
+		<p>Declare it, then change the cells it copied. It needs no migration.</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/shared/src/units.ts
+export const APP_ROLES = defineRoles({
+  finance: { label: 'Finance', rank: 150, like: 'member', tone: 'info' },
+  supplier: {
+    label: 'Supplier', rank: 50, like: 'member',
+    idp: false, countsAsMember: false, unitGrantsAs: null,
+    confinedTo: ['/api/orders/shared', '/api/notifications'],
+  },
+})
+
+// apps/web/src/kit.ts, after withAppRoles
+roles = withCells(roles, 'finance', {
+  Integration: [{ actions: ['read', 'update'], when: { integrationId: 'xero' } }],
+  IntegrationConnection: [{ actions: ['manage'], when: { integrationId: 'xero' } }],
+})`}
+		/>
+		<table>
+			<thead><tr><th>Field</th><th>What it does</th></tr></thead>
+			<tbody>
+				<tr><td><code>like</code></td><td>Whose cells it starts from: <code>member</code> or <code>admin</code></td></tr>
+				<tr><td><code>rank</code></td><td>Its place in the order, below owner. It grants nothing</td></tr>
+				<tr><td><code>invite</code>, <code>idp</code></td><td>Whether an invitation, or your identity provider, may give it</td></tr>
+				<tr><td><code>seesAllRows</code></td><td>Whether it sees documents and runs restricted to groups. Take it from <code>admin</code> with <code>withProperties</code> for one who runs the organisation without reading them</td></tr>
+				<tr><td><code>unitGrantsAs</code></td><td>Which built-in role’s grants it gets from each domain and plugin</td></tr>
+				<tr><td><code>confinedTo</code></td><td>The only API paths it can reach. Every other route answers 403, its API keys and MCP tokens never work, and it can’t start an agent</td></tr>
+			</tbody>
+		</table>
+		<p>
+			Before you remove a role, give everyone who holds it another one. A person left in a role that no longer exists can
+			do nothing in the organisation.
+		</p>
+
+		<h3 id="own-records">Rules for your own records</h3>
+		<p>
+			A domain names its subjects and says who may do what to them in <code>grants</code>, including roles you’ve added. A rule
+			about one record (“only its owner may delete it”) goes in the service.
+			<a href="/guide/your-data/#service">Your data and records</a> has the code. In
+			<span class="ui">Settings → Domains</span> an admin can raise a group’s role inside one domain, and that touches no other
+			subject.
+		</p>
+		<ul>
+			<li><strong>Ask what someone may do, never what they’re called.</strong> Use <code>ctx.can</code> or <code>ctx.guard</code>. Code that compares a role’s name ignores the roles you add.</li>
+			<li><strong>Check the record when a rule has a condition.</strong> <code>can('delete', 'Document')</code> is true if the role may delete <em>some</em> document. Pass the row with <code>tenantInstance</code> on the server or <code>instanceOf</code> in the UI.</li>
+			<li><strong>Check in the service.</strong> A tool, a job and a route then all go through it.</li>
+		</ul>
+
+		<h3 id="fixed">What the matrix can’t change</h3>
+		<ul>
+			<li>An owner always manages the organisation, its people and invitations. The last owner can’t be removed or demoted.</li>
+			<li>Only an owner or a global admin makes another owner, changes the organisation’s address or deletes it. That check reads the role directly, because <code>support</code> also holds <code>manage Tenant</code>.</li>
+			<li>Support can lose permissions and never gain them.</li>
+			<li>Conversations and notifications belong to their person, whatever the role.</li>
+			<li>An unsafe matrix stops the app from starting, with an error listing every reason.</li>
+		</ul>
+		<p>
+			After a change, <code>pnpm web roles:table</code> updates the table and <code>roles-conformance.test.ts</code> checks the kit’s routes
+			against your matrix. The matrix is the same for every organisation: there are no per-organisation roles. The full
+			guide is <a href="https://github.com/rocketflare-dev/rocketflare/blob/main/.claude/skills/rf-how-do-i/roles.md" target="_blank" rel="noopener">roles.md</a>.
+		</p>
+
+		<h3 id="groups">How group visibility is stored</h3>
+		<p>
+			A restrictable row has an explicit <code>visibility</code> column, with a junction table to groups. The
+			restriction is never inferred from the grants. If it were, deleting the last group a document was shared
+			with would publish that document to the whole organisation. As it is, a restricted document with no
+			grants narrows to its owner and the admins. Deleting a group that still grants something is refused with
+			a count of what it affects, unless you force it.
+		</p>
+		<p>
+			The check is one SQL predicate added to the tenant predicate. Owners, admins and support aren’t
+			narrowed. A row you can’t see answers the same 404 as one that doesn’t exist, so the API doesn’t reveal
+			which it is. The documents list, hybrid search, the agents’ knowledge tools, chat, original file
+			downloads and dashboards all use it.
+		</p>
+		<p>
+			An agent run looks up its requester’s groups when it runs, so a run queued before someone left a group
+			doesn’t read with their old access. A membership change also updates the affected people’s open pages.
+		</p>
+		<p>
+			OIDC sign-in reads a <code>groups</code> claim but doesn’t map it to groups in the app. SAML and SCIM
+			come with the commercial <a href="/plugins/sso/">single sign-on plugin</a>, available to partners.
+		</p>
+
+		<h3 id="isolation">Tenant isolation</h3>
+		<p>
+			Every domain query filters by the tenant id from the authenticated context, never by one the client
+			sent. The same filter keeps the composite indexes selective.
+		</p>
+		<p>
+			Cross-tenant SQL exists in two places: the admin routes, and the part of sign-in that runs before an
+			organisation is known. A test pins that list.
+		</p>
+		<p>
+			Every tenant table also has a Postgres row-level security policy, and a test fails the build if a new
+			table arrives without one. In a multi-tenant app the policies are enforced by default, so a query that forgets its
+			filter still gets one organisation’s rows. An app made before 1.16 turns this on itself.
+			<a href="/guide/database/#rls">Database</a> explains how it works and what it costs.
+		</p>
+
+		<h3 id="admin">Entering a customer’s organisation</h3>
+		<p>
+			Everything cross-tenant sits behind one global-admin middleware. Entering an organisation inserts a real
+			<code>support</code> membership, so the auth middleware keeps its one rule (you must be a member) and the
+			customer’s owners can see who is there.
+		</p>
+
+		<h3 id="the-cli-runs-inside-one-organisation-too">The command line</h3>
+		<p>
+			Signing in to the CLI ends with an API key for one organisation. Commands go through the same middleware
+			and permissions as the browser.
+		</p>
+	</Fragment>
+</ConceptLayout>

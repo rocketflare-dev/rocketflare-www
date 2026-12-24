@@ -1,0 +1,76 @@
+---
+/**
+ * The section's pages, grouped: used by the left nav and by the narrow-screen drawer
+ * (GuideShell). Each group has its own colour and icon, which its pages and its cards on the
+ * overview share, so the colour says where you are. No numbers: the headings do that job.
+ */
+import ConceptIcon from './ConceptIcon.astro'
+import { CONCEPT_GROUPS, conceptsInGroup } from '../data/concepts'
+
+interface Props {
+	/** The current page; none on the overview. */
+	slug?: string
+}
+const { slug } = Astro.props
+---
+<div class="cap-nav">
+	<a href="/guide/" class:list={['overview', 'tone-blue', !slug && 'current']} aria-current={!slug ? 'page' : undefined}>
+		<span class="ico"><ConceptIcon name="layers" /></span> Overview
+	</a>
+	{CONCEPT_GROUPS.map((g) => (
+		<div class={`group tone-${g.tone}`}>
+			<p class="group-head"><span class="ico"><ConceptIcon name={g.icon} /></span> {g.title}</p>
+			<div class="links">
+				{conceptsInGroup(g.key).map((x) => (
+					<a href={x.path} class:list={['link', x.slug === slug && 'current']} aria-current={x.slug === slug ? 'page' : undefined}>{x.title === g.title ? 'Start here' : x.title}</a>
+				))}
+			</div>
+		</div>
+	))}
+</div>
+
+<style>
+	.cap-nav { display: flex; flex-direction: column; gap: 1.35rem; }
+	.group-head, .overview {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0;
+		font-size: 1.05rem;
+		font-weight: 700;
+		line-height: 1.3;
+		color: var(--text-bright);
+	}
+	.overview { padding: 0.25rem 0.6rem 0.25rem 0; border-radius: 9px; }
+	.overview:hover { text-decoration: none; color: var(--accent-ink); }
+	.overview.current { color: var(--accent-ink); background: var(--tint); }
+	.ico {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 8px;
+		background: var(--tint);
+		color: var(--accent);
+	}
+	.ico :global(svg) { width: 16px; height: 16px; }
+	/* The links hang from the middle of the group's icon, on a line in its colour. */
+	.links {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		margin: 0.4rem 0 0 13px;
+		padding-left: 0.75rem;
+		border-left: 2px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+	}
+	.link {
+		padding: 0.26rem 0.65rem;
+		border-radius: 8px;
+		font-size: 0.98rem;
+		line-height: 1.4;
+		color: var(--text);
+	}
+	.link:hover { text-decoration: none; color: var(--text-bright); background: var(--tint); }
+	.link.current { font-weight: 700; color: var(--accent-ink); background: var(--tint); }
+</style>

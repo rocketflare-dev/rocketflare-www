@@ -31,57 +31,59 @@ const CANONICAL_HOST = 'rocketflare.dev'
 
 /** Old path → new path, for a page that was renamed. Both with a trailing slash. */
 const MOVED: Record<string, string> = {
-	// /concepts/ and /integrations/ became one section, /capabilities/ (src/data/concepts.ts).
-	'/concepts/': '/capabilities/',
-	'/concepts/agent-first/': '/capabilities/agent-first/',
-	'/concepts/building/': '/capabilities/building/',
-	'/concepts/domains/': '/capabilities/domains/',
-	'/concepts/plugins/': '/capabilities/plugins/',
-	'/concepts/upgrading/': '/capabilities/upgrading/',
-	'/concepts/tenancy/': '/capabilities/tenancy/',
-	'/concepts/auth/': '/capabilities/auth/',
-	'/concepts/feature-flags/': '/capabilities/feature-flags/',
-	'/concepts/api/': '/capabilities/api/',
-	'/concepts/database/': '/capabilities/database/',
-	'/concepts/background-work/': '/capabilities/background-work/',
-	'/concepts/email-and-files/': '/capabilities/email-and-files/',
-	'/concepts/ui/': '/capabilities/ui/',
-	'/concepts/contracts/': '/capabilities/contracts/',
-	'/concepts/cli/': '/capabilities/cli/',
-	'/concepts/deployment/': '/capabilities/deployment/',
-	'/concepts/ai/': '/capabilities/chat/',
-	'/concepts/mcp/': '/capabilities/mcp/',
-	'/concepts/analytics/': '/capabilities/analytics/',
-	'/concepts/integrations/': '/capabilities/integrations/',
-	'/concepts/connectors/': '/capabilities/integrations/',
-	'/integrations/': '/capabilities/integrations/',
-	'/integrations/services/': '/capabilities/integrations/services/',
-	'/integrations/ai-tools/': '/capabilities/integrations/ai-tools/',
-	'/integrations/mcp-in-code/': '/capabilities/integrations/mcp-in-code/',
-	'/integrations/webhooks-in/': '/capabilities/integrations/webhooks-in/',
-	'/integrations/webhooks-out/': '/capabilities/integrations/webhooks-out/',
-	'/integrations/approvals/': '/capabilities/integrations/approvals/',
-	'/integrations/build/': '/capabilities/integrations/build/',
+	// /concepts/ and /integrations/ became one section, now /guide/ (src/data/concepts.ts). It was
+	// /capabilities/ until December 2026: `movedRedirect` sends every page there to its /guide/ one.
+	'/concepts/': '/guide/',
+	'/concepts/agent-first/': '/guide/agent-first/',
+	'/concepts/building/': '/guide/building/',
+	'/concepts/domains/': '/guide/domains/',
+	'/concepts/plugins/': '/guide/plugins/',
+	'/concepts/upgrading/': '/guide/upgrading/',
+	'/concepts/tenancy/': '/guide/tenancy/',
+	'/concepts/auth/': '/guide/auth/',
+	'/concepts/feature-flags/': '/guide/feature-flags/',
+	'/concepts/api/': '/guide/api/',
+	'/concepts/database/': '/guide/database/',
+	'/concepts/background-work/': '/guide/background-work/',
+	'/concepts/email-and-files/': '/guide/email-and-files/',
+	'/concepts/ui/': '/guide/ui/',
+	'/concepts/contracts/': '/guide/contracts/',
+	'/concepts/cli/': '/guide/cli/',
+	'/concepts/deployment/': '/guide/deployment/',
+	'/concepts/ai/': '/guide/chat/',
+	'/concepts/mcp/': '/guide/mcp/',
+	'/concepts/analytics/': '/guide/analytics/',
+	'/concepts/integrations/': '/guide/integrations/',
+	'/concepts/connectors/': '/guide/integrations/',
+	'/integrations/': '/guide/integrations/',
+	'/integrations/services/': '/guide/integrations/services/',
+	'/integrations/ai-tools/': '/guide/integrations/ai-tools/',
+	'/integrations/mcp-in-code/': '/guide/integrations/mcp-in-code/',
+	'/integrations/webhooks-in/': '/guide/integrations/webhooks-in/',
+	'/integrations/webhooks-out/': '/guide/integrations/webhooks-out/',
+	'/integrations/approvals/': '/guide/integrations/approvals/',
+	'/integrations/build/': '/guide/integrations/build/',
 	// Who it's for and the use cases became the guide's "What people build" group.
-	'/who-is-it-for/': '/capabilities/use-cases/',
-	'/use-cases/internal-tool/': '/capabilities/use-cases/internal-tool/',
-	'/use-cases/customer-portal/': '/capabilities/use-cases/customer-portal/',
-	'/use-cases/analytics-product/': '/capabilities/use-cases/data-product/',
+	'/who-is-it-for/': '/guide/use-cases/',
+	'/use-cases/internal-tool/': '/guide/use-cases/internal-tool/',
+	'/use-cases/customer-portal/': '/guide/use-cases/customer-portal/',
+	'/use-cases/analytics-product/': '/guide/use-cases/data-product/',
 	// The AI layer split into Chat, Agents, Knowledge and search, Tracing, Evals and AI foundations;
 	// Chat opens by naming the rest.
-	'/capabilities/ai/': '/capabilities/chat/',
+	'/capabilities/ai/': '/guide/chat/',
 }
 
 /**
  * A 301 to a renamed page's new path, query intact; null when the path did not move. A markdown
- * twin goes to the new page's twin: `/concepts/tenancy.md` → `/capabilities/tenancy.md`, `/concepts.md` →
- * `/capabilities.md`.
+ * twin goes to the new page's twin: `/concepts/tenancy.md` → `/guide/tenancy.md`, `/concepts.md` →
+ * `/guide.md`.
  */
 export function movedRedirect(url: URL): Response | null {
 	const md = url.pathname.endsWith('.md')
 	const page = md ? `${url.pathname.slice(0, -3)}/` : url.pathname
 	const path = page.endsWith('/') ? page : `${page}/`
-	const to = MOVED[path]
+	// Exact moves first, so an old address answers with one redirect; then the whole renamed section.
+	const to = MOVED[path] ?? (path.startsWith('/capabilities/') ? path.replace('/capabilities/', '/guide/') : undefined)
 	if (!to) return null
 	const target = new URL(url)
 	target.pathname = md ? `${to.slice(0, -1)}.md` : to

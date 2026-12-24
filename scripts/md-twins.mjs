@@ -1,8 +1,8 @@
 /**
  * Markdown twins, written into dist/ after `astro build`.
  *
- * For every indexable page this emits `<route>.md` (so /capabilities/chat/ also
- * answers at /capabilities/chat.md) and concatenates the lot into /llms-full.txt.
+ * For every indexable page this emits `<route>.md` (so /guide/chat/ also
+ * answers at /guide/chat.md) and concatenates the lot into /llms-full.txt.
  *
  * Why: the measured evidence is that AI *answer* engines read the HTML and
  * almost never fetch a markdown twin or llms.txt — so this is not an SEO
@@ -119,7 +119,7 @@ const titleOf = (html) => decode((html.match(/<title>([^<]*)<\/title>/) ?? [, ''
 const descriptionOf = (html) =>
 	decode((html.match(/<meta name="description" content="([^"]*)"/) ?? [, ''])[1]).trim()
 
-/** `https://rocketflare.dev/capabilities/chat/` -> where to read it and where to write it. */
+/** `https://rocketflare.dev/guide/chat/` -> where to read it and where to write it. */
 function locate(loc) {
 	const route = new URL(loc).pathname
 	const slug = route.replace(/^\/|\/$/g, '')

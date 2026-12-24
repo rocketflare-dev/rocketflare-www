@@ -3,16 +3,16 @@
  * Expect "clean" on every line; exits 1 otherwise.
  *
  *   node scripts/verify/axe.mjs                 # the default page set
- *   node scripts/verify/axe.mjs /capabilities/chat/   # a subset
+ *   node scripts/verify/axe.mjs /guide/chat/   # a subset
  */
 import { AXE, launch, open } from './lib.mjs'
 
 const pages = process.argv.slice(2).length
 	? process.argv.slice(2)
-	: ['/', '/tour/', '/get-started/', '/capabilities/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/', '/plugins/analytics/', '/plugins/connectors/',
-		'/plugins/example-feature/', '/capabilities/', '/capabilities/tenancy/', '/capabilities/chat/', '/capabilities/background-work/',
-		'/capabilities/auth/', '/capabilities/feature-flags/', '/capabilities/plugins/',
-		'/capabilities/get-started/', '/capabilities/use-cases/customer-portal/', '/capabilities/use-cases/data-product/', '/costs/', '/compare/']
+	: ['/', '/tour/', '/get-started/', '/guide/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/', '/plugins/analytics/', '/plugins/connectors/',
+		'/plugins/example-feature/', '/guide/', '/guide/tenancy/', '/guide/chat/', '/guide/background-work/',
+		'/guide/auth/', '/guide/feature-flags/', '/guide/plugins/',
+		'/guide/get-started/', '/guide/use-cases/customer-portal/', '/guide/use-cases/data-product/', '/costs/', '/compare/']
 const browser = await launch()
 let violations = 0
 for (const theme of ['day', 'night']) {

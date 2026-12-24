@@ -83,7 +83,7 @@ fix them with a "polish" pass, which adds more.
 
 ## Capability pages
 
-Every page under `/capabilities/` has two halves.
+Every page under `/guide/` has two halves.
 
 **The first half is for everyone.** Use the parts that apply, in this order:
 

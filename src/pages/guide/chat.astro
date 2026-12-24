@@ -1,0 +1,94 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import chatLight from '../../assets/screens/chat.light.png'
+import chatDark from '../../assets/screens/chat.dark.png'
+---
+<ConceptLayout
+	slug="chat"
+	source={[
+		'packages/kit-ai/README.md',
+		'packages/kit-ai/src/chat/',
+		'apps/web/src/ui/pages/chat/ChatPage.tsx',
+	]}
+>
+	<p>
+		Everyone in your organisation gets an assistant they can talk to. It’s like ChatGPT, except that it can
+		look things up in the documents you’ve uploaded, and it only uses the ones the person asking is allowed
+		to see.
+	</p>
+	<Screenshot
+		light={chatLight}
+		dark={chatDark}
+		url="your-app.com/chat"
+		alt="A conversation in the chat page: a question about truck safety inspections, an answer taken from the Fleet maintenance schedule document, and three sources listed underneath"
+		caption="Acme Logistics asks how often its trucks need inspecting. The answer comes from Acme’s own fleet policy."
+		priority
+	/>
+
+	<h2 id="use">What you can do with it</h2>
+	<ul>
+		<li><strong>Ask about your own business.</strong> “How often does each truck need a safety inspection?” gets the interval from your maintenance schedule, because the assistant can search your documents. A general question, such as how to word an email, gets a general answer.</li>
+		<li><strong>Check where an answer came from.</strong> The documents it looked at are listed under the answer, so you can open them and check.</li>
+		<li><strong>Come back to it later.</strong> Conversations are kept until you delete them, so you can pick one up again tomorrow.</li>
+		<li><strong>Get something done in another system.</strong> If you’ve connected your CRM, you can ask the assistant to log a call with a customer. It shows you what it’s about to send and waits for you to say yes. See <a href="/guide/integrations/approvals/">Approvals in chat</a>.</li>
+	</ul>
+
+	<h2 id="private">Who can read your conversations</h2>
+	<p>
+		Your conversations are private to you. Nobody else in your organisation can open them, and that includes
+		admins and anyone from outside who’s helping with support.
+	</p>
+
+	<h2 id="agents">When to use an agent instead</h2>
+	<p>
+		Chat is for questions you want answered now. For a longer piece of work, such as reading a dozen documents
+		and writing up what they say, start an <a href="/guide/agents/">agent</a>: an AI helper that takes on a whole task. It runs in the background
+		and tells you what it’s doing as it goes.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>It can still be wrong.</strong> Listing sources makes an answer easier to check, but it’s worth checking when it matters. The thumbs up and down under each answer record what people thought of it.</li>
+		<li><strong>It works without an AI account.</strong> Chat starts on Cloudflare’s own AI models. You can switch to Anthropic, OpenAI or another provider in <a href="/guide/ai-foundations/">AI models and costs</a>.</li>
+		<li><strong>AI use costs money.</strong> Cloudflare’s models have a free daily allowance and charge after that. You can set a daily limit for each organisation and each person.</li>
+		<li><strong>Text only, for now.</strong> You can’t add a picture to a message.</li>
+		<li><strong>Very long conversations get summarised.</strong> The assistant works from a summary of the early part, so repeat an old detail if it matters.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="chat">What happens when you send a message</h3>
+		<p>
+			Conversations and messages are ordinary rows. Every query filters by owner, so another member’s
+			conversation answers 404, for an admin too.
+		</p>
+		<p>
+			Creating a conversation resolves the AI provider first. An organisation with no provider gets its 503
+			before any row exists. The provider and model are then fixed for that conversation.
+		</p>
+		<p>
+			Sending a message does everything that can fail before the stream opens: resolve the client, resolve the
+			prompt, load the recent turns, insert the person’s message. Once the first byte has gone out the status
+			code is settled, and a later failure can only be an error event inside a 200. Doing the risky work first
+			means a missing provider, bad input or a refused permission comes back in the API’s normal error format.
+		</p>
+
+		<h3 id="streaming">Streaming and saving the reply</h3>
+		<p>
+			The reply streams as AG-UI events. On Workers AI, a turn that offers tools arrives in one piece, because
+			that provider doesn’t stream tool calls.
+		</p>
+		<p>
+			The request’s database client closes as soon as the response is returned, which is before the stream body
+			runs. The stream opens a second client for its own writes: the assistant’s message, the conversation’s
+			timestamp, its automatic title and the usage row. All of them are awaited.
+		</p>
+
+		<h3 id="limits">Tools, history and spending limits</h3>
+		<ul>
+			<li>The assistant can call tools for up to six turns per message. The knowledge tools use the person’s own access.</li>
+			<li><code>CHAT_HISTORY_MAX_CHARS</code> (default 24,000) caps the history sent with each turn. Older messages are folded into a rolling summary by a background job, so the first turn over the limit answers without one.</li>
+			<li><code>CHAT_TENANT_DAILY_COST_USD</code> and <code>CHAT_USER_DAILY_COST_USD</code> set daily limits. Both are unset by default, which means no limit, and a day is a UTC day.</li>
+		</ul>
+	</Fragment>
+</ConceptLayout>

@@ -1,0 +1,162 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import domainsLight from '../../assets/screens/settings-domains.light.png'
+import domainsDark from '../../assets/screens/settings-domains.dark.png'
+---
+<ConceptLayout
+	slug="domains"
+	source={[
+		'.claude/rules/kit/domains.md',
+		'apps/web/src/app.ts',
+		'packages/kit-examples/src/example-hr/web/public.ts',
+		'packages/kit-examples/src/example-sales/web/index.ts',
+		'packages/kit-testkit/checks/config/units.test.ts',
+		'packages/kit-core/src/permissions/internal/domains.ts',
+		'packages/kit-core/src/org/internal/domain-switch.ts',
+		'packages/kit-ai/src/spend/internal/budgets.ts',
+		'apps/web/src/ui/pages/settings/DomainAccess.tsx',
+	]}
+>
+	<p>
+		Once people like using the first app, they’ll ask for the next one: expenses after purchase orders, leave
+		requests after timesheets. You put it in the app you already have. Everyone is already signed in, their roles
+		are set, and the assistant can work across both.
+	</p>
+	<Screenshot
+		light={domainsLight}
+		dark={domainsDark}
+		url="your-app.com/settings/domains"
+		alt="The Domains page in Settings: a diagram showing the sales process reading from the HR process, with a view for each one below"
+		caption="Settings → Domains, with the example HR and sales processes. The arrow shows that sales uses information from HR. Rocketflare calls each process a domain."
+		priority
+	/>
+
+	<h2 id="one-app">Why one app</h2>
+	<ul>
+		<li><strong>People learn one place.</strong> One address, one sign-in and one search.</li>
+		<li><strong>The processes can help each other.</strong> Sales can check who’s on leave before handing out work.</li>
+		<li><strong>AI can see across them.</strong> An agent can use sales and HR in the same task, within what the person asking may see.</li>
+		<li><strong>There’s one thing to run and update.</strong></li>
+	</ul>
+	<p>
+		Each process still keeps its own records, screens and rules, so changing one doesn’t disturb the others.
+	</p>
+
+	<h2 id="who-can-use-it">Decide who uses which</h2>
+	<p>In <span class="ui">Settings → Domains</span>, an admin can set for each process:</p>
+	<ul>
+		<li><strong>Who can open it.</strong> Everyone to begin with, or only certain groups. For anyone else it isn’t in the menu, and the assistant won’t mention it.</li>
+		<li><strong>Who runs it.</strong> Make the finance team admins of expenses, and they still have no say over anything else.</li>
+		<li><strong>How much AI it can use.</strong> Set a limit on a day’s spending.</li>
+		<li><strong>Whether it’s on.</strong> Turn a process off for the organisation and its pages, jobs and AI tools stop. The records are kept.</li>
+	</ul>
+
+	<h2 id="agents-and-tools">See what the AI can do in each</h2>
+	<p>
+		Each process you add brings its own tools, which are the things AI is able to do there. The assistant can then use them alongside the
+		others, so it can answer a question that needs both sales and leave.
+	</p>
+	<p>
+		<span class="ui">Agents and tools</span>, on the same page, lists every agent and tool by process. It shows which ones can
+		change records, which send information out of the app and which need a person’s approval. An admin can make
+		the rules stricter from there.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Each process has to be built</strong>, like the first one. It goes faster, because the shared parts are done.</li>
+		<li><strong>If other apps could use it too, make it a plugin.</strong> <a href="/guide/plugins/">Plugins</a> are for features you’d want in more than one app.</li>
+		<li><strong>A separate app is sometimes right.</strong> The usual reason is a legal one, such as data that has to be kept in another country.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="unit">Domains and plugins are both units</h3>
+		<p>
+			A domain holds this app’s own concepts and logic. A plugin is a reusable capability that works across domains
+			and across apps. Each has an id that’s also its namespace, and they fill the same
+			<a href="/guide/business-apps/#slots">slots</a>.
+		</p>
+		<table>
+			<thead><tr><th>Compare</th><th>Domain</th><th>Plugin</th></tr></thead>
+			<tbody>
+				<tr><td>Holds</td><td>This app’s own process</td><td>A capability other apps want too</td></tr>
+				<tr><td>Lives</td><td>In place, in <code>apps/web/src/&lt;id&gt;/</code></td><td>In its own git repository, copied to <code>packages/plugin-&lt;id&gt;/</code></td></tr>
+				<tr><td>Wired by</td><td>One line in each of five app lists, by hand</td><td><code>pnpm plugin add</code></td></tr>
+				<tr><td>Manifest</td><td>None</td><td><code>plugin.json</code></td></tr>
+				<tr><td>Upgrades</td><td>Never touch it</td><td>Its own releases</td></tr>
+			</tbody>
+		</table>
+		<p>
+			The five lists are <code>app.ts</code>, <code>app-ui.ts</code> and <code>app-schema.ts</code> in <code>apps/web/src</code>, and the
+			<code>app.ts</code> in <code>packages/shared/src</code> and <code>apps/cli/src</code>. They belong to your app and an upgrade never
+			writes them. A domain can’t add sign-in methods, single sign-on policies, public sites or an API prefix
+			outside <code>/api</code>. Those are a plugin’s.
+		</p>
+
+		<h3 id="talking">How two domains talk</h3>
+		<table>
+			<thead><tr><th>You need</th><th>Use</th></tr></thead>
+			<tbody>
+				<tr><td>To react when something happened</td><td>Its <a href="/guide/events-and-automation/">event</a>, with no import</td></tr>
+				<tr><td>To read or command it now</td><td>Its <code>public.ts</code>, if your <code>dependsOn</code> names it</td></tr>
+				<tr><td>Its component or hook</td><td>Its <code>ui/public.ts</code>, along the same edge</td></tr>
+				<tr><td>An agent over both</td><td>One run: <code>ctx.tools</code> holds every unit’s tools</td></tr>
+			</tbody>
+		</table>
+		<p>
+			Every function in <code>public.ts</code> is wrapped in <code>definePublic</code>, which refuses while that domain is off for
+			the organisation. It takes the caller’s context, so the owner’s rules apply. <code>dependsOn</code> can name plugins
+			as well, and can’t have cycles.
+		</p>
+
+		<h3 id="boundary">The boundary check</h3>
+		<p>
+			One check runs over every unit, in the test suite and in <code>pnpm plugin check</code>. It fails on a cycle, on an export of
+			<code>public.ts</code> without <code>definePublic</code>, on a table outside its unit’s namespace, on a reach into
+			another unit’s internals, and on two units claiming the same name. An import between two of your own domains that
+			<code>dependsOn</code> doesn’t list is a warning.
+		</p>
+
+		<h3 id="roles">Roles inside a domain</h3>
+		<p>
+			With nothing set, people keep their organisation role. A grant gives a group <code>member</code> or
+			<code>admin</code> inside one unit, and raises them for that unit’s own subjects only.
+			<code>ctx.isUnitAdmin</code> answers for the unit and <code>ctx.isAdmin</code> for the organisation. Runs and chats record
+			the unit that owns them, so its admins can see its runs and answer its approvals.
+		</p>
+
+		<h3 id="access">Access mode and the off switch</h3>
+		<p>
+			Access is <code>tenant</code> (the default) or <code>groups</code>, which admits groups with a grant and the organisation’s admins.
+			For anyone else its routes answer 404 and chat, agents and MCP get none of its tools or knowledge. A domain can
+			declare its default in code. Changing that default affects every organisation that hasn’t chosen for itself.
+		</p>
+		<p>
+			The off switch applies to admins too. Queued runs are cancelled at their next step, jobs and event handlers are
+			skipped, and public functions and routes refuse. It doesn’t stop another unit reading its tables directly, and
+			the check only warns about that.
+		</p>
+
+		<h3 id="budgets">Budgets</h3>
+		<p>
+			Spend and concurrency are checked in order: the run, its agent, its domain, then the organisation. A domain
+			declares a daily cost ceiling and a cap on active runs. An admin can lower either and can’t raise it above the
+			code’s value.
+		</p>
+
+		<h3 id="inventory">The inventory</h3>
+		<p>
+			The agents and tools list comes from an admin API, also at <code>rocketflare agents inventory</code>. For each unit it
+			shows what its tools may do, the autonomy tier of its agents, its schedules and events, and the functions it
+			publishes with who calls them. A tool that sends data out shows the URLs it’s allowed, or the reason recorded for
+			accepting where its data goes.
+		</p>
+
+		<h3 id="adopt">Turning a plugin you wrote into a domain</h3>
+		<p>
+			An app made before domains existed may hold its own processes as plugins. They keep working. To move one, follow
+			<code>.claude/skills/rf-plugin/adopt-as-domain.md</code>: it keeps its id and table names, so there’s no migration.
+		</p>
+	</Fragment>
+</ConceptLayout>

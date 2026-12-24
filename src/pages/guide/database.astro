@@ -1,0 +1,181 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+---
+<ConceptLayout
+	slug="database"
+	source={[
+		'packages/kit-core/src/db/README.md',
+		'packages/kit-core/src/db/client.ts',
+		'packages/kit-core/src/db/internal/columns.ts',
+		'packages/kit-core/src/db/internal/rls.ts',
+		'packages/kit-tools/src/database/migrate.ts',
+		'.claude/rules/kit/database.md',
+		'docs/RLS.md',
+	]}
+>
+	<p>
+		Your developer looks after the database, but where it’s kept and how it’s backed up are worth deciding yourself. Everything your app knows is in one database: people, records, conversations, and the text of your documents. It’s
+		Postgres, which has been around for decades and which most database tools and hosting companies support. Uploaded
+		files are kept separately, in <a href="/guide/email-and-files/">file storage</a>.
+	</p>
+
+	<h2 id="who-holds-it">Who holds it</h2>
+	<p>
+		You do. The database is in your own account with a hosting company. The setup uses one called Neon unless you say
+		otherwise, and any other Postgres works too. You can point a reporting tool at it, copy it, or move it to another
+		company without asking us.
+	</p>
+	<p>
+		For what you can keep in it and who can see each record, read
+		<a href="/guide/your-data/">Your data and records</a>.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Choose the region before you go live.</strong> On Neon you can’t change it afterwards, so moving means setting up a new database and copying everything across.</li>
+		<li><strong>Backups are between you and the hosting company.</strong> Rocketflare doesn’t take its own. Check what your plan keeps, and for how long.</li>
+		<li><strong>Tools connected straight to the database skip the app’s rules.</strong> Someone with the database password can read every organisation’s records.</li>
+		<li><strong>The database checks who’s asking too.</strong> In an app with many organisations, every lookup names the organisation it’s for. If one forgets, the database still answers with that organisation’s records only. An app made before version 1.16 has to turn this on.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="drivers">Two drivers</h3>
+		<p>
+			<code>DATABASE_DRIVER</code> picks how the Worker reaches Postgres. A fresh copy’s wrangler files say <code>neon</code>,
+			and a missing value means <code>postgres</code>.
+		</p>
+		<table>
+			<thead><tr><th>Compare</th><th><code>neon</code></th><th><code>postgres</code></th></tr></thead>
+			<tbody>
+				<tr><td>Reaches</td><td>Neon only</td><td>Any Postgres, through Hyperdrive</td></tr>
+				<tr><td>A query</td><td>One HTTPS round trip</td><td>postgres.js over a pooled connection</td></tr>
+				<tr><td>A transaction</td><td>Opens a WebSocket</td><td>One of the request’s connections</td></tr>
+				<tr><td>The Worker holds</td><td>The <code>DATABASE_URL</code> secret, pooled host</td><td>The <code>HYPERDRIVE</code> binding, direct host</td></tr>
+				<tr><td>Read cache</td><td>None</td><td>None: Hyperdrive doesn’t cache the kind of statement the kit sends</td></tr>
+				<tr><td>Connections per request</td><td>One</td><td>Up to five, for reads started together</td></tr>
+				<tr><td>Limit</td><td>None</td><td>25 Hyperdrive configs per account, one per environment</td></tr>
+			</tbody>
+		</table>
+		<p>
+			Use <code>neon</code> for a Neon database, above all with many apps in one Cloudflare account. Use
+			<code>postgres</code> for any other host. Locally, <code>pnpm dev</code> and the tests
+			run on <code>postgres</code> against a container.
+		</p>
+
+		<h3 id="seam">Code that works on both</h3>
+		<p>
+			Your code gets a Drizzle database from <code>ctx.db</code> and can’t tell which driver is behind it.
+			<code>packages/kit-core/src/db/client.ts</code> is the only file where they differ, and a check reports code that
+			depends on one driver. The test run repeats the driver checks under <code>neon</code>.
+		</p>
+		<table>
+			<thead><tr><th>For</th><th>Use</th></tr></thead>
+			<tbody>
+				<tr><td>A raw <code>execute()</code> result</td><td><code>rows(result)</code> or <code>affected(result)</code></td></tr>
+				<tr><td>A duplicate-key error</td><td><code>isUniqueViolation(err, constraint?)</code></td></tr>
+				<tr><td>Session settings and advisory locks</td><td><code>SET LOCAL</code> and <code>pg_advisory_xact_lock</code>, inside a transaction only</td></tr>
+				<tr><td><code>LISTEN</code> and <code>NOTIFY</code></td><td>A job, or a <a href="/guide/background-work/#realtime">live update</a></td></tr>
+			</tbody>
+		</table>
+		<p>
+			Each request, queue message, cron tick and workflow step opens its own client and closes it. Under
+			<code>neon</code> every query costs a round trip, so start independent reads together and never query per row in a loop.
+			A fact that several callers read in one request goes through <code>rememberForRequest</code>, which forgets it when the
+			request ends.
+		</p>
+
+		<h3 id="conventions">Schema conventions</h3>
+		<p>A domain’s tables live in <code>apps/web/src/&lt;domain&gt;/db/schema.ts</code>, under a shared prefix.</p>
+		<table>
+			<thead><tr><th>Convention</th><th>Reason</th></tr></thead>
+			<tbody>
+				<tr><td><code>tenantId: tenantRef(tenants)</code>, first in every composite index</td><td>Every query filters by it. Deleting an organisation cascades to its rows</td></tr>
+				<tr><td><code>tenantIsolation('&lt;table&gt;')</code></td><td>Adds the row-level security policy. A test fails a tenant table without one</td></tr>
+				<tr><td><code>...timestamps()</code></td><td><code>created_at</code> and <code>updated_at</code>, always with a time zone</td></tr>
+				<tr><td>Enum values appended last</td><td>A migration can’t use a value it has just added</td></tr>
+				<tr><td><code>jsonb</code> typed from a Zod schema</td><td>The shape has one definition, in the contracts</td></tr>
+				<tr><td>“Only one of these” as a unique constraint</td><td>Two requests that check first will both find nothing and both insert</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="pgvector">pgvector</h3>
+		<p>
+			Embeddings are ordinary rows. Each passage of a document has a <code>vector(1024)</code> column with an HNSW cosine
+			index. Beside it is a generated <code>tsvector</code> column with a GIN index, for the exact-word half of
+			<a href="/guide/knowledge/">search</a>.
+		</p>
+		<p>
+			The width matches the default embeddings model and is part of the column type. A different width means a new table
+			and embedding everything again, which is possible because the source text of each document is kept. Every passage
+			records the model that embedded it, and search compares only passages from the same model.
+		</p>
+
+		<h3 id="migrations">Migrations</h3>
+		<ol>
+			<li>Edit the table file and run <code>pnpm db:generate</code>. It writes the SQL and tries it on a scratch database.</li>
+			<li>Read the SQL.</li>
+			<li>Run <code>pnpm db:migrate</code>.</li>
+		</ol>
+		<p>The last command runs three steps, and all of them are safe to repeat:</p>
+		<CodeBlock
+			lang="sh"
+			code={`db-roles --phase=role    # create the app role: a policy can't name a missing role
+migrate                  # create the extensions, run the migrations, then the SQL supplements
+db-roles --phase=grants  # grant access, and revoke the sign-in tables`}
+		/>
+		<p>
+			Migrations only go forward. To undo one, write another. In a deploy they run before the new code, so each one has to
+			work with the version that’s still live: stop using a column in one release and drop it in the next.
+		</p>
+		<p>
+			They run on the direct host. The script rewrites a pooled Neon address itself, because a pooled connection can carry
+			a leftover read-only setting that blocks schema changes and looks like a permissions fault.
+		</p>
+
+		<h3 id="rls">Row-level security</h3>
+		<p>
+			Every query filters by its organisation, and Postgres row-level security checks again underneath. It’s on by default
+			when <code>TENANCY_MODE</code> is <code>multi</code>. A single-tenant app has no other organisation to keep out, so
+			there it’s off.
+		</p>
+		<p>
+			The Worker keeps one database login, the tables’ owner. Work done for an organisation gets a <code>ctx.db</code> whose
+			every statement runs in a short transaction of its own, as a restricted role:
+		</p>
+		<CodeBlock
+			lang="sql"
+			code={`begin;
+set local role rocketflare_app;
+set local app.tenant_id = 'the-organisation-id';
+-- your statement
+commit;`}
+		/>
+		<p>
+			Both settings end with the transaction, so nothing carries over to the next request on a pooled connection. Requests,
+			jobs with a <code>tenantId</code>, agent runs and MCP calls are all scoped this way. Sign-in, the admin area and sweeps
+			across every organisation use the owner’s handle.
+		</p>
+		<table>
+			<thead><tr><th>You need</th><th>Use</th></tr></thead>
+			<tbody>
+				<tr><td>A read that crosses organisations on purpose</td><td><code>asDatabaseOwner(db, fn)</code>, with a comment saying why. Without it the rows are missing and nothing fails</td></tr>
+				<tr><td>To scope work that has only just found its organisation, such as a public hook</td><td><code>tenantDatabase(db, tenantId)</code></td></tr>
+				<tr><td>To see whether a request was scoped</td><td><code>rls</code> on its log line, and <code>rocketflare.rls.scoped</code> on its spans</td></tr>
+			</tbody>
+		</table>
+		<p>
+			It costs a few milliseconds a query. Measured inside a deployed Worker, with the database in the same city, the median
+			went from 6 to 8 ms on Neon and from 10 to 17 ms through Hyperdrive.
+		</p>
+		<p>
+			It’s there to catch a forgotten filter, so keep the filter in every query. It doesn’t stop SQL injection, because
+			injected SQL could name another organisation.
+		</p>
+		<p>
+			An app made before 1.16 has <code>TENANT_SCOPE_MODE = "off"</code> in its wrangler files, and an upgrade leaves that
+			alone. <a href="https://github.com/rocketflare-dev/rocketflare/blob/main/docs/RLS.md" target="_blank" rel="noopener">docs/RLS.md</a>
+			has the steps for turning it on. Run <code>pnpm db:migrate</code> first, or every scoped statement fails.
+		</p>
+	</Fragment>
+</ConceptLayout>

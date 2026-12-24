@@ -140,7 +140,7 @@ const provisionTurns = [
 			<h1>Install Rocketflare</h1>
 			<p class="lede">
 				This page is for whoever sets it up. New to all this? Read
-				<a href="/capabilities/get-started/">How to build with Rocketflare</a> first. You need a Mac or a Linux machine (Windows works through WSL2,
+				<a href="/guide/get-started/">How to build with Rocketflare</a> first. You need a Mac or a Linux machine (Windows works through WSL2,
 				<a href="#windows">below</a>), Docker Desktop running, and a free Cloudflare login the
 				first time it starts. There's nothing else to sign up for and no keys to paste. Starting a new app? Paste one prompt into Claude Code. Only want to try the kit
 				first? Any of the three paths further down ends in your browser, signed in as the owner of
@@ -194,7 +194,7 @@ const provisionTurns = [
 			<li>
 				<strong>Build the first stage.</strong> Start Claude again inside the app and type
 				<code>{SKILLS.build}</code>. It's finished when every rule you gave has a test and every
-				check passes. <a href="/capabilities/building/">See how a build runs</a>.
+				check passes. <a href="/guide/building/">See how a build runs</a>.
 			</li>
 		</ol>
 		<p>
@@ -235,7 +235,7 @@ const provisionTurns = [
 					Then <code>{SKILLS.adapt}</code> renames everything (package names, the Worker, the database, the command-line tool and the theme), and
 					<code>{SKILLS.provision}</code> deploys it (<a href="#deploy">below</a>). <code>{SKILLS.upgrade}</code> merges later kit releases
 					in, and <code>{SKILLS.plugin}</code> installs, upgrades or removes a
-					<a href="/capabilities/plugins/">plugin</a>. The published ones are in the
+					<a href="/guide/plugins/">plugin</a>. The published ones are in the
 					<a href="/plugins/">catalogue</a>.
 				</p>
 			</Fragment>
@@ -466,7 +466,7 @@ const provisionTurns = [
 			configuration and your version number alone, never commits, and lists only the porting steps
 			that apply to your app. Every release ships a note in <code>{UPGRADE_NOTES_DIR}</code>; the
 			<a href="/changelog/">changelog</a> is the list, and
-			<a href="/capabilities/upgrading/">Owning and upgrading</a> explains the rules. When you need a
+			<a href="/guide/upgrading/">Owning and upgrading</a> explains the rules. When you need a
 			change the kit cannot take yet, open an issue or send a pull request: the next release can
 			ship it for every app.
 		</p>

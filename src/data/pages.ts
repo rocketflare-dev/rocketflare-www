@@ -93,7 +93,7 @@ export const PAGES: SitePage[] = [
 		inNav: false,
 	},
 	{
-		path: '/capabilities/',
+		path: '/guide/',
 		title: 'Guide: how to build a business app, and what it can do',
 		nav: 'Guide',
 		description:
