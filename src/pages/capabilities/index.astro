@@ -14,12 +14,15 @@ const description = page.description
 <CapabilitiesShell title={title} description={description} tone="blue" wide>
 	<Fragment slot="header">
 			<span class="eyebrow">Capabilities</span>
-			<h1>What your app can do</h1>
+			<h1>Build the app your business needs</h1>
 			<p class="lede">
-				There’s one page for each thing that comes with Rocketflare, from signing in to AI agents.
-				Each starts with what it is and how people use it, and you don’t need to write code to follow it.
-				Developers will find the detail further down, under “Under the hood”. If you’d rather look
-				around first, take <a href="/tour/">the tour</a>.
+				Rocketflare is a base for your own business app: a sales pipeline, an approvals process, a customer
+				portal, or whatever you need. You add your records, your rules and your steps. The rest of this
+				section is what they can use from the first day.
+			</p>
+			<p class="lede-note">
+				You don’t need to write code to follow these pages. Developers will find the detail further down each
+				one, under “Under the hood”. To look around first, take <a href="/tour/">the tour</a>.
 			</p>
 	</Fragment>
 
@@ -73,6 +76,8 @@ const description = page.description
 	/* The title and lede, the size of a page's own (ConceptLayout). */
 	h1 { margin: 0; font-size: clamp(2rem, 4vw, 2.9rem); }
 	.lede { margin: 1.2rem 0 0; max-width: 62ch; font-size: var(--step-1); color: var(--text-muted); }
+
+	.lede-note { margin: 1rem 0 0; max-width: 68ch; color: var(--text-muted); }
 
 	.index-grid-wrap { padding: 0 0 4rem; }
 	.group + .group { margin-top: 3.6rem; }

@@ -41,7 +41,7 @@ export interface Concept {
 	group: ConceptGroupKey
 }
 
-export type ConceptGroupKey = 'people' | 'ai' | 'integrations' | 'everyday' | 'build' | 'developers'
+export type ConceptGroupKey = 'business' | 'people' | 'ai' | 'integrations' | 'everyday' | 'build' | 'developers'
 
 export interface ConceptGroup {
 	key: ConceptGroupKey
@@ -52,6 +52,11 @@ export interface ConceptGroup {
 
 /** The headings on /capabilities/ and in its sidebar, in display order. */
 export const CONCEPT_GROUPS: ConceptGroup[] = [
+	{
+		key: 'business',
+		title: 'Your business app',
+		lede: 'Start here: what you can build, and how your own records and steps fit in.',
+	},
 	{
 		key: 'people',
 		title: 'People and access',
@@ -75,7 +80,7 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 	{
 		key: 'build',
 		title: 'Building your app',
-		lede: 'How you add your own process, bring in plugins and stay up to date.',
+		lede: 'How the work gets done, how you bring in plugins and how you stay up to date.',
 	},
 	{
 		key: 'developers',
@@ -87,6 +92,57 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 
 /** Every concept, grouped by `group`; the order inside a group is the order here. */
 const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
+	{
+		slug: 'business-apps',
+		title: 'Build any business app',
+		blurb: 'Put your own records, rules and steps on top of Rocketflare. Sign-in, permissions, background work and AI are already there to use.',
+		seoTitle: 'Build any business app: your own process on Rocketflare',
+		seoDescription:
+			'Build custom business software on Rocketflare: CRMs, approvals, bookings, case management, customer portals and SaaS products, with your own records, rules, events, jobs and AI agents.',
+		tone: 'orange',
+		icon: 'rocket',
+		anchor: '',
+		referenceAnchor: '20-app-domains',
+		group: 'business',
+	},
+	{
+		slug: 'your-data',
+		title: 'Your data and records',
+		blurb: 'Keep track of whatever your business deals with, from customers to vehicles, and decide who can see and change each kind of record.',
+		seoTitle: 'Your data and records: custom business data in your own Postgres',
+		seoDescription:
+			'How a Rocketflare app stores your business records: real Postgres tables you own, permissions for each kind of record, a history of changes, reporting and access for AI.',
+		tone: 'green',
+		icon: 'database',
+		anchor: '',
+		referenceAnchor: '4-database',
+		group: 'business',
+	},
+	{
+		slug: 'events-and-automation',
+		title: 'When this happens, do that',
+		blurb: 'Let one thing lead to the next: an approval sends the email, a schedule does the chasing, and a person is asked when it matters.',
+		seoTitle: 'Events and automation: business workflows in your own app',
+		seoDescription:
+			'Automate a business process in a Rocketflare app: react to events, run work on a schedule, chain AI agents and stop for a person’s approval.',
+		tone: 'purple',
+		icon: 'bolt',
+		anchor: '',
+		referenceAnchor: '5-background-work-and-realtime',
+		group: 'business',
+	},
+	{
+		slug: 'domains',
+		title: 'Adding another process',
+		blurb: 'Start with expenses, add leave requests later. A second process goes into the same app and shares its people, sign-in and AI.',
+		seoTitle: 'Adding another process: app domains in Rocketflare',
+		seoDescription:
+			'Add a second business process to the app you already have, as a domain that shares its organisations, roles, sign-in, knowledge and agents.',
+		tone: 'blue',
+		icon: 'layers',
+		anchor: '20-app-domains',
+		group: 'business',
+	},
 	{
 		slug: 'tenancy',
 		title: 'Organisations and roles',
@@ -379,18 +435,6 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		tone: 'purple',
 		icon: 'map',
 		anchor: '13-the-kit-and-the-app',
-		group: 'build',
-	},
-	{
-		slug: 'domains',
-		title: 'Adding another process',
-		blurb: 'Start with expenses, add leave requests later. A second process goes into the same app and shares its people, sign-in and AI.',
-		seoTitle: 'Adding another process: app domains in Rocketflare',
-		seoDescription:
-			'Add a second business process to the app you already have, as a domain that shares its organisations, roles, sign-in, knowledge and agents.',
-		tone: 'blue',
-		icon: 'layers',
-		anchor: '20-app-domains',
 		group: 'build',
 	},
 	{

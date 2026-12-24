@@ -77,6 +77,22 @@ Wait strategy: poll `document.body.innerText.includes('<text>')` once a second (
 
 Every stop with a frame now has one; the tour's CLI stop is text only by choice (it is a terminal, and `Terminal.astro` renders that better than a screenshot would).
 
+## Business app captures (2026-12-24, used by `/capabilities/`)
+
+- Kit 1.15.0 (`2d558a295`), a fresh clone: `bootstrap.sh --offline --no-demo --no-dev --no-open`, then
+  `pnpm examples add example-hr example-sales example-agents --apply`, `pnpm db:generate`, `pnpm db:migrate`,
+  `pnpm seed --demo`, `pnpm dev` on `DEV_PORT=3700`. No AI provider: the sales agents score by rule
+- Signed in as Olivia Bennett (`/login?as=owner@example.test`), 1440×900 @2, headless Chrome, the hide-chrome step above and
+  no other retouching. Theme set in `localStorage.theme` before load
+- Before `lead` and `lead-follow-up`: open Priya Natarajan's lead and press **Qualify lead**, once
+
+| Stem | Route | State | Used by |
+|---|---|---|---|
+| `leads` | `/example-sales` | The board: 12 seeded leads, the funnel strip | business-apps |
+| `lead` | `/example-sales/<Priya Natarajan>` | Qualified, score 90, two lines of activity | your-data |
+| `lead-follow-up` | `/agents/runs/<id>` | Follow up a qualified lead, **Awaiting input**: "Call this lead?" | events-and-automation |
+| `settings-domains` | `/settings?tab=domains` | Overview: data flows, example-sales → example-hr | domains |
+
 ## What looked wrong in the app during the 2026-11-25 clean pass
 
 1. **A fresh demo seed is not searchable by meaning on a real stack**: the seed embeds with deterministic vectors, so Search shows "4 documents were indexed with a different model…" until someone presses Re-index now.

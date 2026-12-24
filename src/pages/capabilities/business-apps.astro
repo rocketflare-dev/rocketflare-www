@@ -1,0 +1,170 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import leadsLight from '../../assets/screens/leads.light.png'
+import leadsDark from '../../assets/screens/leads.dark.png'
+---
+<ConceptLayout
+	slug="business-apps"
+	source={[
+		'packages/kit-examples/README.md',
+		'packages/kit-examples/src/example-sales/web/index.ts',
+		'.claude/skills/rf-how-do-i/slice.md',
+		'.claude/rules/kit/domains.md',
+		'docs/POSITIONING.md',
+	]}
+>
+	<p>
+		Every business has a process that no off-the-shelf product quite fits: how you handle enquiries, approve
+		spending, book jobs or look after customers. With Rocketflare you build an app around that process. The
+		parts every business app needs are there from the first day, so the work goes into the part that’s
+		particular to you.
+	</p>
+	<Screenshot
+		light={leadsLight}
+		dark={leadsDark}
+		url="your-app.com/leads"
+		alt="A sales board with a column for each stage, cards for each enquiry showing the company and who owns it, and a strip along the top counting how many are at each stage"
+		caption="A sales app built on Rocketflare, with enquiries about warehouse space at Acme Logistics. It’s one of the examples you can add to your own copy."
+		priority
+	/>
+
+	<h2 id="what-you-can-build">What you can build</h2>
+	<p>
+		If you can describe what you keep track of, the steps it goes through and who’s allowed to do each one, you
+		can build it. People use it for things like:
+	</p>
+	<ul>
+		<li><strong>Sales and enquiries:</strong> who’s asked, who’s dealing with it, and what happens next.</li>
+		<li><strong>Requests and approvals:</strong> leave, spending, purchase orders, new suppliers.</li>
+		<li><strong>Jobs and bookings:</strong> what needs doing, where, by whom, and whether it’s done.</li>
+		<li><strong>Cases:</strong> a claim, a complaint or a new customer to set up, with everything about it in one place.</li>
+		<li><strong>A portal for your customers:</strong> they sign in and see their own orders, documents and requests.</li>
+		<li><strong>A product you sell:</strong> the same app, with <a href="/capabilities/tenancy/">each customer kept separate</a>.</li>
+	</ul>
+
+	<h2 id="pieces">What an app is made of</h2>
+	<table>
+		<thead><tr><th>Piece</th><th>In Acme’s sales app</th><th>Read more</th></tr></thead>
+		<tbody>
+			<tr><td><strong>Records</strong></td><td>Leads, each with a company, notes, a stage and an owner</td><td><a href="/capabilities/your-data/">Your data and records</a></td></tr>
+			<tr><td><strong>Screens</strong></td><td>A board to drag leads across, and a page for each one</td><td><a href="/capabilities/ui/">The user interface</a></td></tr>
+			<tr><td><strong>Rules</strong></td><td>Anyone can move a lead. Only its owner or an admin can delete it</td><td><a href="/capabilities/tenancy/">Organisations and roles</a></td></tr>
+			<tr><td><strong>What happens next</strong></td><td>When someone’s leave is approved, their leads go back to the team</td><td><a href="/capabilities/events-and-automation/">When this happens, do that</a></td></tr>
+			<tr><td><strong>AI that helps</strong></td><td>An agent scores a lead and gives its reasons</td><td><a href="/capabilities/agents/">Agents</a></td></tr>
+		</tbody>
+	</table>
+
+	<h2 id="example">Follow one enquiry through</h2>
+	<ol>
+		<li>Someone rings Acme about cold storage. A member of the sales team adds a lead to the board, and everyone else’s board updates.</li>
+		<li>They go to give the lead to Marcus. The app checks the leave calendar first, and won’t let them if he’s away today.</li>
+		<li>Marcus asks the agent to look at the lead. It scores it, says why, and moves it to Qualified if it’s worth a call.</li>
+		<li>A second agent takes over and asks Marcus whether to schedule the call. It waits for his answer.</li>
+		<li>Every step is on the lead’s page, with who did it and when.</li>
+	</ol>
+	<p>
+		Leave and sales are two separate parts of the same app. They know about each other because Acme wanted them to,
+		and you can <a href="/capabilities/domains/">add another process</a> in the same way.
+	</p>
+
+	<h2 id="included">What’s there before you start</h2>
+	<p>
+		Sign-in, organisations, roles, search, chat, agents, email, file storage and background jobs already work.
+		Your records join in: they follow the same permissions, and the assistant can answer questions about them
+		once your developer has told it how to look them up.
+	</p>
+	<p>Some bigger pieces are <a href="/plugins/">plugins</a>, which you add when you want them:</p>
+	<ul>
+		<li><strong>Reports and dashboards</strong>, including questions asked in plain words, with the <a href="/plugins/analytics/">analytics plugin</a>.</li>
+		<li><strong>Public websites</strong> run from the same app, with a visual editor and forms that can start work in it, with the <a href="/plugins/sites/">sites plugin</a>. It’s a commercial plugin, available through our <a href="/partners/">partners</a>.</li>
+		<li><strong>Links to other software</strong> such as Microsoft 365, or <a href="/capabilities/integrations/build/">one you build yourself</a>.</li>
+	</ul>
+
+	<h2 id="buy-instead">When to buy something instead</h2>
+	<p>
+		If a product already does the job the way you work, buy it. The same goes for a process that lives entirely
+		inside Salesforce, ServiceNow or Microsoft 365. Build when the process is your own, when the records are
+		yours and nobody else holds them, or when you’ll sell the app to your own customers.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Someone has to build it.</strong> There’s no drag-and-drop builder. A developer builds your app, usually with a coding agent such as Claude Code, or <a href="/partners/">a partner</a> does it for you.</li>
+		<li><strong>You own the result.</strong> The code and the data are yours, and you can change either.</li>
+		<li><strong>Taking payments isn’t included.</strong> If you’re selling the app, plan to connect a billing service.</li>
+		<li><strong>Start with one process.</strong> You can add the next one later without starting again.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="domain">A process is a domain</h3>
+		<p>
+			A process lives in one folder as a <em>domain</em>, declared with one <code>defineDomain</code> call. This is
+			most of the sales example’s:
+		</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-sales/web/index.ts (shortened)
+export const exampleSales = defineDomain({
+  id: 'example-sales',
+  shared: exampleSalesShared,          // contracts, events, permission subjects
+  dependsOn: ['example-hr'],           // it asks HR who is on leave
+  mounts: [['/api/example-sales', exampleSalesRouter]],
+  tools: async ctx => (await import('./server/tools')).exampleSalesTools(toolCtx(ctx)),
+  agents: { [QUALIFY_LEAD]: qualifyLeadAgent, [FOLLOW_UP]: leadFollowUpAgent },
+  eventHandlers: [releaseLeadsOnLeave],
+  grants: {
+    admin: can => can('manage', 'ExampleLead'),
+    member: can => {
+      can('read', 'ExampleLead')
+      can('create', 'ExampleLead')
+      can('update', 'ExampleLead')
+    },
+  },
+})`}
+		/>
+
+		<h3 id="slots">What a domain can declare</h3>
+		<table>
+			<thead><tr><th>For</th><th>Slot</th></tr></thead>
+			<tbody>
+				<tr><td>API routes</td><td><code>mounts</code>, or <code>publicMounts</code> for a route with no session</td></tr>
+				<tr><td>Who may do what</td><td><code>subjects</code>, <code>grants</code>, <code>visibilityResources</code></td></tr>
+				<tr><td>Reacting to something</td><td><code>events</code>, <code>eventHandlers</code></td></tr>
+				<tr><td>Background and scheduled work</td><td><code>jobs</code>, <code>jobHandlers</code>, <code>scheduledTasks</code></td></tr>
+				<tr><td>Chat, agents and MCP</td><td><code>tools</code>, <code>agents</code>, <code>prompts</code></td></tr>
+				<tr><td>Uploads and document facts</td><td><code>uploadTargets</code>, <code>knowledgeEntityTypes</code></td></tr>
+				<tr><td>Pages</td><td><code>routes</code>, <code>nav</code>, <code>navBadges</code>, <code>homeCards</code>, <code>settingsTabs</code></td></tr>
+				<tr><td>Settings and rollout</td><td><code>config</code>, <code>features</code></td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="order">The order to build in</h3>
+		<p>
+			Build one slice at a time, from the contract up, and get each layer passing before the next: the Zod
+			contract, the table, the route with its service, the query hook, then the page. Add a CLI command if it needs
+			one. <code>/rf-how-do-i</code> plans a slice with you and <code>/rf-build</code> builds it.
+			<a href="/capabilities/building/">From rules to a working feature</a> describes a full build.
+		</p>
+
+		<h3 id="examples">Run the examples</h3>
+		<p>
+			The examples live in <code>packages/kit-examples</code>, where they’re kept up to date and aren’t part of your
+			app. <code>pnpm examples add example-sales</code> prints what it would copy, and <code>--apply</code> copies it in as a
+			domain of your own. <code>pnpm examples remove</code> takes it out again.
+		</p>
+		<table>
+			<thead><tr><th>Example</th><th>Shows</th></tr></thead>
+			<tbody>
+				<tr><td><code>example-hr</code></td><td>Leave requests and approval: a table, services, a public function, an event, an agent tool and a page</td></tr>
+				<tr><td><code>example-sales</code></td><td>A lead pipeline that depends on HR: a call into it, a handler for its event, two agents and CLI commands</td></tr>
+				<tr><td><code>example-agents</code></td><td>Three agents: one with an approval, one that searches the knowledge base, one that decides and escalates</td></tr>
+			</tbody>
+		</table>
+		<p>
+			The qualify agent in <code>example-sales</code> scores with plain rules and calls no model, so it runs without an AI
+			provider. Swap the scoring for <code>ctx.decide</code> or <code>ctx.toolLoop</code> and the rest stays as it is.
+		</p>
+	</Fragment>
+</ConceptLayout>

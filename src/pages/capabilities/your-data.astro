@@ -1,0 +1,160 @@
+---
+import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import leadLight from '../../assets/screens/lead.light.png'
+import leadDark from '../../assets/screens/lead.dark.png'
+---
+<ConceptLayout
+	slug="your-data"
+	source={[
+		'packages/kit-examples/src/example-sales/web/db/schema.ts',
+		'packages/kit-examples/src/example-sales/web/server/lead-actions.ts',
+		'.claude/rules/kit/database.md',
+		'.claude/rules/kit/api.md',
+	]}
+>
+	<p>
+		Your app keeps track of the things your business deals with: customers, orders, vehicles, contracts, leave
+		requests. You decide what each one holds and how they connect, so an order knows its customer and a delivery
+		knows its order.
+	</p>
+	<Screenshot
+		light={leadLight}
+		dark={leadDark}
+		url="your-app.com/leads/…"
+		alt="One lead’s page: its company, stage, score and notes, a button for the agent that scores it, a history of changes, and its owner on the right"
+		caption="One record in Acme’s sales app: its details, who owns it and what’s happened to it."
+		priority
+	/>
+
+	<h2 id="shape">Decide what to keep</h2>
+	<p>Start with the thing itself, and answer four questions about it. Your developer needs these before anything else:</p>
+	<table>
+		<thead><tr><th>Question</th><th>Acme’s answer for a lead</th></tr></thead>
+		<tbody>
+			<tr><td><strong>What do you write down?</strong></td><td>A name, the company, some notes and a score</td></tr>
+			<tr><td><strong>What stages does it go through?</strong></td><td>New, contacted, qualified, proposal, then won or lost</td></tr>
+			<tr><td><strong>Who moves it along?</strong></td><td>Anyone in the sales team</td></tr>
+			<tr><td><strong>What does it connect to?</strong></td><td>The person who owns it, and their leave</td></tr>
+		</tbody>
+	</table>
+	<p>You can add a field or a stage later. The records you already have come with you.</p>
+
+	<h2 id="access">Decide who can see and change it</h2>
+	<p>
+		You set this for each kind of record. At Acme, everyone can add and edit leads, and only the lead’s owner or
+		an admin can delete one. The app checks the rule every time, whether someone clicks a button, asks the
+		assistant or connects from Claude.
+	</p>
+	<p>
+		Records belong to one organisation, and no other organisation can see them. You can narrow it further, so that
+		a record is only for the person who made it or for certain <a href="/capabilities/tenancy/#who-sees-what">groups</a>.
+	</p>
+
+	<h2 id="history">See what changed</h2>
+	<p>
+		A record’s page can show its history: who moved it, who edited it and when. When an agent did the work, it
+		shows who asked it to. You choose which changes are worth recording.
+	</p>
+
+	<h2 id="find-and-report">Find it, count it, report on it</h2>
+	<p>
+		Lists can be searched, filtered and sorted. For charts and reports, add the
+		<a href="/plugins/analytics/">analytics plugin</a>. Once your developer has described your records to it, people can
+		build dashboards from them and ask questions in plain words, such as “how many leads did we win last month?”
+	</p>
+	<p>
+		The assistant and your agents can work with your records too. Your developer decides what they can look up
+		and what they can change, and they see only what the person asking can see.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>The data is yours.</strong> It’s kept in Postgres, one of the most widely used databases, in an account you own. You can move it or connect other tools to it.</li>
+		<li><strong>Your developer adds new kinds of record.</strong> People using the app fill records in. They can’t invent new ones from a settings page.</li>
+		<li><strong>Bringing in old data is a job to plan.</strong> There’s no general import or export button, so ask for one if you’re moving from spreadsheets or need to send data elsewhere.</li>
+		<li><strong>Files go with records.</strong> A contract or a photo can be attached to the thing it’s about. See <a href="/capabilities/email-and-files/">Email and files</a>.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<p>
+			This is how a domain keeps its records. For drivers, migrations, pgvector and row-level security, see
+			<a href="/capabilities/database/">Database</a>.
+		</p>
+		<h3 id="table">A record is a table</h3>
+		<p>
+			Every table in a domain is a Drizzle table with a tenant reference and an isolation policy. Nothing is
+			stored as a generic “custom object”, so you get real columns, foreign keys, indexes and types.
+		</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-sales/web/db/schema.ts (shortened)
+export const exampleLeads = pgTable(
+  'example_leads',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: tenantRef(tenants),
+    name: text('name').notNull(),
+    company: text('company').notNull().default(''),
+    stage: text('status', { enum: LEAD_STAGES }).notNull().default('new'),
+    score: integer('score'),
+    ownerUserId: uuid('owner_user_id').references(() => users.id, { onDelete: 'set null' }),
+    ...timestamps(),
+  },
+  table => [
+    index('example_leads_tenant_stage_idx').on(table.tenantId, table.stage),
+    tenantIsolation('example_leads'),
+  ]
+)`}
+		/>
+		<p>
+			<code>pnpm db:generate</code> writes the migration and tries it on a scratch database. Read the SQL before you run
+			<code>pnpm db:migrate</code>. A domain’s tables share a prefix, and a check fails one that doesn’t.
+		</p>
+
+		<h3 id="service">Rules live in the service</h3>
+		<p>
+			A route validates its input and calls one service function with the request’s context. The service checks
+			permission first, then finds the row, then applies any rule about that row. A 403 therefore comes before a
+			404, and nobody can lose the check by rewriting the route.
+		</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-sales/web/server/lead-actions.ts (shortened)
+export async function removeLead(ctx: RequestCtx): Promise<void> {
+  ctx.guard('update', EXAMPLE_LEAD_SUBJECT)
+  const lead = await getLead(ctx.db, ctx.tenantId, ctx.uuid('id'))
+  if (!lead) ctx.notFound('Lead not found')
+  if (!ctx.can('delete', EXAMPLE_LEAD_SUBJECT) && lead.ownerUserId !== ctx.userId) {
+    ctx.forbidden('Only the lead’s owner or an admin may delete it')
+  }
+  await deleteLead(ctx.db, ctx.tenantId, lead.id)
+  record(ctx, lead.id, LEAD_ACTIVITY.deleted, { name: lead.name })
+  ctx.nudge(EXAMPLE_SALES_LEADS_ENTITY, lead.id)
+}`}
+		/>
+		<p>
+			Every query filters by <code>ctx.tenantId</code>. Rows that only some members may see are declared in
+			<code>visibilityResources</code>, and a row someone can’t see answers the same 404 as one that doesn’t exist.
+		</p>
+
+		<h3 id="activity">History is written by your code</h3>
+		<p>
+			<code>recordActivityAs</code> stores who acted, on what, with any details you pass. The write is deferred: if it fails, the change it describes still stands.
+		</p>
+
+		<h3 id="tools">Letting AI use the records</h3>
+		<p>
+			Declare a <code>tools</code> slot and chat, agent runs and MCP clients all get the tool, bound to the person asking.
+			To make records searchable by meaning, write them to the knowledge base with <code>ingestDocument</code> and describe
+			them in <code>knowledgeDescription</code>. Without that sentence chat doesn’t know they’re there.
+		</p>
+		<h3 id="analytics">Reporting</h3>
+		<p>
+			The analytics plugin reads your tables through <em>cubes</em>: a definition of the measures and dimensions in one
+			table, with the organisation filter in its SQL. A domain contributes cubes, fact tables and dashboard
+			templates through <code>extensions</code>. See <a href="/capabilities/analytics/">Dashboards</a>.
+		</p>
+	</Fragment>
+</ConceptLayout>
