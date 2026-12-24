@@ -1,0 +1,106 @@
+---
+/**
+ * The Hosting hero: the rocket comes down, lands on a small planet beside some servers, and shuts
+ * its engine off. CSS only. It plays once; with reduced motion the rocket is simply there, landed.
+ * Every fill is a token, so it follows the theme.
+ */
+const lights = [0, 1, 2, 3, 4]
+---
+<div class="scene" aria-hidden="true">
+	<svg viewBox="0 0 560 520" preserveAspectRatio="xMidYMax slice">
+		<circle class="glow" cx="455" cy="85" r="60" fill="var(--sun)" opacity="0.28" />
+		<circle cx="455" cy="85" r="36" fill="var(--sun)" />
+		<g fill="var(--star)">
+			<circle cx="60" cy="70" r="2" /><circle cx="150" cy="150" r="1.6" /><circle cx="215" cy="45" r="2" />
+			<circle cx="350" cy="120" r="1.6" /><circle cx="520" cy="190" r="2" /><circle cx="95" cy="225" r="1.5" />
+		</g>
+		<g class="cloud" fill="var(--cloud)" opacity="0.8">
+			<path d="M40 190c0-14 11-25 25-25 3 0 6 0 9 1 4-13 17-23 32-23 16 0 29 11 33 26 4-3 8-4 13-4 13 0 23 10 24 23 9 1 17 9 17 19H22c0-9 8-16 18-17z" />
+		</g>
+
+		<!-- the planet -->
+		<circle cx="290" cy="790" r="430" fill="var(--orange)" />
+		<path d="M290 360a430 430 0 0 1 430 430h-90c0-210-150-390-340-430z" fill="var(--red)" opacity="0.35" />
+		<g fill="var(--red)" opacity="0.4">
+			<ellipse cx="150" cy="440" rx="36" ry="11" /><ellipse cx="420" cy="460" rx="50" ry="14" />
+			<ellipse cx="270" cy="490" rx="28" ry="8" /><ellipse cx="60" cy="500" rx="24" ry="7" />
+		</g>
+
+		<!-- the servers it lands beside -->
+		<g class="racks">
+			{[[96, 322, 88, -13], [152, 282, 104, -7]].map(([x, y, h, r]) => (
+				<g transform={`rotate(${r} ${x! + 22} ${y! + h!})`}>
+					<rect x={x} y={y} width="46" height={h! + 10} rx="6" fill="var(--blue)" />
+					{lights.filter((i) => i * 18 + 24 < h!).map((i) => (
+						<g>
+							<rect x={x! + 6} y={y! + 9 + i * 18} width="34" height="11" rx="3" fill="var(--sky-top)" opacity="0.85" />
+							<circle class="light" style={`animation-delay:${i * 0.45}s`} cx={x! + 33} cy={y! + 14.5 + i * 18} r="2.8" fill="var(--green)" />
+						</g>
+					))}
+				</g>
+			))}
+		</g>
+		<!-- a flag -->
+		<g transform="rotate(11 445 392)">
+			<rect x="443" y="322" width="4" height="72" rx="2" fill="var(--text-muted)" />
+			<path class="flag" d="M447 324c14-6 24 6 40 0v26c-16 6-26-6-40 0z" fill="var(--yellow-bright)" />
+		</g>
+
+		<!-- dust, thrown up as it touches down -->
+		<g fill="var(--cloud)">
+			<ellipse class="dust dust-l" cx="290" cy="362" rx="34" ry="13" />
+			<ellipse class="dust dust-r" cx="350" cy="362" rx="34" ry="13" />
+		</g>
+
+		<g class="lander">
+			<g transform="translate(265 188) scale(0.5)">
+				<g stroke="var(--text-muted)" stroke-width="9" stroke-linecap="round" fill="none">
+					<path d="M62 262 22 340" /><path d="M158 262l40 78" /><path d="M8 342h28" /><path d="M184 342h28" />
+				</g>
+				<path fill="var(--red)" d="M62 150C30 168 12 200 6 246l56-22z" /><path fill="var(--red)" d="M158 150c32 18 50 50 56 96l-56-22z" />
+				<g class="flame">
+					<path fill="var(--yellow-bright)" d="M110 330c-22 34-33 62-33 84 0 19 15 30 33 30s33-11 33-30c0-22-11-50-33-84z" />
+					<path fill="var(--red)" d="M110 342c-14 26-21 47-21 62 0 13 9 21 21 21s21-8 21-21c0-15-7-36-21-62z" />
+				</g>
+				<path fill="var(--text-muted)" d="M78 300h64l-10 30H88z" />
+				<path fill="var(--blue-bright)" d="M110 8C67 43 46 98 46 168v108c0 20 14 34 34 34h60c20 0 34-14 34-34V168c0-70-21-125-64-160z" />
+				<path fill="var(--blue)" opacity="0.55" d="M110 8c14 35 22 88 22 160v142h8c20 0 34-14 34-34V168c0-70-21-125-64-160z" />
+				<path fill="var(--yellow-bright)" d="M110 8C86 28 70 53 60 83h100C150 53 134 28 110 8z" />
+				<circle cx="110" cy="140" r="30" fill="var(--cloud)" /><circle cx="110" cy="140" r="20" fill="var(--cyan-soft)" />
+			</g>
+		</g>
+	</svg>
+</div>
+
+<style>
+	.scene { pointer-events: none; }
+	/* The planet runs past the drawing's edges; the hero clips it. */
+	svg { display: block; width: 100%; height: 100%; overflow: visible; }
+	.lander { animation: land 4.2s cubic-bezier(0.16, 0.7, 0.3, 1) both; }
+	.flame { transform-box: fill-box; transform-origin: 50% 0; animation: burn 0.16s linear 20 alternate, off 0.6s ease-in 3.2s forwards; }
+	.dust { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+	.dust-l { animation: dust-l 2s ease-out 3.1s both; }
+	.dust-r { animation: dust-r 2s ease-out 3.1s both; }
+	.light { animation: blink 2.6s steps(2, jump-none) infinite; }
+	.flag { transform-box: fill-box; transform-origin: 0 50%; animation: wave 2.4s ease-in-out infinite alternate; }
+	.cloud { animation: drift 16s ease-in-out infinite alternate; }
+
+	@keyframes land {
+		0% { transform: translate(40px, -440px) rotate(5deg); }
+		70% { transform: translate(3px, -26px) rotate(0.6deg); }
+		92% { transform: translate(0, 4px); }
+		100% { transform: none; }
+	}
+	@keyframes burn { from { transform: scale(0.85, 0.75); } to { transform: scale(1, 1.1); } }
+	@keyframes off { from { transform: scale(1); opacity: 1; } to { transform: scale(0.3, 0); opacity: 0; } }
+	@keyframes dust-l { 0% { opacity: 0; transform: scale(0.3); } 35% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(-70px) scale(1.7); } }
+	@keyframes dust-r { 0% { opacity: 0; transform: scale(0.3); } 35% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(70px) scale(1.7); } }
+	@keyframes blink { from { opacity: 1; } to { opacity: 0.3; } }
+	@keyframes wave { from { transform: skewY(-3deg); } to { transform: skewY(5deg) scaleX(0.94); } }
+	@keyframes drift { from { transform: none; } to { transform: translateX(26px); } }
+
+	@media (prefers-reduced-motion: reduce) {
+		.lander, .dust, .light, .flag, .cloud { animation: none; }
+		.flame { animation: none; opacity: 0; }
+	}
+</style>

@@ -99,7 +99,7 @@ scripts prove the mechanics, not the taste.
 | `src/components/Screenshot.astro` | day + night `<Picture>` pair in a browser frame |
 | `src/components/Diagram*.astro`, `diagram-text.ts` | inline-SVG diagrams. Steps, Fanout and Cascade size their pills from the label (`textWidth` in `diagram-text.ts`) and carry a second, stacked drawing that a container query swaps in below 600px; Sequence keeps a minimum width and scrolls in its own region. Arrowheads are `markerUnits="userSpaceOnUse"`, `ARROW` units, tip on the line's end |
 | `src/components/ConceptIcon.astro` | the icon set (add a glyph before using a new name) |
-| `src/components/{SkyScene,CloudDivider,LogoMark,Nav,Footer,GitHubStars}.astro` | the shell |
+| `src/components/{SkyScene,LandingScene,CloudDivider,LogoMark,Nav,Footer,GitHubStars}.astro` | the shell |
 | `src/assets/screens/` | screenshot sources + `MANIFEST.md` |
 | `public/` | `favicon.svg` (3-fill mark) + PNGs, `logo.svg` (full mark), `og-image.png`, `site.webmanifest` |
 | `worker/index.ts` | the only server code: the canonical host, `/api/github-stars`, and `MOVED` (301s for renamed pages and their `.md` twins) |
