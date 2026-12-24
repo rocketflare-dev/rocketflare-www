@@ -248,7 +248,7 @@ roles = withCells(roles, 'member', {
   ],
 })
 
-// The People page shows members names and roles, no email or last sign-in.
+// The People page shows members' names and roles, no email or last sign-in.
 roles = withCells(roles, 'member', {
   TenantMember: [{ actions: ['read'], fields: ['userId', 'name', 'role', 'avatarUrl'] }],
 })`}

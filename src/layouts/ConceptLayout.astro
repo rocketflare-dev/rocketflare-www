@@ -241,7 +241,7 @@ const articleLd = {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		font-size: 0.88rem;
+		font-size: 0.95rem;
 		font-weight: 600;
 		color: var(--text-muted);
 		margin-bottom: 1.4rem;
@@ -264,10 +264,15 @@ const articleLd = {
 	}
 	.chip :global(svg) { width: 28px; height: 28px; }
 	.eyebrow { color: var(--accent-ink); }
-	.lede { margin: 1.2rem 0 0; max-width: 62ch; font-size: var(--step-1); color: var(--text-muted); }
+	.lede { margin: 1.2rem 0 0; max-width: 62ch; font-size: clamp(1.2rem, 1.7vw, 1.35rem); color: var(--text-muted); }
 
 	/* ------------------------------------------------------------ prose -- */
-	.prose { max-width: 74ch; min-width: 0; }
+	.prose { min-width: 0; font-size: 1.125rem; line-height: 1.65; }
+	/* Body text is 18px, about 90 characters a line. Nothing but a small capitals label goes under 15px. */
+	.concept-title :global(.eyebrow) { font-size: 0.85rem; }
+	.prose :global(figcaption) { font-size: 0.97rem; }
+	.prose :global(pre) { font-size: 0.94rem; }
+	.prose :global(.terminal .title), .prose :global(.terminal .copy) { font-size: 0.86rem; }
 	/* The global rule leaves a link that is a list item's direct child bare, for tiles; in this prose
 	   it sits in running text, so it is underlined like any other. */
 	.prose :global(li > a), .read-next li > a {
@@ -277,13 +282,13 @@ const articleLd = {
 		text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
 	}
 	.prose :global(h2) {
-		font-size: 1.6rem;
+		font-size: 1.8rem;
 		margin-top: 2.8rem;
 		margin-bottom: 0.7rem;
 		padding-top: 0.2rem;
 	}
 	.prose :global(h2:first-child) { margin-top: 0; }
-	.prose :global(h3) { margin-top: 2rem; font-size: 1.1rem; }
+	.prose :global(h3) { margin-top: 2rem; font-size: 1.3rem; }
 	.prose :global(p) { color: var(--text); }
 	.prose :global(ul), .prose :global(ol) { padding-left: 0; margin: 0 0 1.2rem; }
 	.prose :global(ul) { list-style: none; }
@@ -310,11 +315,11 @@ const articleLd = {
 		width: 100%;
 		border-collapse: collapse;
 		margin: 1.4rem 0;
-		font-size: 0.92rem;
+		font-size: 1.03rem;
 	}
 	.prose :global(th) {
 		text-align: left;
-		font-size: 0.74rem;
+		font-size: 0.82rem;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--text-muted);
@@ -332,7 +337,7 @@ const articleLd = {
 	.prose :global(.figure) { margin: 1.5rem 0; }
 	.prose :global(.figure figcaption) {
 		margin-top: 0.7rem;
-		font-size: 0.88rem;
+		font-size: 0.98rem;
 		line-height: 1.5;
 		color: var(--text-muted);
 	}
@@ -357,7 +362,7 @@ const articleLd = {
 		border-radius: 14px;
 		padding: 1rem 1.2rem;
 		margin: 1.6rem 0;
-		font-size: 0.94rem;
+		font-size: 1.05rem;
 		color: var(--text-muted);
 	}
 	.prose :global(.note p:last-child) { margin-bottom: 0; }
@@ -387,7 +392,7 @@ const articleLd = {
 		border-radius: 16px;
 		padding: 1.3rem 1.5rem;
 	}
-	.prose .read-next-title { margin: 0 0 0.6rem; font-size: 1rem; }
+	.prose .read-next-title { margin: 0 0 0.6rem; font-size: 1.125rem; }
 	.read-next ul { margin: 0; }
 
 	.source-box {
@@ -397,7 +402,7 @@ const articleLd = {
 		border-radius: 16px;
 		padding: 1.3rem 1.5rem;
 	}
-	.source-box h3, .compare-box h3 { margin-top: 0; font-size: 0.95rem; }
+	.source-box h3, .compare-box h3 { margin-top: 0; font-size: 1.05rem; }
 	.compare-box {
 		margin-top: 1.2rem;
 		border: 1px dashed var(--border-bright);
@@ -406,19 +411,19 @@ const articleLd = {
 	}
 	.compare-box p { margin: 0; }
 	.source-box ul { margin: 0; }
-	.source-box :global(code) { background: none; padding: 0; font-size: 0.86rem; }
+	.source-box :global(code) { background: none; padding: 0; font-size: 0.95rem; }
 
 	/* The developers' half: an ordinary section with an icon beside its heading. Never a panel. */
 	.technical { margin-top: 5rem; }
 	.technical-head { display: flex; gap: 1.1rem; align-items: center; margin-bottom: 2rem; }
 	.prose .technical-head h2 { margin: 0; padding: 0; font-size: var(--step-2); }
 	.prose .technical-head p { margin: 0.2rem 0 0; color: var(--text-muted); }
-	.technical :global(h3) { margin-top: 2.2rem; margin-bottom: 0.6rem; font-size: 1.25rem; }
+	.technical :global(h3) { margin-top: 2.2rem; margin-bottom: 0.6rem; font-size: 1.35rem; }
 	.technical-source { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--border); }
-	.technical-source h3 { margin-top: 0; font-size: 1rem; }
+	.technical-source h3 { margin-top: 0; font-size: 1.1rem; }
 	.technical-source ul { margin: 0; }
 	.technical-source li { overflow-wrap: anywhere; }
-	.technical-source code { background: none; padding: 0; font-size: 0.86rem; }
+	.technical-source code { background: none; padding: 0; font-size: 0.95rem; }
 	@media (max-width: 640px) {
 		.technical-head { align-items: flex-start; }
 	}
@@ -444,8 +449,8 @@ const articleLd = {
 		max-width: 48%;
 	}
 	.pager-link:hover { text-decoration: none; border-color: var(--accent); }
-	.pager-link span { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
-	.pager-link strong { color: var(--text-bright); font-size: 0.98rem; }
+	.pager-link span { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+	.pager-link strong { color: var(--text-bright); font-size: 1.05rem; }
 	.pager-link.next { text-align: right; margin-left: auto; }
 
 	@media (max-width: 640px) {
