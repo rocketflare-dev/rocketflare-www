@@ -116,7 +116,7 @@ for (const theme of ['day', 'night']) {
 }
 
 // Structure + keyboard.
-for (const path of ['/', '/tour/', '/get-started/', '/capabilities/use-cases/internal-tool/', '/changelog/', '/plugins/',
+for (const path of ['/', '/tour/', '/get-started/', '/capabilities/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/',
 	'/capabilities/tenancy/', '/capabilities/chat/', '/capabilities/background-work/', '/capabilities/auth/', '/capabilities/api/', '/capabilities/feature-flags/', '/capabilities/plugins/',
 	'/capabilities/get-started/', '/capabilities/use-cases/customer-portal/', '/capabilities/use-cases/data-product/', '/costs/', '/compare/']) {
 	const page = await open(browser, path)

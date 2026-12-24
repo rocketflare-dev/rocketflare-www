@@ -9,7 +9,7 @@ import { AXE, launch, open } from './lib.mjs'
 
 const pages = process.argv.slice(2).length
 	? process.argv.slice(2)
-	: ['/', '/tour/', '/get-started/', '/capabilities/use-cases/internal-tool/', '/changelog/', '/plugins/', '/plugins/analytics/', '/plugins/connectors/',
+	: ['/', '/tour/', '/get-started/', '/capabilities/use-cases/internal-tool/', '/changelog/', '/plugins/', '/hosting/', '/plugins/analytics/', '/plugins/connectors/',
 		'/plugins/example-feature/', '/capabilities/', '/capabilities/tenancy/', '/capabilities/chat/', '/capabilities/background-work/',
 		'/capabilities/auth/', '/capabilities/feature-flags/', '/capabilities/plugins/',
 		'/capabilities/get-started/', '/capabilities/use-cases/customer-portal/', '/capabilities/use-cases/data-product/', '/costs/', '/compare/']

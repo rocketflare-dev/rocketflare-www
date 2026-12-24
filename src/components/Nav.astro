@@ -6,10 +6,6 @@ import GitHubStars from './GitHubStars.astro'
 // Links come from the page registry; a placeholder page still renders, so
 // nothing here can 404 (src/data/pages.ts).
 const current = Astro.url.pathname
-// Partners closes the page links; a divider then separates them from GitHub.
-const PARTNERS_PATH = '/partners/'
-const mainPages = NAV_PAGES.filter((p) => p.path !== PARTNERS_PATH)
-const partners = NAV_PAGES.find((p) => p.path === PARTNERS_PATH)
 ---
 <nav class="site-nav" aria-label="Site">
 	{/* A page may put a control before the logo: a capability page's menu, on narrow screens. */}
@@ -22,15 +18,10 @@ const partners = NAV_PAGES.find((p) => p.path === PARTNERS_PATH)
 		<svg class="nav-toggle-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 	</button>
 	<div class="nav-links" id="primary-nav">
-		{mainPages.map((p) => (
+		{NAV_PAGES.map((p) => (
 			<a href={p.path} aria-current={current.startsWith(p.path) ? 'page' : undefined}>{p.nav}</a>
 		))}
-		{partners && (
-			<>
-				<a href={partners.path} aria-current={current.startsWith(partners.path) ? 'page' : undefined}>{partners.nav}</a>
-				<span class="nav-divider" aria-hidden="true">|</span>
-			</>
-		)}
+		<span class="nav-divider" aria-hidden="true">|</span>
 		<GitHubStars />
 		<a href="/changelog/" class="icon-btn" aria-label="Changelog" title="Changelog" aria-current={current.startsWith('/changelog/') ? 'page' : undefined}>
 			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>

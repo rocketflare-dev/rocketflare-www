@@ -9,7 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import SectionHead from '../components/SectionHead.astro'
 import ConceptIcon from '../components/ConceptIcon.astro'
 import { pageByPath } from '../data/pages'
-import { OPERATE_CONTACT_URL } from '../data/site'
+import { OPERATE_CONTACT_URL, SALES_EMAIL } from '../data/site'
 
 const page = pageByPath('/costs/')
 if (!page) throw new Error('Page not in the registry: /costs/')
@@ -78,8 +78,8 @@ const growth = [
 
 const runs = [
 	{ title: 'Hosting', body: 'Deployed and kept running on Cloudflare.' },
-	{ title: 'Security and patching', body: 'Updates to the kit, its dependencies and the platform applied as they land.' },
-	{ title: 'Incident response', body: 'Monitoring, alerting and a team that responds when something goes wrong.' },
+	{ title: 'Security and patching', body: 'Security fixes applied to the app and what it’s built on.' },
+	{ title: 'Incident response', body: 'We watch the app and deal with it when something goes wrong.' },
 	{ title: 'Upgrades', body: 'Each new Rocketflare release applied to your app.' },
 	{ title: 'Support', body: 'Optionally, a branded first line of support for your users.' },
 ]
@@ -107,7 +107,7 @@ const runs = [
 				<a class="path path-us" href="#run-it">
 					<span class="path-label">Run by us</span>
 					<strong class="path-price">We operate it for you</strong>
-					<span class="path-body">Hosting, security patching, incident response and support, from a team that has run SaaS at global scale.</span>
+					<span class="path-body">Hosting, updates and support for a monthly fee. It’s a new service, and we’re still setting it up.</span>
 					<span class="path-cta">How it works <span aria-hidden="true">↓</span></span>
 				</a>
 			</div>
@@ -165,17 +165,16 @@ const runs = [
 		<div class="wrap">
 			<div class="run tone-orange">
 				<div class="run-intro">
-					<span class="eyebrow">A service we offer</span>
 					<h2>Or let us run it for you</h2>
 					<p class="run-lede">
-						The bill above is the infrastructure. Someone also has to patch it, watch it, upgrade it
-						and respond when something breaks. That can be us.
+						The bill above is for the services. Somebody also has to watch the app, update it and sort things out
+						when they break. That can be us.
 					</p>
 					<p>
-						Our team has deep experience running global-scale B2C and B2B SaaS, so your app gets the
-						security and incident response you would expect from a large provider.
+						It’s a new service and we’re still setting it up. <a href="/hosting/">The hosting page</a> says what we’d do
+						and how far along we are.
 					</p>
-					<a class="btn btn-primary" href={OPERATE_CONTACT_URL}>Talk to us about running your app</a>
+					<a class="btn btn-primary" href={OPERATE_CONTACT_URL}>Email {SALES_EMAIL}</a>
 				</div>
 				<ul class="run-list">
 					{runs.map((r) => (

@@ -47,7 +47,8 @@ export const LAUNCH_GITHUB_URL = 'https://github.com/rocketflare-dev/rocketflare
 /** The Launch meta-kit: the smallest app that conforms to the Launch kit contract, to fork. */
 export const LAUNCH_KIT_URL = 'https://github.com/rocketflare-dev/launch-kit'
 /** Having us operate and support a deployed app. */
-export const OPERATE_CONTACT_URL = 'mailto:clifton@guidemode.dev?subject=Operating%20a%20Rocketflare%20app'
+export const SALES_EMAIL = 'sales@rocketflare.dev'
+export const OPERATE_CONTACT_URL = `mailto:${SALES_EMAIL}?subject=Running%20our%20app`
 /** Commercial plugins and partner support. */
 export const PARTNER_CONTACT_URL = 'mailto:partners@rocketflare.dev?subject=Becoming%20a%20Rocketflare%20partner'
 /** Security contact: where to request a run's detailed report (individual issues are not published). */

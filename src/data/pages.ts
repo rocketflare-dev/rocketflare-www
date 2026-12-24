@@ -72,6 +72,16 @@ export const PAGES: SitePage[] = [
 		ready: true,
 	},
 	{
+		path: '/hosting/',
+		title: 'Hosting: run it in your own Cloudflare account, or let us run it',
+		nav: 'Hosting',
+		description:
+			'Host your Rocketflare app in your own Cloudflare account, or have us run and maintain it for a monthly fee so it feels like SaaS. Our service is new: what we do, where we are with Cyber Essentials Plus, SOC 2 and ISO 27001, and how to talk to us.',
+		audience: 'both',
+		order: 6.2,
+		ready: true,
+	},
+	{
 		path: '/get-started/',
 		title: 'Install Rocketflare: every way to set it up',
 		nav: 'Install',
@@ -229,7 +239,7 @@ export const PAGES: SitePage[] = [
 			'What every copy of Rocketflare enforces by design, the threat model behind it, the multi-agent audit it is tested with, how many findings released versions have fixed, and how to report a vulnerability privately.',
 		audience: 'both',
 		// After Plugins (6), so it is the last page link before Partners, which Nav.astro places last.
-		order: 6.5,
+		order: 6.3,
 		ready: true,
 	},
 	{
@@ -322,7 +332,7 @@ export const PAGES: SitePage[] = [
 		description:
 			'Companies that build and run Rocketflare apps for their clients, with commercial plugins and support from the people who build the kit. Who our partners are, and how to become one.',
 		audience: 'both',
-		order: 2,
+		order: 6.1,
 		ready: true,
 	},
 ]

@@ -1,0 +1,187 @@
+---
+/**
+ * Hosting: in your own Cloudflare account, or run by us. Our service is still being set up and we hold no
+ * security certification yet, and the page says so first. Change STATUS when that changes; never
+ * word a certification as held before it is.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro'
+import SectionHead from '../components/SectionHead.astro'
+import ConceptIcon from '../components/ConceptIcon.astro'
+import { pageByPath } from '../data/pages'
+import { OPERATE_CONTACT_URL, SALES_EMAIL } from '../data/site'
+
+const page = pageByPath('/hosting/')
+if (!page) throw new Error('Page not in the registry: /hosting/')
+
+const does = [
+	{ icon: 'cloud', tone: 'orange', title: 'Keep it running', body: 'We put your app live on Cloudflare and look after the database, email and AI services it uses.' },
+	{ icon: 'gauge', tone: 'cyan', title: 'Watch it', body: 'We monitor the app, and deal with it when something goes wrong.' },
+	{ icon: 'shield', tone: 'blue', title: 'Keep it up to date', body: 'We apply security fixes and new Rocketflare releases.' },
+	{ icon: 'users', tone: 'green', title: 'Help your people', body: 'If you’d like, we can answer your users’ questions too.' },
+]
+
+/** `state` is what is true today. */
+const STATUS = [
+	{ name: 'Cyber Essentials Plus', state: 'Working on it now', what: 'A UK government-backed scheme. An independent assessor tests that the basic protections are in place.' },
+	{ name: 'SOC 2', state: 'Planned', what: 'A report from an independent auditor on how a company looks after its customers’ data.' },
+	{ name: 'ISO 27001', state: 'Planned', what: 'The international standard for managing information security.' },
+]
+---
+<BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
+	<header class="hero page-hero bg-sky">
+		<div class="wrap">
+			<span class="eyebrow">Hosting</span>
+			<h1>Host it yourself, or let us run it</h1>
+			<p class="lede">
+				Your app can run in your own Cloudflare account, and you don’t need us for that. If you’d like it to feel like
+				SaaS, where you sign in and somebody else looks after it, we can run and maintain what you build.
+			</p>
+		</div>
+	</header>
+
+	<section class="block">
+		<div class="wrap">
+			<div class="ways">
+				<article class="tone-blue">
+					<span class="chip"><ConceptIcon name="cloud" /></span>
+					<h2>Host it yourself</h2>
+					<p class="state">Available now</p>
+					<p>
+						The app goes live in a Cloudflare account that belongs to you. Your developer or their coding agent sets it up, and you
+						pay Cloudflare and the other services directly. You don’t pay us anything.
+					</p>
+					<p>Your team, or a partner, keeps it updated and deals with any problems.</p>
+					<a class="btn btn-secondary" href="/costs/">What it costs to run</a>
+					<p class="more"><a href="/capabilities/deployment/">How deploying works</a>, for developers</p>
+				</article>
+				<article class="tone-orange">
+					<span class="chip"><ConceptIcon name="rocket" /></span>
+					<h2>Let us run it</h2>
+					<p class="state">New, and still being set up</p>
+					<p>
+						You build the app, or have it built, and we run and maintain it for a monthly fee. It’s still your app, with your code and your
+						data.
+					</p>
+					<p>Email us about what you’re building, and we’ll say honestly whether we’re ready for it.</p>
+					<a class="btn btn-primary" href={OPERATE_CONTACT_URL}>Email {SALES_EMAIL}</a>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="block">
+		<div class="wrap">
+			<SectionHead align="left" title="If we run it, here’s what we do" lede="It doesn’t matter who built the app: you, your developer or a partner." />
+			<ul class="does">
+				{does.map((d) => (
+					<li class={`tone-${d.tone}`}>
+						<span class="chip"><ConceptIcon name={d.icon} /></span>
+						<h3>{d.title}</h3>
+						<p>{d.body}</p>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+
+	<section class="block" id="where-we-are">
+		<div class="wrap">
+			<SectionHead
+				align="left"
+				title="Where we are today"
+				lede="We’re an early-stage startup. Our team has run software used around the world, but this company and this service are young."
+			/>
+			<p class="body">
+				<strong>We don’t hold any security certifications yet.</strong> We’re going through Cyber Essentials Plus now, as the first step
+				towards both SOC 2 and ISO 27001. If you need a supplier who already has them, we’re not the right choice today.
+			</p>
+			<ul class="certs">
+				{STATUS.map((c) => (
+					<li>
+						<h3>{c.name}</h3>
+						<p class="state">{c.state}</p>
+						<p>{c.what}</p>
+					</li>
+				))}
+			</ul>
+			<p class="body">
+				You can already check the software itself. We publish how Rocketflare is tested, what the testing found and which releases
+				fixed it on <a href="/security/">the security page</a>.
+			</p>
+		</div>
+	</section>
+
+	<section class="block">
+		<div class="wrap">
+			<SectionHead align="left" title="What it costs, and what you keep" lede="If we run your app for you:" />
+			<ul class="plain">
+				<li><strong>The price follows what your app uses.</strong> There’s a monthly fee and no charge per user. We’ll work it out with you, because it depends on the app.</li>
+				<li><strong>The app stays yours.</strong> You own the code and the data.</li>
+				<li><strong>You can leave.</strong> Move the app to your own team, a partner or another host whenever you like.</li>
+				<li><strong>It has to be on Cloudflare.</strong> If you need your own servers, look at <a href="/rocketpod/">Rocketpod</a>, a separate version you run yourself.</li>
+			</ul>
+		</div>
+	</section>
+
+	<section class="block last">
+		<div class="wrap">
+			<SectionHead align="left" title="Talk to us" />
+			<p class="body">
+				Email <a href={OPERATE_CONTACT_URL}>{SALES_EMAIL}</a> and tell us what the app does, roughly how many people use it, and
+				anything it has to comply with. It’s fine if you haven’t built it yet.
+			</p>
+			<p class="body">Looking for someone to build it? <a href="/partners/">Our partners</a> do that.</p>
+			<a class="btn btn-primary" href={OPERATE_CONTACT_URL}>Email {SALES_EMAIL}</a>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.hero { border-bottom: 1px solid var(--border); }
+	.ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+	.ways article {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: 2rem 2.2rem;
+		border: 1px solid var(--border);
+		border-radius: 20px;
+		background: var(--card);
+		box-shadow: var(--shadow-sm);
+	}
+	.ways h2 { margin: 1rem 0 0.2rem; font-size: var(--step-2); }
+	.ways p { margin: 0 0 1rem; font-size: 1.1rem; }
+	.ways .btn { margin-top: auto; }
+	.ways .more { margin: 1rem 0 0; font-size: 1rem; color: var(--text-muted); }
+	.ways .state, .certs .state { font-size: 1rem; font-weight: 700; color: var(--accent-ink, var(--orange-ink)); }
+	.more a, .plain a { text-decoration: underline; text-underline-offset: 0.18em; }
+	.certs { list-style: none; margin: 0 0 1.8rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.8rem; }
+	.certs h3 { margin: 0; font-size: 1.2rem; }
+	.certs p { margin: 0.2rem 0 0; font-size: 1.05rem; color: var(--text-muted); }
+	.block { padding: 3.5rem 0 0; }
+	.last { padding-bottom: 5rem; }
+	.body, .plain { max-width: 70ch; font-size: 1.1rem; color: var(--text); }
+	.body { margin: 0 0 1.4rem; }
+	.does {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+		gap: 1.8rem;
+	}
+	.does h3 { margin: 0.9rem 0 0.3rem; font-size: 1.2rem; }
+	.does p { margin: 0; font-size: 1.05rem; color: var(--text-muted); }
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 13px;
+		background: var(--tint);
+		color: var(--accent);
+	}
+	@media (max-width: 760px) { .ways { grid-template-columns: minmax(0, 1fr); } .ways article { padding: 1.6rem 1.4rem; } }
+	.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.8rem; }
+</style>
