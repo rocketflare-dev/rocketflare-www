@@ -16,7 +16,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 		<a href="#conventions">every table keyed to its organisation</a>,
 		<a href="#pgvector">embeddings stored as ordinary rows</a> for search,
 		<a href="#migrations">migrations</a> generated from the table files, and
-		<a href="#rls">row-level security</a> wired and ready to switch on. It runs on Neon or on any
+		<a href="#rls">row-level security</a> policies on every tenant table, not enforced yet. It runs on Neon or on any
 		Postgres through Hyperdrive, and <a href="#drivers">one setting</a> chooses which.
 	</p>
 
@@ -134,13 +134,15 @@ db-roles --phase=grants # grant DML, revoke the auth-infrastructure tables</code
 		schema change means writing the compensating migration.
 	</p>
 
-	<h2 id="rls">Row-level security, shipped inert and ready to switch on</h2>
+	<h2 id="rls">Row-level security: the policies ship, enforcement is off</h2>
 	<p>
 		Runtime isolation is the tenant predicate on every query, and that never changes. Alongside it,
 		every tenant table carries an RLS policy, an application role exists that cannot log in, and a
 		scoping helper is ready to wrap work in a transaction that sets the tenant as a scoped session
-		setting. All of it is present, tested and switched off by default, behind
-		<code>TENANT_SCOPE_MODE</code>.
+		setting. It is all switched off by default, behind <code>TENANT_SCOPE_MODE</code>, and should stay
+		off for now: the kit does not yet open a connection as that role, so
+		<a href="https://github.com/rocketflare-dev/rocketflare/blob/main/docs/RLS.md" target="_blank" rel="noopener">docs/RLS.md</a>
+		says not to set <code>enforce</code>.
 	</p>
 	<p>
 		A catalog-driven test compares the live database against the schema and fails the build if a

@@ -9,6 +9,9 @@
  * The section was /concepts/ and /integrations/ until they merged:
  * worker/index.ts 301s every old path (and its .md twin) here.
  *
+ * Titles and blurbs are written for someone who does not write code (docs/VOICE.md); the technical
+ * search terms go in `seoTitle` and `seoDescription`.
+ *
  * `tone` selects an accent from the palette in BaseLayout.
  */
 export interface Concept {
@@ -38,7 +41,7 @@ export interface Concept {
 	group: ConceptGroupKey
 }
 
-export type ConceptGroupKey = 'building' | 'access' | 'runtime' | 'ai' | 'integrations'
+export type ConceptGroupKey = 'people' | 'ai' | 'integrations' | 'everyday' | 'build' | 'developers'
 
 export interface ConceptGroup {
 	key: ConceptGroupKey
@@ -50,29 +53,34 @@ export interface ConceptGroup {
 /** The headings on /capabilities/ and in its sidebar, in display order. */
 export const CONCEPT_GROUPS: ConceptGroup[] = [
 	{
-		key: 'building',
-		title: 'Building on the kit',
-		lede: 'How you work with it — a coding agent, the map, domains, plugins and taking each release.',
-	},
-	{
-		key: 'access',
-		title: 'Organisations and access',
-		lede: 'Who is in which organisation, how they sign in, and who has a feature yet.',
-	},
-	{
-		key: 'runtime',
-		title: 'Runtime',
-		lede: 'The shape of the running app — the API, the database, background work, mail, files, the UI, contracts, the CLI and deployment.',
+		key: 'people',
+		title: 'People and access',
+		lede: 'Who can get in, and what they can see and do once they’re there.',
 	},
 	{
 		key: 'ai',
-		title: 'AI and data',
-		lede: 'Chat, agents, knowledge and search, tracing and evals, an MCP server for AI clients, analytics, and the AI foundations under them.',
+		title: 'AI',
+		lede: 'An assistant and agents that work from your own documents, and the tools to keep an eye on them.',
 	},
 	{
 		key: 'integrations',
 		title: 'Integrations',
-		lede: 'Connections to the services your customers already use: what each kind does, and how to build one.',
+		lede: 'Connect the other software you use. The last two pages are for developers.',
+	},
+	{
+		key: 'everyday',
+		title: 'Everyday features',
+		lede: 'The things most business apps need sooner or later, already built.',
+	},
+	{
+		key: 'build',
+		title: 'Building your app',
+		lede: 'How you add your own process, bring in plugins and stay up to date.',
+	},
+	{
+		key: 'developers',
+		title: 'For developers',
+		lede: 'How the running app is put together. You can skip this group if you don’t write code.',
 	},
 ]
 
@@ -80,155 +88,39 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 /** Every concept, grouped by `group`; the order inside a group is the order here. */
 const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
-		slug: 'agent-first',
-		title: 'Agent-first by design',
-		blurb: 'Built to be worked on by a coding agent: the rules, the per-directory guides and the test gate are the interface it reads and the check it cannot skip.',
-		tone: 'orange',
-		icon: 'robot',
-		anchor: '',
-		group: 'building',
-	},
-	{
-		slug: 'building',
-		title: 'Building with the map',
-		blurb: 'A build is driven by a command, not a long prompt: your rules numbered in your words, fixed phases each with a check, helper agents on briefs, and done only when every rule has a test.',
-		tone: 'purple',
-		icon: 'map',
-		anchor: '13-the-kit-and-the-app',
-		group: 'building',
-	},
-	{
-		slug: 'domains',
-		title: 'App domains',
-		blurb: 'A second process goes into the app you already have, as a domain beside its plugins: the same slots and namespaces, one line per list, and one boundary check over both.',
-		tone: 'blue',
-		icon: 'layers',
-		anchor: '20-app-domains',
-		group: 'building',
-	},
-	{
-		slug: 'plugins',
-		title: 'Plugins',
-		blurb: 'A capability is a git repository copied into your app as a package, not installed from npm — it lands as ordinary source, reaches the app through one line per barrel, and one command takes it back out.',
-		tone: 'cyan',
-		icon: 'puzzle',
-		anchor: '16-plugins',
-		group: 'building',
-	},
-	{
-		slug: 'upgrading',
-		title: 'Owning and upgrading',
-		blurb: 'The whole kit arrives as source in your repository. Change any of it, send improvements back, and take each release as a git-style merge from the one you are on.',
-		tone: 'orange',
-		icon: 'layers',
-		anchor: '13-the-kit-and-the-app',
-		group: 'building',
-	},
-	{
 		slug: 'tenancy',
-		title: 'Tenancy and access',
-		blurb: 'Every row belongs to an organisation, and one schema serves a single tenant or a thousand — changing modes needs no migration.',
+		title: 'Organisations and roles',
+		blurb: 'Give each customer or team its own space, decide who can do what, and keep everyone’s data apart.',
+		seoTitle: 'Organisations and roles: multi-tenant access control in Rocketflare',
+		seoDescription:
+			'Every organisation in a Rocketflare app has its own people, data and settings. How people join, what owners, admins and members can do, how groups limit what they see, and how tenant isolation works underneath.',
 		tone: 'blue',
 		icon: 'building',
 		anchor: '1-tenancy',
-		group: 'access',
+		group: 'people',
 	},
 	{
 		slug: 'auth',
-		title: 'Authentication',
-		blurb: 'Sign in with nothing configured: magic links, Google or Microsoft, your own OIDC identity provider — which can also own organisations and roles — and API keys, all over sessions stored as database rows. Plugins can add sign-in of their own.',
+		title: 'Signing in',
+		blurb: 'People sign in with an emailed link, Google, Microsoft or their company’s own login. The emailed link needs no setup while you build.',
+		seoTitle: 'Signing in: magic links, Google, Microsoft and OIDC single sign-on',
+		seoDescription:
+			'How people sign in to a Rocketflare app: magic links, Google, Microsoft, any OIDC identity provider and API keys, with sessions you can end at any time.',
 		tone: 'purple',
 		icon: 'key',
 		anchor: '2-auth',
-		group: 'access',
-	},
-	{
-		slug: 'feature-flags',
-		title: 'Feature flags',
-		blurb: 'Ship a surface to production dark, then turn it on for one customer at a time — a percentage or an override, with no redeploy.',
-		tone: 'yellow',
-		icon: 'gauge',
-		anchor: '15-feature-flags',
-		group: 'access',
-	},
-	{
-		slug: 'api',
-		title: 'The API shell',
-		blurb: 'One Worker runs one Hono app with one validated config, and every middleware sits where it does for a stated reason.',
-		tone: 'cyan',
-		icon: 'layers',
-		anchor: '3-api-shell',
-		group: 'runtime',
-	},
-	{
-		slug: 'database',
-		title: 'Database',
-		blurb: 'Postgres through one driver and one client per request, with row-level security already wired and waiting to be switched on.',
-		tone: 'green',
-		icon: 'database',
-		anchor: '4-database',
-		group: 'runtime',
-	},
-	{
-		slug: 'background-work',
-		title: 'Background work and realtime',
-		blurb: 'Long work never runs inside a request — it goes to a queue or a durable workflow, and the WebSocket only tells the browser to look again.',
-		tone: 'orange',
-		icon: 'bolt',
-		anchor: '5-background-work-and-realtime',
-		group: 'runtime',
-	},
-	{
-		slug: 'email-and-files',
-		title: 'Email and file storage',
-		blurb: 'Mail that logs instead of failing when no provider is set, and file storage on R2 behind a small interface with a table in front of it.',
-		tone: 'red',
-		icon: 'inbox',
-		anchor: '6-email-and-storage',
-		group: 'runtime',
-	},
-	{
-		slug: 'ui',
-		title: 'The UI shell',
-		blurb: 'A React shell with design tokens instead of colours, one guard for pages and navigation alike, and a data layer that never shadows the server.',
-		tone: 'purple',
-		icon: 'window',
-		anchor: '7-ui-shell',
-		group: 'runtime',
-	},
-	{
-		slug: 'contracts',
-		title: 'Shared contracts',
-		blurb: 'Zod contracts the API validates with and the UI and CLI parse with — the kit’s in one package, your app’s in another, no build step, so the three can never drift.',
-		tone: 'cyan',
-		icon: 'link',
-		anchor: '12-shared-package',
-		group: 'runtime',
-	},
-	{
-		slug: 'cli',
-		title: 'The CLI',
-		blurb: 'A browser sign-in that ends with a tenant API key on your machine, and commands that parse the server’s own schemas.',
-		tone: 'yellow',
-		icon: 'terminal',
-		anchor: '11-cli',
-		group: 'runtime',
-	},
-	{
-		slug: 'deployment',
-		title: 'Deployment',
-		blurb: 'Staging and production as two wrangler files a test keeps identical, and a release you ship by pushing a tag.',
-		tone: 'blue',
-		icon: 'cloud',
-		anchor: '10-deployment',
-		group: 'runtime',
+		group: 'people',
 	},
 	// The AI pages were one page, /capabilities/ai/ (was /concepts/ai/), until they split: worker/index.ts
-	// 301s it to Chat. Each shares the CONCEPTS.md §9 section; AI foundations owns its anchor.
+	// 301s it to Chat. Those with a `referenceAnchor` share the CONCEPTS.md §9 section; AI models and costs
+	// owns its anchor.
 	{
 		slug: 'chat',
 		title: 'Chat',
-		blurb: 'Ask a question and watch the answer stream in, from the organisation’s own documents; threads are saved and private to the person who started them.',
+		blurb: 'Ask a question in plain English and get an answer from your organisation’s own documents, with the sources listed.',
+		seoTitle: 'Chat: an AI assistant that answers from your own documents',
+		seoDescription:
+			'A private AI assistant for everyone in an organisation. It answers from your documents, lists its sources, and asks before it changes anything in another system.',
 		tone: 'red',
 		icon: 'message',
 		anchor: '',
@@ -238,7 +130,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'agents',
 		title: 'Agents',
-		blurb: 'Whole tasks run in the background as durable workflows you can watch, pause for a person, run at volume within budgets, and leave an audit record.',
+		blurb: 'Hand over a whole task. An agent works through it in the background, shows each step, and stops to ask when a decision is yours.',
+		seoTitle: 'Agents: AI that works through a task and asks before it acts',
+		seoDescription:
+			'AI agents that carry out whole tasks in the background on durable workflows, with a timeline of every step, human approval, budgets and an audit record.',
 		tone: 'purple',
 		icon: 'robot',
 		anchor: '',
@@ -248,7 +143,10 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'knowledge',
 		title: 'Knowledge and search',
-		blurb: 'Uploaded documents become searchable by meaning and by exact words within seconds, for people and for every agent.',
+		blurb: 'Upload your documents once. People can search them by meaning or exact words, and so can the assistant and your agents.',
+		seoTitle: 'Knowledge and search: find anything in your documents, by meaning or by words',
+		seoDescription:
+			'Upload PDFs, Office files or text and search them by meaning and by exact words within seconds. Chat and agents use the same hybrid search over the same documents.',
 		tone: 'green',
 		icon: 'search',
 		anchor: '',
@@ -256,9 +154,36 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		group: 'ai',
 	},
 	{
+		slug: 'mcp',
+		title: 'Use it from Claude and ChatGPT',
+		blurb: 'Your people can connect Claude or ChatGPT to your app and work with it from there, with the same access they have in the app itself.',
+		seoTitle: 'Use your app from Claude and ChatGPT: the built-in MCP server',
+		seoDescription:
+			'Rocketflare includes an MCP server. Claude and ChatGPT connect to an organisation as the person who signs in, with that person’s role and permissions, once an admin turns it on.',
+		tone: 'purple',
+		icon: 'server',
+		anchor: '19-mcp-server',
+		group: 'ai',
+	},
+	{
+		slug: 'ai-foundations',
+		title: 'AI models and costs',
+		blurb: 'AI works from day one without a key. Add your own provider when you’re ready, choose the models, and see what each call cost.',
+		seoTitle: 'AI models and costs: choose a provider and see what you spend',
+		seoDescription:
+			'AI features run on Workers AI with no key, or on Anthropic, OpenAI and compatible providers, for the whole app or for each organisation. How the model is chosen and how every call is priced.',
+		tone: 'orange',
+		icon: 'sparkles',
+		anchor: '9-ai-layer',
+		group: 'ai',
+	},
+	{
 		slug: 'tracing',
-		title: 'Tracing',
-		blurb: 'Every chat turn, agent run and AI job as a tree of spans, readable in the app, from a terminal or in any OpenTelemetry backend.',
+		title: 'See what the AI did',
+		blurb: 'Open any answer or agent run and follow it step by step: what the AI searched, what it read and what came back.',
+		seoTitle: 'See what the AI did: tracing for chat and agents',
+		seoDescription:
+			'Every chat turn, agent run and AI job is recorded as a trace of model calls, tool calls and searches. Read it in the app, from a terminal or in any OpenTelemetry backend.',
 		tone: 'blue',
 		icon: 'layers',
 		anchor: '',
@@ -267,8 +192,11 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	},
 	{
 		slug: 'evals',
-		title: 'Evals',
-		blurb: 'Suites of cases run against the real code, scored by checks and judges, so a prompt or model change that makes answers worse fails.',
+		title: 'Check the AI’s answers',
+		blurb: 'Test the AI against questions you already know the answers to, so you find out before your users do when a change makes it worse.',
+		seoTitle: 'Check the AI’s answers: evals for chat and agents',
+		seoDescription:
+			'Run suites of test questions against the real app, score the answers, and compare them with a baseline, so a prompt or model change that makes answers worse is caught.',
 		tone: 'yellow',
 		icon: 'gauge',
 		anchor: '',
@@ -276,38 +204,11 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		group: 'ai',
 	},
 	{
-		slug: 'mcp',
-		title: 'The MCP server',
-		blurb: 'Claude and ChatGPT connect to an organisation’s tools as the person who signs in, with that person’s role and permissions — off until an admin turns it on, signed in through the app’s own OAuth server.',
-		tone: 'purple',
-		icon: 'server',
-		anchor: '19-mcp-server',
-		group: 'ai',
-	},
-	{
-		slug: 'analytics',
-		title: 'Analytics and dashboards',
-		blurb: 'Dashboards over a semantic layer that scopes every query to the tenant, fact tables rebuilt hourly, templates kept as code — a first-party plugin you add in one command.',
-		tone: 'green',
-		icon: 'chart',
-		anchor: '8-analytics',
-		group: 'ai',
-	},
-	{
-		slug: 'ai-foundations',
-		title: 'AI foundations',
-		blurb: 'One resolver picks the model for every AI feature: Workers AI with no key at all, or Anthropic, OpenAI and compatible providers, with prompts in code and every call priced.',
-		tone: 'orange',
-		icon: 'sparkles',
-		anchor: '9-ai-layer',
-		group: 'ai',
-	},
-	{
 		// The overview of the Integrations group. Was /concepts/connectors/, then /concepts/integrations/
 		// and /integrations/ (worker/index.ts 301s all three here).
 		slug: 'integrations',
 		title: 'Integrations',
-		blurb: 'One way to connect any outside service. An admin or a person connects it from Settings, the kit seals the credential and pins every call to the vendor, and agents use it as the right person, with each call on the record.',
+		blurb: 'Connect the services your customers already use, and see at a glance whether each connection is working.',
 		tone: 'green',
 		icon: 'plug',
 		anchor: '17-integrations',
@@ -319,7 +220,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'integrations/services',
 		title: 'Connect a service',
-		blurb: 'A CRM, a calendar or an accounting package, connected with a key or a sign-in, for the organisation or for each person.',
+		blurb: 'Link a CRM, a calendar or an accounting package, either for the whole organisation or for each person.',
 		seoTitle: 'Connect a service — a CRM, a calendar or accounts, with the right person’s access',
 		seoDescription:
 			'Connect a service with an API key or a sign-in, for the organisation or for each person, through the vendor’s app or the organisation’s own, at a fixed address or one the admin enters. Its tools reach the assistant and agents, acting as the person who asked, and a broken connection says how to fix it.',
@@ -332,7 +233,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'integrations/ai-tools',
 		title: 'AI tool connections',
-		blurb: 'An admin adds a vendor’s MCP server and decides, tool by tool, what the assistant may use without asking.',
+		blurb: 'Add another company’s AI tools and decide, one by one, which the assistant can use without asking you.',
 		seoTitle: 'AI tool connections — add a vendor’s MCP server and choose what runs without asking',
 		seoDescription:
 			'An admin adds a vendor’s remote MCP server in Settings and sets each tool to Always allow, Needs approval or Off; read-only tools start allowed. The organisation’s setting sits over it, each person can make their own account stricter, and the client is tested with the official MCP conformance suite.',
@@ -343,14 +244,14 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		group: 'integrations',
 	},
 	{
-		slug: 'integrations/mcp-in-code',
-		title: 'MCP in your own code',
-		blurb: 'Call a vendor’s MCP tools from a workflow, or ship the vendor with the app and set approval per tool.',
-		seoTitle: 'MCP in your own code — call a vendor’s MCP tools from a workflow, or ship the vendor',
+		slug: 'integrations/approvals',
+		title: 'Approvals in chat',
+		blurb: 'Before the assistant changes anything in another system, you see what it’s about to send and choose yes or no.',
+		seoTitle: 'Approvals in chat — the assistant asks before it changes another system',
 		seoDescription:
-			'Two ways a developer uses an MCP server: call its tools directly from a job, an event or a tool with no approval, or declare the vendor’s server as an integration the app ships, with approval set per tool. Both act as the right person and land on the same audit record.',
-		tone: 'cyan',
-		icon: 'terminal',
+			'When the assistant wants to use a tool that changes something, the person sees a card with what it will send, and Approve or Cancel. Approve checks the tool again and runs it once, as them; then the assistant carries on by itself.',
+		tone: 'red',
+		icon: 'message',
 		anchor: '',
 		referenceAnchor: '17-integrations',
 		group: 'integrations',
@@ -358,7 +259,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'integrations/webhooks-in',
 		title: 'Updates from a service',
-		blurb: 'A service tells the app when something changes, and an agent can start work on it straight away.',
+		blurb: 'When something changes in another service, your app hears about it and an agent can start work straight away.',
 		seoTitle: 'Updates from a service — inbound webhooks that start agent runs',
 		seoDescription:
 			'A service tells the app when something changes. Each delivery is verified (Standard Webhooks or the vendor’s own signature), deduplicated and turned into an event that can start an agent run, on one audit trail. Subscriptions renew themselves, secrets rotate, and an admin can Replay any delivery.',
@@ -371,7 +272,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'integrations/webhooks-out',
 		title: 'Sending to a service',
-		blurb: 'The app tells another service when something happens, with a switch, a delivery log and Replay for the admin.',
+		blurb: 'Let other services know when something happens in your app, with a log of every message and a button to send it again.',
 		seoTitle: 'Sending to a service — outbound webhooks an admin switches on',
 		seoDescription:
 			'A developer declares what the app sends and when; an admin switches each one on or off. Deliveries are retried, turned off after repeated failures with a notice, kept in a log with Replay, and can go to a full incoming-webhook address such as Slack’s or Teams’.',
@@ -382,14 +283,14 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		group: 'integrations',
 	},
 	{
-		slug: 'integrations/approvals',
-		title: 'Approvals in chat',
-		blurb: 'Before the assistant changes anything in another system, the person sees what it will send and says yes or no.',
-		seoTitle: 'Approvals in chat — the assistant asks before it changes another system',
+		slug: 'integrations/mcp-in-code',
+		title: 'MCP in your own code',
+		blurb: 'For developers: call another company’s MCP tools from your own code, or include their server in your app.',
+		seoTitle: 'MCP in your own code — call a vendor’s MCP tools from a workflow, or ship the vendor',
 		seoDescription:
-			'When the assistant wants to use a tool that changes something, the person sees a card with what it will send, and Approve or Cancel. Approve checks the tool again and runs it once, as them; then the assistant carries on by itself.',
-		tone: 'red',
-		icon: 'message',
+			'Two ways a developer uses an MCP server: call its tools directly from a job, an event or a tool with no approval, or declare the vendor’s server as an integration the app ships, with approval set per tool. Both act as the right person and land on the same audit record.',
+		tone: 'cyan',
+		icon: 'terminal',
 		anchor: '',
 		referenceAnchor: '17-integrations',
 		group: 'integrations',
@@ -397,7 +298,7 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 	{
 		slug: 'integrations/build',
 		title: 'Build an integration',
-		blurb: 'The skill, the scaffold, a worked example and its tests.',
+		blurb: 'For developers: a worked example from the first command to a passing test.',
 		seoTitle: 'Build an integration — the scaffold, a worked example and its tests',
 		seoDescription:
 			'Add an integration to a Rocketflare app: /rf-integrate compares the vendor’s MCP server with its API first, one command writes the declaration and a test that passes, the client pins every call and attaches the credential, and a fake vendor proves who each call ran as. A CRM with an API key worked through, Microsoft 365 as the OAuth example, webhooks both ways and MCP.',
@@ -406,6 +307,187 @@ const ENTRIES: Omit<Concept, 'num' | 'path'>[] = [
 		anchor: '',
 		referenceAnchor: '17-integrations',
 		group: 'integrations',
+	},
+	{
+		slug: 'analytics',
+		title: 'Dashboards',
+		blurb: 'Give each organisation charts of its own data, and a page where people can put together their own. It’s a plugin you add with one command.',
+		seoTitle: 'Dashboards: analytics for every organisation in your app',
+		seoDescription:
+			'Dashboards and an Explore page over each organisation’s own data, from ready-made templates or built by hand. The Rocketflare analytics plugin, and the semantic layer underneath.',
+		tone: 'green',
+		icon: 'chart',
+		anchor: '8-analytics',
+		group: 'everyday',
+	},
+	{
+		slug: 'email-and-files',
+		title: 'Email and files',
+		blurb: 'Your app sends the emails it needs, such as sign-in links and invitations, and keeps each organisation’s uploads to itself.',
+		seoTitle: 'Email and files: transactional email and file storage',
+		seoDescription:
+			'How a Rocketflare app sends email through Resend and stores uploads on Cloudflare R2, with each organisation’s files kept separate.',
+		tone: 'red',
+		icon: 'inbox',
+		anchor: '6-email-and-storage',
+		group: 'everyday',
+	},
+	{
+		slug: 'background-work',
+		title: 'Background jobs and live updates',
+		blurb: 'Slow work carries on behind the scenes while people get on with something else, and pages update when it’s done.',
+		seoTitle: 'Background jobs and live updates: queues, schedules and durable workflows',
+		seoDescription:
+			'How a Rocketflare app runs slow work in the background: a job queue, schedules and durable workflows that retry and can wait for a person, with realtime updates to open pages.',
+		tone: 'orange',
+		icon: 'bolt',
+		anchor: '5-background-work-and-realtime',
+		group: 'everyday',
+	},
+	{
+		slug: 'feature-flags',
+		title: 'Feature flags',
+		blurb: 'Release something new to one customer first, then to everyone when you’re happy with it. You can turn it off again just as quickly.',
+		seoTitle: 'Feature flags: release to one customer first',
+		seoDescription:
+			'Release a feature to production switched off, then turn it on for one organisation, a percentage or everyone, without deploying again.',
+		tone: 'yellow',
+		icon: 'gauge',
+		anchor: '15-feature-flags',
+		group: 'everyday',
+	},
+	{
+		slug: 'agent-first',
+		title: 'Building with a coding agent',
+		blurb: 'The project is set up for tools like Claude Code: clear instructions where the agent will read them, and tests that catch its mistakes.',
+		seoTitle: 'Building with a coding agent: a codebase set up for Claude Code',
+		seoDescription:
+			'Rocketflare is built to be worked on by a coding agent, with rules and guides placed where the agent reads them and a test gate it has to pass.',
+		tone: 'orange',
+		icon: 'robot',
+		anchor: '',
+		group: 'build',
+	},
+	// `building` and `upgrading` share an anchor, and sync-security keeps the last: leave upgrading after it.
+	{
+		slug: 'building',
+		title: 'From rules to a working feature',
+		blurb: 'Describe what you want as a list of rules. The build works through them in stages and isn’t finished until every rule has a test.',
+		seoTitle: 'From rules to a working feature: how a build is driven',
+		seoDescription:
+			'Describe a feature as numbered rules and a coding agent builds it in fixed phases, each with a check, until every rule has a test.',
+		tone: 'purple',
+		icon: 'map',
+		anchor: '13-the-kit-and-the-app',
+		group: 'build',
+	},
+	{
+		slug: 'domains',
+		title: 'Adding another process',
+		blurb: 'Start with expenses, add leave requests later. A second process goes into the same app and shares its people, sign-in and AI.',
+		seoTitle: 'Adding another process: app domains in Rocketflare',
+		seoDescription:
+			'Add a second business process to the app you already have, as a domain that shares its organisations, roles, sign-in, knowledge and agents.',
+		tone: 'blue',
+		icon: 'layers',
+		anchor: '20-app-domains',
+		group: 'build',
+	},
+	{
+		slug: 'plugins',
+		title: 'Plugins',
+		blurb: 'Add a ready-made feature with one command. You get its source code to read and change, and you can take it out again.',
+		seoTitle: 'Plugins: ready-made features you own the code of',
+		seoDescription:
+			'A Rocketflare plugin is copied into your repository as source, connected with one command, and removable with another. How plugins are built, upgraded and kept separate.',
+		tone: 'cyan',
+		icon: 'puzzle',
+		anchor: '16-plugins',
+		group: 'build',
+	},
+	{
+		slug: 'upgrading',
+		title: 'Owning and upgrading',
+		blurb: 'The code is yours from day one. Change whatever you like and still take new releases when they come out.',
+		seoTitle: 'Owning and upgrading: your code, with new releases merged in',
+		seoDescription:
+			'The whole kit arrives as source in your repository. Change any of it, and take each new release as a three-way merge that keeps your edits.',
+		tone: 'orange',
+		icon: 'layers',
+		anchor: '13-the-kit-and-the-app',
+		group: 'build',
+	},
+	{
+		slug: 'api',
+		title: 'The API',
+		blurb: 'How a request is checked, authorised and answered, and where your own routes go.',
+		seoTitle: 'The API: one Hono app on one Cloudflare Worker',
+		seoDescription:
+			'One Worker runs one Hono app with one validated config. The middleware order, the shape of every route, errors, lists and long-running work.',
+		tone: 'cyan',
+		icon: 'layers',
+		anchor: '3-api-shell',
+		group: 'developers',
+	},
+	{
+		slug: 'database',
+		title: 'Database',
+		blurb: 'Standard Postgres that you can move elsewhere, with every table tied to an organisation.',
+		seoTitle: 'Database: Postgres, Drizzle and pgvector on Cloudflare Workers',
+		seoDescription:
+			'Postgres on Neon or through Hyperdrive, with Drizzle migrations, pgvector, tenant-scoped tables and row-level security policies on every tenant table.',
+		tone: 'green',
+		icon: 'database',
+		anchor: '4-database',
+		group: 'developers',
+	},
+	{
+		slug: 'ui',
+		title: 'The user interface',
+		blurb: 'The React front end your pages slot into, with your brand colours in one file and a light and dark theme.',
+		seoTitle: 'The user interface: a React shell with design tokens',
+		seoDescription:
+			'The React shell in Rocketflare: design tokens for your brand, one guard for pages and navigation, and a data layer that follows the server.',
+		tone: 'purple',
+		icon: 'window',
+		anchor: '7-ui-shell',
+		group: 'developers',
+	},
+	{
+		slug: 'contracts',
+		title: 'Shared contracts',
+		blurb: 'One definition of each request and response, used by the server, the browser and the command line.',
+		seoTitle: 'Shared contracts: one set of Zod schemas for API, UI and CLI',
+		seoDescription:
+			'Zod schemas shared by the API, the browser and the CLI with no build step, split between the kit’s package and your app’s.',
+		tone: 'cyan',
+		icon: 'link',
+		anchor: '12-shared-package',
+		group: 'developers',
+	},
+	{
+		slug: 'cli',
+		title: 'The command line',
+		blurb: 'Do from a terminal or a script what you can do in the app, with the same permissions.',
+		seoTitle: 'The command line: a CLI for your Rocketflare app',
+		seoDescription:
+			'A thin command-line client over the same API and schemas as the browser. Sign in through the browser and it stores an organisation API key on your machine.',
+		tone: 'yellow',
+		icon: 'terminal',
+		anchor: '11-cli',
+		group: 'developers',
+	},
+	{
+		slug: 'deployment',
+		title: 'Deployment',
+		blurb: 'Run a test copy and a live copy on Cloudflare, and release by pushing a tag.',
+		seoTitle: 'Deployment: staging and production on Cloudflare Workers',
+		seoDescription:
+			'Staging and production as two wrangler files a test keeps alike, with releases shipped by tag, and where each kind of secret lives.',
+		tone: 'blue',
+		icon: 'cloud',
+		anchor: '10-deployment',
+		group: 'developers',
 	},
 ]
 

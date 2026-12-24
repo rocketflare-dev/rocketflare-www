@@ -10,7 +10,7 @@ import { AXE, launch, open } from './lib.mjs'
 const pages = process.argv.slice(2).length
 	? process.argv.slice(2)
 	: ['/', '/tour/', '/get-started/', '/who-is-it-for/', '/changelog/', '/plugins/', '/plugins/analytics/', '/plugins/connectors/',
-		'/plugins/example-feature/', '/capabilities/',
+		'/plugins/example-feature/', '/capabilities/', '/capabilities/tenancy/', '/capabilities/chat/', '/capabilities/background-work/',
 		'/capabilities/auth/', '/capabilities/feature-flags/', '/capabilities/plugins/',
 		'/use-cases/internal-tool/', '/use-cases/customer-portal/', '/use-cases/analytics-product/', '/costs/', '/compare/']
 const browser = await launch()

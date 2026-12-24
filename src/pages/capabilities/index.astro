@@ -3,28 +3,26 @@ import { COMPARISONS } from '../../data/comparisons'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import ConceptIcon from '../../components/ConceptIcon.astro'
 import CloudDivider from '../../components/CloudDivider.astro'
-import { CONCEPT_COUNT, CONCEPT_GROUPS, conceptsInGroup, numberWord } from '../../data/concepts'
+import { CONCEPT_GROUPS, conceptsInGroup } from '../../data/concepts'
 import { pageByPath } from '../../data/pages'
 import { CONCEPTS_URL } from '../../data/site'
 
 const page = pageByPath('/capabilities/')
 if (!page) throw new Error('Page not in the registry: /capabilities/')
 const title = page.title
-const description =
-	`${numberWord(CONCEPT_COUNT, { capital: true })} pages, one per capability: tenancy, auth, the API shell, Postgres, background work, storage, the UI, the AI agent layer, the MCP server, analytics, deployment, the CLI, shared contracts, plugins, app domains, and every kind of integration — how each works in Rocketflare, the invariant it protects, and the decision behind it.`
+const description = page.description
 ---
 <BaseLayout title={title} description={description}>
 	<header class="index-hero page-hero">
 		<div class="wrap">
 			<div class="hero-copy">
 			<span class="eyebrow">Capabilities</span>
-			<h1>What it is, and why it is that way</h1>
+			<h1>What your app can do</h1>
 			<p class="lede">
-				Every subsystem in the kit, and every kind of integration, gets a page: how it works today,
-				the invariant it protects, and the reasoning that produced it. Read them in order, or jump to
-				the one you are about to change. For what it all makes possible, without the detail, take
-				<a href="/tour/">the tour</a>. The full reference lives in
-				<a href={CONCEPTS_URL} target="_blank" rel="noopener">docs/CONCEPTS.md</a> in the repo.
+				There’s one page for each thing that comes with Rocketflare, from signing in to AI agents.
+				Each starts with what it is and how people use it, and you don’t need to write code to follow it.
+				Developers will find the detail further down, under “Under the hood”. If you’d rather look
+				around first, take <a href="/tour/">the tour</a>.
 			</p>
 			</div>
 		</div>
@@ -38,6 +36,9 @@ const description =
 					<div class="group-head">
 						<h2>{g.title}</h2>
 						<p>{g.lede}</p>
+						{g.key === 'developers' && (
+							<p>The full reference is <a href={CONCEPTS_URL} target="_blank" rel="noopener">docs/CONCEPTS.md on GitHub</a>.</p>
+						)}
 					</div>
 					<div class="index-grid">
 						{conceptsInGroup(g.key).map((c) => (
@@ -57,8 +58,8 @@ const description =
 	</section>
 	<section class="compare-strip">
 		<div class="wrap">
-			<h2>How these decisions compare</h2>
-			<p>Each comparison page sets these decisions against the products people usually weigh them against.</p>
+			<h2>Weighing up other options?</h2>
+			<p>See how Rocketflare compares with the products people usually look at alongside it.</p>
 			<ul>
 				{COMPARISONS.map((c) => (
 					<li><a href={`/compare/${c.slug}/`}>{c.category}</a></li>

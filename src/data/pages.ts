@@ -94,11 +94,11 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/capabilities/',
-		title: 'Capabilities — how a multi-tenant agentic app on Cloudflare Workers actually works',
+		title: 'Capabilities: what your Rocketflare app can do',
 		nav: 'Capabilities',
 		description:
-			'One page per part of the app — teams, sign-in, files, background jobs, AI, dashboards, the MCP server and integrations with the services your customers use — how it works, and the decision behind it. Written to be read before you build on it.',
-		audience: 'engineer',
+			'What comes with Rocketflare: organisations and roles, sign-in, an AI assistant and agents, integrations, dashboards, files and background jobs. Each page explains it in plain English first, with the technical detail for developers below.',
+		audience: 'both',
 		order: 5,
 		ready: true,
 	},

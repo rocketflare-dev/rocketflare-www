@@ -68,7 +68,14 @@ const readNext =
  * has the rail, even with one section, so the centre column sits in the same place on every page.
  */
 const rendered = await Astro.slots.render('default')
-const usedIds = new Set([...rendered.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
+/**
+ * The page's second half (`<Fragment slot="technical">`): how it is built, for developers, under one
+ * "Under the hood" h2, so its own headings are h3s. The first half is for everyone (docs/VOICE.md).
+ */
+const renderedTechnical = Astro.slots.has('technical') ? await Astro.slots.render('technical') : ''
+const hasTechnical = renderedTechnical.trim() !== ''
+const TECHNICAL_ID = 'under-the-hood'
+const usedIds = new Set([...(rendered + renderedTechnical).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))
 const slugify = (html: string) =>
 	html
 		.replace(/<[^>]+>/g, '')
@@ -77,7 +84,7 @@ const slugify = (html: string) =>
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-+|-+$/g, '')
 const toc: { id: string; label: string; level: number }[] = []
-const body = rendered.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g, (_all, level: string, attrs: string, inner: string) => {
+const withIds = (html: string) => html.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g, (_all, level: string, attrs: string, inner: string) => {
 	let id = attrs.match(/\sid="([^"]+)"/)?.[1]
 	if (!id) {
 		const base = slugify(inner) || 'section'
@@ -89,6 +96,9 @@ const body = rendered.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g, (_all, level
 	toc.push({ id, label: inner.replace(/<[^>]+>/g, '').trim(), level: Number(level) })
 	return `<h${level}${attrs}>${inner}</h${level}>`
 })
+const body = withIds(rendered)
+if (hasTechnical) toc.push({ id: TECHNICAL_ID, label: 'Under the hood', level: 2 })
+const technical = withIds(renderedTechnical)
 
 /**
  * A capability page is an article about one subsystem, two levels down (an
@@ -194,10 +204,10 @@ const articleLd = {
 						</div>
 					))}
 				</nav>
-				<a class="side-ref" href={reference} target="_blank" rel="noopener">
+				{!hasTechnical && <a class="side-ref" href={reference} target="_blank" rel="noopener">
 					{referenceLabel}
 					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-				</a>
+				</a>}
 			</aside>
 			{/* Before first paint: the left nav keeps the scroll position the reader left it at on the
 			    last capability page, so moving between pages never moves the list. No position saved
@@ -213,7 +223,7 @@ const articleLd = {
 					<div class="concept-title">
 						<span class="chip"><ConceptIcon name={c.icon} /></span>
 						<div>
-							<span class="eyebrow">{c.num} — {group?.title}{audience && ` · ${audience}`}</span>
+							<span class="eyebrow">{c.num} · {group?.title}{audience && ` · ${audience}`}</span>
 							<h1>{c.title}</h1>
 						</div>
 					</div>
@@ -221,7 +231,24 @@ const articleLd = {
 				</header>
 				<Fragment set:html={body} />
 
-				{source.length > 0 && (
+				{hasTechnical && (
+					<section class="technical" aria-labelledby={TECHNICAL_ID}>
+						<h2 id={TECHNICAL_ID}>Under the hood</h2>
+						<p class="technical-lede">For developers: how it’s built, the settings that change it and why it works this way.</p>
+						<Fragment set:html={technical} />
+						<div class="technical-source">
+							<h3>Where to look in the code</h3>
+							<ul>
+								{source.map((p) => (
+									<li><a href={`${sourceRepo}/blob/main/${p}`} target="_blank" rel="noopener"><code>{p}</code></a></li>
+								))}
+								<li><a href={reference} target="_blank" rel="noopener">{referenceLabel}</a></li>
+							</ul>
+						</div>
+					</section>
+				)}
+
+				{!hasTechnical && source.length > 0 && (
 					<div class="source-box">
 						<h3>Where this lives</h3>
 						<ul>
@@ -585,6 +612,30 @@ const articleLd = {
 	.compare-box p { margin: 0; }
 	.source-box ul { margin: 0; }
 	.source-box :global(code) { background: none; padding: 0; font-size: 0.86rem; }
+
+	/* The developers' half. A band of its own, so a reader who does not write code can see where to stop. */
+	.technical {
+		margin-top: 3.6rem;
+		padding: 1.8rem 1.8rem 1.6rem;
+		background: var(--card-alt);
+		border: 1px solid var(--border);
+		border-top: 4px solid var(--accent);
+		border-radius: 16px;
+	}
+	.prose .technical h2 { margin-top: 0; }
+	.technical-lede { color: var(--text-muted); padding-bottom: 1.2rem; border-bottom: 1px solid var(--border); }
+	.technical :global(h3) { margin-top: 2.2rem; margin-bottom: 0.6rem; font-size: 1.25rem; }
+	.technical :global(p), .technical :global(li) { font-size: 0.97rem; }
+	.technical-source { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--border); }
+	.technical-source h3 { margin-top: 0; font-size: 1rem; }
+	.technical-source ul { margin: 0; }
+	.technical-source li { overflow-wrap: anywhere; }
+	.technical-source code { background: none; padding: 0; font-size: 0.86rem; }
+	@media (max-width: 640px) {
+		.technical { padding: 1.3rem 1.1rem; }
+	}
+	/* A screenshot in the prose keeps the text's rhythm. */
+	.prose :global(.shot) { margin: 1.6rem 0 2rem; }
 
 	.pager {
 		display: flex;

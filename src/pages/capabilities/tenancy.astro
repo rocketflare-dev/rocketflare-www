@@ -1,5 +1,12 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import peopleLight from '../../assets/screens/people.light.png'
+import peopleDark from '../../assets/screens/people.dark.png'
+import groupsLight from '../../assets/screens/groups.light.png'
+import groupsDark from '../../assets/screens/groups.dark.png'
+import adminLight from '../../assets/screens/admin-tenants.light.png'
+import adminDark from '../../assets/screens/admin-tenants.dark.png'
 ---
 <ConceptLayout
 	slug="tenancy"
@@ -12,170 +19,203 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 	]}
 >
 	<p>
-		Every customer company is an organisation with its own members, data and settings. Tenancy
-		decides <a href="#signup">how people join</a> (invite-only, approval or open),
-		<a href="#roles">what each role may do</a> and <a href="#groups">which rows a group can see</a>,
-		keeps <a href="#isolation">each organisation’s data out of every other’s reach</a>, and lets
-		platform staff <a href="#admin">help a customer from one admin area</a>. The same app
-		<a href="#modes">serves one organisation or a thousand</a>, with no migration between the two.
+		An organisation is usually a company: one of your customers, or your own business if the app is
+		just for your team. Its people, documents, conversations and settings belong to it, and no other
+		organisation can see them.
 	</p>
+	<Screenshot
+		light={peopleLight}
+		dark={peopleDark}
+		url="your-app.com/settings"
+		alt="Settings, People tab for Acme Logistics: eight members with their roles and groups, an Invite button, and one pending invitation below"
+		caption="The people in Acme Logistics, with each person’s role and groups."
+		priority
+	/>
 
-	<h2 id="modes">One schema for one organisation or a thousand</h2>
+	<h2 id="invite">Invite people and choose what they can do</h2>
 	<p>
-		Every row of domain data belongs to a tenant, and the schema is identical whether the app runs
-		for a single organisation or a thousand. <code>TENANCY_MODE</code> is configuration, not a fork
-		of the codebase:
-	</p>
-	<ul>
-		<li>
-			<strong>multi</strong> — users belong to many organisations through <code>tenant_users</code>;
-			the session carries the current one, an org switcher moves between them, and global admins
-			manage every tenant from the admin area.
-		</li>
-		<li>
-			<strong>single</strong> — one organisation is created at bootstrap and every admitted user is
-			auto-joined to it. The switcher and the tenant-select screen disappear from the UI and answer
-			404 on the server. Members, roles, invitations and settings all stay.
-		</li>
-	</ul>
-
-	<div class="why">
-		<p>
-			<strong>Why one schema.</strong> The alternative — a "simple" single-tenant build you later
-			retrofit — means a migration and an audit of every query on the day the second customer
-			arrives. Here, flipping to <code>multi</code> later needs no migration at all, because the
-			tenant column was never optional.
-		</p>
-	</div>
-
-	<h2 id="signup">Sign-up modes: invite-only, approval or open</h2>
-	<p>
-		<code>SIGNUP_MODE</code> decides what happens when somebody who was never invited signs in.
-		Invite-only is the default.
+		Go to <span class="ui">Settings → People</span>, choose <span class="ui">Invite</span> and pick a role.
+		You can change the role later from the same page. An invitation lasts seven days, and you can resend
+		it or take it back.
 	</p>
 	<table>
-		<thead><tr><th>Mode</th><th>An uninvited login gets…</th></tr></thead>
+		<thead><tr><th>Role</th><th>What they can do</th></tr></thead>
 		<tbody>
-			<tr><td><code>invite_only</code></td><td>a user row and a "pending" screen. No organisation is created, and there is nothing for an admin to review.</td></tr>
-			<tr><td><code>approval</code></td><td>the same, plus one access request that a global admin approves into a new or existing organisation, or rejects with a note.</td></tr>
-			<tr><td><code>open</code></td><td>a personal organisation of their own.</td></tr>
+			<tr><td><strong>Owner</strong></td><td>Everything in the organisation. Only an owner can add another owner or delete the organisation.</td></tr>
+			<tr><td><strong>Admin</strong></td><td>Runs the organisation day to day: people, settings and content.</td></tr>
+			<tr><td><strong>Member</strong></td><td>Uses the app and manages the things they created.</td></tr>
 		</tbody>
 	</table>
 	<p>
-		The access request is written when the email is <em>verified</em>, not when a magic link is
-		requested — so the queue cannot be filled by typing a stranger's address into the login box. An
-		optional domain allow-list turns away obvious outsiders before any of that.
-	</p>
-	<p>
-		Invited users behave the same in all three modes: the pending-invitation handler runs first on
-		every login path, and every fallback gates on "has no memberships" rather than "is a new user" —
-		which is what stops someone who just lost their last organisation from being stranded.
+		Three roles won’t suit every business. Your developer can change what each one is allowed to do, or
+		add roles of your own, such as “Reviewer”.
 	</p>
 
-	<h2 id="roles">Roles and permissions: owner, admin, member, support</h2>
+	<h2 id="who-sees-what">Decide who can see what</h2>
 	<p>
-		A membership carries one of <code>owner</code>, <code>admin</code> or <code>member</code>. A
-		fourth role, <code>support</code>, can only be minted from the admin area, is excluded from
-		member counts, and is deliberately visible to the customer. Separately,
-		<code>users.isGlobalAdmin</code> is a platform flag — not a role inside any organisation.
+		Roles cover what someone can do. Groups cover what they can see. You might set up departments,
+		regions or clients, put people in them, and then share a document with Finance only.
+	</p>
+	<Screenshot
+		light={groupsLight}
+		dark={groupsDark}
+		url="your-app.com/settings"
+		alt="The Finance group’s dialog: people who can be added on the left, the three people already in the group on the right"
+		caption="Three people are in Finance. Anything shared with Finance is visible to them, and to owners and admins."
+	/>
+	<p>
+		The AI follows the same rules. If you can’t open a document, the assistant won’t quote it to you and an
+		agent you start won’t read it.
 	</p>
 	<p>
-		Permissions are CASL abilities computed on the server and shipped to the browser with the
-		session, so a nav item, a page guard and the route behind them all consult the same rules. As a
-		rough shape: owners and admins manage their organisation; members read it and write the things
-		they own; support behaves like an admin; global admins can do anything.
+		You don’t have to use groups. Until you restrict something, everyone in the organisation can see it.
 	</p>
-	<div class="note">
+
+	<h2 id="joining">Choose how new people get in</h2>
+	<p>When someone signs in without an invitation, one of three things happens. You pick which when you set the app up.</p>
+	<ul>
+		<li><strong>Invite only.</strong> They see a waiting page and go no further. This is how the app starts out.</li>
+		<li><strong>Ask first.</strong> They can request access, and one of your administrators approves or turns down the request.</li>
+		<li><strong>Open.</strong> They get an organisation of their own straight away, which suits a product people sign up to themselves.</li>
+	</ul>
+	<p>You can also limit the app to certain email domains, so only addresses at your company can sign in.</p>
+
+	<h2 id="look-after">Look after all your customers in one place</h2>
+	<p>
+		If you run the app for other businesses, your own staff get an admin area that lists every
+		organisation. From there they can approve access requests, suspend an organisation, or step inside
+		one to help.
+	</p>
+	<Screenshot
+		light={adminLight}
+		dark={adminDark}
+		url="your-app.com/admin"
+		alt="The admin area listing three organisations with their member counts and when each was last active"
+		caption="The admin area, with three customers."
+	/>
+	<p>
+		Customers can see when you’ve done that. While your colleague is inside, they show up in the customer’s
+		own list of people, marked as support. They can help with settings and content, but they can’t open
+		anyone’s <a href="/capabilities/chat/">chat conversations</a>.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>You can start with one organisation.</strong> An internal tool can hide everything to do with switching between them. If you take on a second later, your data doesn’t have to be moved or converted.</li>
+		<li><strong>One person can belong to several organisations</strong> and switch from the name at the top of the page.</li>
+		<li><strong>Groups control who can see something.</strong> Being in the group doesn’t let you edit it. That stays with the person who created it, and with admins.</li>
+		<li><strong>Your company’s own login can manage this for you</strong>, including who belongs to which organisation and with what role. Groups are still set in the app. See <a href="/capabilities/auth/">Signing in</a>.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="modes">One schema for one organisation or many</h3>
 		<p>
-			Two actions ignore the ability system on purpose and check the role directly: deleting an
-			organisation, and changing who owns it. Those are one-way doors, and an explicit
-			<code>role === 'owner'</code> test is easier to audit than a rule buried in a policy.
+			Every row of domain data carries a tenant id, and the schema is the same in both modes.
+			<code>TENANCY_MODE</code> chooses:
 		</p>
-	</div>
-
-	<h2 id="groups">Groups: which rows a person can see</h2>
-	<p>
-		A role says what kind of thing you may do. A group says which rows you may see. An organisation
-		declares group <em>types</em> — Department, Region, Client — each holding groups, each holding
-		members; that membership joins the authenticated context and decides who may read a knowledge
-		document or a dashboard.
-	</p>
-	<p>
-		It is part of the core rather than an optional extra, and it is inert until somebody uses it:
-		every row ships visible to the whole organisation, so an app that never creates a group type
-		behaves exactly as it did before one existed.
-	</p>
-
-	<div class="why">
+		<ul>
+			<li>
+				<code>multi</code>: people belong to many organisations through <code>tenant_users</code>, and the
+				session carries the current one.
+			</li>
+			<li>
+				<code>single</code>: one organisation is created at bootstrap and every admitted user joins it. The
+				switcher and the tenant-select screen go from the UI and answer 404 on the server. Members, roles,
+				invitations and settings stay.
+			</li>
+		</ul>
 		<p>
-			<strong>Why being restricted is a column.</strong> Restriction is an explicit value on the
-			row, not "has rows in the grants table". Infer it from the grants instead, and deleting the last group
-			a document was shared with publishes that document to the entire organisation, silently. Here
-			the row stays restricted with an empty grant list, which matches nobody — so it narrows to its
-			owner and to admins. Deleting a group that still grants something is refused with a count of
-			what it would affect, and forcing it still only ever narrows.
+			Going from <code>single</code> to <code>multi</code> needs no migration, because the tenant column was
+			always there. Retrofitting one means auditing every query on the day a second customer arrives.
 		</p>
-	</div>
 
-	<p>
-		The check itself is SQL, written once: a predicate <em>added to</em> the tenant predicate, never
-		a replacement for it, and never a condition buried in the ability system — the same rule "is
-		this row mine?" has always followed here. Owners, admins and support are not narrowed. A row you
-		may not see answers the same 404 as one that does not exist, so the API is not an existence
-		oracle in either direction.
-	</p>
-	<p>
-		Every read path follows it: the documents list, the hybrid search, the three tools an agent uses
-		to read the knowledge base, the answers the chat box gives, the uploaded original behind a
-		document, and the dashboards. An agent run resolves its requester's groups when it runs rather
-		than when it was queued, so a run started before somebody left a group does not read on their
-		old access. Being in a group grants read only — editing a document or a dashboard stays with its
-		owner or an admin.
-	</p>
-
-	<div class="note">
+		<h3 id="signup">Sign-up modes</h3>
+		<p><code>SIGNUP_MODE</code> decides what an uninvited login gets. The default is <code>invite_only</code>.</p>
+		<table>
+			<thead><tr><th>Mode</th><th>Uninvited login</th></tr></thead>
+			<tbody>
+				<tr><td><code>invite_only</code></td><td>A user row and a pending screen. No organisation is created and there’s nothing to review.</td></tr>
+				<tr><td><code>approval</code></td><td>The same, plus one access request. A global admin approves it into a new or existing organisation, or rejects it with a note.</td></tr>
+				<tr><td><code>open</code></td><td>A personal organisation. Under <code>single</code>, they join the one organisation as a member.</td></tr>
+			</tbody>
+		</table>
 		<p>
-			A membership change is a nudge to the people it moved, so somebody who loses a group watches
-			the content disappear rather than clicking into a 404. Organisations and roles can come from
-			the identity provider (<a href="/capabilities/auth/">IdP-managed tenancy</a>), but groups are
-			still the app's own: the OIDC sign-in reads a <code>groups</code> claim without mapping it.
-			The open kit speaks neither SAML nor SCIM; both come with the commercial
-			<a href="/plugins/sso/">single sign-on plugin</a>, available to partners.
+			The access request is written once the email address is verified. Typing a stranger’s address into the
+			login box doesn’t add anything to the queue. <code>ALLOWED_EMAIL_DOMAINS</code> restricts sign-in and
+			invitations to exact domains.
 		</p>
-	</div>
+		<p>
+			Pending invitations are handled first on every login path, in all three modes. The fallbacks check for
+			“has no memberships”, which also covers someone who has just lost their last organisation.
+		</p>
 
-	<h2 id="isolation">Tenant isolation: a predicate you cannot forget quietly</h2>
-	<p>
-		Every domain query filters by the tenant id taken from the authenticated context — never from
-		anything the client sent. That predicate is also what keeps the composite indexes selective, so
-		it is load-bearing twice over.
-	</p>
-	<p>
-		Cross-tenant SQL exists in exactly two places: the admin routes, and the pre-tenant part of the
-		auth path (sign-in, invite acceptance). A test pins that list, so widening it is a decision
-		somebody makes on purpose rather than a refactor that slips through.
-	</p>
-	<p>
-		On top of that, every tenant table also carries a Postgres row-level-security policy. The
-		policies ship switched off, with the application role created but unable to log in, and a
-		catalog-driven test that fails the build if a new tenant table arrives without one. Turning
-		enforcement on is a configuration change — the scaffolding is already in place and already
-		tested.
-	</p>
+		<h3 id="roles">Roles and permissions</h3>
+		<p>
+			The built-in roles are <code>owner</code>, <code>admin</code>, <code>member</code> and
+			<code>support</code>. Support can only be given from the admin area and isn’t counted as a member.
+			<code>users.isGlobalAdmin</code> is a flag on the person for platform staff, separate from any role.
+		</p>
+		<p>
+			Permissions are CASL abilities, computed on the server and sent to the browser with the session. A nav
+			item, a page guard and the route behind them read the same rules. To change them, edit the role matrix
+			in <code>apps/web/src/kit.ts</code>. To add a role, declare it in <code>packages/shared/src/units.ts</code>;
+			that needs no migration.
+		</p>
+		<p>
+			Deleting an organisation and changing its owner check the role directly and ignore the matrix. They
+			can’t be undone easily, and an explicit <code>role === 'owner'</code> is simple to audit.
+		</p>
 
-	<h2 id="admin">The admin area, and entering a customer's organisation</h2>
-	<p>
-		Everything cross-tenant lives behind one global-admin middleware, so the blast radius of that
-		capability is one file. When an admin enters a customer's organisation to help them, the app
-		inserts a real <code>support</code> membership row rather than special-casing the request. The
-		auth middleware keeps its single invariant — you must be a member — and the customer can see who
-		is in their organisation.
-	</p>
+		<h3 id="groups">How group visibility is stored</h3>
+		<p>
+			A restrictable row has an explicit <code>visibility</code> column, with a junction table to groups. The
+			restriction is never inferred from the grants. If it were, deleting the last group a document was shared
+			with would publish that document to the whole organisation. As it is, a restricted document with no
+			grants narrows to its owner and the admins. Deleting a group that still grants something is refused with
+			a count of what it affects, unless you force it.
+		</p>
+		<p>
+			The check is one SQL predicate added to the tenant predicate. Owners, admins and support aren’t
+			narrowed. A row you can’t see answers the same 404 as one that doesn’t exist, so the API doesn’t reveal
+			which it is. The documents list, hybrid search, the agents’ knowledge tools, chat, original file
+			downloads and dashboards all use it.
+		</p>
+		<p>
+			An agent run looks up its requester’s groups when it runs, so a run queued before someone left a group
+			doesn’t read with their old access. A membership change also updates the affected people’s open pages.
+		</p>
+		<p>
+			OIDC sign-in reads a <code>groups</code> claim but doesn’t map it to groups in the app. SAML and SCIM
+			come with the commercial <a href="/plugins/sso/">single sign-on plugin</a>, available to partners.
+		</p>
 
-	<h2>The CLI runs inside one organisation too</h2>
-	<p>
-		Logging the CLI in ends with a tenant-scoped API key, so every command already runs inside one
-		organisation and travels the same middleware and the same abilities as the UI. There is no
-		second permission model for machines.
-	</p>
+		<h3 id="isolation">Tenant isolation</h3>
+		<p>
+			Every domain query filters by the tenant id from the authenticated context, never by one the client
+			sent. The same filter keeps the composite indexes selective.
+		</p>
+		<p>
+			Cross-tenant SQL exists in two places: the admin routes, and the part of sign-in that runs before an
+			organisation is known. A test pins that list.
+		</p>
+		<p>
+			Every tenant table also has a Postgres row-level security policy, and a test fails the build if a new
+			table arrives without one. The policies aren’t enforced today: the app connects as the database owner,
+			which bypasses them, and the kit’s <a href="https://github.com/rocketflare-dev/rocketflare/blob/main/docs/RLS.md" target="_blank" rel="noopener">docs/RLS.md</a>
+			says not to turn enforcement on yet. The filter in each query is what keeps organisations apart.
+		</p>
+
+		<h3 id="admin">Entering a customer’s organisation</h3>
+		<p>
+			Everything cross-tenant sits behind one global-admin middleware. Entering an organisation inserts a real
+			<code>support</code> membership, so the auth middleware keeps its one rule (you must be a member) and the
+			customer’s owners can see who is there.
+		</p>
+
+		<h3 id="the-cli-runs-inside-one-organisation-too">The command line</h3>
+		<p>
+			Signing in to the CLI ends with an API key for one organisation. Commands go through the same middleware
+			and permissions as the browser.
+		</p>
+	</Fragment>
 </ConceptLayout>

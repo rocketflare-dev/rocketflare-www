@@ -64,6 +64,8 @@ function toMarkdown(html) {
 	// Navigation, not content: the previous/next pager and the concept sidebar.
 	s = s.replace(/<nav\b[^>]*class="[^"]*\bpager\b[^"]*"[\s\S]*?<\/nav>/g, ' ')
 	s = s.replace(/<aside\b[^>]*class="[^"]*\bside\b[^"]*"[\s\S]*?<\/aside>/g, ' ')
+	// A screenshot is a day and a night <picture> (Screenshot.astro): one is enough here.
+	s = s.replace(/<picture\b[^>]*class="[^"]*\bdark\b[^"]*"[\s\S]*?<\/picture>/g, ' ')
 	// <picture> wraps <source>s around one <img>; keep the img.
 	s = s.replace(/<source\b[^>]*>/g, ' ')
 
