@@ -43,20 +43,20 @@ export interface SitePage {
 export const PAGES: SitePage[] = [
 	{
 		path: '/',
-		title: 'Rocketflare — the open-source SaaS starter kit you copy and ship',
+		title: 'Rocketflare: build and own the app your business needs',
 		nav: 'Home',
 		description:
-			'A free, open-source SaaS starter kit: sign-in, teams and permissions, an AI assistant over your documents, dashboards and background jobs are already built. Copy it, rename it, ship your product — running on your laptop in about two minutes.',
+			'A free, open-source base for your own business app or SaaS product: sign-in, teams and permissions, an AI assistant and agents that work on your records, integrations and background jobs are already built.',
 		audience: 'both',
 		order: 0,
 		ready: true,
 	},
 	{
 		path: '/tour/',
-		title: 'Tour — every screen you get on day one',
+		title: 'Tour: see an app built on Rocketflare',
 		nav: 'Tour',
 		description:
-			'See what is already built before you commit a weekend to it: sign-in, people and roles, chat, AI agents, document search, usage and the admin area — every screen, as it looks on the first run — and the dashboards you add as a plugin.',
+			'Real screens from an app built on Rocketflare: a sales process, an AI assistant and agents that work on its records, connections to a CRM and a calendar, people and roles, and what the AI costs.',
 		audience: 'builder',
 		order: 1,
 		ready: true,

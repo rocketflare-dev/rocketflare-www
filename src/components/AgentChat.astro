@@ -44,7 +44,7 @@ const { agent = 'your coding agent', turns, typeIn = false } = Astro.props
 	.turn.you { align-self: flex-end; align-items: flex-end; }
 	.turn.agent { align-self: flex-start; align-items: flex-start; }
 	.who {
-		font-size: 0.72rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
@@ -54,7 +54,7 @@ const { agent = 'your coding agent', turns, typeIn = false } = Astro.props
 	.bubble {
 		padding: 0.8rem 1.05rem;
 		border-radius: 16px;
-		font-size: 0.95rem;
+		font-size: 1.03rem;
 		color: var(--text-bright);
 		border: 1px solid var(--border);
 	}
@@ -63,7 +63,7 @@ const { agent = 'your coding agent', turns, typeIn = false } = Astro.props
 		border-color: color-mix(in srgb, var(--orange) 40%, transparent);
 		border-bottom-right-radius: 4px;
 		font-family: var(--mono);
-		font-size: 0.9rem;
+		font-size: 1rem;
 	}
 	.agent .bubble {
 		background: var(--bubble-agent);
@@ -72,7 +72,7 @@ const { agent = 'your coding agent', turns, typeIn = false } = Astro.props
 	}
 	.bubble p { margin: 0; }
 	.checks { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
-	.checks li { position: relative; padding-left: 1.4rem; font-size: 0.9rem; color: var(--text); }
+	.checks li { position: relative; padding-left: 1.4rem; font-size: 1rem; color: var(--text); }
 	.checks li::before {
 		content: '✔';
 		position: absolute;

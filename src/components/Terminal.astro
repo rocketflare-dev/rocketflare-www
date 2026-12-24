@@ -58,7 +58,7 @@ const copyText = copy ?? lines.filter((l) => l.cmd !== undefined).map((l) => l.c
 	}
 	.dots { display: inline-flex; gap: 5px; }
 	.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--frame-dots); opacity: 0.6; }
-	.title { font-family: var(--mono); font-size: 0.74rem; opacity: 0.6; }
+	.title { font-family: var(--mono); font-size: 0.85rem; opacity: 0.6; }
 	.copy {
 		margin-left: auto;
 		display: inline-flex;
@@ -66,7 +66,7 @@ const copyText = copy ?? lines.filter((l) => l.cmd !== undefined).map((l) => l.c
 		gap: 0.35rem;
 		padding: 0.25rem 0.6rem;
 		font: inherit;
-		font-size: 0.74rem;
+		font-size: 0.85rem;
 		font-weight: 600;
 		color: var(--terminal-text);
 		background: color-mix(in srgb, var(--terminal-text) 10%, transparent);
@@ -90,7 +90,7 @@ const copyText = copy ?? lines.filter((l) => l.cmd !== undefined).map((l) => l.c
 		padding: 0.6rem 1.2rem 0.75rem;
 		border-top: 1px dashed color-mix(in srgb, var(--terminal-text) 15%, transparent);
 		font-family: var(--mono);
-		font-size: 0.8rem;
+		font-size: 0.9rem;
 		color: var(--terminal-ok);
 	}
 </style>

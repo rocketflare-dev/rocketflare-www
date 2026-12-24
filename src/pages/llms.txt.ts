@@ -79,7 +79,7 @@ ${CONCEPTS.map((c) => `- [${c.title}](${base}/capabilities/${c.slug}/): ${c.blur
 - [docs/CONCEPTS.md](${GITHUB_URL}/blob/main/docs/CONCEPTS.md): the full subsystem reference
 - [SETUP.md](${GITHUB_URL}/blob/main/SETUP.md): the step-by-step setup walkthrough
 - [docs/DEPLOY.md](${GITHUB_URL}/blob/main/docs/DEPLOY.md): the Cloudflare topology reference
-- [docs/ADAPTING.md](${GITHUB_URL}/blob/main/docs/ADAPTING.md): the rename checklist for a fresh copy
+- [Adapting guide](${GITHUB_URL}/blob/main/.claude/skills/rf-adapt/adapting.md): the rename checklist for a fresh copy
 `
 
 	return new Response(body, {
