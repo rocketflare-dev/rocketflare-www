@@ -1,166 +1,179 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import DiagramSteps from '../../components/DiagramSteps.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import docsLight from '../../assets/screens/documents.light.png'
+import docsDark from '../../assets/screens/documents.dark.png'
+
+const emailExample = `// after the change has been saved
+await queueEmail(ctx, {
+  to: carrier.email,
+  subject,
+  html: emailShell(ctx.config, subject, \`<p>\${escapeHtml(message)}</p>\` + emailButton(link, 'Upload it')),
+  text: message,
+  link,
+  reason: 'carriers.insurance_expiring',
+  tenantId: ctx.tenantId,
+})`
 ---
 <ConceptLayout
 	slug="email-and-files"
 	source={[
-		'packages/kit-platform-cloudflare/src/email.ts',
-		'packages/kit-core/src/files/internal/storage.ts',
-		'apps/web/src/api/routes/files.ts',
-		'apps/web/src/api/routes/uploads.ts',
+		'packages/kit-core/src/email/outbound.ts',
+		'packages/kit-sdk/src/email.ts',
 		'packages/kit-core/src/files/uploads.ts',
-		'packages/kit-core/src/files/upload-targets.ts',
-		'packages/kit-core/src/files/tables/pending-uploads.ts',
-		'packages/kit-core/src/files/internal/tables/files.ts',
+		'packages/kit-core/src/files/files.ts',
+		'packages/kit-sdk/src/uploads.ts',
 		'packages/kit-contracts/src/files.ts',
+		'docs/DEPLOY.md',
 	]}
 >
 	<p>
-		The app sends the mail it needs, such as magic links and invitations, through
-		<a href="#email">Resend</a>, and <a href="#no-key">logs each message instead of failing</a>
-		while no provider is set up. Files people upload <a href="#uploads">go straight to storage</a>
-		on R2, and <a href="#files-table">each organisation can download only its own</a>.
+		Some things should reach people when they aren’t looking at the app, and some of what you work with arrives as a
+		PDF or a photo. Your app can already send an email and look after a file. What you add is when and why.
 	</p>
 
-	<h2 id="email">Email: one fetch call to Resend, no SDK</h2>
+	<h2 id="emails">What it sends without being asked</h2>
+	<ul>
+		<li><strong>Sign-in links</strong>, for people who sign in by email.</li>
+		<li><strong>Invitations</strong> to join an organisation.</li>
+		<li><strong>The answer to an access request</strong>, if you approve people before they can join.</li>
+		<li><strong>A warning</strong> when a connection to another service stops working.</li>
+	</ul>
 	<p>
-		Sending mail is one function over plain <code>fetch</code> against Resend's HTTP API. There is no
-		vendor SDK in the bundle, because the whole surface being used is a single POST with a JSON body
-		— and an SDK would be a dependency, a bundle-size cost and a Node-compatibility risk in exchange
-		for nothing.
-	</p>
-	<p>
-		Templates share a shell and a call-to-action helper, and cover the magic link, the organisation
-		invitation, the invitation-accepted notice and the access-request decision. The from address and
-		the branding come from configuration, so changing them is not a code change.
+		They carry your app’s name and come from an address on your own domain.
 	</p>
 
-	<h2 id="no-key">With no API key, mail is logged rather than failed</h2>
+	<h2 id="your-emails">Send your own</h2>
 	<p>
-		With no mail provider configured, a message is not an error. It is written to the log — loudly,
-		with any link printed on its own line — and reported as delivered-false. Nothing throws, nothing
-		retries, and no code path branches on whether email "works".
+		Your developer can send an email at any point in your process. Acme might tell a carrier that their insurance
+		certificate is about to expire, or let someone know their leave was approved. It goes out in the background, so
+		nobody waits for it. <a href="/capabilities/events-and-automation/">When this happens, do that</a> covers setting
+		one thing off from another.
 	</p>
-	<div class="why">
+	<p>
+		To receive email, add the <a href="/plugins/inbox/">Inbox plugin</a>. Forward a supplier’s invoice to your app
+		and it arrives with its attachments.
+	</p>
+
+	<h2 id="files">Keep files with the work they belong to</h2>
+	<p>
+		Two kinds of upload work from the start: a picture for your profile, and documents for
+		<a href="/capabilities/knowledge/">search and the assistant</a>.
+	</p>
+	<Screenshot
+		light={docsLight}
+		dark={docsDark}
+		url="your-app.com/documents"
+		alt="The Knowledge page listing five documents, among them a fleet maintenance schedule and customs paperwork, with tabs below for pasting text or uploading a file"
+		caption="Documents at Acme Logistics. The Upload file tab takes PDFs, Word and Excel files, and text."
+	/>
+	<p>
+		For anything else, your developer adds uploads to <a href="/capabilities/your-data/">your own records</a>: a signed
+		delivery note on a delivery, or photos on a damage claim. They choose which types of file are allowed and how
+		big they can be.
+	</p>
+	<p>
+		Files are private to the organisation they were uploaded in, and the app checks that you’re signed in and allowed
+		each time you open one. A restricted document’s original file is restricted too.
+	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>You need an email service before you go live.</strong> Resend and Cloudflare both work. Resend’s free tier is enough to start with.</li>
+		<li><strong>While you’re building, you don’t.</strong> Emails are written to your developer’s screen, sign-in link included.</li>
+		<li><strong>It isn’t for newsletters.</strong> It sends one message to one person about something that happened. There’s no mailing list or unsubscribe link.</li>
+		<li><strong>A failed email is tried again</strong>, up to three more times. After that it’s dropped and nobody is told.</li>
+		<li><strong>Notifications stay in the app.</strong> The bell shows when an agent needs an answer. If you want an email as well, ask for it.</li>
+		<li><strong>Files can be up to 5 MB to begin with.</strong> Your developer can raise that. If the connection drops during an upload, it starts again from the beginning.</li>
+		<li><strong>Uploads aren’t scanned for viruses,</strong> and there’s no limit on how much an organisation can store.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="email">Choosing a sender</h3>
 		<p>
-			<strong>Why degrade instead of fail.</strong> This is what makes a fresh clone signable-in
-			with zero external credentials. Sign-in is a magic link; a magic link is an email; an email
-			with no provider would normally be a hard stop before the first screen. Treating the absent
-			provider as a delivery channel of last resort — your terminal — removes the only credential
-			that would otherwise be mandatory on day one.
+			<code>EMAIL_SENDER</code> names one service and <code>EMAIL_FROM</code> the address. If a send fails, the app
+			never tries the other service.
 		</p>
-	</div>
+		<table>
+			<thead><tr><th>Setting</th><th><code>resend</code> (the default)</th><th><code>cloudflare</code></th></tr></thead>
+			<tbody>
+				<tr><td>Sends through</td><td>Resend’s HTTP API, with <code>fetch</code></td><td>Cloudflare Email Sending, the <code>EMAIL</code> binding</td></tr>
+				<tr><td>Needs</td><td>The <code>RESEND_API_KEY</code> secret</td><td><code>[[send_email]]</code> in both wrangler files</td></tr>
+				<tr><td>Sending domain</td><td>Verified at Resend, with any DNS</td><td>Onboarded in the Worker’s account, on Cloudflare DNS</td></tr>
+				<tr><td>Set up by <code>pnpm provision</code></td><td>Yes</td><td>No</td></tr>
+			</tbody>
+		</table>
+		<p>A new Cloudflare account has a daily sending quota. Past it, nobody gets a sign-in link.</p>
 
-	<h2>Which emails are queued, and which are sent inline</h2>
-	<p>
-		Invitation mail — created, bulk, resent — and the access-request decision notice are queued.
-		Those routes answer as soon as the row exists, and a provider outage becomes a retry with
-		backoff rather than a failed request.
-	</p>
-	<p>
-		The magic link is sent inline, on purpose. Somebody is sitting in front of the login form
-		waiting for it, and moving it to a queue trades a latency they can feel for a durability they
-		would never notice. When the work has a human waiting on it, latency wins.
-	</p>
-	<div class="note">
+		<h3 id="no-key">With no sender configured</h3>
 		<p>
-			The queued payload carries the link explicitly, so the console fallback still prints a usable
-			accept URL when no provider is configured. The development path and the production path go
-			through the same handler.
+			The message is logged, with its link on a line of its own, and reported as not delivered. Nothing throws. This is
+			how you sign in on a fresh clone with no accounts. In production the link is left out of the log, so set a sender
+			up or use Google, Microsoft or OIDC.
 		</p>
-	</div>
 
-	<h2>File storage: a small interface over R2</h2>
-	<p>
-		File storage sits behind a small service interface — put, get, head, delete, list — whose one
-		implementation wraps the native R2 binding. Keys are built by a helper and always take the shape
-		<code>tenants/&lbrace;tenantId&rbrace;/&lbrace;scope&rbrace;/&lbrace;uuid&rbrace;-&lbrace;filename&rbrace;</code>,
-		so a single prefix scopes one tenant, or one scope within it, for listing or bulk deletion. The
-		UUID means every key is unique whatever the client happened to call the file.
-	</p>
-	<p>
-		Downloads stream through the Worker, so every download passes the same organisation and
-		visibility checks as every other route. Uploads do not have to: the next section is how a file
-		gets in.
-	</p>
+		<h3 id="outbox">Sending from your own code</h3>
+		<CodeBlock
+			lang="ts"
+			code={emailExample}
+		/>
+		<p>
+			<code>queueEmail</code> writes an <code>email_outbox</code> row and a job that carries only the row’s id, so the
+			recipient and the text never sit on the queue. The content is cleared once the message is sent. An unsent one
+			keeps it for seven days, and every row goes after thirty.
+		</p>
+		<p>
+			To save the email in the same transaction as its cause, use <code>writeEmail</code> inside the transaction and
+			<code>enqueueEmail</code> after the commit. If the enqueue fails, nothing sends the row later. Sign-in links skip
+			the queue, because someone is waiting for them.
+		</p>
 
-	<h2 id="uploads">Uploads: ask, put, confirm</h2>
-	<p>
-		An upload takes three requests. The client first asks <code>POST /api/uploads</code> for a
-		place to put the file, naming the kind of upload, the file's name, type and size. Every check
-		that kind makes runs here, before a byte moves: permission, type, size, an empty file, and
-		whether storage (and, for a document, conversion and embeddings) is configured at all. The
-		answer is a <code>PUT</code> URL that lasts 10 minutes, recorded in a
-		<code>pending_uploads</code> row.
-	</p>
-	<p>
-		The client then <code>PUT</code>s the bytes with the type and length it declared, and asks
-		<code>POST /api/uploads/:id/confirm</code>. Confirm checks the stored object's size and type
-		against the declaration — a mismatch is refused and the object deleted — and only then writes
-		the <code>files</code> row, or the document. An upload belongs to its organisation and the
-		person who started it: anyone else's upload id is a 404, and so is a second confirm. A nightly
-		task deletes the objects of uploads nobody confirmed.
-	</p>
-	<p>
-		Where the <code>PUT</code> goes depends on one setting, and the client cannot tell which. With an
-		R2 API token's key pair set, the Worker presigns a URL on R2's S3 API (the binding itself cannot
-		presign), signing the type, the length and write-once, and the file goes straight to the bucket.
-		Without the key pair the URL is the Worker's own, which holds the same rules itself; deployed,
-		it takes at most 10 MB a file. Provisioning writes the bucket's CORS rule, and local
-		development needs no R2 credentials.
-	</p>
-	<div class="why">
+		<h3 id="uploads">How an upload works</h3>
+		<figure class="figure">
+			<DiagramSteps
+				steps={['Ask', 'Upload', 'Confirm']}
+				describedBy="upload-steps"
+				title="An upload: ask for a place to put the file, upload it, then confirm that it arrived"
+			/>
+		</figure>
+		<ol id="upload-steps">
+			<li><strong>Ask.</strong> <code>POST /api/uploads</code> names the target, file name, type and size. Permission, type and size are checked before a byte moves. The answer is a <code>PUT</code> URL that lasts 10 minutes.</li>
+			<li><strong>Upload.</strong> The client sends the bytes with the type and length it declared. The key can be written once.</li>
+			<li><strong>Confirm.</strong> <code>POST /api/uploads/:id/confirm</code> compares what arrived with what was declared, then writes the row. A mismatch is refused and the object deleted.</li>
+		</ol>
 		<p>
-			<strong>Why direct uploads are opt-in.</strong> The <code>FILES</code> binding cannot presign, so
-			a direct URL is signed against R2's S3 API and needs an R2 API token. Without one, every upload
-			goes through the Worker's own URL, which holds the same rules, up to 10 MB a file deployed.
+			Only the person who started an upload can confirm it. A nightly task deletes files that were never confirmed.
 		</p>
-	</div>
-	<div class="note">
 		<p>
-			A direct upload is a single <code>PUT</code>, so 5 GiB is the ceiling, with no multipart
-			upload and no resume. A presigned URL is not spent by the confirm: for its 10 minutes it can
-			write the key again once the confirmed object is gone. The nightly task deletes such an
-			object for the kit's own targets, and a plugin owns that cleanup for its own.
+			With an R2 key pair set (<code>R2_ACCESS_KEY_ID</code> and <code>R2_SECRET_ACCESS_KEY</code>), the URL is
+			presigned and the file goes straight to the bucket. Without it, the file goes through the Worker and is limited to
+			10 MB once deployed. The client code is the same. A direct upload is a single <code>PUT</code>, with no multipart
+			and no resume.
 		</p>
-	</div>
 
-	<h2 id="files-table">The files table is the only thing the browser can name</h2>
-	<p>
-		A <code>files</code> table records id, tenant, uploader, scope, key, filename, content type,
-		size and creation time. Rows are immutable: there is no <code>updated_at</code>, because a file
-		is not edited, it is replaced by another file. The browser only ever references a file by that
-		row's id — never by a storage key.
-	</p>
-	<p>
-		Writes go object first and row second; if the insert fails, the object is deleted. Downloads
-		are tenant-scoped lookups — another tenant's
-		file is a 404, not a 403 — and carry an ETag from R2 so a repeat request is a 304.
-	</p>
+		<h3 id="upload-targets">Adding an upload to your records</h3>
+		<p>
+			Each kind of upload is a <em>target</em>. The kit has <code>avatars</code>, <code>uploads</code> and
+			<code>documents</code>, each capped at 5 MB. A domain declares its own in <code>uploadTargets</code> with a
+			permission, content types and <code>maxBytes</code>. Its <code>confirm</code> writes your row. Give it an
+			<code>owner</code>, and the file follows the visibility of the record it belongs to.
+		</p>
 
-	<h2>Upload targets, and the download default</h2>
-	<p>
-		Each kind of upload is a target with its own rules: the kit's are <code>avatars</code>,
-		<code>uploads</code> and <code>documents</code>, and a plugin adds its own. An avatar must be
-		one of a short list of image types, every target is capped by size, and an empty file is
-		rejected outright. Apart from the Worker's own upload URL, no core route takes a file in its
-		request body.
-	</p>
-	<div class="why">
+		<h3 id="files-table">Storing and serving files</h3>
 		<p>
-			<strong>Why almost everything downloads as an attachment.</strong> Only the avatar image
-			types are served inline. Everything else — SVG very much included — is sent with a
-			<code>Content-Disposition: attachment</code> header, so a stored HTML page or a scripted SVG
-			cannot execute on the application's own origin against a live session. Rendering user-supplied
-			markup inline is a stored-XSS primitive; the attachment header removes it, and the cost is
-			that one class of file downloads instead of previewing.
+			Objects live in R2 under <code>tenants/&lt;tenantId&gt;/&lt;scope&gt;/&lt;uuid&gt;-&lt;name&gt;</code>. The
+			browser only knows the id of a <code>files</code> row. Downloads stream through the Worker, and a file from another
+			organisation is a 404. The uploader or an admin can delete a file. A document’s original goes when the document does.
 		</p>
-	</div>
-	<div class="note">
 		<p>
-			A missing storage binding is a loud 503 rather than a silent no-op. Realtime can degrade
-			quietly because nothing is lost; storage cannot, because an upload that appears to succeed
-			and stores nothing is data loss.
+			PNG, JPEG, GIF, WebP and PDF open in the browser. Everything else downloads, SVG and HTML included, because a
+			stored page or script would otherwise run on your app’s own address with the reader signed in.
 		</p>
-	</div>
+		<p>
+			There’s no endpoint that lists files. Replacing a profile picture leaves the old object in storage. With no bucket
+			bound, an upload answers 503.
+		</p>
+	</Fragment>
 </ConceptLayout>

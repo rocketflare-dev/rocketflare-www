@@ -1,202 +1,173 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
 import DiagramCascade from '../../components/DiagramCascade.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import flagsLight from '../../assets/screens/feature-flags.light.png'
+import flagsDark from '../../assets/screens/feature-flags.dark.png'
 
-/** How one flag is decided for one organisation (apps/web/src/permissions/features.ts). */
+/** How one flag is decided for one person (`evaluateFlagIn`, packages/kit-contracts/src/registry/features.ts). */
 const evaluation = [
-	{ label: 'Release gate', detail: 'dark in this environment → off' },
+	{ label: 'Deployment', detail: 'turned off, or not shipped here → off' },
 	{ label: 'Override', detail: 'this organisation was forced on or off' },
-	{ label: 'On / Off', detail: 'the platform state, for everyone' },
+	{ label: 'Role', detail: 'a role that gets features early → on' },
+	{ label: 'On / Off', detail: 'the setting for everyone' },
 	{ label: 'Rollout', detail: 'inside the percentage?' },
-	{ label: 'Default', detail: 'what the registry entry says' },
+	{ label: 'Default', detail: 'nothing saved: what the code says' },
 ]
 ---
 <ConceptLayout
 	slug="feature-flags"
 	source={[
-		'packages/shared/src/features.ts',
 		'packages/kit-contracts/src/registry/features.ts',
+		'packages/kit-core/src/features/internal/resolve.ts',
 		'packages/kit-core/src/http/middleware/feature.ts',
-		'packages/kit-core/src/features/internal/features.ts',
 		'packages/kit-ui/src/navigation/feature-guards.ts',
+		'apps/web/src/ui/pages/admin/FeatureFlags.tsx',
 	]}
 >
-	<h2>Two questions: does it ship, and who has it yet?</h2>
 	<p>
-		"Is this feature on?" is really two questions, and conflating them is how flag systems go
-		wrong. <em>Does this surface exist in this deployment at all?</em> is a release decision, made
-		when you deploy. <em>Which organisations have it yet?</em> is a rollout decision, made by an
-		administrator afterwards, without shipping anything.
+		A feature flag is a switch for one part of your app. Say you’ve built route planning and one customer has
+		agreed to try it. You put it live switched off, turn it on for them, and carry on improving it. The rest of your
+		customers don’t see it until you say so.
 	</p>
-	<p>
-		So there are two layers. The release gate is a single deployment variable listing the keys this
-		environment ships — blank means none, which is the direction you want a mistake to fail in.
-		The rollout lives in the database: a platform state per flag, plus an override per
-		organisation, both edited from the admin area. One function composes them, in this order:
-	</p>
-	<figure class="figure">
-		<DiagramCascade
-			tiers={evaluation}
-			arrowLabel="first that answers"
-			describedBy="flag-evaluation"
-			title="How one feature flag is decided for one organisation: the release gate first, then an override, then the platform state"
-		/>
-		<figcaption>
-			The release gate is consulted only for a flag that asked to be gated, so an everyday rollout
-			needs no deployment change — only a genuinely dark feature does.
-		</figcaption>
-	</figure>
-	<table id="flag-evaluation">
-		<thead><tr><th>Step</th><th>What it decides</th></tr></thead>
-		<tbody>
-			<tr><td>Release gate</td><td>the flag asked to be environment-gated and this environment does not list it — off, and nothing below is consulted</td></tr>
-			<tr><td>Override</td><td>this organisation was forced on or forced off; that beats the percentage in either direction</td></tr>
-			<tr><td>On / Off</td><td>the platform state, applying to everyone with no override</td></tr>
-			<tr><td>Rollout</td><td>the organisation (or the person) falls inside the percentage, decided by a hash rather than a coin toss</td></tr>
-			<tr><td>Default</td><td>no row exists at all, so the flag's own registry entry answers</td></tr>
-		</tbody>
-	</table>
+	<Screenshot
+		light={flagsLight}
+		dark={flagsDark}
+		url="your-app.com/admin/feature-flags"
+		alt="The Feature flags page: a flag called Knowledge facts set to Off, with Off, On and Rollout buttons, and two organisations listed underneath as Forced on"
+		caption="This feature is off for everyone except Acme Logistics and Northwind Freight."
+		priority
+	/>
 
-	<div class="why">
-		<p>
-			<strong>Why the override beats the rollout.</strong> That is what an override is for: the
-			design partner who must have it on day one, and the customer who must not get it at all.
-			Being forced is an explicit value on the row and the row's presence is the exception — so the
-			admin screen offers On, Off or Default, never a checkbox that cannot express "I have not
-			decided".
-		</p>
-	</div>
-
-	<h2>A flag is not a permission</h2>
+	<h2 id="choose">Choose who gets it</h2>
 	<p>
-		This is the load-bearing rule on the page, and it comes from a real incident rather than a
-		principle. It is tempting to express a flag as something the permission system can answer —
-		the vocabulary is already there, the guards are already written. Do that and a platform
-		administrator, whose permissions are a wildcard over everything, satisfies the check for every
-		flag that exists.
-	</p>
-	<p>
-		An application built on this kit shipped exactly that. Five routes were open in production to
-		platform staff, while the same feature's dashboards and reporting — gated a different way —
-		stayed correctly dark. Two sources of truth, disagreeing, in a design whose whole point was to
-		have one.
-	</p>
-	<div class="why">
-		<p>
-			<strong>So every gate reads the same list.</strong> The resolved flags travel on the
-			authenticated context as a plain array of strings, and the server, the browser and the
-			command line all ask that array. A wildcard permission cannot widen a string comparison. The
-			permission-shaped form still exists for an application that genuinely wants entitlements per
-			customer, but nothing that hides an unreleased surface may use it.
-		</p>
-	</div>
-
-	<h2>The four doors a feature has to be gated at</h2>
-	<p>
-		Hiding the navigation entry is the part everyone remembers. The kit treats a feature as
-		something with four doors, and the sharp one is not the nav:
-	</p>
-	<table>
-		<thead><tr><th>Door</th><th>How it is gated</th></tr></thead>
-		<tbody>
-			<tr>
-				<td>API routes</td>
-				<td>one optional entry beside the route prefix, so the whole surface is dark at once — declared once, like authentication</td>
-			</tr>
-			<tr>
-				<td>The analytics layer</td>
-				<td>the cube list is filtered per request, so a gated feature's data is not queryable either</td>
-			</tr>
-			<tr>
-				<td>Dashboard templates</td>
-				<td>the one that <em>creates rows</em> — templates seed themselves into every organisation on first load, so an ungated template arrives everywhere the moment you deploy</td>
-			</tr>
-			<tr>
-				<td>Nav, routes, settings tabs</td>
-				<td>a guard that takes a flag and a permission as two separate facts, rather than pretending a flag is a permission</td>
-			</tr>
-		</tbody>
-	</table>
-	<p>
-		A gated API route answers 404, not 403. A 403 tells the caller the feature exists and they are
-		not allowed it, which is exactly the thing a dark release is trying not to say.
-	</p>
-
-	<h2>Flag keys are code; the rollout is a hash</h2>
-	<p>
-		A flag key is declared in the shared package beside its description, the same way prompts and
-		agents are. Adding one needs no migration; mistyping one in a gate is a type error rather than
-		a route that quietly 404s for ever. Evaluation walks the registry, so a database row whose key
-		no longer exists is inert by construction — retiring a flag is: remove the gate, deploy, delete
-		the line.
-	</p>
-	<p>
-		The cost of that choice, stated plainly: an administrator cannot invent a flag key without a
-		deploy. That is deliberate. A flag no code reads does nothing, so the code and its registry
-		line ship together.
-	</p>
-	<p>
-		Who falls inside a percentage is a hash of the flag key and the unit — an organisation, or a
-		person — rather than a random draw, which buys three properties worth naming:
+		The switches are under <span class="ui">Admin</span>, on the <span class="ui">Feature flags</span> tab. Each one has
+		three settings:
 	</p>
 	<ul>
-		<li>
-			<strong>Raising a percentage only ever adds.</strong> The percentage is not part of what is
-			hashed, so nobody who is already inside a rollout falls out of it when you go from 10% to 25%.
-		</li>
-		<li>
-			<strong>Flags do not correlate.</strong> The key is part of what is hashed, so one flag's
-			first 10% is not the same 10% as the next flag's — otherwise every early rollout lands on the
-			same unlucky customers.
-		</li>
-		<li>
-			<strong>The same unit always gets the same answer</strong>, on every request and in every
-			isolate, with nothing stored.
-		</li>
+		<li><strong><span class="ui">Off</span></strong> means nobody has it.</li>
+		<li><strong><span class="ui">On</span></strong> means everybody does.</li>
+		<li><strong><span class="ui">Rollout</span></strong> gives it to a percentage of organisations, or of people. Go from 10% to 50% and everyone who already had it keeps it.</li>
 	</ul>
-	<div class="note">
-		<p>
-			That hash is a wire format, not an implementation detail: changing it reshuffles every live
-			rollout under way. It is pinned by tests with fixed expected values, so a well-meaning
-			improvement fails loudly instead of silently moving customers in and out of a beta.
-		</p>
-	</div>
+	<p>
+		You can also pick an organisation and press <span class="ui">Force on</span> or <span class="ui">Force off</span>.
+		That beats the main setting. Use it for the customer who’s trying something early, and for the one who has asked
+		you not to change anything until after their busy season.
+	</p>
 
-	<h2>Flags resolve with the session, not a second request</h2>
+	<h2 id="what-they-see">What people see</h2>
 	<p>
-		Flags are resolved where the session is resolved — one more part of the query that already
-		loads the user, their organisation and their groups — so a request costs nothing extra to know
-		what is on. API-key callers read theirs alongside, with no cache, so a rollout reaches a script
-		on its very next call.
+		If a feature is off for you, it isn’t there: no menu item and no page, and its address says “not found”. When you
+		change the setting for one organisation, its open pages update by themselves. A change for everyone reaches people
+		the next time they load the app.
 	</p>
-	<p>
-		Changing an override for one organisation nudges that organisation, and open browser tabs
-		refresh what they can see without a reload. A platform-wide change does not fan out — that
-		would be one message per organisation on the platform — so it reaches open sessions the next
-		time they ask who they are, which for a rollout is the right trade.
-	</p>
-	<div class="note">
-		<p>
-			<strong>Client-side hiding is cosmetic, as everywhere else in the kit.</strong> The gated
-			code still ships in the browser bundle and a determined reader can find it. The server is the
-			protection: the routes are 404, the data is not queryable, and the dashboards do not exist.
-		</p>
-	</div>
 
-	<h2>What feature flags here are not</h2>
+	<h2 id="when">When you don’t need one</h2>
 	<p>
-		There is no per-person targeting beyond choosing to count people rather than organisations in a
-		rollout, no scheduling, and no experiment framework — a flag here answers "who has this yet",
-		not "which variant performed better".
+		If one company uses your app, you may only want flags for trying something with a share of your staff first. Small changes
+		and fixes don’t need one. For deciding who’s allowed to do something, use
+		<a href="/capabilities/tenancy/">roles and groups</a>.
 	</p>
-	<p>
-		Cloudflare ships a flag product, and it was considered and turned down for this job: its model
-		is your account, your apps, your flags, with no notion of <em>your customers</em>, so
-		per-organisation state would have to live as targeting-rule data that an application writes
-		through an operator API. A toggle is a whole-object write with no safe concurrent update, the
-		audit trail records a token rather than a person, and there is no local store — which would
-		break the promise that this kit runs from a clone with nothing configured. It remains the right
-		tool for rolling the kit's own code across deployments; that is a different job from deciding
-		which of your customers has what.
-	</p>
+
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Your developer creates the switch.</strong> They add it when they build the feature. You can’t make a new one from the admin page.</li>
+		<li><strong>Only the people who run the app can change them.</strong> An admin in one of your customers’ organisations doesn’t see this page.</li>
+		<li><strong>You can’t pick out a person or a date.</strong> A rollout can count people, but it chooses them for you, and there’s no timer.</li>
+		<li><strong>Turning a feature off doesn’t delete anything.</strong> The records stay where they are and come back with the feature.</li>
+		<li><strong>It doesn’t compare versions.</strong> Flags say who has a feature. They don’t measure whether it did better.</li>
+		<li><strong>Take old switches out.</strong> Once everyone has the feature, ask your developer to remove the flag.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="order">How a flag is decided</h3>
+		<p>
+			Two questions are kept apart. Whether a feature exists in this deployment is configuration, read before any
+			database row. Who has it yet is a row that a global admin changes without a deploy.
+		</p>
+		<figure class="figure">
+			<DiagramCascade
+				tiers={evaluation}
+				arrowLabel="first that answers"
+				describedBy="flag-evaluation"
+				title="How one feature flag is decided: the deployment first, then the organisation’s override, an early role, on or off, the percentage and the default"
+			/>
+		</figure>
+		<table id="flag-evaluation">
+			<thead><tr><th>Step</th><th>What it decides</th></tr></thead>
+			<tbody>
+				<tr><td>Deployment</td><td>Off if <code>FEATURES_DISABLED</code> names the flag. Off if it’s <code>environmentGated</code> and <code>FEATURES_ENABLED</code> doesn’t name it</td></tr>
+				<tr><td>Override</td><td>This organisation was forced on or off</td></tr>
+				<tr><td>Role</td><td>The person’s role is listed in <code>aheadOfRollout</code>. Jobs and events don’t read this one</td></tr>
+				<tr><td>On / Off</td><td>The platform setting</td></tr>
+				<tr><td>Rollout</td><td><code>featureBucket(key, id)</code> is below the percentage</td></tr>
+				<tr><td>Default</td><td>No row has been saved, so the flag’s <code>defaultState</code> applies</td></tr>
+			</tbody>
+		</table>
+		<p>
+			Set <code>environmentGated</code> on anything half-built. If someone forgets the variable, the feature is missing,
+			which is safer than an unfinished one appearing in production. <code>FEATURES_DISABLED</code> is the emergency
+			stop and beats everything else.
+		</p>
+
+		<h3 id="declare">Declaring one</h3>
+		<CodeBlock
+			lang="ts"
+			code={`// in a domain's shared entry
+features: {
+  'route-planning': {
+    label: 'Route planning',
+    description: 'Suggests the order to make deliveries in.',
+    defaultState: 'off',
+    defaultRolloutUnit: 'tenant',
+    environmentGated: false,
+  },
+}`}
+		/>
+		<p>
+			Keys are code, so adding one needs no migration and a typo in a gate is a type error. To retire a flag, remove
+			the gates, deploy, then delete the entry. Its saved rows stay in the database and do nothing.
+		</p>
+
+		<h3 id="doors">Gate every way in</h3>
+		<table>
+			<thead><tr><th>Way in</th><th>Gate</th></tr></thead>
+			<tbody>
+				<tr><td>API routes</td><td><code>requireFeature('…')</code> beside the mount. It answers 404 <code>feature_disabled</code>, since a 403 would confirm that the feature exists</td></tr>
+				<tr><td>Hooks that create rows</td><td>Check the flag before writing, or every new organisation gets the rows</td></tr>
+				<tr><td>Pages, menu items and settings tabs</td><td>A guard with <code>feature</code>, next to the permission</td></tr>
+				<tr><td>Agents</td><td><code>meta.feature</code></td></tr>
+				<tr><td>Cubes and dashboard templates</td><td>With the analytics plugin, both are filtered for each request</td></tr>
+			</tbody>
+		</table>
+		<p>
+			The server does the protecting. Gated code still ships in the browser bundle, where someone determined could read it.
+		</p>
+
+		<h3 id="not-a-permission">Never check a flag as a permission</h3>
+		<p>
+			A global admin’s permissions cover everything, so asking “can this person access the feature?” always answers yes
+			for your own staff, whatever the flag says. Every gate reads <code>auth.features</code> through
+			<code>hasFeature</code>, a plain list worked out with the session.
+		</p>
+
+		<h3 id="rollout">How a percentage is chosen</h3>
+		<p>
+			The bucket is a hash of the flag key and the organisation or person, from 0 to 99. The same one always gets the
+			same answer, and raising the percentage only adds. Because the key is part of the hash, two flags don’t start with
+			the same 10%. Changing the hash would reshuffle every rollout in progress, so tests pin its output.
+		</p>
+		<p>
+			With one organisation, a rollout has to count people. Background work has no person, so a flag that counts people
+			resolves to off there unless it’s on for everyone or for that organisation.
+		</p>
+
+		<h3 id="when-it-takes-effect">When a change takes effect</h3>
+		<p>
+			Flags are read in the same query as the session, or alongside it for an API key, so the next request sees the
+			change. An override also sends <code>features.changed</code> to that organisation’s open tabs. A platform-wide
+			change doesn’t, because that would be one message per organisation.
+		</p>
+	</Fragment>
 </ConceptLayout>
