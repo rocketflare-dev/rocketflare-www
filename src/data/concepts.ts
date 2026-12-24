@@ -40,7 +40,7 @@ export interface Concept {
 	group: ConceptGroupKey
 }
 
-export type ConceptGroupKey = 'business' | 'people' | 'ai' | 'integrations' | 'everyday' | 'build' | 'developers'
+export type ConceptGroupKey = 'start' | 'business' | 'people' | 'ai' | 'integrations' | 'everyday' | 'build' | 'developers'
 
 export interface ConceptGroup {
 	key: ConceptGroupKey
@@ -55,16 +55,23 @@ export interface ConceptGroup {
 /** The headings on /capabilities/ and in its sidebar, in display order. */
 export const CONCEPT_GROUPS: ConceptGroup[] = [
 	{
+		key: 'start',
+		title: 'Get started',
+		tone: 'blue',
+		icon: 'compass',
+		lede: 'New here? This is how an app gets built, from the first idea to people using it.',
+	},
+	{
 		key: 'business',
 		title: 'Your business app',
 		tone: 'orange',
 		icon: 'rocket',
-		lede: 'Start here: what you can build, and how your own records and steps fit in.',
+		lede: 'What you can build, and how your own records and steps fit in.',
 	},
 	{
 		key: 'people',
 		title: 'People and access',
-		tone: 'blue',
+		tone: 'cyan',
 		icon: 'users',
 		lede: 'Who can get in, and what they can see and do once they’re there.',
 	},
@@ -92,7 +99,7 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 	{
 		key: 'build',
 		title: 'Building your app',
-		tone: 'cyan',
+		tone: 'blue',
 		icon: 'puzzle',
 		lede: 'How the work gets done, how you bring in plugins and how you stay up to date.',
 	},
@@ -108,6 +115,18 @@ export const CONCEPT_GROUPS: ConceptGroup[] = [
 
 /** Every concept, grouped by `group`; the order inside a group is the order here. */
 const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
+	{
+		slug: 'get-started',
+		title: 'How to build with Rocketflare',
+		blurb: 'You describe how your business works, agree a plan and try each piece as it’s built. You don’t need to write code yourself.',
+		seoTitle: 'How to build with Rocketflare: from an idea to a live app',
+		seoDescription:
+			'How a business app gets built on Rocketflare: what to prepare, who does the building, how a plan becomes stages, what it costs and what happens after it goes live. Written for people who don’t code.',
+		icon: 'map',
+		anchor: '',
+		referenceAnchor: '13-the-kit-and-the-app',
+		group: 'start',
+	},
 	{
 		slug: 'business-apps',
 		title: 'Build any business app',
@@ -267,7 +286,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		// and /integrations/ (worker/index.ts 301s all three here).
 		slug: 'integrations',
 		title: 'Integrations',
-		blurb: 'Connect the services your customers already use, and see at a glance whether each connection is working.',
+		blurb: 'Connect the other software you use, and see at a glance whether each connection is working.',
 		icon: 'plug',
 		anchor: '17-integrations',
 		group: 'integrations',

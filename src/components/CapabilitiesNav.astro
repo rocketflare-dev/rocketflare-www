@@ -15,7 +15,7 @@ const { slug } = Astro.props
 ---
 <div class="cap-nav">
 	<a href="/capabilities/" class:list={['overview', 'tone-blue', !slug && 'current']} aria-current={!slug ? 'page' : undefined}>
-		<span class="ico"><ConceptIcon name="compass" /></span> Overview
+		<span class="ico"><ConceptIcon name="layers" /></span> Overview
 	</a>
 	{CONCEPT_GROUPS.map((g) => (
 		<div class={`group tone-${g.tone}`}>
