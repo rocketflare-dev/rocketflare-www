@@ -1,197 +1,146 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
 import DiagramSequence from '../../components/DiagramSequence.astro'
 
-/** `rocketflare login` (apps/cli/src/auth.ts ↔ GET /auth/cli; docs/CONCEPTS.md §2, §11). */
+/** `rocketflare login` (packages/kit-cli/src/auth.ts, packages/kit-core/src/identity/sign-in/cli-login.ts). */
 const loginMessages = [
 	{ from: 0, to: 0, label: 'listen on 127.0.0.1:<port>' },
 	{ from: 0, to: 1, label: 'open /auth/cli?redirect_uri=…' },
-	{ from: 1, to: 2, label: 'sign in, pick a tenant' },
-	{ from: 2, to: 2, label: 'mint key cli:<hostname>' },
-	{ from: 2, to: 1, label: '302 → callback?key=&tenant_id=' },
+	{ from: 1, to: 2, label: 'sign in, pick an organisation' },
+	{ from: 1, to: 2, label: 'confirm on /cli/confirm' },
+	{ from: 2, to: 2, label: 'create key cli:<hostname>' },
+	{ from: 2, to: 1, label: 'callback URL with the key' },
 	{ from: 1, to: 0, label: 'GET /callback?key=…' },
-	{ from: 0, to: 2, label: 'GET /api/me verifies the key' },
+	{ from: 0, to: 2, label: 'GET /api/me checks the key' },
 	{ from: 0, to: 0, label: 'write config.json (0600)' },
 ]
 ---
 <ConceptLayout
 	slug="cli"
 	source={[
-		'packages/kit-cli/src/api.ts',
+		'apps/cli/README.md',
+		'apps/cli/src/cli.ts',
 		'packages/kit-cli/src/auth.ts',
 		'packages/kit-cli/src/config.ts',
 		'packages/kit-cli/src/errors.ts',
-		'apps/web/src/api/routes/auth/cli.ts',
+		'packages/kit-core/src/identity/sign-in/cli-login.ts',
+		'.claude/rules/kit/cli.md',
 	]}
 >
-	<h2>A thin client over the same API and the same schemas</h2>
 	<p>
-		Every internal tool and every B2B product eventually wants a command line — for scripts, for
-		continuous integration, for the person who would rather type than click. The risk is that the
-		CLI quietly grows its own idea of what the API returns, and then drifts.
+		Some jobs are quicker to type than to click, and some should run with nobody there. For those, your app comes with a
+		small program that developers use from a terminal, the text window on their computer. Acme could use it in a script
+		that adds each week’s depot notes to its documents, or has an agent check a list of suppliers one by one.
 	</p>
 	<p>
-		So the CLI is deliberately thin. It calls the same <code>/api/*</code> routes the browser calls,
-		authenticated with a tenant API key, and parses every response with the same
-		<code>@rocketflare/shared</code> schema the server validated the response against. There is one
-		<code>fetch</code> call site — <code>apps/cli/src/api.ts</code> — which attaches the bearer
-		token, parses the error envelope and maps a status onto an exit code. Commands themselves are
-		options in, one API call, output out.
-	</p>
-	<div class="why">
-		<p>
-			<strong>Why one contract, three consumers.</strong> A response type hand-written in the CLI
-			is a copy that nothing keeps honest. Importing the server's own schema means a field that
-			changes shape breaks the type check in the CLI at the same moment it breaks in the UI —
-			before anyone runs anything.
-		</p>
-	</div>
-	<p>
-		Adding a command follows the same order every time: schema in the shared package if the surface
-		is new, then the route, then a file under <code>apps/cli/src/commands/</code> that calls the API
-		client. Never the other way round.
+		It signs in as a person and gets that person’s access, in one organisation at a time. Most people who use your app
+		will never need to know it exists.
 	</p>
 
-	<h2>rocketflare login: the browser handoff, step by step</h2>
-	<p>
-		<code>rocketflare login</code> avoids asking anyone to paste a token. The sequence is small
-		enough to describe completely:
-	</p>
-	<figure class="figure">
-		<DiagramSequence
-			actors={['Terminal', 'Browser', 'App']}
-			messages={loginMessages}
-			describedBy="cli-login-steps"
-			title="rocketflare login: the terminal opens the browser, the app mints a key and sends it back to a loopback listener"
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>It doesn’t cover everything.</strong> It can list people and activity, add and search documents, start agents and check connections. Inviting people and changing settings are done in the app.</li>
+		<li><strong>Signing out doesn’t cancel the key.</strong> If a laptop is lost, an admin should choose <span class="ui">Revoke</span> next to its key in <span class="ui">Settings → API keys</span>. The key is named after the computer.</li>
+		<li><strong>It’s run from your app’s code.</strong> There’s no download to send to customers, so ask your developer to package it if you want one.</li>
+	</ul>
+
+	<Fragment slot="technical">
+		<h3 id="run">Running it</h3>
+		<CodeBlock
+			lang="sh"
+			code={`# from the repository root
+pnpm cli login --server https://app.example.com
+pnpm cli whoami
+pnpm cli --json members list | jq -r '.items[].email'
+pnpm cli docs search "customs paperwork"`}
 		/>
-		<figcaption>
-			The key crosses exactly one boundary — the app to a listener on the same machine — and only
-			because the callback address is pinned to <code>127.0.0.1</code> or <code>localhost</code>.
-		</figcaption>
-	</figure>
-	<ol id="cli-login-steps">
-		<li>The CLI starts a loopback HTTP listener on the first free port in <code>8765–8770</code>.</li>
-		<li>
-			It opens the browser at <code>/auth/cli</code> on the server, passing the callback URL and
-			the machine's hostname.
-		</li>
-		<li>
-			The server authenticates the person normally — no session sends them to the login page,
-			a session without an organisation sends them to the tenant picker, which is skipped
-			entirely in single-tenant mode.
-		</li>
-		<li>
-			It then mints a tenant API key named <code>cli:&lt;hostname&gt;</code> through the same
-			helper the settings page uses, records the creation in the activity log, and redirects back
-			to the loopback URL with the key, the tenant id and the tenant name.
-		</li>
-		<li>
-			The listener answers with a self-closing page, verifies the key against
-			<code>/api/me</code>, writes it to <code>~/.rocketflare/config.json</code> with mode
-			<code>0600</code>, and shuts down. The whole thing times out after five minutes.
-		</li>
-	</ol>
-	<p>
-		Because the key is created through the ordinary helper, it appears in Settings → API keys like
-		any other and is revoked in the same place. It is a normal tenant key that happens to have a
-		recognisable name.
-	</p>
-
-	<h2>Why the API key may travel in a query string</h2>
-	<p>
-		Handing a credential back in a URL is usually a bad idea, and it is only defensible because the
-		destination is pinned. The <code>redirect_uri</code> must be exactly
-		<code>http://127.0.0.1:&lt;port&gt;/callback</code> or
-		<code>http://localhost:&lt;port&gt;/callback</code> — any port, <code>http</code> only, no query
-		string, no fragment, no user info. Anything else is a 400 before the server does any work.
-	</p>
-	<div class="why">
 		<p>
-			<strong>Why an allowlist rather than a check.</strong> An open redirect on this route would
-			mail a working API key to whoever asked. Validating the shape of the target — rather than
-			trying to spot bad ones — means the key can only ever be delivered to a listener on the same
-			machine that started the login.
+			<code>pnpm --filter @rocketflare/cli build</code> bundles it into <code>apps/cli/dist/cli.js</code>, which runs under Node.
+			The package is private and CI doesn’t publish it. Renaming your app renames the command, its environment variables and
+			its config folder.
 		</p>
-	</div>
-	<p>
-		There is no device-code flow and no refresh. A key that needs replacing is revoked server-side
-		and a fresh login mints another; that is a smaller surface than a token lifecycle nobody
-		exercises.
-	</p>
 
-	<h2>The config file, env overrides and headless use</h2>
-	<p>
-		The key lands in <code>~/.rocketflare/config.json</code> alongside the server URL, the active
-		tenant and the signed-in user. The directory is created <code>0700</code> and the file
-		<code>0600</code>, re-tightened on every write rather than only at creation.
-	</p>
-	<p>
-		Environment variables win over the file. <code>ROCKETFLARE_API_KEY</code> and
-		<code>ROCKETFLARE_URL</code> make the CLI work in continuous integration with no browser and no
-		config file at all, and <code>ROCKETFLARE_CONFIG_DIR</code> relocates the directory, which is how
-		the tests keep away from a real home directory.
-	</p>
-	<div class="note">
+		<h3 id="commands">Commands</h3>
+		<table>
+			<thead><tr><th>Area</th><th>Commands</th></tr></thead>
+			<tbody>
+				<tr><td>You and the server</td><td><code>login</code>, <code>logout</code>, <code>whoami</code>, <code>status</code>, <code>config</code></td></tr>
+				<tr><td>The organisation</td><td><code>members</code>, <code>groups</code>, <code>keys</code>, <code>activity</code>, <code>features</code> (all read-only)</td></tr>
+				<tr><td>Agents</td><td><code>agents list</code>, <code>run</code>, <code>runs list</code>, <code>inspect</code>, <code>inventory</code>, <code>audit</code></td></tr>
+				<tr><td>Documents</td><td><code>docs list</code>, <code>search</code>, <code>ingest</code>, <code>retry</code>; <code>facts review</code></td></tr>
+				<tr><td>Integrations</td><td><code>integrations list</code>, <code>status</code>, <code>connect</code>, <code>test</code>, <code>endpoints</code></td></tr>
+				<tr><td>Checking the AI</td><td><code>traces</code>, <code>feedback</code>, <code>evals promote</code></td></tr>
+			</tbody>
+		</table>
 		<p>
-			<strong>No command ever prints a full key.</strong> <code>whoami</code>,
-			<code>status</code> and <code>keys list</code> show a prefix and four characters;
-			<code>login</code> reports where the key was stored, not what it is; and
-			<code>config</code> prints the effective configuration with the key masked. A secret that is
-			never rendered cannot be scrolled back to in a terminal buffer or captured in a CI log.
+			<code>agents run</code> takes a JSON file for one run or a JSONL file for a batch. <code>docs ingest</code> takes text files
+			only and shares them with the whole organisation.
 		</p>
-	</div>
 
-	<h2>Output for scripts: --json, stdout and stderr</h2>
-	<p>
-		Human output is a coloured table on standard output; diagnostics and progress go to standard
-		error, so redirecting one does not swallow the other. Every list and read command accepts
-		<code>--json</code>, which switches the whole output to the parsed response and nothing else —
-		no colour, no headers, no summary line — so it pipes straight into <code>jq</code>.
-	</p>
-	<p>
-		The command set is small and covers the things a script actually wants:
-		<code>login</code>, <code>logout</code>, <code>whoami</code>, <code>status</code>,
-		<code>config</code>, and <code>members list</code>, <code>keys list</code> and
-		<code>activity list</code> with paging. <code>--server</code> and <code>--json</code> are global
-		options.
-	</p>
-	<pre><code>rocketflare login --server https://app.example.com
-rocketflare whoami
-rocketflare members list --json | jq -r '.items[].email'</code></pre>
-
-	<h2>Exit codes: 0 ok, 1 error, 2 not signed in, 3 forbidden</h2>
-	<p>
-		A script needs to distinguish "you are not signed in" from "you are signed in and not allowed",
-		because the first is fixable by logging in again and the second is not. So those are separate
-		codes rather than a single generic failure.
-	</p>
-	<table>
-		<thead><tr><th>Code</th><th>Meaning</th></tr></thead>
-		<tbody>
-			<tr><td><code>0</code></td><td>success</td></tr>
-			<tr><td><code>1</code></td><td>an API failure other than 401 or 403, a network problem, bad options, anything unexpected</td></tr>
-			<tr><td><code>2</code></td><td>not logged in — no key in the config or the environment, or the server answered 401. The hint tells you to run <code>login</code></td></tr>
-			<tr><td><code>3</code></td><td>forbidden — the key's role in that organisation does not allow the action</td></tr>
-		</tbody>
-	</table>
-	<p>
-		Commands throw a typed error and never call <code>process.exit</code> themselves. One handler at
-		the top prints once and sets the exit code, which is also what lets the test suite run commands
-		in-process with an injected <code>fetch</code> and assert on the code without spawning
-		anything.
-	</p>
-
-	<h2>Shipped in the repository, not published to a registry</h2>
-	<p>
-		The package is private. It is built by continuous integration as a compile check and run from
-		the repository with <code>pnpm cli &lt;command&gt;</code>, or installed from a built
-		<code>dist/cli.js</code>.
-	</p>
-	<div class="note">
+		<h3 id="login">How sign-in works</h3>
+		<figure class="figure">
+			<DiagramSequence
+				actors={['Terminal', 'Browser', 'App']}
+				messages={loginMessages}
+				describedBy="cli-login-steps"
+				title="rocketflare login: the terminal opens the browser, the person confirms, and the app sends a new key back to a listener on the same machine"
+			/>
+		</figure>
+		<ol id="cli-login-steps">
+			<li>The CLI listens on the first free port from 8765 to 8770 and opens the browser at <code>/auth/cli</code>, with its callback address, the machine’s name and a random <code>state</code>.</li>
+			<li>The person signs in as usual and picks an organisation if they need to. Then they confirm on a page that says what’s about to happen. No key exists before that.</li>
+			<li>The server creates a key named <code>cli:&lt;hostname&gt;</code>, records it in the activity log, and gives the browser the callback URL with the key in it.</li>
+			<li>The CLI ignores a callback whose <code>state</code> isn’t its own. It checks the key against <code>/api/me</code> and saves it. The login gives up after five minutes.</li>
+		</ol>
 		<p>
-			Publishing a CLI means owning a public name, a release cadence and a support expectation.
-			That is a decision for the product built on the kit, not one the kit should make on its
-			behalf — so it ships private, and flipping that is a deliberate act.
+			A key in a URL is safe here only because the destination is fixed. The callback must be exactly
+			<code>http://127.0.0.1:&lt;port&gt;/callback</code> or the same on <code>localhost</code>, and anything else is a 400. The key
+			can only reach a program on the machine whose browser confirmed it.
 		</p>
-	</div>
+
+		<h3 id="config">Config, CI and coding agents</h3>
+		<p>
+			<code>~/.rocketflare/config.json</code> holds the server, key, organisation and user, readable by its owner alone. These
+			variables win over it:
+		</p>
+		<table>
+			<thead><tr><th>Variable</th><th>Sets</th></tr></thead>
+			<tbody>
+				<tr><td><code>ROCKETFLARE_API_KEY</code></td><td>The key</td></tr>
+				<tr><td><code>ROCKETFLARE_URL</code></td><td>The server. <code>--server</code> wins over both</td></tr>
+				<tr><td><code>ROCKETFLARE_CONFIG_DIR</code></td><td>Where <code>config.json</code> lives</td></tr>
+				<tr><td><code>ROCKETFLARE_DEBUG</code></td><td>Debug lines and stack traces on stderr</td></tr>
+			</tbody>
+		</table>
+		<p>
+			With no browser, skip <code>login</code>: create a key in Settings, export the first two and check with
+			<code>whoami</code>. The default server is <code>http://localhost:3000</code>. Only one login is stored at a time, and there’s
+			no device-code flow.
+		</p>
+
+		<h3 id="output">Output and exit codes</h3>
+		<p>
+			Results go to stdout and everything else to stderr. <code>--json</code> prints the server’s response and nothing more, and
+			on failure prints the error object. A key is only ever shown as its prefix and four characters.
+		</p>
+		<table>
+			<thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+			<tbody>
+				<tr><td><code>0</code></td><td>It worked</td></tr>
+				<tr><td><code>1</code></td><td>Any other failure: the network, a bad option, a 4xx or 5xx</td></tr>
+				<tr><td><code>2</code></td><td>Not signed in, or the server answered 401. Log in again</td></tr>
+				<tr><td><code>3</code></td><td>Signed in and not allowed (403). Logging in again won’t help</td></tr>
+			</tbody>
+		</table>
+
+		<h3 id="add">Adding a command</h3>
+		<p>
+			Write the <a href="/capabilities/contracts/">contract</a> and the route first. The command is then options in, one API
+			call, output out. Put it in <code>apps/cli/src/&lt;domain&gt;/index.ts</code> and list it in <code>apps/cli/src/app.ts</code>. Call
+			your route with <code>requireClient(ctx)</code>, parse with the schema the server used, and throw <code>CliError</code> in place
+			of exiting. Tests then run the command in-process with a fake <code>fetch</code>. The sales example has one to copy, in
+			<code>packages/kit-examples/src/example-sales/cli/</code>.
+		</p>
+	</Fragment>
 </ConceptLayout>

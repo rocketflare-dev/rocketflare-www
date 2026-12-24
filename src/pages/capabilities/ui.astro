@@ -1,154 +1,146 @@
 ---
 import ConceptLayout from '../../layouts/ConceptLayout.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import homeLight from '../../assets/screens/home.light.png'
+import homeDark from '../../assets/screens/home.dark.png'
 ---
 <ConceptLayout
 	slug="ui"
 	source={[
-		'apps/web/src/ui/index.css',
+		'packages/kit-ui/README.md',
+		'apps/web/src/ui/theme.css',
+		'apps/web/src/shared/theme-tokens.css',
+		'apps/web/src/brand.ts',
 		'apps/web/src/ui/App.tsx',
 		'packages/kit-ui/src/components/guards/RequireGuard.tsx',
 		'packages/kit-ui/src/navigation/nav-config.ts',
-		'packages/kit-ui/src/api/api-client.ts',
-		'packages/kit-ui/src/streams/internal/websocketStore.ts',
+		'packages/kit-examples/src/example-sales/web/ui/index.ts',
 	]}
 >
 	<p>
-		The browser app is one React shell your pages slot into: <a href="#tokens">your brand in one
-		block of tokens</a>, with a light and a dark theme, <a href="#guard">one guard</a> that hides a
-		page and its navigation link from anyone who may not use it, <a href="#data">a data layer</a>
-		that holds what the server said and nothing else, and <a href="#loading">a first load kept
-		small</a>.
+		Your app starts with its screens already working: a home page, a menu, settings, search, chat and notifications. The
+		pages for your own process go in beside them and look like they belong. It all works on a phone as well as a
+		computer, in the browser, with nothing to install.
+	</p>
+	<Screenshot
+		light={homeLight}
+		dark={homeDark}
+		url="your-app.com"
+		alt="The home page: a menu down the left, a greeting to Olivia with a box to ask anything, a chart of recent agent runs, and a summary of the documents held"
+		caption="Acme Logistics’ home page, in the look every app starts with."
+		priority
+	/>
+
+	<h2 id="brand">Make it yours</h2>
+	<p>
+		You can change the name, logo, colours and fonts, and the drawing on the sign-in page. You can also change the word for
+		an organisation, so a clinic’s screens and emails can say “practice”. There’s a light and a dark theme, and each person
+		picks the one they like.
 	</p>
 
-	<h2 id="tokens">Design tokens instead of raw colours</h2>
-	<p>
-		The stylesheet defines two themes, and the brand values for both live in one block at the top of
-		one file. Below them sit semantic tokens — surfaces, borders, text, shape, motion — and a small
-		set of component primitives. Components use the semantic classes or the kit's own tokens; a
-		palette utility like a raw blue-50 is not something you will find in a component, because the
-		point of a rebrand being one block is that nothing else may hard-code a colour.
-	</p>
-	<p>
-		A contrast test runs over the emitted tokens and gates the build against the accessibility
-		floors. Changing a brand colour is therefore a change you find out about immediately rather than
-		one a user finds out about later.
-	</p>
+	<h2 id="good-to-know">Good to know</h2>
+	<ul>
+		<li><strong>Colours and fonts are a developer’s job.</strong> There’s no page in Settings for them. Send your brand guide along with the first brief.</li>
+		<li><strong>Bring a logo that works on light and dark.</strong> One image is used for both themes.</li>
+		<li><strong>The screens are in English.</strong> Other languages aren’t built in.</li>
+	</ul>
 
-	<div class="why">
+	<Fragment slot="technical">
+		<h3 id="stack">What it’s built with</h3>
 		<p>
-			<strong>Why the scan is scoped by hand.</strong> Tailwind's automatic source detection is
-			switched off and re-enabled with explicit paths pointing only at the UI tree. Left on, it
-			detects sources from the package root and scans the whole repository — documentation, server
-			code, tests — and the component library then emits a component for every stray word in a
-			comment that happens to look like a class name. Scoping the scan is the difference between a
-			stylesheet that reflects the app and one that reflects the prose around it.
+			React 19, Vite, React Router 7, TanStack Query 5, and DaisyUI 5 on Tailwind 4. <code>packages/kit-ui</code> holds the
+			shell, the feature components and one hook per concept. The pages, the route table, the nav and the theme are your
+			app’s, in <code>apps/web/src/ui/</code>.
 		</p>
-	</div>
-	<div class="note">
+
+		<h3 id="pages">Adding your pages</h3>
+		<p>A domain declares its pages and menu entries in its UI half. The sales example does it like this:</p>
+		<CodeBlock
+			lang="ts"
+			code={`// packages/kit-examples/src/example-sales/web/ui/index.ts (shortened)
+export const exampleSalesUi = defineDomainUi({
+  id: EXAMPLE_SALES_ID,
+  shared: exampleSalesShared,
+  routes: [
+    { path: '/example-sales', load: () => import('./pages/LeadsPage'), guard: EXAMPLE_SALES_GUARD },
+    { path: '/example-sales/:id', load: () => import('./pages/LeadPage'), guard: EXAMPLE_SALES_GUARD },
+  ],
+  nav: [
+    {
+      label: 'Sales',
+      items: [
+        { to: '/example-sales', label: 'Leads', icon: BriefcaseIcon, guard: EXAMPLE_SALES_GUARD },
+      ],
+    },
+  ],
+  queryKeys: exampleSalesQueryKeys,
+})`}
+		/>
 		<p>
-			The same reasoning applies to dependencies. A package is only added to the scan if it ships
-			uncompiled classes, and only after measuring the output — a dependency whose styles are
-			already compiled and prefixed contributes nothing but stray components.
+			It can also add cards to Home, tabs to Settings and items to the header. Check
+			<code>@rocketflare/kit-sdk/ui-kit</code> before you build a control: page headers, search fields, tables’ pagination,
+			modals and empty states are there.
 		</p>
-	</div>
 
-	<h2>The provider tree, and why it is in that order</h2>
-	<p>
-		The tree is an error boundary, then the query client, then auth, then abilities, then the
-		websocket provider, then the router. Each layer depends on the one above it and on nothing
-		below.
-	</p>
-	<table>
-		<thead><tr><th>Layer</th><th>What it adds</th></tr></thead>
-		<tbody>
-			<tr><td>Error boundary</td><td>Outermost, so a failure anywhere below renders a page rather than a blank screen.</td></tr>
-			<tr><td>Query client</td><td>Server state, and one global handler that clears the cache and redirects on a 401.</td></tr>
-			<tr><td>Auth</td><td>The session, fetched once and parsed with the same schema the server validated it with.</td></tr>
-			<tr><td>Abilities</td><td>The CASL rules the server computed and shipped with that session.</td></tr>
-			<tr><td>WebSocket</td><td>Connects once the session has a tenant, reconnects when the tenant changes.</td></tr>
-			<tr><td>Router</td><td>Routes, with the layout mounted once and a second error boundary inside it.</td></tr>
-		</tbody>
-	</table>
-
-	<h2 id="guard">One guard primitive for pages and navigation alike</h2>
-	<p>
-		There is a single guard primitive. Coarse role guards and fine ability guards are compositions
-		of it, not parallel implementations — and a navigation item uses the same guard as the page it
-		opens.
-	</p>
-	<p>
-		That last detail is the one that matters in practice. When the nav and the route each decide
-		visibility their own way, they disagree eventually, and the symptom is a link that leads to a
-		403. Sharing the guard makes the two agree by construction.
-	</p>
-
-	<h2>Navigation with children</h2>
-	<p>
-		A side-nav item can carry children. Nested children open in place under their parent; drill
-		children replace the whole panel with a level of their own, with a back control to return. A
-		list of data records in the nav can drill too, opening a panel per record from one template.
-		The current location decides which level shows, so a reload or a shared link lands on the
-		drilled panel, and the same tree works in the icon rail and the mobile drawer. The guards
-		recurse through every level, so a child the reader cannot open is never shown.
-	</p>
-
-	<h2 id="data">The data layer: one client, one hook per resource</h2>
-	<p>
-		All HTTP goes through one client that sends credentials, turns the shared error envelope into a
-		typed error, and optionally parses the response with a zod schema — the same schema the server
-		validated the response against. There is no RPC client generated from the server's types, which
-		would drag the server's type graph into the browser bundle.
-	</p>
-	<p>
-		Above that: one hook file per resource, query keys from a central factory rather than inline
-		arrays, and shared query definitions as reusable option factories. Mutations invalidate through
-		the same key factory. Pagination has one shape everywhere.
-	</p>
-
-	<h2>Server data lives in the query cache, and only there</h2>
-	<p>
-		The query cache owns server state. The one client-side store holds exactly one thing: websocket
-		connection status, written only by the socket client. Component-local interface state is local
-		state; the theme and the density are DOM attributes. There is no store shadowing data the server
-		already owns.
-	</p>
-	<p>
-		Streaming chat is the single exception, and it is a narrow one. Assistant text accumulates in
-		local state as deltas arrive, because it is not true yet — then, when the stream signals the end
-		of the message, the finished message is written into the cache, which the server had already
-		persisted before sending that frame. The exception exists for the duration of one reply and
-		then closes.
-	</p>
-	<div class="why">
+		<h3 id="tokens">Theme and brand</h3>
+		<table>
+			<thead><tr><th>To change</th><th>Edit</th></tr></thead>
+			<tbody>
+				<tr><td>Fonts, corner radius, main colours</td><td><code>apps/web/src/shared/theme-tokens.css</code></td></tr>
+				<tr><td>Surfaces, borders, text, side menu, charts</td><td><code>apps/web/src/ui/theme.css</code></td></tr>
+				<tr><td>The name, tagline and word for an organisation</td><td><code>apps/web/src/brand.ts</code></td></tr>
+				<tr><td>The logo mark and sign-in drawing</td><td><code>apps/web/src/ui/brand/</code></td></tr>
+				<tr><td>Name, logo and favicon for one deployment, without a rebuild</td><td><code>APP_NAME</code>, <code>APP_LOGO_URL</code>, <code>APP_FAVICON_URL</code></td></tr>
+			</tbody>
+		</table>
 		<p>
-			<strong>Why the socket does not write state.</strong> Realtime events name a query-key root
-			and the browser invalidates it — the mapping lives in the shared package, so a new server
-			event type gets client behaviour without any hook subscribing to a socket. Components
-			subscribe to query state, never to the connection. A resource that nudges under a given
-			entity name simply names its query family the same thing and gets live refresh for free.
+			The default colours sit on one hue, 35, in both stylesheets. The header of <code>theme.css</code> gives the steps for
+			moving it. <code>/rf-design --brand</code> takes an image, URL or PDF of a brand guide and works out the theme with you.
+			The page title is set at build from <code>wrangler.toml</code>, whatever the environment.
 		</p>
-	</div>
+		<p>
+			Components use semantic classes or tokens and no colour literals. <code>pnpm test config contrast</code> checks text at
+			4.5:1 and control edges at 3:1 in each theme. In your app a pair below the floor prints a warning and doesn’t fail
+			the build. <code>pnpm design:lint</code> looks for raw colours, tiny type and similar.
+		</p>
+		<p>
+			Tailwind scans only the UI folders named by <code>@source</code> in <code>index.css</code>. A class used anywhere else is
+			never generated.
+		</p>
 
-	<h2 id="loading">Keeping heavy dependencies out of the main bundle</h2>
-	<p>
-		Heavy dependencies ship in lazy chunks and are imported by path from the pages that need them,
-		never from the shared component barrel that the shell loads eagerly. Markdown rendering lives
-		with the chat and agent pages; the charting and dashboard libraries live only in the analytics
-		chunk.
-	</p>
-	<p>
-		The build checks the shape rather than a byte count: a heavy library in the entry chunk, a second
-		copy of a shared library or a page pulled into start-up is reported at once. The start-up size has
-		a generous ceiling as a tripwire for an accident, and crossing it only warns.
-	</p>
+		<h3 id="guard">One guard for a page and its link</h3>
+		<p>
+			<code>RequireGuard</code> on a route and <code>guard</code> on its menu item take the same constant, so a link never
+			leads to a page its reader can’t open. A guard names a role, an ability or a feature flag. It only hides things: the
+			server does the enforcing.
+		</p>
+		<p>
+			A menu item can have children. Nested ones open in place, and with <code>display: 'drill'</code> they replace the whole
+			panel. The URL decides which level shows, so a shared link lands in the right place.
+		</p>
 
-	<h2>A page's code loads alongside the session</h2>
-	<p>
-		Every page but Home is its own lazy chunk. Left alone, a deep link or a refresh would wait for the
-		session, then for the page's code, then for its data. Instead the app matches the address against
-		its route table as it starts and asks for that page's code in the same moment it asks for the
-		session, so the data requests start as soon as the session answers. A link in the side nav starts
-		loading its page when the pointer reaches it or it takes focus, and a page whose code is already
-		in renders straight away, with no loading flash. Plugin and domain routes take part the same way.
-	</p>
+		<h3 id="data">Data</h3>
+		<ul>
+			<li>All HTTP goes through one client, which parses each response with its schema from the <a href="/capabilities/contracts/">shared contracts</a> and shows a toast when a change fails.</li>
+			<li>One <code>hooks/use&lt;Resource&gt;.ts</code> per resource holds its queries and mutations. Its keys come from a central list and are never written inline.</li>
+			<li>Server data lives in the query cache and nowhere else. Chat text still streaming is the exception, and it moves to the cache when the message ends.</li>
+			<li>The WebSocket carries no data. A <a href="/capabilities/background-work/#realtime">live update</a> names a query-key root, and the cache refetches it.</li>
+		</ul>
+
+		<h3 id="loading">Loading and bundle size</h3>
+		<p>
+			Pages other than Home are lazy chunks. On a deep link the app asks for the page’s code at the same moment as the
+			session. A menu link starts loading its page on hover or focus.
+		</p>
+		<p>
+			<code>pnpm build</code> warns when a heavy library such as the Markdown renderer reaches the start-up files, or when they
+			grow past the ceilings in <code>vite.config.ts</code> (five files, 500 kB of gzipped JavaScript). A second copy of a shared
+			library fails the build.
+		</p>
+		<p>
+			A tab left open across a deploy notices the new build from a response header, shows a banner, and reloads at its next
+			navigation. A form left open stays on the old build until then, and its save may fail.
+		</p>
+	</Fragment>
 </ConceptLayout>
