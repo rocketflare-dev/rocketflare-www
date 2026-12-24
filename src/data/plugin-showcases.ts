@@ -249,7 +249,7 @@ const sites: PluginShowcase = {
 			id: 'skills',
 			nav: 'Skills & CLI',
 			title: 'Bring an existing site across from Claude Code',
-			lede: 'Four agent skills install with the plugin. They work through the <code>rocketflare sites</code> commands, and none of them publishes.',
+			lede: 'Eight agent skills install with the plugin. They can set a site up, copy a design, move an existing site across, write a page, and build forms and collections.',
 			points: [
 				'<code>sites-copy-design</code> copies the look of a site you own into blocks, a theme and library elements, then compares screenshots side by side and iterates.',
 				'<code>sites-migrate</code> moves a site’s pages, images, redirects and menus in as drafts, crawling politely, and writes a migration report. A re-run picks up where it stopped.',
@@ -261,9 +261,9 @@ const sites: PluginShowcase = {
 		},
 	],
 	limits: [
-		'Collections: blog posts and similar content types are a later release.',
+		
 		'One organisation owns every site in a deployment. Customers creating their own sites, or bringing their own domains, is out of scope.',
-		'No favicon or site-wide social image setting.',
+		
 		'Media cannot be deleted from a library, and replacing an image does not update the pages using the old one.',
 		'A publish anywhere makes every page and image variant on every site render again.',
 		'Plain-text fields on the canvas are editable on hover or focus, so touch and keyboard users edit them in the side panel.',
@@ -354,7 +354,7 @@ export const SHOWCASES: Record<string, PluginShowcase> = {
 					'Signature wrapping is refused.',
 					'Every sign-in request is single-use, and a replayed assertion is caught.',
 					'The audience, the recipient and the time window are all checked.',
-					'Eight <code>sso_</code> tables, each with a row-level-security policy, in both tenancy modes.',
+					'Each organisation’s connection, domains and tokens are kept separate, in both tenancy modes.',
 				],
 			},
 		],

@@ -18,8 +18,8 @@ import ssoDark from '../../assets/screens/sso-login.dark.png'
 	]}
 >
 	<p>
-		There are no passwords for people to forget or for you to look after. Someone types their email address and
-		clicks the link you send them, or they use an account they already have at work.
+		There are no passwords for people to forget or for your developer to look after. Someone types their email
+		address and clicks the link the app sends them, or they use an account they already have at work.
 	</p>
 	<Screenshot
 		light={loginLight}
@@ -31,9 +31,9 @@ import ssoDark from '../../assets/screens/sso-login.dark.png'
 	/>
 
 	<h2 id="ways">Choose how people sign in</h2>
-	<p>You can offer one of these or several at once. The page shows a button for each one you’ve set up.</p>
+	<p>Your app can offer one of these or several at once. The page shows a button for each one your developer has set up.</p>
 	<table>
-		<thead><tr><th>Way in</th><th>Good for</th><th>What you need</th></tr></thead>
+		<thead><tr><th>Way in</th><th>Good for</th><th>What it needs</th></tr></thead>
 		<tbody>
 			<tr><td><strong>A link by email</strong></td><td>Anyone with an email address</td><td>Included. Your live app needs an email service to send it</td></tr>
 			<tr><td><strong>Google</strong></td><td>People with a Google account</td><td>Included. Your developer registers the app with Google</td></tr>
@@ -52,8 +52,7 @@ import ssoDark from '../../assets/screens/sso-login.dark.png'
 
 	<h2 id="sso">Using your company’s own login</h2>
 	<p>
-		If your company already has a single login for everything, people can use it here too. You can make it the
-		only way in. It can also decide which organisations each person belongs to and what role they have, so your
+		If your company already has a single login for everything, people can use it here too. It can be the only way in. It can also decide which organisations each person belongs to and what role they have, so your
 		IT team manages access in the place they already do.
 	</p>
 	<p>
@@ -72,18 +71,19 @@ import ssoDark from '../../assets/screens/sso-login.dark.png'
 
 	<h2 id="leavers">When someone leaves</h2>
 	<p>
-		Remove them from <span class="ui">Settings → People</span> and they lose access to your organisation
-		straight away. If you run the app, you can also block a person completely, which signs them out everywhere.
+		An owner or admin removes them from <span class="ui">Settings → People</span>, and they lose access to that
+		organisation straight away. The people who run the app can also block someone completely, which signs them
+		out everywhere.
 		<a href="/capabilities/tenancy/">Organisations and roles</a> covers who gets in to begin with.
 	</p>
 
 	<h2 id="good-to-know">Good to know</h2>
 	<ul>
-		<li><strong>People stay signed in</strong> until they sign out or haven’t used the app for 30 days. If your company’s login manages who belongs where, they sign in again at least every seven days, unless you change that.</li>
-		<li><strong>There’s no list of devices.</strong> You can’t see everywhere you’re signed in, or sign out one lost laptop from another computer.</li>
-		<li><strong>There’s no second step of its own.</strong> The app doesn’t ask for a code from your phone. If you need that, use a company login that does.</li>
+		<li><strong>People stay signed in</strong> until they sign out or haven’t used the app for 30 days. If your company’s login manages who belongs where, they sign in again at least every seven days, unless your developer changes that.</li>
+		<li><strong>There’s no list of devices.</strong> People can’t see everywhere they’re signed in, or sign out one lost laptop from another computer.</li>
+		<li><strong>There’s no second step of its own.</strong> The app doesn’t ask for a code from someone’s phone. If you need that, use a company login that does.</li>
 		<li><strong>Personal Microsoft accounts need an extra step.</strong> Someone with an outlook.com address signs in another way first, then connects Microsoft from their account page.</li>
-		<li><strong>Other software can sign in too.</strong> Create a key under <span class="ui">Settings → API keys</span>. It acts as the person who made it, and it stops working if they leave.</li>
+		<li><strong>Other software can sign in too.</strong> Someone who’s signed in creates a key under <span class="ui">Settings → API keys</span>. It acts as the person who made it, and it stops working if they leave.</li>
 	</ul>
 
 	<Fragment slot="technical">

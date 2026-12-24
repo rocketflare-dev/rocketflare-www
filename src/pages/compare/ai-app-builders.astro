@@ -100,8 +100,8 @@ const differences = [
 		tone: 'purple' as const,
 	},
 	{
-		title: 'Isolation is enforced, not generated',
-		body: 'Every row belongs to an organisation and every query names one. A configuration test fails the build if a function reads a tenant table without a tenant, and every analytics cube and plugin ships a two-organisation isolation test. A prompt cannot quietly remove that.',
+		title: 'Tests check that customers stay apart',
+		body: 'Every row belongs to an organisation and every query names one. A configuration test fails the build if a function reads a tenant table without a tenant. Our analytics plugin ships tests that two organisations can’t see each other’s figures.',
 		icon: 'building',
 		tone: 'blue' as const,
 	},

@@ -9,7 +9,7 @@ export const DRIZZLE_CUBE_URL = 'https://try.drizzle-cube.dev'
 const DOCS = `${GITHUB_URL}/blob/main`
 export const CONCEPTS_URL = `${DOCS}/docs/CONCEPTS.md`
 export const SETUP_URL = `${DOCS}/SETUP.md`
-export const ADAPTING_URL = `${DOCS}/docs/ADAPTING.md`
+export const ADAPTING_URL = `${DOCS}/.claude/skills/rf-adapt/adapting.md`
 export const DEPLOY_URL = `${DOCS}/docs/DEPLOY.md`
 export const CHANGELOG_URL = `${DOCS}/CHANGELOG.md`
 /** The 1.x porting notes, one per release from 1.0.0 on. */
@@ -68,7 +68,7 @@ export const PLUGINS_GITHUB_URL = 'https://github.com/rocketflare-dev/rocketflar
  * `npm run sync:security` vendors by default. They render at /security/<doc>/ and are never linked
  * on GitHub. Move the tag, re-sync and commit when a later release changes them.
  */
-export const SECURITY_DOCS_TAG = '1.14.0'
+export const SECURITY_DOCS_TAG = '1.15.1'
 /** GitHub private vulnerability reporting, one form per repository. */
 export const REPORT_KIT_VULN_URL = `${GITHUB_URL}/security/advisories/new`
 export const REPORT_PLUGINS_VULN_URL = `${PLUGINS_GITHUB_URL}/security/advisories/new`

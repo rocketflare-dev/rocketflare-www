@@ -49,7 +49,7 @@ const profiles = [
 	},
 	{
 		anchor: 'appwrite',
-		lead: 'Appwrite has the closest thing to an organisation model of these backends. As an Appwrite alternative, Rocketflare adds the rest of the application around it: admin, agents with approvals, a knowledge base and dashboards.',
+		lead: 'Appwrite has the closest thing to an organisation model of these backends. As an Appwrite alternative, Rocketflare adds the rest of the application around it: admin, agents with approvals and a knowledge base, with dashboards as a plugin.',
 		what: 'Appwrite is a BSD-licensed backend with auth, several database options including Postgres, storage, functions, messaging, realtime and site hosting. Self-hosting has the same features as its cloud, and since September 2026 it offers a vector database with built-in embeddings.',
 		strong: 'A permissive licence, full self-hosting, Teams with custom roles and team-based permissions, a broad all-in-one platform for web and mobile, and per-project pricing with unlimited seats.',
 		stops: 'There is no agent runtime, chat, evals or admin console for your customers, and we found no SAML sign-in for your users in its docs. Durable workflows that wait for a person are not part of it.',
@@ -80,7 +80,7 @@ const table = {
 const differences = [
 	{
 		title: 'The layers above the backend, written',
-		body: 'Organisations, invitations, roles and groups; an admin area with support access; an activity log; feature flags; dashboards with a semantic layer; a command-line tool with API keys. A backend service gives you the tables these would sit in.',
+		body: 'Organisations, invitations, roles and groups; an admin area with support access; an activity log; feature flags; a command-line tool with API keys; and dashboards as a plugin. A backend service gives you the tables these would sit in.',
 		icon: 'layers',
 		tone: 'blue' as const,
 	},
@@ -108,7 +108,7 @@ const pickThem = [
 const faqs = [
 	{
 		q: 'Is Rocketflare an alternative to Supabase?',
-		a: 'It sits a layer above. Supabase gives you Postgres, auth, storage and functions as a service; Rocketflare is a complete application on Postgres, with organisations, roles, SSO, an admin area, dashboards and an AI layer with durable agents and a knowledge base. Choose Supabase to build those layers yourself, or Rocketflare to start with them done.',
+		a: 'It sits a layer above. Supabase gives you Postgres, auth, storage and functions as a service; Rocketflare is a complete application on Postgres, with organisations, roles, SSO, an admin area and an AI layer with durable agents and a knowledge base. Dashboards are a plugin. Choose Supabase to build those layers yourself, or Rocketflare to start with them done.',
 	},
 	{
 		q: 'Is Rocketflare an alternative to Firebase?',
@@ -151,10 +151,10 @@ const sources = [
 	lede="A backend-as-a-service gives you a database, sign-in, storage and functions without running servers. That is real work saved, and it is the bottom layer. The organisation model, the admin area, the AI layer and every screen your customers see are still yours to build. Rocketflare starts with all of those, on plain Postgres in your own account."
 	glance={[
 		{ label: 'They give you', body: 'Managed backend parts: database, auth, storage, functions, realtime.' },
-		{ label: 'Rocketflare gives you', body: 'The application: organisations, roles, SSO, admin, dashboards, durable agents and a knowledge base, on Postgres.' },
+		{ label: 'Rocketflare gives you', body: 'The application: organisations, roles, SSO, admin, durable agents and a knowledge base, on Postgres. Dashboards are a plugin.' },
 		{ label: 'Lock-in', body: 'Supabase and Appwrite are permissive and portable; Firebase and Convex shape your code. Rocketflare is MIT code over plain Postgres.' },
 	]}
-	shortAnswer="Pick a backend platform when you want to design the application layers yourself, or when you are building for mobile. Pick Rocketflare when you would rather start with them built: a multi-tenant B2B app with SSO, an admin area, dashboards and an AI layer with durable agents and a knowledge base, as MIT-licensed code over a Postgres database you can move."
+	shortAnswer="Pick a backend platform when you want to design the application layers yourself, or when you are building for mobile. Pick Rocketflare when you would rather start with them built: a multi-tenant B2B app with SSO, an admin area and an AI layer with durable agents and a knowledge base, plus dashboards as a plugin, as MIT-licensed code over a Postgres database you can move."
 	profiles={profiles}
 	table={table}
 	differences={differences}

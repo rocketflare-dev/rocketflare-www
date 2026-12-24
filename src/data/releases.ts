@@ -195,6 +195,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'database', 'config', 'ui', 'security', 'plugins', 'roles', 'docs'],
 	},
+	{
+		version: '1.15.1',
+		date: '2026-12-24',
+		summary:
+			'Fixes and tighter security. An agent run now stops if the person who asked for it has left the organisation or been blocked. The approval card in chat shows everything a tool will act on, and approving runs exactly that. If an admin changes an integration’s address, people reconnect their own accounts to it.',
+		breaking: false,
+		migrations: false,
+		areas: ['ai', 'agents', 'ui', 'security', 'api', 'roles', 'docs', 'config'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */

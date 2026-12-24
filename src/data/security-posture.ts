@@ -73,7 +73,7 @@ export const POSTURE: PostureGroup[] = [
 		items: [
 			{ text: 'The organisation comes from the signed-in session or key, never from the request. Background work takes it from a payload the server wrote and re-reads rows with it.', href: THREAT_MODEL },
 			{ text: 'Every domain query filters by the organisation. A test fails any function that queries a tenant table without naming one, and each exception it allows carries a reason.', href: DATABASE },
-			{ text: 'Every tenant table, a plugin’s included, carries a row-level security policy. A coverage test fails a tenant table without one, and a table without a tenant column unless its exclusion is listed with a reason.', href: DATABASE },
+			{ text: 'Every tenant table, a plugin’s included, carries a row-level security policy. A coverage test fails a tenant table without one, and a table without a tenant column unless its exclusion is listed with a reason. The policies ship switched off: what keeps organisations apart today is the filter in every query.', href: DATABASE },
 			{ text: 'A restricted document’s visibility is a SQL predicate added to the organisation filter, never put in its place. An empty grant list means owners and admins only, never everyone.', href: TENANCY },
 			{ text: 'A row hidden from someone answers the same 404 as a row that does not exist.', href: TENANCY },
 			{ text: 'Single and multi mode share one schema. In single mode every multi-organisation route answers 404.', href: TENANCY },
@@ -144,7 +144,7 @@ export const POSTURE: PostureGroup[] = [
 			{ text: 'One resolver is the only place model credentials are decrypted, and they never leave the server.', href: AI_FOUNDATIONS },
 			{ text: 'Tools run with the access of the person asking, read when the tool runs. The model never chooses an organisation.', href: THREAT_MODEL },
 			{ text: 'The server owns the chat transcript. The client sends only the new message, and tools sent by the client are refused.', href: CHAT },
-			{ text: 'A tool that needs approval runs only in an agent run, never in chat, and an approval runs exactly the call the person was shown: that tool, those arguments or their edit, once.', href: AGENTS },
+			{ text: 'A tool that needs approval waits for a person, in chat and in agent runs, and is never offered to outside AI apps. Approving runs exactly the call the person was shown, or their edit of it in an agent run, once.', href: AGENTS },
 			{ text: 'A tool can be refused by rule before it runs, and the model is told why.', href: AGENTS },
 			{ text: 'A tool set that reads organisation content into a model and can send data out with nothing answering for it is refused: by the gate, by the plugin check, before an agent run’s first turn and in chat.', href: AGENTS },
 			{ text: 'A tool that fetches the web requests, without asking, only the exact address the person wrote or the organisation’s search returned. A link inside a fetched page never counts, any other address needs a person’s approval in an agent run and is refused in chat and over MCP, and an address carrying a key or token is always refused.', href: AGENTS },
@@ -178,7 +178,7 @@ export const POSTURE: PostureGroup[] = [
 		items: [
 			{ text: 'A plugin reaches the kit only through declared entries and the context it is handed. The plugin check refuses an import past them.', href: PLUGINS },
 			{ text: 'Everything a plugin adds carries its id: tables, jobs, routes, query keys and events, never `kit.`. Two plugins declaring one table fails the check.', href: PLUGINS },
-			{ text: 'A plugin’s tenant table must carry an isolation test, and the check refuses one without. A plugin that adds its own query surface owns the test that proves it stays in one organisation.', href: THREAT_MODEL },
+			{ text: 'A plugin that stores organisations’ data should ship a test that one can’t see another’s. The plugin check doesn’t look for that test, so look for it before you install one.', href: PLUGINS },
 			{ text: 'Public plugin routes live only under `/api/hooks/<id>`, rate-limited per IP and body-capped before the plugin runs, and get no organisation until the handler proves the caller.', href: PLUGINS },
 			{ text: 'Plugin routes that need sign-in are mounted after the kit’s, so a plugin cannot shadow a kit route.', href: API },
 			{ text: 'Signed state is HMAC with a purpose and an expiry, and the kit gives a callback one call that re-checks the person’s membership, role, block and organisation status.', href: PLUGINS },

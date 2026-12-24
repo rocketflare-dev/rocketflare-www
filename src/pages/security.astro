@@ -52,10 +52,12 @@ const actors = [
 	{ who: 'Member', may: 'Use what the permission matrix grants them in their organisation, and see documents visible to them.', mustNot: 'Reach another organisation, read a restricted document, or raise their own role.' },
 	{ who: 'Admin', may: 'Manage their organisation within the permission matrix.', mustNot: 'Create or remove an owner, or extract a stored credential.' },
 	{ who: 'Owner', may: 'Do everything in their organisation.', mustNot: 'Reach another organisation.' },
-	{ who: 'API key', may: 'Act as its organisation and role, within its scopes and expiry. Read its creator’s profile, and with a write scope edit it.', mustNot: 'Go past either, reach the admin area, or list or act in its creator’s other organisations, invitations or access requests.' },
+	{ who: 'API key', may: 'Act as its organisation and role, within its scopes and expiry. Read its creator’s profile, and with a write scope edit it.', mustNot: 'Go past either, create another key, reach the admin area, or list or act in its creator’s other organisations, invitations or access requests.' },
 	{ who: 'Support and global admins', may: 'Work across organisations through the admin area and the audited entry path.', mustNot: 'Keep elevated access after losing the role.' },
 	{ who: 'A document’s author', may: 'Supply text the model reads, including a colleague or the source of an uploaded file.', mustNot: 'Steer another person’s model turn into disclosing data or taking an action.' },
 	{ who: 'The model', may: 'Call tools bound to the requester’s scope.', mustNot: 'Choose an organisation, or do more than the requester could.' },
+	{ who: 'A connected AI app', may: 'Act for the one person who connected it, in one organisation, within the access they agreed to and their own permissions.', mustNot: 'Change organisation, act as anyone else, keep access after it is revoked, or be believed about its own name or logo.' },
+	{ who: 'The connected app’s model', may: 'Call the tools the organisation offers, through that app.', mustNot: 'Be trusted. Text in a document can steer it, so a result never widens its access or changes its organisation.' },
 	{ who: 'Identity providers and webhook senders', may: 'Assert what their configuration trusts.', mustNot: 'Be believed about anything else, or replay a message outside the accepted window.' },
 	{ who: 'A plugin', may: 'Use the declared entries and the context it is given.', mustNot: 'Reach the kit any other way. It runs in the same Worker with no sandbox, so an installed plugin is trusted like a dependency.' },
 	{ who: 'Operator and developer', may: 'Control the configuration, the secrets and deploys.', scope: 'Out of scope as attackers.' },
@@ -88,9 +90,7 @@ const modes = [
 			<span class="eyebrow">Security</span>
 			<h1>What the kit enforces, and how we test it</h1>
 			<p class="lede">
-				Every copy starts with organisation isolation, scoped keys and server-side role checks. The
-				kit is audited by AI agents that try to break those rules and check each other’s work, and
-				what they find is fixed before anything about it is published.
+				Each customer’s data is kept apart, and people see only what their role allows. AI agents try to break those rules before a release that touches them, and every quarter. We fix what they find before we publish anything about it.
 			</p>
 			<nav class="toc" aria-label="On this page">
 				<a href="#posture">Posture</a>
@@ -286,7 +286,7 @@ const modes = [
 			</div>
 			<p class="plain-note">
 				Costs are at API prices, about $2.00–2.50 per agent call. A <code>standard</code> run takes a
-				range of refs, such as <code>/rf-security standard 0.34.0..HEAD</code>, and audits the files
+				range of refs, such as <code>/rf-security standard 1.4.0..HEAD</code>, and audits the files
 				that changed and the code that reaches them. Its results stay in your home directory, outside
 				the repository.
 			</p>
@@ -348,7 +348,7 @@ const modes = [
 		border-radius: 999px;
 		background: var(--card);
 		color: var(--text);
-		font-size: 0.88rem;
+		font-size: 0.95rem;
 		font-weight: 600;
 	}
 	@media (hover: hover) and (pointer: fine) {
@@ -391,7 +391,7 @@ const modes = [
 		break-inside: avoid;
 		margin-block-end: 0.85rem;
 		padding-inline-start: 1rem;
-		font-size: 0.92rem;
+		font-size: 1rem;
 		line-height: 1.55;
 		color: var(--text);
 	}
@@ -407,7 +407,7 @@ const modes = [
 	}
 	.props :global(code) { font-size: 0.85em; overflow-wrap: anywhere; }
 	.prop-link {
-		font-size: 0.82rem;
+		font-size: 0.95rem;
 		font-weight: 600;
 		white-space: nowrap;
 		color: var(--accent-ink);
@@ -428,10 +428,10 @@ const modes = [
 	}
 	.actors li:last-child { border-block-end: 1px solid color-mix(in oklch, var(--band-ink) 14%, transparent); }
 	.actors h3 { margin: 0; font-size: 1.02rem; color: var(--band-ink); }
-	.actors p { margin: 0; font-size: 0.93rem; color: var(--band-muted); }
+	.actors p { margin: 0; font-size: 1rem; color: var(--band-muted); }
 	.lbl {
 		display: block;
-		font-size: 0.7rem;
+		font-size: 0.85rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -452,7 +452,7 @@ const modes = [
 	.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2rem; }
 	.rules li { padding-inline-start: 1rem; border-inline-start: 3px solid var(--orange); }
 	.rules h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
-	.rules p { margin: 0; font-size: 0.93rem; }
+	.rules p { margin: 0; font-size: 1rem; }
 
 	/* ---------------------------------------------------------- cadence -- */
 	.cadence-block { padding-block-start: 1rem; }
@@ -463,17 +463,17 @@ const modes = [
 	}
 	.cadence h3 { margin-block: 0 0.4rem; font-size: 1.1rem; }
 	.cadence p { margin-block-end: 0; }
-	.plain-note { margin-block: 1.4rem; font-size: 0.93rem; max-inline-size: 75ch; }
+	.plain-note { margin-block: 1.4rem; font-size: 1rem; max-inline-size: 75ch; }
 
 	/* ------------------------------------------------------ track record -- */
 	.record { border-block: 1px solid var(--border); }
 	.table-wrap { overflow-x: auto; margin-block: 1rem; }
 	.table-wrap:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
-	table { inline-size: 100%; border-collapse: collapse; font-size: 0.9rem; }
+	table { inline-size: 100%; border-collapse: collapse; font-size: 1rem; }
 	th, td { text-align: start; vertical-align: top; padding: 0.65rem 0.8rem; border-block-end: 1px solid var(--border); }
 	tbody tr:last-child > * { border-block-end: 0; }
 	thead th {
-		font-size: 0.72rem;
+		font-size: 0.85rem;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--text-muted);
@@ -499,7 +499,7 @@ const modes = [
 	}
 	.rounds a:active { background: var(--card-alt); }
 	.rounds h3 { margin: 0 0 0.3rem; font-size: 1.15rem; }
-	.rounds p { margin: 0; font-size: 0.93rem; }
+	.rounds p { margin: 0; font-size: 1rem; }
 
 	/* ----------------------------------------------------------- report -- */
 	.report-block { padding-block-end: 5rem; }
@@ -518,7 +518,7 @@ const modes = [
 	.report .eyebrow { color: var(--accent-ink); }
 	.report h2 { margin-block-end: 0.7rem; }
 	.actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-block: 1.4rem 1rem; }
-	.small { font-size: 0.9rem; margin: 0; }
+	.small { font-size: 1rem; margin: 0; }
 	.report-side { padding-inline-start: 1.4rem; border-inline-start: 3px solid var(--orange); align-self: center; }
 	.report-side h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
 	.report-side a { font-weight: 600; }

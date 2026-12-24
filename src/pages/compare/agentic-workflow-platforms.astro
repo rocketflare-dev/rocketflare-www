@@ -85,7 +85,7 @@ const profiles = [
 	},
 	{
 		anchor: 'fabric',
-		lead: 'For questions over business data, Rocketflare is a lighter Microsoft Fabric alternative: dashboards and a semantic layer per customer organisation, inside the same app as the agents.',
+		lead: 'For questions over business data, Rocketflare is a lighter Microsoft Fabric alternative: dashboards for each customer organisation, inside the same app as the agents, from a free plugin.',
 		what: 'Microsoft Fabric is Microsoft’s analytics platform over OneLake. Fabric data agents answer questions in natural language by writing SQL, DAX or KQL against lakehouses, warehouses and semantic models, and can be called from Copilot Studio, Foundry, Teams and Microsoft 365 Copilot.',
 		strong: 'A governed question-and-answer layer over a company’s data estate, for organisations that already run their reporting on Fabric or Power BI Premium.',
 		stops: 'A data agent needs paid F2 or higher capacity (or Power BI Premium P1 or higher). It is read-only, cannot read unstructured documents such as PDFs, does not let you change the model, works in English only and caps answers at 25 rows by 25 columns. It is another capacity to license next to Copilot Studio, not an app.',
@@ -332,7 +332,7 @@ const sources = [
 			<div class="wrap sprawl-grid">
 				<div class="sprawl-copy">
 					<span class="eyebrow">Self-contained</span>
-					<h2>One unit you own, or a stack nobody does</h2>
+					<h2>One app, or several services</h2>
 					<p>
 						The usual production agent setup is a set of services joined by API keys: an agent
 						platform, a workflow tool, a vector store holding a second copy of your documents, an
@@ -378,9 +378,7 @@ const sources = [
 				<ConceptIcon slot="icon" name="inbox" />
 				<p>
 					OpenAI’s deprecations page lists Agent Builder as scheduled to shut down on 30 November 2026,
-					with its Evals dashboard and API going the same day. Agents defined in a vendor’s visual
-					builder move when the vendor says so. Agents written as code in your own repository move
-					when you say so.
+					with its Evals dashboard and API going the same day. If the agents are code in your own repository, you choose when to move.
 				</p>
 			</Callout>
 		</div>
@@ -398,7 +396,7 @@ const sources = [
 		gap: 1.5rem 2rem;
 	}
 	.props h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
-	.props p { margin: 0; color: var(--text-muted); font-size: 0.95rem; }
+	.props p { margin: 0; color: var(--text-muted); font-size: 1.03rem; }
 	.chip {
 		display: inline-flex;
 		align-items: center;
@@ -421,9 +419,9 @@ const sources = [
 	.sprawl-copy p { color: var(--text-muted); }
 	.sprawl-copy h2 { margin-bottom: 1rem; }
 	.sprawl-figure { margin: 0; }
-	.sprawl-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+	.sprawl-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem; font-size: 0.95rem; color: var(--text-muted); }
 	.sprawl-lists ul { margin: 0; padding-left: 1.1rem; }
-	.sprawl-label { margin: 0 0 0.3rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange-ink); }
+	.sprawl-label { margin: 0 0 0.3rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange-ink); }
 
 	.msft { padding: 1rem 0 4rem; }
 	.msft-list {

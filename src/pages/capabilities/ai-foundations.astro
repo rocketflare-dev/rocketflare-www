@@ -51,7 +51,7 @@ const embeddingTiers = [
 	<p>
 		Chat and search run on Cloudflare’s AI models from the first day, and so will any agents your developer adds. You don’t sign up with an AI
 		company or paste in a key. The starting model is a small, cheap one. If its answers aren’t good enough
-		for your work, move to a stronger one.
+		for your work, an admin can move to a stronger one.
 	</p>
 
 	<h2 id="providers">Use a provider you choose</h2>
@@ -68,14 +68,14 @@ const embeddingTiers = [
 
 	<h2 id="choose">Match the model to the job</h2>
 	<p>
-		Under <span class="ui">Settings → Agent models</span> you can give one agent a different model from
+		Under <span class="ui">Settings → Agent models</span> an admin can give one agent a different model from
 		everything else. Acme might pay more for the agent that checks customs paperwork and keep a cheap one for
 		short summaries.
 	</p>
 	<p>
-		You can change the instructions as well. <span class="ui">Settings → Prompts</span> shows what each AI
-		feature has been told to do. Edit the wording for your organisation, and reset it if you preferred the
-		original.
+		Admins can change the instructions as well. <span class="ui">Settings → Prompts</span> shows what each AI
+		feature has been told to do. They can edit the wording for their organisation, and reset it if they
+		preferred the original.
 	</p>
 
 	<h2 id="usage">See what you’re spending</h2>
@@ -88,16 +88,16 @@ const embeddingTiers = [
 	/>
 	<p>
 		<span class="ui">Settings → Usage</span> shows admins the last 7, 30 or 90 days, split by model and by
-		feature, so you can see whether it’s chat or an agent that’s costing the money.
+		feature, so they can see whether it’s chat or an agent that’s costing the money.
 	</p>
 
 	<h2 id="good-to-know">Good to know</h2>
 	<ul>
 		<li><strong>AI isn’t free.</strong> Cloudflare gives each account a free daily allowance, then charges the account that runs the app. Other providers charge for what you use.</li>
-		<li><strong>There’s no spending limit until you set one.</strong> Your developer can set daily limits for an organisation’s chat and agents, for each person’s chat, and for a single agent run.</li>
+		<li><strong>There’s no spending limit until your developer sets one.</strong> There can be daily limits for an organisation’s chat and agents, for each person’s chat, and for a single agent run.</li>
 		<li><strong>The cost is an estimate.</strong> It comes from a list of published prices that can go out of date, and your provider’s bill is the real figure. Calls to a model that isn’t on the list are left out of the total, and the page tells you how many.</li>
-		<li><strong>Your questions go to the provider you pick,</strong> along with the passages the AI needs to answer them. Check its terms if your documents are sensitive.</li>
-		<li><strong>Changing the search model takes work.</strong> Your documents have to be indexed again. The app does that in the background and you pay for the AI it uses.</li>
+		<li><strong>People’s questions go to the provider you choose,</strong> along with the passages the AI needs to answer them. Check its terms if your documents are sensitive.</li>
+		<li><strong>Changing the search model takes work.</strong> Your documents have to be indexed again. The app does that in the background, and the AI it uses goes on the bill.</li>
 	</ul>
 	<p>
 		To find out whether a different model would do better on your own questions, see
