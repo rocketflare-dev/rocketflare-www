@@ -106,7 +106,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 			<thead><tr><th>Check</th><th>What it stops</th></tr></thead>
 			<tbody>
 				<tr><td><code>unscoped-allowlist</code></td><td>A query on a tenant table, in a function that never mentions a tenant</td></tr>
-				<tr><td><code>rls-coverage</code></td><td>A tenant table with no isolation policy. (The policies aren’t enforced yet: see <a href="/capabilities/database/">Database</a>)</td></tr>
+				<tr><td><code>rls-coverage</code></td><td>A tenant table with no isolation policy, which <a href="/capabilities/database/#rls">Postgres enforces</a></td></tr>
 				<tr><td><code>roles-conformance</code></td><td>A role matrix that breaks something every app relies on</td></tr>
 				<tr><td><code>route-conformance</code></td><td>A kit route that no longer keeps its contract, sign-in and tenant isolation included</td></tr>
 				<tr><td><code>tool-egress</code>, <code>tool-governance</code></td><td>An AI tool that doesn’t say whether it sends data out, or an unsafe combination of tools</td></tr>

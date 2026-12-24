@@ -371,9 +371,9 @@ roles = withCells(roles, 'finance', {
 		</p>
 		<p>
 			Every tenant table also has a Postgres row-level security policy, and a test fails the build if a new
-			table arrives without one. The policies aren’t enforced today: the app connects as the database owner,
-			which bypasses them, and the kit’s <a href="https://github.com/rocketflare-dev/rocketflare/blob/main/docs/RLS.md" target="_blank" rel="noopener">docs/RLS.md</a>
-			says not to turn enforcement on yet. The filter in each query is what keeps organisations apart.
+			table arrives without one. In a multi-tenant app the policies are enforced by default, so a query that forgets its
+			filter still gets one organisation’s rows. An app made before 1.16 turns this on itself.
+			<a href="/capabilities/database/#rls">Database</a> explains how it works and what it costs.
 		</p>
 
 		<h3 id="admin">Entering a customer’s organisation</h3>

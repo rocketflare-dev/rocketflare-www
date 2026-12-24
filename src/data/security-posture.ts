@@ -73,7 +73,7 @@ export const POSTURE: PostureGroup[] = [
 		items: [
 			{ text: 'The organisation comes from the signed-in session or key, never from the request. Background work takes it from a payload the server wrote and re-reads rows with it.', href: THREAT_MODEL },
 			{ text: 'Every domain query filters by the organisation. A test fails any function that queries a tenant table without naming one, and each exception it allows carries a reason.', href: DATABASE },
-			{ text: 'Every tenant table, a plugin’s included, carries a row-level security policy. A coverage test fails a tenant table without one, and a table without a tenant column unless its exclusion is listed with a reason. The policies ship switched off: what keeps organisations apart today is the filter in every query.', href: DATABASE },
+			{ text: 'Every tenant table, a plugin’s included, carries a row-level security policy. A coverage test fails a tenant table without one, and a table without a tenant column unless its exclusion is listed with a reason. In an app with many organisations Postgres enforces them by default, underneath the filter in every query. An app made before 1.16 turns that on itself.', href: DATABASE },
 			{ text: 'A restricted document’s visibility is a SQL predicate added to the organisation filter, never put in its place. An empty grant list means owners and admins only, never everyone.', href: TENANCY },
 			{ text: 'A row hidden from someone answers the same 404 as a row that does not exist.', href: TENANCY },
 			{ text: 'Single and multi mode share one schema. In single mode every multi-organisation route answers 404.', href: TENANCY },

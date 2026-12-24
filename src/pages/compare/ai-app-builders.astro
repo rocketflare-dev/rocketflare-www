@@ -84,7 +84,7 @@ const table = {
 		{ row: 'Where the app runs', cells: ['Lovable Cloud', 'Replit on Google Cloud', 'Bolt Cloud or Netlify', 'Vercel', 'Base44 only', 'Your Cloudflare account'] },
 		{ row: 'Database', cells: ['Managed Postgres', 'Managed Postgres', 'Bolt Database or Supabase', 'Your choice from the Marketplace', 'Base44’s own', 'Your Postgres (Neon or any, via Hyperdrive)'] },
 		{ row: 'Organisations and roles for your customers', cells: ['Not documented', 'Not documented', 'Not documented', 'Write it yourself', 'Admin or user', 'Owner, admin, member, support, plus groups'] },
-		{ row: 'Isolation between customers', cells: ['Generated RLS policies', 'Up to your code', 'Up to your code', 'Up to your code', 'Entity-level rules', 'Every query scoped, and a CI test fails when one is not'] },
+		{ row: 'Isolation between customers', cells: ['Generated RLS policies', 'Up to your code', 'Up to your code', 'Up to your code', 'Entity-level rules', 'Every query scoped and checked in CI, with Postgres RLS underneath'] },
 		{ row: 'Single sign-on for your users', cells: ['SAML, per project', 'Via Clerk', 'Not documented', 'Write it yourself', 'OIDC on Elite and above', 'Any OIDC issuer, Google, Microsoft, email link'] },
 		{ row: 'Agents that wait for a person', cells: ['No', 'No', 'No', 'No', 'In-app agents', 'Durable runs that park on approval, choice, input or form'] },
 		{ row: 'AI cost per customer', cells: ['From your credits', 'From your credits', 'Your own keys', 'Your own keys', 'From integration credits', 'A usage ledger per call, per organisation'] },
@@ -101,7 +101,7 @@ const differences = [
 	},
 	{
 		title: 'Tests check that customers stay apart',
-		body: 'Every row belongs to an organisation and every query names one. A configuration test fails the build if a function reads a tenant table without a tenant. Our analytics plugin ships tests that two organisations can’t see each other’s figures.',
+		body: 'Every row belongs to an organisation and every query names one. A configuration test fails the build if a function reads a tenant table without a tenant, and Postgres row-level security checks again underneath. Our analytics plugin ships tests that two organisations can’t see each other’s figures.',
 		icon: 'building',
 		tone: 'blue' as const,
 	},

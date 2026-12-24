@@ -537,7 +537,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		blurb: 'Standard Postgres that you can move elsewhere, with every table tied to an organisation.',
 		seoTitle: 'Database: Postgres, Drizzle and pgvector on Cloudflare Workers',
 		seoDescription:
-			'Postgres on Neon or through Hyperdrive, with Drizzle migrations, pgvector, tenant-scoped tables and row-level security policies on every tenant table.',
+			'Postgres on Neon or through Hyperdrive, with Drizzle migrations, pgvector, tenant-scoped tables and row-level security enforced by default in multi-tenant apps.',
 		icon: 'database',
 		anchor: '4-database',
 		group: 'developers',

@@ -7,7 +7,7 @@ import { Code } from 'astro:components'
 
 interface Props {
 	code: string
-	lang?: 'ts' | 'tsx' | 'js' | 'json' | 'toml' | 'sh'
+	lang?: 'ts' | 'tsx' | 'js' | 'json' | 'toml' | 'sh' | 'sql'
 }
 
 const { code, lang = 'ts' } = Astro.props

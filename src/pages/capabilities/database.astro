@@ -36,7 +36,7 @@ import CodeBlock from '../../components/CodeBlock.astro'
 		<li><strong>Choose the region before you go live.</strong> On Neon you can’t change it afterwards, so moving means setting up a new database and copying everything across.</li>
 		<li><strong>Backups are between you and the hosting company.</strong> Rocketflare doesn’t take its own. Check what your plan keeps, and for how long.</li>
 		<li><strong>Tools connected straight to the database skip the app’s rules.</strong> Someone with the database password can read every organisation’s records.</li>
-		<li><strong>A second safety net is there but switched off.</strong> The app keeps organisations apart in every lookup it makes. The database can enforce the same rule itself, and that part isn’t ready to turn on yet.</li>
+		<li><strong>The database checks who’s asking too.</strong> In an app with many organisations, every lookup names the organisation it’s for. If one forgets, the database still answers with that organisation’s records only. An app made before version 1.16 has to turn this on.</li>
 	</ul>
 
 	<Fragment slot="technical">
@@ -50,15 +50,16 @@ import CodeBlock from '../../components/CodeBlock.astro'
 			<tbody>
 				<tr><td>Reaches</td><td>Neon only</td><td>Any Postgres, through Hyperdrive</td></tr>
 				<tr><td>A query</td><td>One HTTPS round trip</td><td>postgres.js over a pooled connection</td></tr>
-				<tr><td>A transaction</td><td>Opens a WebSocket</td><td>The same connection</td></tr>
+				<tr><td>A transaction</td><td>Opens a WebSocket</td><td>One of the request’s connections</td></tr>
 				<tr><td>The Worker holds</td><td>The <code>DATABASE_URL</code> secret, pooled host</td><td>The <code>HYPERDRIVE</code> binding, direct host</td></tr>
-				<tr><td>Read cache</td><td>None</td><td>Hyperdrive’s, 60 seconds by default</td></tr>
+				<tr><td>Read cache</td><td>None</td><td>None: Hyperdrive doesn’t cache the kind of statement the kit sends</td></tr>
+				<tr><td>Connections per request</td><td>One</td><td>Up to five, for reads started together</td></tr>
 				<tr><td>Limit</td><td>None</td><td>25 Hyperdrive configs per account, one per environment</td></tr>
 			</tbody>
 		</table>
 		<p>
 			Use <code>neon</code> for a Neon database, above all with many apps in one Cloudflare account. Use
-			<code>postgres</code> for any other host, or when you want the read cache. Locally, <code>pnpm dev</code> and the tests
+			<code>postgres</code> for any other host. Locally, <code>pnpm dev</code> and the tests
 			run on <code>postgres</code> against a container.
 		</p>
 
@@ -134,21 +135,47 @@ db-roles --phase=grants  # grant access, and revoke the sign-in tables`}
 
 		<h3 id="rls">Row-level security</h3>
 		<p>
-			Isolation is the organisation filter in every query. Row-level security policies ship on every tenant table as well,
-			and they do nothing yet: the Worker connects as the tables’ owner, which bypasses them.
+			Every query filters by its organisation, and Postgres row-level security checks again underneath. It’s on by default
+			when <code>TENANCY_MODE</code> is <code>multi</code>. A single-tenant app has no other organisation to keep out, so
+			there it’s off.
 		</p>
 		<p>
-			<strong>Don’t set <code>TENANT_SCOPE_MODE=enforce</code> yet.</strong> The kit opens no connection as the restricted role
-			<code>rocketflare_app</code>, and the measurements that should come first haven’t been run.
-			<a href="https://github.com/rocketflare-dev/rocketflare/blob/main/docs/RLS.md" target="_blank" rel="noopener">docs/RLS.md</a>
-			lists them: correctness under load, whether Hyperdrive’s cache can leak rows between organisations, and the added
-			latency. The setting has to be applied inside a transaction each time, because both poolers reset a connection
-			between uses.
+			The Worker keeps one database login, the tables’ owner. Work done for an organisation gets a <code>ctx.db</code> whose
+			every statement runs in a short transaction of its own, as a restricted role:
+		</p>
+		<CodeBlock
+			lang="sql"
+			code={`begin;
+set local role rocketflare_app;
+set local app.tenant_id = 'the-organisation-id';
+-- your statement
+commit;`}
+		/>
+		<p>
+			Both settings end with the transaction, so nothing carries over to the next request on a pooled connection. Requests,
+			jobs with a <code>tenantId</code>, agent runs and MCP calls are all scoped this way. Sign-in, the admin area and sweeps
+			across every organisation use the owner’s handle.
+		</p>
+		<table>
+			<thead><tr><th>You need</th><th>Use</th></tr></thead>
+			<tbody>
+				<tr><td>A read that crosses organisations on purpose</td><td><code>asDatabaseOwner(db, fn)</code>, with a comment saying why. Without it the rows are missing and nothing fails</td></tr>
+				<tr><td>To scope work that has only just found its organisation, such as a public hook</td><td><code>tenantDatabase(db, tenantId)</code></td></tr>
+				<tr><td>To see whether a request was scoped</td><td><code>rls</code> on its log line, and <code>rocketflare.rls.scoped</code> on its spans</td></tr>
+			</tbody>
+		</table>
+		<p>
+			It costs a few milliseconds a query. Measured inside a deployed Worker, with the database in the same city, the median
+			went from 6 to 8 ms on Neon and from 10 to 17 ms through Hyperdrive.
 		</p>
 		<p>
-			Once enforced, the policies would catch a query somebody wrote without the filter. They wouldn’t stop SQL injection,
-			since the app role can set the organisation itself. A test compares the policies in the live database with the
-			schema. It proves each policy exists and says nothing about enforcement.
+			It’s there to catch a forgotten filter, so keep the filter in every query. It doesn’t stop SQL injection, because
+			injected SQL could name another organisation.
+		</p>
+		<p>
+			An app made before 1.16 has <code>TENANT_SCOPE_MODE = "off"</code> in its wrangler files, and an upgrade leaves that
+			alone. <a href="https://github.com/rocketflare-dev/rocketflare/blob/main/docs/RLS.md" target="_blank" rel="noopener">docs/RLS.md</a>
+			has the steps for turning it on. Run <code>pnpm db:migrate</code> first, or every scoped statement fails.
 		</p>
 	</Fragment>
 </ConceptLayout>
