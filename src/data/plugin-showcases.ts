@@ -8,6 +8,20 @@
  * repository. Each screenshot is a row in src/assets/screens/MANIFEST.md.
  */
 import type { ImageMetadata } from 'astro'
+import portalAccessDark from '../assets/screens/portal-access.dark.png'
+import portalAccessLight from '../assets/screens/portal-access.light.png'
+import portalAudiencesDark from '../assets/screens/portal-audiences.dark.png'
+import portalAudiencesLight from '../assets/screens/portal-audiences.light.png'
+import portalDirectoryLight from '../assets/screens/portal-directory.light.png'
+import portalFirmLight from '../assets/screens/portal-firm.light.png'
+import portalFirmPhoneLight from '../assets/screens/m-portal-firm.light.png'
+import portalInviteLight from '../assets/screens/portal-invite.light.png'
+import portalOrgDark from '../assets/screens/portal-org.dark.png'
+import portalOrgLight from '../assets/screens/portal-org.light.png'
+import portalPreviewLight from '../assets/screens/portal-preview.light.png'
+import portalPricesLight from '../assets/screens/portal-prices.light.png'
+import portalPricesSilverLight from '../assets/screens/portal-prices-silver.light.png'
+import portalTeamLight from '../assets/screens/portal-team.light.png'
 import ssoConnectionDark from '../assets/screens/sso-connection.dark.png'
 import ssoConnectionLight from '../assets/screens/sso-connection.light.png'
 import ssoDomainsDark from '../assets/screens/sso-domains.dark.png'
@@ -51,6 +65,20 @@ export interface ShowcaseFeature {
 	/** Each may hold inline HTML (`<code>`). */
 	points: string[]
 	shot?: ShowcaseShot
+	/** Two screenshots of the same thing side by side, under the copy, in place of `shot`. */
+	pair?: { shot: ShowcaseShot; caption: string }[]
+	/** A phone-width capture, drawn beside the copy with no browser around it, in place of `shot`. */
+	phone?: ShowcaseShot
+	/** Short named items in a grid, in place of `points`. */
+	cards?: { title: string; text: string }[]
+}
+
+export interface ShowcaseOverview {
+	title: string
+	lede: string
+	/** Who it is for: a glyph `ConceptIcon` draws, a name and an example. */
+	uses: { icon: string; title: string; text: string }[]
+	diagram: { title: string; text: string }
 }
 
 export interface PluginShowcase {
@@ -60,6 +88,8 @@ export interface PluginShowcase {
 	hero: ShowcaseShot
 	/** Three or four short phrases for the card on /plugins/. */
 	highlights: string[]
+	/** What it is and who it suits, before the features, with the portal diagram. */
+	overview?: ShowcaseOverview
 	features: ShowcaseFeature[]
 	/** Identity providers, and what backs the claim for each. Absent, the table is left out. */
 	providers?: { name: string; status: string }[]
@@ -93,10 +123,208 @@ const sitesEditor: ShowcaseShot = {
 	url: `${SITES_APP}/sites/www/pages/…/en`,
 }
 
+const PARTNER_SITE = 'partners.pellorin.example'
+
+/** The public site has one theme, so both sides of a frame hold the same capture. */
+const onSite = (image: ImageMetadata, path: string, alt: string): ShowcaseShot => ({ light: image, dark: image, alt, url: `${PARTNER_SITE}${path}` })
+
+const portalAudiences: ShowcaseShot = {
+	light: portalAudiencesLight,
+	dark: portalAudiencesDark,
+	alt: 'The Audiences grid of a site: Silver, Gold and Platinum tiers as rows, and Firm managers, Senior partners and Trade prices as columns. Senior partners has Gold and Platinum ticked, and Trade prices all three.',
+	url: `${SITES_APP}/sites/partners?tab=audiences`,
+}
+
+const portal: PluginShowcase = {
+	headline: 'Give partners and customers a place to sign in, on your own website.',
+	hero: onSite(
+		portalFirmLight,
+		'/firm',
+		'The partner site of Pellorin, a fictional maker of harbour buoys, as Isla Moray of Skerry Marine Services sees it: a Gold partner badge, buoys installed, open orders and discount, the firm’s three orders, and an offer to order a new buoy early.'
+	),
+	highlights: ['Sign-in by emailed link', 'Each firm sees its own pages', 'Firms manage their own people', 'A public directory'],
+	overview: {
+		title: 'For the people you work with who aren’t staff',
+		lede: 'They need your prices, their orders and your latest news. They don’t need an account in the app your team runs the business on. Portal gives them their own way in, on your website.',
+		uses: [
+			{ icon: 'link', title: 'A partner programme', text: 'Installers, resellers or agencies in tiers. Gold firms see an offer that Silver firms don’t, and the public can look up a partner near them.' },
+			{ icon: 'building', title: 'A customer portal', text: 'Each customer’s people see their own orders and documents, and nobody else’s. Their admin adds a new colleague without calling you.' },
+			{ icon: 'users', title: 'A members’ area', text: 'People who belong to no organisation. Let them join by themselves, look at each request first, or keep it to invitations.' },
+		],
+		diagram: {
+			title: 'Two places to sign in, one set of records',
+			text: 'Your team works in the app: they invite people, set tiers and choose who sees what. Partners and customers only ever meet the website. Both use the same records, so a firm you move to Gold sees the Gold pages the next time it opens one.',
+		},
+	},
+	features: [
+		{
+			id: 'who-sees-what',
+			nav: 'Who sees what',
+			title: 'One page, and each firm sees its own version',
+			lede: 'Skerry is a Gold partner and Northquay is Silver. They open the same page, and only Skerry’s has the early-access prices on it. Nothing tells Northquay that something is missing.',
+			points: [
+				'Go by the kind of organisation, its tier, whether somebody manages it, or anything else your app knows, such as a region or a type of contract.',
+				'It’s checked each time somebody opens a page. Change a tier, or turn a firm’s access off, and the next page they open follows.',
+				'When it isn’t clear who somebody is or where they belong, the page stays closed to them.',
+			],
+			pair: [
+				{
+					shot: onSite(portalPricesLight, '/firm/prices', 'The Prices and guides page for a Gold firm: early-access prices for the deep-water buoy at the top, then trade prices and fitting guides.'),
+					caption: 'Skerry Marine Services, Gold',
+				},
+				{
+					shot: onSite(portalPricesSilverLight, '/firm/prices', 'The same Prices and guides page for a Silver firm: trade prices and fitting guides, with no early-access prices.'),
+					caption: 'Northquay Moorings, Silver',
+				},
+			],
+		},
+		{
+			id: 'choose',
+			nav: 'Choosing',
+			title: 'Pick who a page is for as you edit it',
+			lede: 'Your editors do this themselves, in the <a href="/plugins/sites/">Sites</a> editor. Select a page or a single block and say who to show it to, or who to hide it from.',
+			points: [
+				'Name your groups in your own words. “Senior partners” here means Gold and Platinum firms.',
+				'Who belongs to a group is a grid of ticks, which you can change without touching a page.',
+				'A new tier or group opens nothing until you tick it.',
+			],
+			shot: {
+				light: portalAccessLight,
+				dark: portalAccessDark,
+				alt: 'The page editor with the early-access price list selected. In the panel on the right, Show to is set to Senior partners and Hide from to Nobody.',
+				url: `${SITES_APP}/sites/partners/pages/…/en`,
+			},
+		},
+		{
+			id: 'joining',
+			nav: 'Joining',
+			title: 'An invitation, a link, and they’re in',
+			lede: 'You invite a firm’s first person. They open the link in the email and arrive on your website, signed in. After that they ask for a new link whenever they need one.',
+			points: [
+				'An invitation works once, for seven days, and only for the address you sent it to.',
+				'People who belong to no organisation can ask to join. You choose: invitation only, approve each request, or let them confirm their address and come in.',
+				'Somebody who opened a page before signing in is taken back to it afterwards.',
+				'The sign-in form gives everybody the same answer, so a stranger can’t use it to find out who your customers are.',
+			],
+			shot: onSite(portalInviteLight, '', 'The page an invitation opens: You’re invited to Pellorin Partners, sent by Ines Calder, for Skerry Marine Services as a member, with an Accept the invitation button.'),
+		},
+		{
+			id: 'team',
+			nav: 'Team',
+			title: 'Each firm looks after its own people',
+			lede: 'When a partner takes on a new engineer, that isn’t your job. Whoever manages the firm invites them, on your website.',
+			points: [
+				'Invite colleagues, cancel an invitation, let somebody else manage the firm, or remove somebody who has left.',
+				'They only ever reach their own firm.',
+				'A firm always keeps somebody in charge: the last one hands over first, or your staff step in.',
+			],
+			shot: onSite(portalTeamLight, '/firm/team', 'The Your team page for Skerry Marine Services: three people with their job titles, buttons to let somebody manage the firm or remove them, and one open invitation.'),
+		},
+		{
+			id: 'directory',
+			nav: 'Directory',
+			title: 'A public directory that partners keep up to date',
+			lede: 'People looking for a partner find one on your website, with its tier, what it does and where it works.',
+			points: [
+				'Each firm decides whether to be listed and writes its own entry. Your staff can write one too.',
+				'You set the lists of specialities and regions, and can hide any entry.',
+				'Make a page for one tier, speciality or region, such as “Installers in the islands”.',
+				'It never shows an email address.',
+			],
+			shot: onSite(portalDirectoryLight, '/installers', 'The public Find an installer page: six fictional firms on cards, each with its tier, a sentence about what it does, its specialities and regions, and a link to its website.'),
+		},
+		{
+			id: 'staff',
+			nav: 'Staff',
+			title: 'Everything about a firm on one page',
+			lede: 'Your team sees who belongs to a firm, who manages it, who was here lately, which invitations are waiting and what the directory says.',
+			points: [
+				'Turn one person’s access off, or the whole firm’s, with one button.',
+				'Search finds a firm by its name or by one of its people.',
+				'Owners and admins manage everything. Other staff can look up a firm and never see anybody’s address.',
+				'Ask the assistant which firms have access, or who hasn’t been here lately. It can’t invite or remove anybody.',
+			],
+			shot: {
+				light: portalOrgLight,
+				dark: portalOrgDark,
+				alt: 'The staff page of Skerry Marine Services, a Gold partner with access: three contacts with buttons to change what they can do, one invitation waiting, and the firm’s directory entry, shown to everyone.',
+				url: `${SITES_APP}/portal/orgs/…`,
+			},
+		},
+		{
+			id: 'preview',
+			nav: 'Preview',
+			title: 'See the site as a firm sees it',
+			lede: 'A partner calls to say a price list is missing. Open the website as their firm and look, without signing in as any of them.',
+			points: [
+				'A bar along the bottom says whose view it is, and switches between a colleague and somebody who manages the firm.',
+				'Nothing can be changed there, and nobody’s personal details are shown.',
+				'It works in your browser alone and ends after 30 minutes. Opening one is in the activity log.',
+			],
+			shot: onSite(portalPreviewLight, '/firm/prices', 'The Prices and guides page in a preview, with a dark bar along the bottom: You are seeing this as Northquay Moorings. Nothing can be changed here.'),
+		},
+		{
+			id: 'blocks',
+			nav: 'Blocks',
+			title: 'Seven blocks for pages you design',
+			lede: 'Place them on any page of your site, among your own words and pictures. They take on your site’s colours and type, and work on a phone.',
+			points: [],
+			cards: [
+				{ title: 'Sign in', text: 'Asks for an email address and sends a link.' },
+				{ title: 'Register', text: 'How somebody with no organisation joins, as your settings say.' },
+				{ title: 'Account', text: 'Edit a profile, sign out everywhere, download your data, or leave.' },
+				{ title: 'Message', text: 'A note with a button, for signed-in people.' },
+				{ title: 'Team', text: 'A firm’s people and invitations, for whoever manages it.' },
+				{ title: 'Directory entry', text: 'What the firm says about itself in public.' },
+				{ title: 'Public directory', text: 'The firms that chose to be listed.' },
+				{ title: 'And your own', text: 'A developer can add blocks over your records, like the orders shown here.' },
+			],
+			phone: onSite(portalFirmPhoneLight, '/firm', 'The same firm page on a phone: the menu at the top, then Skerry Marine Services with its Gold partner badge, its figures and its orders.'),
+		},
+		{
+			id: 'records',
+			nav: 'Records',
+			title: 'Already have your partners in the app? Use them',
+			lede: 'If your app holds partner firms or customers, in a CRM for instance, portal reads them from there. You don’t keep a second list.',
+			points: [
+				'The name, tier and whether a firm is active come from your own record each time. Pause a customer there, and its people lose access here.',
+				'Contacts, the directory entry and the preview can sit on the pages your app has for partners or customers, so staff have no second section to learn.',
+				'With no records of your own yet, portal keeps the firms and their tiers itself.',
+				'A developer connects the two: one function that answers for a firm, and the list of tiers. The <code>portal-setup</code> skill walks a coding agent through it.',
+			],
+		},
+		{
+			id: 'care',
+			nav: 'Privacy',
+			title: 'What happens to people’s details',
+			lede: 'These are other companies’ staff, so they should be able to see what you hold and leave when they want to.',
+			points: [],
+			cards: [
+				{ title: 'Take a copy', text: 'Anybody can download their data from their account page.' },
+				{ title: 'Leave', text: 'They can leave from the same page, even after their access has ended.' },
+				{ title: 'Deleted when they go', text: 'Their sessions end, and their profile and any invitation to them are deleted. Their account goes too, unless something else in the app needs it.' },
+				{ title: 'Private unless they say so', text: 'A name and job title are public only if the person ticks the box.' },
+				{ title: 'No forgotten accounts', text: 'Settings lists the people nobody has seen for 12 months, so you can clear them out.' },
+				{ title: 'Kept out of the app', text: 'Their sign-in opens your website and nothing in the staff app.' },
+			],
+		},
+	],
+	limits: [
+		'<strong>Signing in is by emailed link only.</strong> There’s no password, no Google or Microsoft button and no company login for these people.',
+		'<strong>There are no payments.</strong> It doesn’t sell memberships, take card details or renew anything.',
+		'A person belongs to one organisation at a time.',
+		'Limiting a page doesn’t limit its images and files. Anyone who has the address of one can open it, so don’t put a confidential file there.',
+		'A directory page shows up to 100 firms, with no second page, and no logos yet.',
+		'The sign-in and register forms need a Cloudflare Turnstile key once the site is live. It checks that a person is asking.',
+	],
+	afterInstall:
+		'It needs the <a href="/plugins/sites/">Sites plugin</a> with at least one site. Run <code>/portal-setup</code>, which asks who these people are, connects the records you have and lists the pages to make.',
+}
+
 const sites: PluginShowcase = {
 	headline: 'Run the marketing site and the docs from the app you already have.',
 	hero: sitesEditor,
-	highlights: ['A visual editor inside the app', 'Pages in several languages', 'Blocks and themes in code', 'Skills that copy and migrate a site'],
+	highlights: ['A visual editor inside the app', 'Pages in several languages', 'Pages for some visitors only', 'Blocks and themes in code', 'Skills that copy and migrate a site'],
 	features: [
 		{
 			id: 'editor',
@@ -107,7 +335,8 @@ const sites: PluginShowcase = {
 				'Headings, button labels and rich text are typed straight onto the canvas, and the side panel is still a complete way to edit every field.',
 				'Desktop, tablet and phone previews, an outline, and a palette made of the site’s own blocks.',
 				'A draft saves about two seconds after each change. When two people save the same page, the second is offered reload or overwrite, and the overwritten draft is kept.',
-				'The editor warns when someone else has the same page and language open. It never locks anyone out.',
+				'The editor warns when someone else has the same page and language open, and their saved changes appear in yours. It never locks anyone out.',
+				'A <strong>Chat</strong> tab beside the page: ask for a change to what’s open, and it appears in the draft.',
 			],
 			shot: {
 				light: sitesPaletteLight,
@@ -133,6 +362,19 @@ const sites: PluginShowcase = {
 				alt: 'A site’s Pages tab: four pages, each with an English and a French badge such as Published, Published with changes pending, Out of date, Draft or Missing, and links to the live pages.',
 				url: `${SITES_APP}/sites/www?tab=pages`,
 			},
+		},
+		{
+			id: 'audiences',
+			nav: 'Audiences',
+			title: 'Show a page to the people it’s for',
+			lede: 'A page, one block on it or a collection entry can be for everyone, for some visitors, or hidden from some.',
+			points: [
+				'Tick who is in each audience in a grid. “Senior partners” might be the Gold and Platinum firms.',
+				'Before you save, you see which published pages change, and whether they open to more people or fewer.',
+				'A block somebody may not see isn’t sent to their browser at all, and nothing on the page says it’s missing.',
+				'It needs an app that knows who its visitors are. The <a href="/plugins/portal/">Portal plugin</a> gives you that, sign-in included.',
+			],
+			shot: portalAudiences,
 		},
 		{
 			id: 'publishing',
@@ -179,7 +421,8 @@ const sites: PluginShowcase = {
 				'<code>defineSite</code> for each site and <code>defineBlock</code> for each block, in <code>app/</code>, which a plugin upgrade never touches.',
 				'Starter blocks to begin from: hero, rich text, image, columns, call to action, form, language switcher and menu. A theme is a DaisyUI theme with self-hosted fonts.',
 				'Block changes are versioned: rename a field with a version bump and a <code>migrate</code> step that runs on read. Published versions are never rewritten.',
-				'Reusable elements kept in step on every page that uses them, a header and footer per site or per page, menus built from pages, a 301 when a slug changes, and SEO fields per language.',
+				'Blocks can show your app’s own data, such as a customer’s open orders: a developer writes the block, and editors place it.',
+				'Reusable elements kept in step on every page that uses them, a header, a footer and a menu down either side per site or per page, menus built from pages, a 301 when a slug changes, and SEO fields per language.',
 			],
 			shot: {
 				light: sitesElementsLight,
@@ -194,7 +437,7 @@ const sites: PluginShowcase = {
 			title: 'Fast, locked-down public pages',
 			lede: 'Each host you map serves its site from the root, from the same Worker as your app, with no <code>/api</code> or <code>/auth</code> on it.',
 			points: [
-				'Rendered once on the server, then served from the edge cache. A cached page makes no database query, and a render never sees a visitor’s cookie.',
+				'Rendered once on the server, then served from the edge cache. A cached page makes no database query. Once visitors sign in, a page that depends on who they are is made for them each time and never stored.',
 				'A strict CSP per site: by default a page loads no script. Site CSS is a separate build, and the public CSP refuses the admin bundle.',
 				'Images stored in R2 and served through Cloudflare Images, as AVIF or WebP at fixed widths.',
 				'<code>robots.txt</code>, a sitemap, an HTML 404 and redirects on every host.',
@@ -246,6 +489,18 @@ const sites: PluginShowcase = {
 			},
 		},
 		{
+			id: 'assistant',
+			nav: 'Assistant',
+			title: 'Ask for it in chat',
+			lede: 'What you do on the Sites screens you can also ask the app’s assistant for, or Claude and ChatGPT over MCP. It has the rights of the person asking and no more.',
+			points: [
+				'Find and read pages, edit blocks, write a draft, change menus and settings, build forms, read what visitors sent.',
+				'In the app’s chat, whatever visitors would see at once (publishing, removing, changing who may see a page) shows a card first and waits for you to approve it.',
+				'Over MCP there’s no card from us: the AI app you connected decides whether to ask you. An admin chooses which of the tools it gets, in Settings.',
+				'A few things stay with a person: opening a visitor’s uploaded file, downloading the answers to a form, and copying a preview link.',
+			],
+		},
+		{
 			id: 'skills',
 			nav: 'Skills & CLI',
 			title: 'Bring an existing site across from Claude Code',
@@ -261,10 +516,9 @@ const sites: PluginShowcase = {
 		},
 	],
 	limits: [
-		
-		'One organisation owns every site in a deployment. Customers creating their own sites, or bringing their own domains, is out of scope.',
-		
-		'Media cannot be deleted from a library, and replacing an image does not update the pages using the old one.',
+		'Your own team sets up each site and its address in code. Customers can’t create sites or bring their own domains themselves.',
+		'Limiting a page doesn’t limit its images and files: anyone who has the address of one can open it.',
+		'Uploading a new version of an image does not update the pages that use the old one.',
 		'A publish anywhere makes every page and image variant on every site render again.',
 		'Plain-text fields on the canvas are editable on hover or focus, so touch and keyboard users edit them in the side panel.',
 		'The On submit, start picker lists every agent that opts in, with no filter per form. The run a form starts has no requester, so only owners and admins can open its run page; other publishers see its status in the Forms tab.',
@@ -373,6 +627,7 @@ export const SHOWCASES: Record<string, PluginShowcase> = {
 		],
 	},
 	sites,
+	portal,
 }
 
 export const showcaseFor = (id: string): PluginShowcase | undefined => SHOWCASES[id]

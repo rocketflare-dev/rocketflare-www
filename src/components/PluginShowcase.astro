@@ -5,9 +5,11 @@
  * Copy and images come from src/data/plugin-showcases.ts, the facts from src/data/plugins.ts.
  * The sub-navigation is plain anchors; the script only marks the current one.
  */
+import ConceptIcon from './ConceptIcon.astro'
+import DiagramPortal from './DiagramPortal.astro'
 import Screenshot from './Screenshot.astro'
 import type { PluginShowcase } from '../data/plugin-showcases'
-import type { PartnerPlugin } from '../data/plugins'
+import { pluginById, pluginPath, type PartnerPlugin } from '../data/plugins'
 import { PARTNER_CONTACT_URL } from '../data/site'
 
 interface Props {
@@ -17,7 +19,9 @@ interface Props {
 const { plugin: p, showcase } = Astro.props
 const tried = showcase.tried ?? { nav: 'Providers', title: 'What it has been tried against', column: 'Provider' }
 const providers = showcase.providers ?? []
-const nav = [...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 'providers', nav: providers.length ? tried.nav : 'Limits' }, { id: 'get', nav: 'Get it' }]
+const { overview } = showcase
+const needs = (p.requires ?? []).map(pluginById)
+const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 'providers', nav: providers.length ? tried.nav : 'Limits' }, { id: 'get', nav: 'Get it' }]
 ---
 <header class="hero bg-band">
 	<div class="wrap hero-grid">
@@ -31,6 +35,7 @@ const nav = [...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 
 				<a class="btn btn-primary" href="/partners/">Become a partner</a>
 				<a class="btn btn-secondary" href="#get">How to get it</a>
 			</p>
+			{needs.length > 0 && <p class="needs">Works with the {needs.map((n) => <a href={pluginPath(n)}>{n.label} plugin</a>)}, which you need as well.</p>}
 		</div>
 		<Screenshot light={showcase.hero.light} dark={showcase.hero.dark} alt={showcase.hero.alt} url={showcase.hero.url} priority />
 	</div>
@@ -43,14 +48,49 @@ const nav = [...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 
 </nav>
 
 <div class="features">
+	{overview && (
+		<section id="overview" class="feature plain" aria-labelledby="overview-title">
+			<div class="wrap">
+				<div class="copy-col">
+					<h2 id="overview-title">{overview.title}</h2>
+					<p class="feature-lede">{overview.lede}</p>
+				</div>
+				<ul class="uses" role="list">
+					{overview.uses.map((u) => (
+						<li>
+							<span class="use-icon"><ConceptIcon name={u.icon} /></span>
+							<h3>{u.title}</h3>
+							<p>{u.text}</p>
+						</li>
+					))}
+				</ul>
+				<div class="overview-diagram">
+					<h3>{overview.diagram.title}</h3>
+					<p id="overview-diagram">{overview.diagram.text}</p>
+					<DiagramPortal describedBy="overview-diagram" />
+				</div>
+			</div>
+		</section>
+	)}
 	{showcase.features.map((f, i) => (
-		<section id={f.id} class:list={['feature', i % 2 === 1 && 'flip', !f.shot && 'plain']} aria-labelledby={`${f.id}-title`}>
+		<section id={f.id} class:list={['feature', i % 2 === 1 && f.shot && 'flip', !f.shot && !f.phone && 'plain', f.phone && 'with-phone']} aria-labelledby={`${f.id}-title`}>
 			<div class="wrap feature-grid">
 				<div class="copy-col">
 					<h2 id={`${f.id}-title`}>{f.title}</h2>
 					<p class="feature-lede" set:html={f.lede} />
-					<ul class="points">{f.points.map((point) => <li set:html={point} />)}</ul>
+					{f.points.length > 0 && <ul class="points">{f.points.map((point) => <li set:html={point} />)}</ul>}
+					{f.cards && (
+						<ul class="cards" role="list">
+							{f.cards.map((card) => <li><h3>{card.title}</h3><p>{card.text}</p></li>)}
+						</ul>
+					)}
 				</div>
+				{f.pair && (
+					<div class="pair">
+						{f.pair.map(({ shot, caption }) => <Screenshot light={shot.light} dark={shot.dark} alt={shot.alt} url={shot.url} caption={caption} width={720} />)}
+					</div>
+				)}
+				{f.phone && <Screenshot light={f.phone.light} dark={f.phone.dark} alt={f.phone.alt} frame="none" width={300} />}
 				{f.shot && <Screenshot light={f.shot.light} dark={f.shot.dark} alt={f.shot.alt} url={f.shot.url} width={720} />}
 			</div>
 		</section>
@@ -96,6 +136,7 @@ const nav = [...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 
 			<div><dt>Plugin id</dt><dd><code>{p.id}</code></dd></div>
 			<div><dt>Version</dt><dd><code>{p.version}</code></dd></div>
 			<div><dt>Kit releases</dt><dd><code>{p.kit}</code></dd></div>
+			{needs.length > 0 && <div><dt>Needs</dt><dd>{needs.map((n) => <a href={pluginPath(n)}>{n.label}</a>)}</dd></div>}
 			<div><dt>Licence</dt><dd>Commercial, for partners</dd></div>
 			{p.skills && <div><dt>Agent skills</dt><dd>{p.skills.map((s) => <code>{s}</code>)}</dd></div>}
 			{p.dependencies && <div><dt>Adds packages</dt><dd>{p.dependencies.map((d) => <code>{d}</code>)}</dd></div>}
@@ -135,10 +176,15 @@ const nav = [...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 
 	/* Screenshot centres itself with auto margins, which would stop a grid item stretching. */
 	.hero-grid > :global(.shot), .feature-grid > :global(.shot) { width: 100%; margin-inline: 0; }
 	.hero h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 0.2rem 0 0.5rem; }
+	/* Links the site's own rule leaves plain: a breadcrumb, and one written directly in a list item. */
+	.crumbs a, .points :global(a) { text-decoration: underline; text-underline-offset: 0.2em; }
 	.crumbs { font-size: 1rem; margin-bottom: 1rem; color: var(--band-muted); }
 	.headline { font-size: var(--step-2); font-weight: 600; margin: 0 0 0.8rem; }
 	.lede { color: var(--band-muted); margin: 0; max-width: 62ch; }
 	.cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.6rem 0 0; }
+
+	.needs { color: var(--band-muted); margin: 1rem 0 0; }
+	.needs a, .facts a { color: inherit; }
 
 	.subnav {
 		position: sticky;
@@ -172,9 +218,31 @@ const nav = [...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 
 		gap: 3rem;
 		align-items: center;
 	}
+	/* The picture keeps the wider column on either side. */
+	.flip .feature-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 	.flip .copy-col { order: 2; }
+	.plain .copy-col:has(.cards) { max-width: none; }
+	.plain .copy-col:has(.cards) .feature-lede { max-width: 62ch; }
 	.plain .feature-grid { grid-template-columns: minmax(0, 1fr); }
 	.plain .copy-col { max-width: 78ch; }
+	.with-phone .feature-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+	.with-phone .feature-grid > :global(.shot) { justify-self: center; }
+	.with-phone :global(.shot .window) { border: 1px solid var(--frame-border); border-radius: 26px; }
+	.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+	.pair > :global(.shot) { width: 100%; margin: 0; }
+	.uses, .cards { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; gap: 1rem; }
+	.uses { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+	.cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+	.uses li, .cards li { background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+	.uses li { padding: 1.4rem; }
+	.cards li { padding: 0.9rem 1.1rem; }
+	.uses h3 { font-size: var(--step-1); margin: 0.8rem 0 0.4rem; }
+	.cards h3 { font-size: 1.05rem; margin: 0 0 0.2rem; }
+	.uses p, .cards p { margin: 0; line-height: 1.5; }
+	.use-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--tint-orange); color: var(--orange-ink); }
+	.overview-diagram { margin-top: 3rem; }
+	.overview-diagram h3 { font-size: var(--step-2); margin: 0 0 0.5rem; }
+	.overview-diagram p { max-width: 78ch; margin: 0 0 1.6rem; }
 	.feature-lede { color: var(--text-muted); font-size: var(--step-1); margin: 0 0 1.1rem; }
 	.points { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.6rem; line-height: 1.55; }
 
@@ -201,8 +269,12 @@ const nav = [...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 
 	@media (max-width: 820px) {
 		.subnav { top: 3.7rem; } /* the site nav is shorter at its own mobile breakpoint */
 	}
+	@media (max-width: 720px) {
+		.pair { grid-template-columns: minmax(0, 1fr); }
+	}
 	@media (max-width: 960px) {
 		.hero-grid, .feature-grid, .provider-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+		.flip .feature-grid, .with-phone .feature-grid, .uses { grid-template-columns: minmax(0, 1fr); }
 		.flip .copy-col { order: 0; }
 		.feature { padding: 3.2rem 0; }
 	}
