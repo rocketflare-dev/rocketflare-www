@@ -178,6 +178,32 @@ The commercial `sites` plugin as merged to the commercial plugins repository's `
 - Retouched in the DOM, nothing saved: the `DEV` badge, the `vdev` label and the TanStack Query devtools button hidden (`visibility: hidden`), and in the dialog only, the host organisation's name `Rocketflare` in the model's summary and reply replaced with `Pellorin`
 - Also captured, not used (a feature has one frame): the Form block's **On submit, start** picker set to Draft a reply, on `/sites/www/pages/<contact>/en`
 
+## Portal plugin captures (`portal-*`, used by `/plugins/`, `/plugins/portal/` and `/plugins/sites/`)
+
+The commercial `portal` plugin 1.0.0 with `sites` 1.2.0, both as prepared for release (commercial plugins branch `release/sites-1.2.0-portal-1.0.0`), in a renamed copy of the kit made for the pass (kit code from the branch that became 1.17, its manifest still 1.16.1), captured 2026-12-25.
+
+- Stack: `pnpm dev` on `http://localhost:3585`, its own dev Postgres, `TENANCY_MODE=single`, `APP_NAME=Pellorin`, `DEV_WORKERS_AI=off`, `SITES_HOSTS=partners.localhost=partners`. The app and its database were deleted afterwards
+- Content is fictional: Pellorin, the harbour-buoy maker of the sites frames, and six partner firms of kind `partner` in portal's own tiers (Silver, Gold, Platinum). Firms, audiences, pages, menus and the invitation were made through the app's API, and four firms' people joined through their emailed links (`Skerry` has three people and one open invitation). Two firms' directory entries were written by staff
+- The site has a theme of its own and six blocks written for the pass: brand bar, hero, page title, price list, notice, and `firm-overview`, an app block whose `load` answers invented orders by firm, where a real app reads its own table
+- Audiences: Trade prices (all three tiers), Senior partners (Gold and Platinum), Firm managers (manages their organisation)
+- Tool: `puppeteer-core` driving the installed Google Chrome headless with throwaway profiles, 1152×720 at `deviceScaleFactor: 2.5` → 2880×1800, viewport only, so the text reads in a half-width frame; `portal-audiences` 1440×900 @2, `portal-access` 1280×800 @2.25 and `portal-invite` 960×600 @3 (same size); `m-portal-firm` 390×844 @3, mobile and touch. Theme by `localStorage.theme` before load
+- Retouched in the DOM, nothing saved: the `DEV` badge and the TanStack Query button hidden
+- The site has no dark theme, so its frames are one file passed as both `light` and `dark`. Their URL bar says `partners.pellorin.example`, the app's `app.pellorin.example`
+
+| Stem | Route | State | Used by |
+|---|---|---|---|
+| `portal-firm` | site `/firm` | Signed in as Isla Moray, who manages Skerry Marine Services (Gold), light only | `/plugins/` card, the `/plugins/portal/` hero |
+| `portal-prices` | site `/firm/prices` | The same person: early access, trade prices, fitting guides, light only | `#who-sees-what` |
+| `portal-prices-silver` | site `/firm/prices` | Signed in as Wen Castell of Northquay Moorings (Silver): no early access, light only | `#who-sees-what` |
+| `portal-access` | `/sites/partners/pages/<prices>/en` | Outline tab, the first Price list selected: Show to Senior partners | `#choose` |
+| `portal-invite` | site, an invitation's link | Ada Finch's invitation to Skerry, not accepted, light only | `#joining` |
+| `portal-team` | site `/firm/team` | Isla Moray: three people, one invitation, light only | `#team` |
+| `portal-directory` | site `/installers` | Signed out, six firms, light only | `#directory` |
+| `portal-org` | `/portal/orgs/<skerry>` | As an owner: contacts, one invitation, the directory entry | `#staff` |
+| `portal-preview` | site `/__preview/as/…/firm/prices` | From Northquay's staff page, As a colleague, then the two menu links, light only | `#preview` |
+| `m-portal-firm` | site `/firm` | Isla Moray on a phone, light only | `#blocks` |
+| `portal-audiences` | `/sites/partners?tab=audiences` | Go by Tier, three audiences | `/plugins/sites/#audiences` |
+
 ## Rocketflare Launch captures (`launch-*`, used by `/launch/`)
 
 Not the kit: these are frames of Rocketflare Launch (`rocketflare-dev/rocketflare-launch`), the company

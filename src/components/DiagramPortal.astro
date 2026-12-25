@@ -1,0 +1,106 @@
+---
+/**
+ * The portal plugin in one picture: the app where staff sign in and the public website where
+ * everybody else does, over the same records, with what three visitors find on the website. Two
+ * drawings, side by side and stacked; a container query shows one of them, as in DiagramFanout.
+ *
+ * Props
+ * - `describedBy` id of the text beneath that says the same (aria-describedby)
+ */
+import { ARROW } from './diagram-text'
+
+interface Props {
+	describedBy: string
+}
+const { describedBy } = Astro.props
+const title = 'Staff work in the app, visitors on the public website, both over the same records'
+const id = `${describedBy}-svg`
+const staff = ['Invite people', 'Set tiers', 'Choose who sees what']
+const visitors = [
+	{ who: 'A visitor', sees: 'Public pages, the directory', tint: 'var(--tint-blue)', line: 'var(--blue)' },
+	{ who: 'A Silver firm', sees: 'Its orders, trade prices', tint: 'var(--tint-green)', line: 'var(--green)' },
+	{ who: 'A Gold firm', sees: 'The same, and early access', tint: 'var(--tint-yellow)', line: 'var(--yellow)' },
+]
+const H = 292
+const VH = 604
+---
+<div class="dg">
+	<svg class="diagram dg-h" viewBox={`0 0 960 ${H}`} role="img" aria-labelledby={`${id}-title`} aria-describedby={describedBy}>
+		<title id={`${id}-title`}>{title}</title>
+		<defs>
+			<marker id={`${id}-m`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW} markerHeight={ARROW} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
+		</defs>
+		<rect x="8" y="8" width="260" height={H - 16} rx="16" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
+		<text class="frame" x="28" y="38">Your app</text>
+		<text class="note" x="28" y="60">Your staff sign in here</text>
+		{staff.map((s, i) => (
+			<g>
+				<rect x="28" y={78 + i * 64} width="220" height="52" rx="12" fill="var(--card)" stroke="var(--border-bright)" stroke-width="1.5" />
+				<text class="label" x="138" y={109 + i * 64} text-anchor="middle">{s}</text>
+			</g>
+		))}
+
+		<line x1="274" y1="146" x2="350" y2="146" stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-m)`} />
+		<path d="M356 104v84c0 12 34 20 76 20s76-8 76-20v-84" fill="var(--tint-orange)" stroke="var(--orange)" stroke-width="1.5" />
+		<ellipse cx="432" cy="104" rx="76" ry="18" fill="var(--card)" stroke="var(--orange)" stroke-width="1.5" />
+		<text class="label" x="432" y="156" text-anchor="middle">Your records</text>
+		<text class="note" x="432" y="177" text-anchor="middle">one database</text>
+		<line x1="514" y1="146" x2="590" y2="146" stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-m)`} />
+
+		<rect x="596" y="8" width="356" height={H - 16} rx="16" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
+		<text class="frame" x="616" y="38">Your public website</text>
+		<text class="note" x="616" y="60">Partners and customers sign in here</text>
+		{visitors.map((v, i) => (
+			<g>
+				<rect x="616" y={78 + i * 64} width="316" height="52" rx="12" fill={v.tint} stroke={v.line} stroke-width="1.5" />
+				<text class="label" x="632" y={100 + i * 64}>{v.who}</text>
+				<text class="note" x="632" y={119 + i * 64}>{v.sees}</text>
+			</g>
+		))}
+	</svg>
+
+	<svg class="diagram dg-v" viewBox={`0 0 340 ${VH}`} role="img" aria-labelledby={`${id}-v-title`} aria-describedby={describedBy}>
+		<title id={`${id}-v-title`}>{title}</title>
+		<defs>
+			<marker id={`${id}-v`} viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth={ARROW} markerHeight={ARROW} orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--blue-bright)" /></marker>
+		</defs>
+		<rect x="2" y="2" width="336" height="196" rx="16" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
+		<text class="frame" x="18" y="30">Your app</text>
+		<text class="note" x="18" y="51">Your staff sign in here</text>
+		{staff.map((s, i) => (
+			<g>
+				<rect x="18" y={64 + i * 42} width="304" height="36" rx="10" fill="var(--card)" stroke="var(--border-bright)" stroke-width="1.5" />
+				<text class="label" x="170" y={87 + i * 42} text-anchor="middle">{s}</text>
+			</g>
+		))}
+		<line x1="170" y1="202" x2="170" y2="224" stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-v)`} />
+		<path d="M82 244v50c0 11 40 18 88 18s88-7 88-18v-50" fill="var(--tint-orange)" stroke="var(--orange)" stroke-width="1.5" />
+		<ellipse cx="170" cy="244" rx="88" ry="15" fill="var(--card)" stroke="var(--orange)" stroke-width="1.5" />
+		<text class="label" x="170" y="280" text-anchor="middle">Your records</text>
+		<text class="note" x="170" y="299" text-anchor="middle">one database</text>
+		<line x1="170" y1="316" x2="170" y2="338" stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-v)`} />
+		<rect x="2" y="344" width="336" height="256" rx="16" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
+		<text class="frame" x="18" y="372">Your public website</text>
+		<text class="note" x="18" y="393">Partners and customers sign in here</text>
+		{visitors.map((v, i) => (
+			<g>
+				<rect x="18" y={406 + i * 62} width="304" height="54" rx="10" fill={v.tint} stroke={v.line} stroke-width="1.5" />
+				<text class="label" x="32" y={429 + i * 62}>{v.who}</text>
+				<text class="note" x="32" y={448 + i * 62}>{v.sees}</text>
+			</g>
+		))}
+	</svg>
+</div>
+
+<style>
+	.dg { container-type: inline-size; }
+	.diagram { display: block; width: 100%; height: auto; font-family: var(--sans); }
+	.dg-v { display: none; max-width: 380px; margin-inline: auto; }
+	.frame { fill: var(--text-bright); font-size: 17px; font-weight: 700; }
+	.label { fill: var(--text-bright); font-size: 15px; font-weight: 600; }
+	.note { fill: var(--text); font-size: 13.5px; }
+	@container (max-width: 640px) {
+		.dg-h { display: none; }
+		.dg-v { display: block; }
+	}
+</style>

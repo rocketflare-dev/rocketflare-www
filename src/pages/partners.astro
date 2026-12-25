@@ -60,12 +60,13 @@ const runs = [
 
 const sso = pluginById('sso')
 const sites = pluginById('sites')
+const portal = pluginById('portal')
 
 /** `body` is HTML: the commercial plugins entry links each of them. */
 const benefits = [
 	{
 		title: 'Commercial plugins',
-		body: `Closed-source plugins that are not in the public catalogue, licensed for use in your own and your clients’ apps. They include <a href="${pluginPath(sso)}">single sign-on</a>, so each client’s staff sign in with their own company login, and <a href="${pluginPath(sites)}">sites</a>, for public websites in several languages, edited visually inside the app and served from it.`,
+		body: `Closed-source plugins that are not in the public catalogue, licensed for use in your own and your clients’ apps. They include <a href="${pluginPath(sso)}">single sign-on</a>, so each client’s staff sign in with their own company login, <a href="${pluginPath(sites)}">sites</a>, for public websites in several languages, edited visually inside the app and served from it, and <a href="${pluginPath(portal)}">portal</a>, where a client’s own partners and customers sign in on that website.`,
 	},
 	{
 		title: 'Help from the people who build the kit',
