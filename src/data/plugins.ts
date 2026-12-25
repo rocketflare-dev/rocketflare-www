@@ -477,7 +477,7 @@ export const PLUGINS: Plugin[] = [
 		shipsAs: 'optional',
 		tables: false,
 		summary:
-			'An Android app for the Rocketflare app you already have. It shows your own pages, with an inbox, approvals and chat built for the phone. An iPhone version is coming next.',
+			'An Android and iPhone app for the Rocketflare app you already have. It shows your own pages, with an inbox, approvals and chat built for the phone.',
 		adds: [
 			'<strong>A phone app in your own code</strong>: <code>apps/mobile/</code>, built with Expo and React Native, with your name, icon, colours, tabs and screens. You build it on your computer and submit it under your own store account.',
 			'<strong>Your web app’s pages</strong>: loaded from your server, so a change to a page needs no new version of the phone app.',

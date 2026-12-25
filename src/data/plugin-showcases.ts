@@ -12,9 +12,11 @@ import mobileChats from '../assets/screens/m-mobile-chats.light.png'
 import mobileChatOffline from '../assets/screens/m-mobile-chat-offline.light.png'
 import mobileChatsOffline from '../assets/screens/m-mobile-chats-offline.light.png'
 import mobileHome from '../assets/screens/m-mobile-home.light.png'
+import mobileInbox from '../assets/screens/m-mobile-inbox.light.png'
 import mobileMore from '../assets/screens/m-mobile-more.light.png'
 import mobilePreviewOpen from '../assets/screens/m-mobile-preview-open.light.png'
 import mobilePreviewStart from '../assets/screens/m-mobile-preview-start.light.png'
+import mobileRequest from '../assets/screens/m-mobile-request.light.png'
 import portalAccessDark from '../assets/screens/portal-access.dark.png'
 import portalAccessLight from '../assets/screens/portal-access.light.png'
 import portalAudiencesDark from '../assets/screens/portal-audiences.dark.png'
@@ -555,14 +557,14 @@ const sites: PluginShowcase = {
 /** A phone capture. The phone app has one theme, so both sides hold the same capture. */
 const onPhone = (image: ImageMetadata, alt: string): ShowcaseShot => ({ light: image, dark: image, alt, url: '' })
 
-const phoneHome = onPhone(mobileHome, 'The Home tab of Acme Field, a fictional app: Good afternoon, Olivia, the Ask anything box with three suggested questions, and the Home, Chat, Inbox and More tabs along the bottom.')
-const phoneChats = onPhone(mobileChats, 'The Chat tab: three conversations, about fleet servicing, a carrier scorecard and late deliveries on the Rotterdam lane, with a New chat button and one unread item on the Inbox tab.')
+const phoneHome = onPhone(mobileHome, 'The Home tab of Acme Field, a fictional app: Good evening, Priya, the Ask anything box with three suggested questions, and the Home, Chat, Inbox and More tabs along the bottom.')
+const phoneChats = onPhone(mobileChats, 'The Chat tab: three conversations, about papers for EU shipments, fleet servicing and the carrier onboarding checklist, with a New chat button.')
 const phoneMore = onPhone(mobileMore, 'The More tab: links to Documents, Search, Activity, Agents, Settings and Profile, a Lock the app switch, the account that is signed in, and Sign out.')
 
 const mobile: PluginShowcase = {
 	headline: 'Your Rocketflare app on a phone, under your own name.',
 	hero: { phones: [phoneChats, phoneHome, phoneMore] },
-	highlights: ['Android now, iPhone next', 'Your name, icon and store account', 'Answer agents from the phone', 'Fingerprint or face lock'],
+	highlights: ['Android and iPhone', 'Your name, icon and store account', 'Answer agents from the phone', 'Fingerprint or face lock'],
 	overview: {
 		title: 'For people who work away from a desk',
 		lede: 'Your web app already works in a phone’s browser. Some people want an app they can open from the home screen, lock with a fingerprint and read without a signal. This gives them one, with the same accounts, permissions and records.',
@@ -598,6 +600,10 @@ const mobile: PluginShowcase = {
 				'To change what the agent wrote before you approve it, the app opens the web page for that request.',
 				'There are no push notifications yet. A number on the Inbox tab shows what’s unread once you open the app.',
 			],
+			phones: [
+				{ shot: onPhone(mobileInbox, 'The Inbox tab: two requests from an agent, the newer one unread, with a Mark all read button and a 1 on the tab.'), caption: 'The inbox' },
+				{ shot: onPhone(mobileRequest, 'One request: an agent asks whether to add a summary to the knowledge base. There is a box for a note, a link to the whole run, and two buttons, Cancel the run and Index it.'), caption: 'An agent’s request' },
+			],
 		},
 		{
 			id: 'offline',
@@ -612,7 +618,7 @@ const mobile: PluginShowcase = {
 			],
 			phones: [
 				{ shot: onPhone(mobileChatsOffline, 'The Chat tab offline. A note says when the list was saved, and that you can read the chats you opened before and write a message to send later.'), caption: 'The chats saved on the phone' },
-				{ shot: onPhone(mobileChatOffline, 'A saved conversation about late deliveries at Rotterdam, offline. A note says what you write is kept, and the send button is turned off.'), caption: 'One of them, with no signal' },
+				{ shot: onPhone(mobileChatOffline, 'A saved conversation about papers for EU shipments, offline. A note says what you write is kept, and the send button is turned off.'), caption: 'One of them, with no signal' },
 			],
 		},
 		{
@@ -633,7 +639,7 @@ const mobile: PluginShowcase = {
 			lede: 'A phone gets lost or lent, so the app keeps little on it and clears it at the right moments.',
 			points: [
 				'Each person can turn on a lock in the More tab. It asks for a fingerprint, face or PIN when the app starts, and again after a minute away.',
-				'While the lock is on, Android blocks screenshots and shows a blank card in the list of recent apps.',
+				'While the lock is on, screenshots come out blank.',
 				'The saved inbox, chats and drafts are encrypted, with the key in the phone’s secure store. They last seven days unless you set another number.',
 				'Signing out deletes them. So does the end of a session, or a different person signing in.',
 			],
@@ -650,7 +656,7 @@ const mobile: PluginShowcase = {
 				{ title: 'Your screens', text: 'Add tabs and native screens of your own beside the ones that come with it.' },
 				{ title: 'Your store account', text: 'You submit the app, under your account or your client’s, signed with a key only you hold.' },
 				{ title: 'Built on your computer', text: 'There’s no build service to pay for.' },
-				{ title: 'Checked before a build', text: '<code>mobile doctor</code> looks at the versions, tools, ids, sign-in link, icons and signing key, and says how to fix what’s wrong.' },
+				{ title: 'Checked before a build', text: '<code>mobile doctor</code> looks at the versions, Android tools, ids, sign-in link, icons and signing key, and says how to fix what’s wrong.' },
 				{ title: 'Old versions', text: 'The app can suggest an update. When a version is too old for your server, it shows only a message asking for the update.' },
 			],
 		},
@@ -658,13 +664,13 @@ const mobile: PluginShowcase = {
 			id: 'preview',
 			nav: 'Preview',
 			title: 'See it on a phone before you build it',
-			lede: 'Rocketflare Preview is a separate Android app for developers. It opens a project that’s running on your computer, with that project’s name, colours and pages.',
+			lede: 'Rocketflare Preview is a separate app for developers, for Android phones. It opens a project that’s running on your computer, with that project’s name, colours and pages.',
 			points: [
 				'Run one command in the project and scan the QR code it prints, or type the code. A code works once, for 60 seconds.',
 				'It isn’t in the Play Store. Partners ask us for it, and we send it to install on an Android phone.',
 				'It opens development servers only, never a live app.',
 				'It holds one project’s data at a time. Opening another deletes what the last one left.',
-				'Connect the phone by USB, or run <code>pnpm dev:tunnel</code>. While the tunnel runs, anyone with its address can sign in without a password, so use made-up data.',
+				'Connect the phone to your computer with a USB cable.',
 				'Native screens and tabs you’ve added yourself aren’t in Preview. For those you build the app.',
 			],
 			phones: [
@@ -676,18 +682,18 @@ const mobile: PluginShowcase = {
 	tried: { nav: 'Phones', title: 'Which phones', column: 'Phone' },
 	providers: [
 		{ name: 'Android', status: 'Works now. Used on Android 16 and 17' },
-		{ name: 'iPhone', status: 'Coming next. Not ready to use yet' },
+		{ name: 'iPhone', status: 'Works now. Tested in Apple’s iPhone simulator on iOS 27, not yet on an iPhone' },
 	],
 	limits: [
-		'<strong>There’s no iPhone app yet.</strong> We’re working on it.',
-		'<strong>There are no push notifications.</strong> People see what’s new when they open the app.',
+		'<strong>There are no push notifications yet.</strong> People see what’s new when they open the app.',
+		'<strong>Preview is for Android phones only.</strong> For an iPhone, build the app and open it in the simulator.',
 		'<strong>Offline is for reading.</strong> Only the inbox and chats are saved, and nothing is sent until the phone is connected.',
 		'You can’t share a file or a link from another app into this one.',
 		'The app has one light theme, in the colours you set.',
 		'Removing somebody’s access while their phone is offline doesn’t delete what’s saved on it. That goes when the phone next reaches your server, and can’t be read after the seven days.',
 	],
 	afterInstall:
-		'A developer sets the name, ids, address and colours in <code>apps/mobile/</code>, then runs <code>pnpm cli mobile doctor</code>. Building needs JDK 17 and the Android SDK on their computer.',
+		'A developer sets the name, ids, address and colours in <code>apps/mobile/</code>, then runs <code>pnpm cli mobile doctor</code>. An Android build needs JDK 17 and the Android SDK. An iPhone build needs a Mac with Xcode, and an Apple developer account to put it in the App Store.',
 }
 
 export const SHOWCASES: Record<string, PluginShowcase> = {
