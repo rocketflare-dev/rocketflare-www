@@ -240,6 +240,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['permissions', 'plugins', 'members', 'docs', 'api', 'ui', 'shared', 'db', 'auth', 'config', 'tooling', 'email', 'tests', 'mcp', 'agents', 'upgrade'],
 	},
+	{
+		version: '1.17.1',
+		date: '2026-12-25',
+		summary:
+			'The kit’s filter for listing only your own staff now works when a service hands it the app’s contracts. In 1.17.0 it let everybody through in that one form, partners and customers included.',
+		breaking: false,
+		migrations: false,
+		areas: ['permissions', 'tests'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
