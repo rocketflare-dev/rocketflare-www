@@ -49,7 +49,7 @@ const VH = 604
 
 		<rect x="596" y="8" width="356" height={H - 16} rx="16" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
 		<text class="frame" x="616" y="38">Your public website</text>
-		<text class="note" x="616" y="60">Partners and customers sign in here</text>
+		<text class="note" x="616" y="60">Everybody else signs in here</text>
 		{visitors.map((v, i) => (
 			<g>
 				<rect x="616" y={78 + i * 64} width="316" height="52" rx="12" fill={v.tint} stroke={v.line} stroke-width="1.5" />
@@ -81,7 +81,7 @@ const VH = 604
 		<line x1="170" y1="316" x2="170" y2="338" stroke="var(--blue-bright)" stroke-width="2" marker-end={`url(#${id}-v)`} />
 		<rect x="2" y="344" width="336" height="256" rx="16" fill="var(--card-alt)" stroke="var(--border-bright)" stroke-width="1.5" />
 		<text class="frame" x="18" y="372">Your public website</text>
-		<text class="note" x="18" y="393">Partners and customers sign in here</text>
+		<text class="note" x="18" y="393">Everybody else signs in here</text>
 		{visitors.map((v, i) => (
 			<g>
 				<rect x="18" y={406 + i * 62} width="304" height="54" rx="10" fill={v.tint} stroke={v.line} stroke-width="1.5" />

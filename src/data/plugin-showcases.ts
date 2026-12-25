@@ -58,8 +58,8 @@ export interface ShowcaseShot {
 export interface ShowcaseFeature {
 	/** The section's `#anchor`. */
 	id: string
-	/** The label in the sub-navigation: one or two words. */
-	nav: string
+	/** The label in the sub-navigation: one or two words. Left out, the section belongs to the one above it. */
+	nav?: string
 	title: string
 	lede: string
 	/** Each may hold inline HTML (`<code>`). */
@@ -136,34 +136,49 @@ const portalAudiences: ShowcaseShot = {
 }
 
 const portal: PluginShowcase = {
-	headline: 'Give partners and customers a place to sign in, on your own website.',
+	headline: 'Give the people outside your team a place to sign in, on your own website.',
 	hero: onSite(
 		portalFirmLight,
 		'/firm',
 		'The partner site of Pellorin, a fictional maker of harbour buoys, as Isla Moray of Skerry Marine Services sees it: a Gold partner badge, buoys installed, open orders and discount, the firm’s three orders, and an offer to order a new buoy early.'
 	),
-	highlights: ['Sign-in by emailed link', 'Each firm sees its own pages', 'Firms manage their own people', 'A public directory'],
+	highlights: ['Partners, customers or a community', 'Sign-in by emailed link', 'Pages for the people you choose', 'Use only the parts you need'],
 	overview: {
 		title: 'For the people you work with who aren’t staff',
-		lede: 'They need your prices, their orders and your latest news. They don’t need an account in the app your team runs the business on. Portal gives them their own way in, on your website.',
+		lede: 'Partners, customers, members of a club: they need a few pages of their own, not an account in the app your team runs the business on. Portal gives them their own way in, on your website. These are three ways to use it, and yours can be another.',
 		uses: [
 			{ icon: 'link', title: 'A partner programme', text: 'Installers, resellers or agencies in tiers. Gold firms see an offer that Silver firms don’t, and the public can look up a partner near them.' },
 			{ icon: 'building', title: 'A customer portal', text: 'Each customer’s people see their own orders and documents, and nobody else’s. Their admin adds a new colleague without calling you.' },
-			{ icon: 'users', title: 'A members’ area', text: 'People who belong to no organisation. Let them join by themselves, look at each request first, or keep it to invitations.' },
+			{ icon: 'users', title: 'A community or club', text: 'People who join as themselves, with no firm behind them. Let anybody join, look at each request first, or keep it to invitations.' },
 		],
 		diagram: {
 			title: 'Two places to sign in, one set of records',
-			text: 'Your team works in the app: they invite people, set tiers and choose who sees what. Partners and customers only ever meet the website. Both use the same records, so a firm you move to Gold sees the Gold pages the next time it opens one.',
+			text: 'Your team works in the app: they invite people and choose who sees what. Everybody else only ever meets the website. Both use the same records. In this example there are tiers, so a firm you move to Gold sees the Gold pages the next time it opens one.',
 		},
 	},
 	features: [
 		{
+			id: 'options',
+			nav: 'Options',
+			title: 'A starting point, not a fixed programme',
+			lede: 'Use the parts that suit you and leave out the rest. A part you don’t put on a page isn’t on your website. The pictures below come from one made-up partner programme, Pellorin’s, which happens to use all of them.',
+			points: [],
+			cards: [
+				{ title: 'Firms, people or both', text: 'Partner firms with several people each, members who come alone, or the two side by side.' },
+				{ title: 'Joining', text: 'By invitation only, by request, or open to anybody who confirms their address.' },
+				{ title: 'Tiers', text: 'Silver and Gold for firms, free and full for members, or none at all. You name them.' },
+				{ title: 'A directory', text: 'For partners who want to be found. A customer portal or a private club leaves it out.' },
+				{ title: 'Team pages', text: 'Let each firm invite its own people, or keep that with your staff.' },
+				{ title: 'The pages', text: 'Yours to design, word and name. Add blocks over your own records, such as orders, courses or events.' },
+			],
+		},
+		{
 			id: 'who-sees-what',
-			nav: 'Who sees what',
-			title: 'One page, and each firm sees its own version',
-			lede: 'Skerry is a Gold partner and Northquay is Silver. They open the same page, and only Skerry’s has the early-access prices on it. Nothing tells Northquay that something is missing.',
+			nav: 'Access',
+			title: 'One page, different for each visitor',
+			lede: 'Take two firms with tiers. Skerry is a Gold partner and Northquay is Silver. They open the same page, and only Skerry’s has the early-access prices on it. Nothing tells Northquay that something is missing.',
 			points: [
-				'Go by the kind of organisation, its tier, whether somebody manages it, or anything else your app knows, such as a region or a type of contract.',
+				'Go by whether somebody is signed in, their tier, the kind of organisation they belong to, whether they manage it, or something your app knows about it, such as its region.',
 				'It’s checked each time somebody opens a page. Change a tier, or turn a firm’s access off, and the next page they open follows.',
 				'When it isn’t clear who somebody is or where they belong, the page stays closed to them.',
 			],
@@ -180,7 +195,6 @@ const portal: PluginShowcase = {
 		},
 		{
 			id: 'choose',
-			nav: 'Choosing',
 			title: 'Pick who a page is for as you edit it',
 			lede: 'Your editors do this themselves, in the <a href="/plugins/sites/">Sites</a> editor. Select a page or a single block and say who to show it to, or who to hide it from.',
 			points: [
@@ -199,7 +213,7 @@ const portal: PluginShowcase = {
 			id: 'joining',
 			nav: 'Joining',
 			title: 'An invitation, a link, and they’re in',
-			lede: 'You invite a firm’s first person. They open the link in the email and arrive on your website, signed in. After that they ask for a new link whenever they need one.',
+			lede: 'You invite somebody, or they ask to join. They open the link in the email and arrive on your website, signed in. After that they ask for a new link whenever they need one.',
 			points: [
 				'An invitation works once, for seven days, and only for the address you sent it to.',
 				'People who belong to no organisation can ask to join. You choose: invitation only, approve each request, or let them confirm their address and come in.',
@@ -211,7 +225,7 @@ const portal: PluginShowcase = {
 		{
 			id: 'team',
 			nav: 'Team',
-			title: 'Each firm looks after its own people',
+			title: 'If you work with firms, each looks after its own people',
 			lede: 'When a partner takes on a new engineer, that isn’t your job. Whoever manages the firm invites them, on your website.',
 			points: [
 				'Invite colleagues, cancel an invitation, let somebody else manage the firm, or remove somebody who has left.',
@@ -223,8 +237,8 @@ const portal: PluginShowcase = {
 		{
 			id: 'directory',
 			nav: 'Directory',
-			title: 'A public directory that partners keep up to date',
-			lede: 'People looking for a partner find one on your website, with its tier, what it does and where it works.',
+			title: 'A public directory, if you want one',
+			lede: 'It suits a programme whose partners want to be found: people look one up on your website, with its tier, what it does and where it works. Without the block on a page, there is no directory.',
 			points: [
 				'Each firm decides whether to be listed and writes its own entry. Your staff can write one too.',
 				'You set the lists of specialities and regions, and can hide any entry.',
@@ -267,7 +281,7 @@ const portal: PluginShowcase = {
 			id: 'blocks',
 			nav: 'Blocks',
 			title: 'Seven blocks for pages you design',
-			lede: 'Place them on any page of your site, among your own words and pictures. They take on your site’s colours and type, and work on a phone.',
+			lede: 'Place the ones you need on any page of your site, among your own words and pictures. They take on your site’s colours and type, and work on a phone.',
 			points: [],
 			cards: [
 				{ title: 'Sign in', text: 'Asks for an email address and sends a link.' },
@@ -312,7 +326,8 @@ const portal: PluginShowcase = {
 	limits: [
 		'<strong>Signing in is by emailed link only.</strong> There’s no password, no Google or Microsoft button and no company login for these people.',
 		'<strong>There are no payments.</strong> It doesn’t sell memberships, take card details or renew anything.',
-		'A person belongs to one organisation at a time.',
+		'<strong>Members can’t talk to each other here.</strong> For a community it covers joining, signing in and members’ pages. It has no forum, comments or messages.',
+		'A person belongs to one organisation at most.',
 		'Limiting a page doesn’t limit its images and files. Anyone who has the address of one can open it, so don’t put a confidential file there.',
 		'A directory page shows up to 100 firms, with no second page, and no logos yet.',
 		'The sign-in and register forms need a Cloudflare Turnstile key once the site is live. It checks that a person is asking.',

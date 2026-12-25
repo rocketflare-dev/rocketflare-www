@@ -21,7 +21,7 @@ const tried = showcase.tried ?? { nav: 'Providers', title: 'What it has been tri
 const providers = showcase.providers ?? []
 const { overview } = showcase
 const needs = (p.requires ?? []).map(pluginById)
-const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...showcase.features.map((f) => ({ id: f.id, nav: f.nav })), { id: 'providers', nav: providers.length ? tried.nav : 'Limits' }, { id: 'get', nav: 'Get it' }]
+const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...showcase.features.flatMap((f) => (f.nav ? [{ id: f.id, nav: f.nav }] : [])), { id: 'providers', nav: providers.length ? tried.nav : 'Limits' }, { id: 'get', nav: 'Get it' }]
 ---
 <header class="hero bg-band">
 	<div class="wrap hero-grid">
