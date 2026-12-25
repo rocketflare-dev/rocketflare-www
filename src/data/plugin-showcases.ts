@@ -661,6 +661,7 @@ const mobile: PluginShowcase = {
 			lede: 'Rocketflare Preview is a separate Android app for developers. It opens a project that’s running on your computer, with that project’s name, colours and pages.',
 			points: [
 				'Run one command in the project and scan the QR code it prints, or type the code. A code works once, for 60 seconds.',
+				'It isn’t in the Play Store. Partners ask us for it, and we send it to install on an Android phone.',
 				'It opens development servers only, never a live app.',
 				'It holds one project’s data at a time. Opening another deletes what the last one left.',
 				'Connect the phone by USB, or run <code>pnpm dev:tunnel</code>. While the tunnel runs, anyone with its address can sign in without a password, so use made-up data.',
