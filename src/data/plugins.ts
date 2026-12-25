@@ -452,12 +452,12 @@ export const PLUGINS: Plugin[] = [
 		version: '1.0.0',
 		shipsAs: 'optional',
 		summary:
-			'Your partners, customers or members sign in on your public website, and each sees the pages meant for them. They never get an account in your staff app.',
+			'Partners, customers or a community sign in on your public website, and each person sees the pages meant for them. Use the parts you need: tiers, team pages and a public directory are all optional.',
 		adds: [
 			'<strong>Sign-in on your own website</strong>: a link sent by email, on the site’s own address, with no password to set or forget.',
 			'<strong>Organisations and their people</strong>: partner firms, customer companies, or members on their own. Staff invite the first person, and an organisation’s own admin invites the rest.',
 			'<strong>Who sees what</strong>: by kind of organisation, tier, whether somebody manages it, and any field your app adds. Staff choose it page by page or block by block, in the sites plugin.',
-			'<strong>Seven blocks for your pages</strong>: sign in, register, account, a message, team, directory entry and the public directory.',
+			'<strong>Seven blocks for your pages</strong>, each optional: sign in, register, account, a message, team, directory entry and the public directory.',
 			'<strong>Staff pages</strong>: the organisations, each with its people, invitations and directory entry, and settings. An app with a section for partners or customers can show the same panels there.',
 			'<strong>A look at the site as they see it</strong>: staff open the website as somebody from one organisation would find it. Nothing can be changed there.',
 			'<strong>Organisations your app already has</strong>: portal asks your own records for a firm’s name, tier and status each time, and keeps no copy.',
