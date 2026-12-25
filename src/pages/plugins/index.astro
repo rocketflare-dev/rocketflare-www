@@ -11,7 +11,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import CloudDivider from '../../components/CloudDivider.astro'
 import Callout from '../../components/Callout.astro'
 import { pageByPath } from '../../data/pages'
-import Screenshot from '../../components/Screenshot.astro'
+import ShowcaseHero from '../../components/ShowcaseHero.astro'
 import ConceptIcon from '../../components/ConceptIcon.astro'
 import Terminal from '../../components/Terminal.astro'
 import { COMMERCIAL_PLUGINS, OPEN_SOURCE_PLUGINS, PLUGINS, PLUGIN_COUNT, PLUGIN_GROUPS, installCommand, pluginPath } from '../../data/plugins'
@@ -138,7 +138,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 			<ul class="ccards" role="list">
 				{commercial.map(({ p, text, showcase }) => (
 					<li id={p.id} class="pcard ccard" data-search={text}>
-						{showcase && <Screenshot light={showcase.hero.light} dark={showcase.hero.dark} alt={showcase.hero.alt} url={showcase.hero.url} width={560} />}
+						{showcase && <ShowcaseHero hero={showcase.hero} width={560} />}
 						<div class="ccard-copy">
 							<h3><a class="card-link" href={pluginPath(p)}>{p.label}</a></h3>
 							<p>{showcase?.headline ?? p.summary}</p>
@@ -363,7 +363,7 @@ const commercial = COMMERCIAL_PLUGINS.map((p) => ({ p, text: searchText(p), show
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
 		gap: 1.4rem;
 	}
 	.ccard {

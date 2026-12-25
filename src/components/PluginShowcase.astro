@@ -8,6 +8,7 @@
 import ConceptIcon from './ConceptIcon.astro'
 import DiagramPortal from './DiagramPortal.astro'
 import Screenshot from './Screenshot.astro'
+import ShowcaseHero from './ShowcaseHero.astro'
 import type { PluginShowcase } from '../data/plugin-showcases'
 import { pluginById, pluginPath, type PartnerPlugin } from '../data/plugins'
 import { PARTNER_CONTACT_URL } from '../data/site'
@@ -37,7 +38,7 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 			</p>
 			{needs.length > 0 && <p class="needs">Works with the {needs.map((n) => <a href={pluginPath(n)}>{n.label} plugin</a>)}, which you need as well.</p>}
 		</div>
-		<Screenshot light={showcase.hero.light} dark={showcase.hero.dark} alt={showcase.hero.alt} url={showcase.hero.url} priority />
+		<ShowcaseHero hero={showcase.hero} priority />
 	</div>
 </header>
 
@@ -64,16 +65,18 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 						</li>
 					))}
 				</ul>
-				<div class="overview-diagram">
-					<h3>{overview.diagram.title}</h3>
-					<p id="overview-diagram">{overview.diagram.text}</p>
-					<DiagramPortal describedBy="overview-diagram" />
-				</div>
+				{overview.diagram && (
+					<div class="overview-diagram">
+						<h3>{overview.diagram.title}</h3>
+						<p id="overview-diagram">{overview.diagram.text}</p>
+						<DiagramPortal describedBy="overview-diagram" />
+					</div>
+				)}
 			</div>
 		</section>
 	)}
 	{showcase.features.map((f, i) => (
-		<section id={f.id} class:list={['feature', i % 2 === 1 && f.shot && 'flip', !f.shot && !f.phone && 'plain', f.phone && 'with-phone']} aria-labelledby={`${f.id}-title`}>
+		<section id={f.id} class:list={['feature', i % 2 === 1 && f.shot && 'flip', !f.shot && !f.phone && !f.phones && 'plain', f.phone && 'with-phone', f.phones && 'with-phones']} aria-labelledby={`${f.id}-title`}>
 			<div class="wrap feature-grid">
 				<div class="copy-col">
 					<h2 id={`${f.id}-title`}>{f.title}</h2>
@@ -81,7 +84,7 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 					{f.points.length > 0 && <ul class="points">{f.points.map((point) => <li set:html={point} />)}</ul>}
 					{f.cards && (
 						<ul class="cards" role="list">
-							{f.cards.map((card) => <li><h3>{card.title}</h3><p>{card.text}</p></li>)}
+							{f.cards.map((card) => <li><h3>{card.title}</h3><p set:html={card.text} /></li>)}
 						</ul>
 					)}
 				</div>
@@ -91,6 +94,11 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 					</div>
 				)}
 				{f.phone && <Screenshot light={f.phone.light} dark={f.phone.dark} alt={f.phone.alt} frame="none" width={300} />}
+				{f.phones && (
+					<div class="phones">
+						{f.phones.map(({ shot, caption }) => <Screenshot light={shot.light} dark={shot.dark} alt={shot.alt} caption={caption} frame="none" width={225} />)}
+					</div>
+				)}
 				{f.shot && <Screenshot light={f.shot.light} dark={f.shot.dark} alt={f.shot.alt} url={f.shot.url} width={720} />}
 			</div>
 		</section>
@@ -124,7 +132,7 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 				It is not open source and is not in the public plugin repository, so there is no install
 				command to copy here. Partners get access under their agreement with us and install it like
 				any other plugin: <code>pnpm plugin add</code> prints the plan, and <code>--apply</code>
-				writes it. Then generate and run its migration.
+				writes it.{p.tables !== false && ' Then generate and run its migration.'}
 				{showcase.afterInstall && <Fragment set:html={` ${showcase.afterInstall}`} />}
 			</p>
 			<p class="cta">
@@ -227,6 +235,10 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 	.plain .copy-col { max-width: 78ch; }
 	.with-phone .feature-grid { grid-template-columns: minmax(0, 1fr) 300px; }
 	.with-phone .feature-grid > :global(.shot) { justify-self: center; }
+	.with-phones .feature-grid { grid-template-columns: minmax(0, 1fr) 474px; }
+	.phones { display: grid; grid-template-columns: repeat(2, minmax(0, 225px)); gap: 1.5rem; justify-content: center; }
+	.phones > :global(.shot) { width: 100%; margin: 0; }
+	.phones :global(.shot .window) { border: 1px solid var(--frame-border); border-radius: 20px; }
 	.with-phone :global(.shot .window) { border: 1px solid var(--frame-border); border-radius: 26px; }
 	.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
 	.pair > :global(.shot) { width: 100%; margin: 0; }
@@ -274,7 +286,7 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 	}
 	@media (max-width: 960px) {
 		.hero-grid, .feature-grid, .provider-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
-		.flip .feature-grid, .with-phone .feature-grid, .uses { grid-template-columns: minmax(0, 1fr); }
+		.flip .feature-grid, .with-phone .feature-grid, .with-phones .feature-grid, .uses { grid-template-columns: minmax(0, 1fr); }
 		.flip .copy-col { order: 0; }
 		.feature { padding: 3.2rem 0; }
 	}

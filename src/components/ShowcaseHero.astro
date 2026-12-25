@@ -1,0 +1,45 @@
+---
+/**
+ * A commercial plugin's lead picture, on its card and at the top of its page: one screenshot in a
+ * browser frame, or three phone captures on a stage of the same shape, so cards line up.
+ */
+import Screenshot from './Screenshot.astro'
+import type { PluginShowcase } from '../data/plugin-showcases'
+
+interface Props {
+	hero: PluginShowcase['hero']
+	/** Above the fold: load it at once. */
+	priority?: boolean
+	/** Max width of a browser-framed screenshot, in px. */
+	width?: number
+}
+const { hero, priority = false, width } = Astro.props
+---
+{'phones' in hero ? (
+	<div class="shot stage">
+		{hero.phones.map((s) => <Screenshot light={s.light} dark={s.dark} alt={s.alt} frame="none" width={225} priority={priority} />)}
+	</div>
+) : (
+	<Screenshot light={hero.light} dark={hero.dark} alt={hero.alt} url={hero.url} priority={priority} width={width} />
+)}
+
+<style>
+	.stage {
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		gap: 4%;
+		/* As tall as a 1440×900 capture under its browser bar. */
+		box-sizing: content-box;
+		aspect-ratio: 1440 / 900;
+		padding-top: 44px;
+		overflow: hidden;
+		outline: 1px solid var(--frame-border); /* a border would add to the width */
+		outline-offset: -1px;
+		border-radius: 14px;
+		background: var(--sky-mid);
+	}
+	.stage > :global(.shot) { flex: 0 1 27%; min-width: 0; margin: 8% 0 0; }
+	.stage > :global(.shot:nth-child(2)) { margin-top: 0; }
+	.stage :global(.shot .window) { border: 1px solid var(--frame-border); border-radius: 16px; }
+</style>

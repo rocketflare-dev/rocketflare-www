@@ -8,6 +8,13 @@
  * repository. Each screenshot is a row in src/assets/screens/MANIFEST.md.
  */
 import type { ImageMetadata } from 'astro'
+import mobileChats from '../assets/screens/m-mobile-chats.light.png'
+import mobileChatOffline from '../assets/screens/m-mobile-chat-offline.light.png'
+import mobileChatsOffline from '../assets/screens/m-mobile-chats-offline.light.png'
+import mobileHome from '../assets/screens/m-mobile-home.light.png'
+import mobileMore from '../assets/screens/m-mobile-more.light.png'
+import mobilePreviewOpen from '../assets/screens/m-mobile-preview-open.light.png'
+import mobilePreviewStart from '../assets/screens/m-mobile-preview-start.light.png'
 import portalAccessDark from '../assets/screens/portal-access.dark.png'
 import portalAccessLight from '../assets/screens/portal-access.light.png'
 import portalAudiencesDark from '../assets/screens/portal-audiences.dark.png'
@@ -69,7 +76,9 @@ export interface ShowcaseFeature {
 	pair?: { shot: ShowcaseShot; caption: string }[]
 	/** A phone-width capture, drawn beside the copy with no browser around it, in place of `shot`. */
 	phone?: ShowcaseShot
-	/** Short named items in a grid, in place of `points`. */
+	/** Two phone-width captures side by side, beside the copy, in place of `shot`. */
+	phones?: { shot: ShowcaseShot; caption: string }[]
+	/** Short named items in a grid, in place of `points`. Each text may hold inline HTML. */
 	cards?: { title: string; text: string }[]
 }
 
@@ -78,17 +87,18 @@ export interface ShowcaseOverview {
 	lede: string
 	/** Who it is for: a glyph `ConceptIcon` draws, a name and an example. */
 	uses: { icon: string; title: string; text: string }[]
-	diagram: { title: string; text: string }
+	/** The portal diagram and the words above it. */
+	diagram?: { title: string; text: string }
 }
 
 export interface PluginShowcase {
 	/** The hero's headline claim, one line. */
 	headline: string
-	/** The hero's screenshot, also the card's on /plugins/. */
-	hero: ShowcaseShot
+	/** The hero's picture, also the card's on /plugins/: a screenshot, or three phone captures. */
+	hero: ShowcaseShot | { phones: ShowcaseShot[] }
 	/** Three or four short phrases for the card on /plugins/. */
 	highlights: string[]
-	/** What it is and who it suits, before the features, with the portal diagram. */
+	/** What it is and who it suits, before the features, with a diagram if it has one. */
 	overview?: ShowcaseOverview
 	features: ShowcaseFeature[]
 	/** Identity providers, and what backs the claim for each. Absent, the table is left out. */
@@ -542,6 +552,143 @@ const sites: PluginShowcase = {
 		'Run <code>/sites-setup</code> to choose the organisation that owns the sites and map the hosts, and have a person run <code>/rf-provision</code> for its R2 bucket, KV namespace and Images binding.',
 }
 
+/** A phone capture. The phone app has one theme, so both sides hold the same capture. */
+const onPhone = (image: ImageMetadata, alt: string): ShowcaseShot => ({ light: image, dark: image, alt, url: '' })
+
+const phoneHome = onPhone(mobileHome, 'The Home tab of Acme Field, a fictional app: Good afternoon, Olivia, the Ask anything box with three suggested questions, and the Home, Chat, Inbox and More tabs along the bottom.')
+const phoneChats = onPhone(mobileChats, 'The Chat tab: three conversations, about fleet servicing, a carrier scorecard and late deliveries on the Rotterdam lane, with a New chat button and one unread item on the Inbox tab.')
+const phoneMore = onPhone(mobileMore, 'The More tab: links to Documents, Search, Activity, Agents, Settings and Profile, a Lock the app switch, the account that is signed in, and Sign out.')
+
+const mobile: PluginShowcase = {
+	headline: 'Your Rocketflare app on a phone, under your own name.',
+	hero: { phones: [phoneChats, phoneHome, phoneMore] },
+	highlights: ['Android now, iPhone next', 'Your name, icon and store account', 'Answer agents from the phone', 'Fingerprint or face lock'],
+	overview: {
+		title: 'For people who work away from a desk',
+		lede: 'Your web app already works in a phone’s browser. Some people want an app they can open from the home screen, lock with a fingerprint and read without a signal. This gives them one, with the same accounts, permissions and records.',
+		uses: [
+			{ icon: 'shield', title: 'Somebody who approves things', text: 'An agent has drafted a renewal email and waits for a yes. The account manager reads it between meetings and sends it, or turns it down.' },
+			{ icon: 'message', title: 'Somebody on the road', text: 'A driver asks when the truck is next due a service. The answer is still there to read in a depot with no signal.' },
+			{ icon: 'phone', title: 'A client who asks for an app', text: 'You build one under the client’s name, icon and colours, and send it to the store from the client’s account or yours.' },
+		],
+	},
+	features: [
+		{
+			id: 'screens',
+			nav: 'Screens',
+			title: 'Your own pages, plus three screens made for the phone',
+			lede: 'Most of what people see is your web app’s pages, loaded from your server. Change a page and the phone shows it, with no new version to install. The inbox, approvals and chat are built for the phone.',
+			points: [
+				'A link to a chat or to the inbox opens the phone’s own screen. A link to another website opens in the browser.',
+				'Your web app’s header and menu are hidden. You choose the pages the More tab lists instead.',
+				'A page of yours can open the phone’s share sheet, and still works in an ordinary browser.',
+			],
+			phones: [
+				{ shot: phoneHome, caption: 'Home, a page of the web app' },
+				{ shot: phoneChats, caption: 'Chat, built for the phone' },
+			],
+		},
+		{
+			id: 'approvals',
+			nav: 'Approvals',
+			title: 'Answer an agent without opening a laptop',
+			lede: 'When an agent needs a decision, its request is in the inbox. Open it to see what the agent wants to do and with what details, then approve or reject it.',
+			points: [
+				'Some requests ask you to pick an option or fill in a short form. You can do that here too, and add a note.',
+				'To change what the agent wrote before you approve it, the app opens the web page for that request.',
+				'There are no push notifications yet. A number on the Inbox tab shows what’s unread once you open the app.',
+			],
+		},
+		{
+			id: 'offline',
+			nav: 'Offline',
+			title: 'Read the inbox and your chats without a signal',
+			lede: 'The app opens and shows what it saved last, with the time it saved it.',
+			points: [
+				'It keeps the latest page of the inbox, the latest page of your chat list, and the chats you’ve opened.',
+				'You can write a message and it’s kept. You send it yourself once you’re connected.',
+				'Nothing can be sent, approved or marked as read until then.',
+				'What an agent asked for isn’t saved, and your web app’s pages need a connection.',
+			],
+			phones: [
+				{ shot: onPhone(mobileChatsOffline, 'The Chat tab offline. A note says when the list was saved, and that you can read the chats you opened before and write a message to send later.'), caption: 'The chats saved on the phone' },
+				{ shot: onPhone(mobileChatOffline, 'A saved conversation about late deliveries at Rotterdam, offline. A note says what you write is kept, and the send button is turned off.'), caption: 'One of them, with no signal' },
+			],
+		},
+		{
+			id: 'sign-in',
+			nav: 'Sign-in',
+			title: 'Sign in the way your app already does',
+			lede: 'The phone’s browser opens your app’s own sign-in page, with whatever you’ve set up there: an emailed link, Google, Microsoft or a company login. Then it brings you back to the app.',
+			points: [
+				'You sign in once, for the phone’s own screens and for your web pages.',
+				'A page in between names the account and offers a different one, which helps on a shared phone.',
+				'Where an organisation requires its company login, the phone app requires it too.',
+			],
+		},
+		{
+			id: 'security',
+			nav: 'Security',
+			title: 'A lock, and nothing left behind when you sign out',
+			lede: 'A phone gets lost or lent, so the app keeps little on it and clears it at the right moments.',
+			points: [
+				'Each person can turn on a lock in the More tab. It asks for a fingerprint, face or PIN when the app starts, and again after a minute away.',
+				'While the lock is on, Android blocks screenshots and shows a blank card in the list of recent apps.',
+				'The saved inbox, chats and drafts are encrypted, with the key in the phone’s secure store. They last seven days unless you set another number.',
+				'Signing out deletes them. So does the end of a session, or a different person signing in.',
+			],
+			phone: phoneMore,
+		},
+		{
+			id: 'yours',
+			nav: 'Your app',
+			title: 'The app’s code is yours',
+			lede: 'Installing the plugin adds a folder, <code>apps/mobile/</code>, to your project. It holds the phone app’s settings, icons, tabs and screens. Your developers edit it like the rest of your code. It’s built with Expo and React Native.',
+			points: [],
+			cards: [
+				{ title: 'Your look', text: 'Set the name, the icon and the colours its screens use.' },
+				{ title: 'Your screens', text: 'Add tabs and native screens of your own beside the ones that come with it.' },
+				{ title: 'Your store account', text: 'You submit the app, under your account or your client’s, signed with a key only you hold.' },
+				{ title: 'Built on your computer', text: 'There’s no build service to pay for.' },
+				{ title: 'Checked before a build', text: '<code>mobile doctor</code> looks at the versions, tools, ids, sign-in link, icons and signing key, and says how to fix what’s wrong.' },
+				{ title: 'Old versions', text: 'The app can suggest an update. When a version is too old for your server, it shows only a message asking for the update.' },
+			],
+		},
+		{
+			id: 'preview',
+			nav: 'Preview',
+			title: 'See it on a phone before you build it',
+			lede: 'Rocketflare Preview is a separate Android app for developers. It opens a project that’s running on your computer, with that project’s name, colours and pages.',
+			points: [
+				'Run one command in the project and scan the QR code it prints, or type the code. A code works once, for 60 seconds.',
+				'It opens development servers only, never a live app.',
+				'It holds one project’s data at a time. Opening another deletes what the last one left.',
+				'Connect the phone by USB, or run <code>pnpm dev:tunnel</code>. While the tunnel runs, anyone with its address can sign in without a password, so use made-up data.',
+				'Native screens and tabs you’ve added yourself aren’t in Preview. For those you build the app.',
+			],
+			phones: [
+				{ shot: onPhone(mobilePreviewStart, 'Rocketflare Preview: the command to run in the project, buttons to scan or type the code, and one project opened before.'), caption: 'Scan or type the code' },
+				{ shot: onPhone(mobilePreviewOpen, 'Acme Field open in Preview. A dark bar along the top shows the address it came from, with a Close button, above the app’s Home tab.'), caption: 'A project open in Preview' },
+			],
+		},
+	],
+	tried: { nav: 'Phones', title: 'Which phones', column: 'Phone' },
+	providers: [
+		{ name: 'Android', status: 'Works now. Used on Android 16 and 17' },
+		{ name: 'iPhone', status: 'Coming next. Not ready to use yet' },
+	],
+	limits: [
+		'<strong>There’s no iPhone app yet.</strong> We’re working on it.',
+		'<strong>There are no push notifications.</strong> People see what’s new when they open the app.',
+		'<strong>Offline is for reading.</strong> Only the inbox and chats are saved, and nothing is sent until the phone is connected.',
+		'You can’t share a file or a link from another app into this one.',
+		'The app has one light theme, in the colours you set.',
+		'Removing somebody’s access while their phone is offline doesn’t delete what’s saved on it. That goes when the phone next reaches your server, and can’t be read after the seven days.',
+	],
+	afterInstall:
+		'A developer sets the name, ids, address and colours in <code>apps/mobile/</code>, then runs <code>pnpm cli mobile doctor</code>. Building needs JDK 17 and the Android SDK on their computer.',
+}
+
 export const SHOWCASES: Record<string, PluginShowcase> = {
 	sso: {
 		headline: 'Give every customer sign-in through their own identity provider.',
@@ -643,6 +790,7 @@ export const SHOWCASES: Record<string, PluginShowcase> = {
 	},
 	sites,
 	portal,
+	mobile,
 }
 
 export const showcaseFor = (id: string): PluginShowcase | undefined => SHOWCASES[id]

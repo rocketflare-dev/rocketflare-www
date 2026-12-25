@@ -204,6 +204,24 @@ The commercial `portal` plugin 1.0.0 with `sites` 1.2.0, both as prepared for re
 | `m-portal-firm` | site `/firm` | Isla Moray on a phone, light only | `#blocks` |
 | `portal-audiences` | `/sites/partners?tab=audiences` | Go by Tier, three audiences | `/plugins/sites/#audiences` |
 
+## Mobile plugin captures (`m-mobile-*`, used by `/plugins/` and `/plugins/mobile/`)
+
+The commercial `mobile` plugin 0.1.0 before its release, in a throwaway kit app cut from the kit's 1.18 work, captured 2026-12-25.
+
+- An Android 16 emulator, 450×1000, light only: the phone app has one theme, so one file is passed as both `light` and `dark`. They are smaller than the other `m-*` frames (1170×2532), so the page draws them at 225 px, or 300 px for `m-mobile-more`. Retake them at the emulator's full size
+- Content is the kit's demo seed: Acme Logistics, Olivia (`owner@example.test`) and Priya (`member@example.test`). The app is named Acme Field. No retouching
+- Not used: the inbox and approval captures, whose requests hold test text, and the sign-in ones, which show a development address
+
+| Stem | Screen | State | Used by |
+|---|---|---|---|
+| `m-mobile-home` | Home tab | Olivia, the web app's Home page | `/plugins/` card, the hero, `#screens` |
+| `m-mobile-chats` | Chat tab | Three conversations, one unread in the inbox | `/plugins/` card, the hero, `#screens` |
+| `m-mobile-more` | More tab | The pages, the lock switched off, Priya's account | `/plugins/` card, the hero, `#security` |
+| `m-mobile-chats-offline` | Chat tab | No connection, the saved list | `#offline` |
+| `m-mobile-chat-offline` | A conversation | No connection, Late deliveries on the Rotterdam lane | `#offline` |
+| `m-mobile-preview-start` | Rocketflare Preview | One project opened before | `#preview` |
+| `m-mobile-preview-open` | Rocketflare Preview | Acme Field open, Priya signed in | `#preview` |
+
 ## Rocketflare Launch captures (`launch-*`, used by `/launch/`)
 
 Not the kit: these are frames of Rocketflare Launch (`rocketflare-dev/rocketflare-launch`), the company
