@@ -231,6 +231,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['upgrade', 'tests', 'docs'],
 	},
+	{
+		version: '1.17.0',
+		date: '2026-12-25',
+		summary:
+			'Partners, customers and members can sign in on an app’s public site with an emailed link, kept apart from your staff. Any page can have a chat about what it shows, with only the tools you picked. Before you deploy: a role your app no longer declares now opens nothing.',
+		breaking: false,
+		migrations: true,
+		areas: ['permissions', 'plugins', 'members', 'docs', 'api', 'ui', 'shared', 'db', 'auth', 'config', 'tooling', 'email', 'tests', 'mcp', 'agents', 'upgrade'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
