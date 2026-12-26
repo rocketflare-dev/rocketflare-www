@@ -473,7 +473,7 @@ export const PLUGINS: Plugin[] = [
 		label: 'Mobile app',
 		availability: 'partners',
 		kit: '>=1.18.0 <2',
-		version: '0.1.0',
+		version: '0.2.0',
 		shipsAs: 'optional',
 		tables: false,
 		summary:
@@ -483,6 +483,7 @@ export const PLUGINS: Plugin[] = [
 			'<strong>Your web app’s pages</strong>: loaded from your server, so a change to a page needs no new version of the phone app.',
 			'<strong>Three native screens to start from</strong>: the inbox, an agent’s request to approve or reject, and chat. Any other page can become native too: write its screen and name the page it replaces.',
 			'<strong>Sign-in through the phone’s browser</strong>: with whichever ways of signing in your app offers, once for native screens and web pages.',
+			'<strong>App links</strong>: a link such as <code>acme://documents</code> opens that page in the app.',
 			'<strong>Reading offline</strong>: the inbox and the chats opened before, encrypted on the phone and deleted on sign-out. Nothing is sent without a connection.',
 			'<strong>A lock</strong>: a fingerprint, face or PIN, for each person who turns it on.',
 			'<strong>Version checks</strong>: the server says which versions of the phone app it still works with, and the app asks people to update.',
