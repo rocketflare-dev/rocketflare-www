@@ -276,6 +276,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'database', 'tests', 'deploy', 'docs', 'security', 'agents', 'knowledge'],
 	},
+	{
+		version: '1.20.0',
+		date: '2026-12-26',
+		summary:
+			'Tests finish sooner on a machine with eight cores or more, a small change runs only the tests it can reach, and merging a pull request no longer repeats its checks on main.',
+		breaking: false,
+		migrations: false,
+		areas: ['tests', 'config', 'tooling', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
