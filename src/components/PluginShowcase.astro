@@ -116,8 +116,14 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 				</div>
 			)}
 			<div>
-				<h2 id={providers.length ? undefined : 'providers-title'}>Not in this release</h2>
-				<ul class="points">{showcase.limits.map((limit) => <li set:html={limit} />)}</ul>
+				<h2 id={providers.length ? undefined : 'providers-title'}>Things you would need to add yourself (for now)</h2>
+				<ul class="points">{showcase.addYourself.map((item) => <li set:html={item} />)}</ul>
+				{showcase.goodToKnow && (
+					<>
+						<h3 class="know">Good to know</h3>
+						<ul class="points">{showcase.goodToKnow.map((item) => <li set:html={item} />)}</ul>
+					</>
+				)}
 			</div>
 		</div>
 	</section>
@@ -256,6 +262,7 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 	.overview-diagram h3 { font-size: var(--step-2); margin: 0 0 0.5rem; }
 	.overview-diagram p { max-width: 78ch; margin: 0 0 1.6rem; }
 	.feature-lede { color: var(--text-muted); font-size: var(--step-1); margin: 0 0 1.1rem; }
+	.know { margin: 2rem 0 0.8rem; }
 	.points { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.6rem; line-height: 1.55; }
 
 	.provider-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; align-items: start; }
