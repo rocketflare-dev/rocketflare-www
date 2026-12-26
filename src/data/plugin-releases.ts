@@ -214,7 +214,7 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		kit: '>=1.21.0 <2',
 		releases: [
 			{ version: '0.1.0', date: '2026-12-26', tag: 'google-v0.1.0', noChange: false,
-				html: '<p>The first release: Calendar, Tasks, Contacts, Drive, Docs, Sheets, Slides and Gmail in chat and agents, each person with their own Google account.</p>' },
+				html: '<p>The first release. Google Calendar, Tasks, Contacts, Drive, Docs, Sheets, Slides and Gmail as one integration of the kit: each person signs in once with their own account, and an admin turns products on. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/google-v0.1.0/plugins/google/docs/upgrades/0.1.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 		],
 	},
 	'm365': {
