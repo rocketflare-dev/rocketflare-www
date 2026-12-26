@@ -258,6 +258,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['ui', 'auth', 'plugins', 'db', 'api', 'shared', 'docs', 'tests', 'security', 'agents', 'integrations', 'tooling'],
 	},
+	{
+		version: '1.18.1',
+		date: '2026-12-26',
+		summary:
+			'Pages catch up on what they missed after a lost connection. A file somebody has lost access to no longer opens from their browser. Your log service gets the app’s log lines, and an assistant can make several MCP calls at once without them failing.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'security', 'docs', 'tests', 'agents', 'shared', 'ui', 'mcp', 'auth', 'observability', 'tooling'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
