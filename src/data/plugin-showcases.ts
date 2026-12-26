@@ -590,6 +590,7 @@ const mobile: PluginShowcase = {
 			points: [
 				'<strong>You choose what’s native.</strong> Write a screen in React Native and name the web page it replaces. Links to that page then open your screen.',
 				'A link to a chat or to the inbox opens the phone’s own screen. A link to another website opens in the browser.',
+				'<strong>App links open a page in the app.</strong> <code>acme://documents</code> works for any page, and you can add short ones, such as <code>acme:t/7</code> for ticket 7.',
 				'Your web app’s header and menu are hidden. You choose the pages the More tab lists instead.',
 				'A page of yours can open the phone’s share sheet, and still works in an ordinary browser.',
 			],
@@ -636,6 +637,7 @@ const mobile: PluginShowcase = {
 			lede: 'The phone’s browser opens your app’s own sign-in page, with whatever you’ve set up there: an emailed link, Google, Microsoft or a company login. Then it brings you back to the app.',
 			points: [
 				'You sign in once, for the phone’s own screens and for your web pages.',
+				'<strong>Only your app gets the sign-in.</strong> Before a release you can have sign-in return to a web address on your own domain, which the phone hands to your app and no other. One command writes the files it needs. Tested on Android, not yet on an iPhone.',
 				'A page in between names the account and offers a different one, which helps on a shared phone.',
 				'Where an organisation requires its company login, the phone app requires it too.',
 			],
