@@ -99,7 +99,7 @@ const nav = [...(overview ? [{ id: 'overview', nav: 'Overview' }] : []), ...show
 						{f.phones.map(({ shot, caption }) => <Screenshot light={shot.light} dark={shot.dark} alt={shot.alt} caption={caption} frame="none" width={225} />)}
 					</div>
 				)}
-				{f.shot && <Screenshot light={f.shot.light} dark={f.shot.dark} alt={f.shot.alt} url={f.shot.url} width={720} />}
+				{f.shot && <Screenshot light={f.shot.light} dark={f.shot.dark} alt={f.shot.alt} url={f.shot.url} frame={f.shot.url ? 'browser' : 'none'} width={720} />}
 			</div>
 		</section>
 	))}

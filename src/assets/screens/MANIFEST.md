@@ -71,8 +71,8 @@ Wait strategy: poll `document.body.innerText.includes('<text>')` once a second (
 | `settings-mcp` | `/settings?tab=mcp` | Settings → MCP with Allow MCP clients on: the server URL `http://localhost:3600/mcp/t/acme` with Copy, and the Connect a client card for Claude, Claude Code and ChatGPT | 1440×900 @2 | tour `#mcp` |
 | `admin-tenants` | `/admin/tenants` | Admin → Organisations, 3 total: Acme Logistics (8 members), Northwind Freight and Bluebird Clinics (1 each, never active) | 1440×900 @2 | tour `#admin` |
 | `feature-flags` | `/admin/feature-flags` | Admin → Feature flags at the top of the page: Knowledge facts (`knowledge-facts`) **Off** with its **Per-organisation overrides (2) expanded** — Acme Logistics and Northwind Freight forced on — and Contextual search below | 1440×900 @2 | tour `#feature-flags`, internal-tool |
-| `m-home` | `/` | mobile Home: greeting, Ask anything with its three prompts, Agent runs (23 runs, the parked one in progress) and the chart | 390×844 @3 | tour, phone pair |
-| `m-chat` | `/chat/4b0f03a6-…` | mobile chat thread as it opens (scrolled to the end): the end of the answer, **3 sources**, thumbs, the composer; the card runs to the bottom of the viewport | 390×844 @3 | tour, phone pair |
+| `m-home` | `/` | mobile Home: greeting, Ask anything with its three prompts, Agent runs (23 runs, the parked one in progress) and the chart | 390×844 @3 | tour, `#on-a-phone` |
+| `m-chat` | `/chat/4b0f03a6-…` | mobile chat thread as it opens (scrolled to the end): the end of the answer, **3 sources**, thumbs, the composer; the card runs to the bottom of the viewport | 390×844 @3 | tour, `#on-a-phone` |
 | `m-agents` | `/agents` | mobile Agents: "1 waiting on you" and All runs, the Last 30 days list stacked one agent per row (name, status badge, last run, Run) — no longer cut off | 390×844 @3 | unused |
 
 Every stop with a frame now has one; the tour's CLI stop is text only by choice (it is a terminal, and `Terminal.astro` renders that better than a screenshot would).
@@ -224,6 +224,21 @@ The commercial `mobile` plugin 0.1.0 before its release, in a throwaway kit app 
 | `m-mobile-request` | An agent's request | Waiting for an answer | `#approvals` |
 | `m-mobile-preview-start` | Rocketflare Preview | One project opened before | `#preview` |
 | `m-mobile-preview-open` | Rocketflare Preview | Acme Field open, Priya signed in | `#preview` |
+
+## Desktop plugin captures (`desktop-*`, used by `/plugins/` and `/plugins/desktop/`)
+
+The commercial `desktop` plugin 0.1.0 before its release, in a throwaway kit 1.19 app with every kit example added, captured 2026-12-26.
+
+- The real app window on macOS, at 2x, by window number: `screencapture -x -o -l<window>`. Its corners are clear and it has no shadow. The page draws no browser frame around a shot without a `url`
+- Content is the kit's demo seed: Acme Logistics and Olivia (`owner@example.test`), and three people who accepted an invitation, for the unread count. The app is named Acme Desktop. The model key was a placeholder: nothing on screen was answered live
+- Hidden in the DOM: the `DEV` badge. Theme by `localStorage.theme`, then a reload
+
+| Stem | Route | State | Used by |
+|---|---|---|---|
+| `desktop-home` | `/` | Home, 3 unread | `/plugins/` card, the hero |
+| `desktop-run` | `/agents/runs/<id>` | A finished research run | `#window` |
+| `desktop-chat` | `/chat/<id>` | Late deliveries on the Rotterdam lane | `#notifications` |
+| `desktop-sign-in` | the app's own first screen | Not signed in, light only | `#sign-in` |
 
 ## Rocketflare Launch captures (`launch-*`, used by `/launch/`)
 
