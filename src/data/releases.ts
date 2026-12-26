@@ -285,6 +285,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['tests', 'config', 'tooling', 'docs'],
 	},
+	{
+		version: '1.21.0',
+		date: '2026-12-26',
+		summary:
+			'The assistant knows today’s date, and when a service such as Google wants to check something before it makes a change, its question appears in the chat. One sign-in can cover several of a company’s products, and an admin turns each one on or off and decides which actions need approval. A change you approved that then failed now says so, with the reason.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'shared', 'ui', 'db', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
