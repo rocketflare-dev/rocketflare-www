@@ -236,8 +236,10 @@ async function syncReleases() {
 				.filter((t) => t.startsWith(`${p.id}-v`) && SEMVER.test(t.slice(p.id.length + 2)))
 				.map((t) => ({ tag: t, version: t.slice(p.id.length + 2) }))
 			const entries = changelog.get(p.id)
-			// A plain tag counts for a plugin only once it existed: from its first changelog entry on.
-			const first = entries.at(-1)?.version
+			// A plain tag counts for a plugin only once it existed: from its first changelog entry on,
+			// and never for one whose first release has its own tag (google 0.1.0 came after 3.14.0).
+			const oldest = entries.at(-1)
+			const first = oldest?.tag === oldest?.version ? oldest?.version : undefined
 			const plain = lockstep
 				.filter((t) => first && cmpVersion(t, first) >= 0)
 				.map((t) => ({ tag: t, version: t }))
