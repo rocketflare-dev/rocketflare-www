@@ -1,7 +1,7 @@
 ---
 /**
  * A commercial plugin's lead picture, on its card and at the top of its page: one screenshot in a
- * browser frame, or three phone captures on a stage of the same shape, so cards line up.
+ * browser frame (none, when it is a window already), or three phone captures on a stage of the same shape, so cards line up.
  */
 import Screenshot from './Screenshot.astro'
 import type { PluginShowcase } from '../data/plugin-showcases'
@@ -20,7 +20,7 @@ const { hero, priority = false, width } = Astro.props
 		{hero.phones.map((s) => <Screenshot light={s.light} dark={s.dark} alt={s.alt} frame="none" width={225} priority={priority} />)}
 	</div>
 ) : (
-	<Screenshot light={hero.light} dark={hero.dark} alt={hero.alt} url={hero.url} priority={priority} width={width} />
+	<Screenshot light={hero.light} dark={hero.dark} alt={hero.alt} url={hero.url} frame={hero.url ? 'browser' : 'none'} priority={priority} width={width} />
 )}
 
 <style>

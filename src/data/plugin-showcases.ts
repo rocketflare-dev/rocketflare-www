@@ -8,6 +8,13 @@
  * repository. Each screenshot is a row in src/assets/screens/MANIFEST.md.
  */
 import type { ImageMetadata } from 'astro'
+import desktopChatDark from '../assets/screens/desktop-chat.dark.png'
+import desktopChatLight from '../assets/screens/desktop-chat.light.png'
+import desktopHomeDark from '../assets/screens/desktop-home.dark.png'
+import desktopHomeLight from '../assets/screens/desktop-home.light.png'
+import desktopRunDark from '../assets/screens/desktop-run.dark.png'
+import desktopRunLight from '../assets/screens/desktop-run.light.png'
+import desktopSignInLight from '../assets/screens/desktop-sign-in.light.png'
 import mobileChats from '../assets/screens/m-mobile-chats.light.png'
 import mobileChatOffline from '../assets/screens/m-mobile-chat-offline.light.png'
 import mobileChatsOffline from '../assets/screens/m-mobile-chats-offline.light.png'
@@ -61,7 +68,8 @@ export interface ShowcaseShot {
 	light: ImageMetadata
 	dark: ImageMetadata
 	alt: string
-	url: string
+	/** The address in the browser frame. Left out, the picture is a window already and gets no frame. */
+	url?: string
 }
 
 export interface ShowcaseFeature {
@@ -709,6 +717,127 @@ const mobile: PluginShowcase = {
 		'A developer sets the name, ids, address and colours in <code>apps/mobile/</code>, then runs <code>pnpm cli mobile doctor</code>. An Android build needs JDK 17 and the Android SDK. An iPhone build needs a Mac with Xcode, and an Apple developer account to put it in the App Store.',
 }
 
+const desktop: PluginShowcase = {
+	headline: 'Your Rocketflare app on the desktop, under your own name.',
+	hero: {
+		light: desktopHomeLight,
+		dark: desktopHomeDark,
+		alt: 'Acme Desktop, a Mac window with no browser around it. The title bar is the colour of the menu on the left. Home greets Olivia, with a box to ask anything, a chart of agent runs and a list of documents.',
+	},
+	highlights: ['Mac, Windows and Linux', 'Your name, icon and certificate', 'Runs in the tray', 'Updates itself'],
+	overview: {
+		title: 'For people who have your app open all day',
+		lede: 'In a browser, your app is one tab among thirty. This gives it a window, an icon and a place in the tray, with the same accounts, permissions and records.',
+		uses: [
+			{ icon: 'inbox', title: 'Somebody who answers requests', text: 'An agent needs a yes before it carries on. The planner’s computer tells them, and a click opens the request.' },
+			{ icon: 'window', title: 'Somebody who works in it all day', text: 'A dispatcher keeps the app beside the phone system, in a window that doesn’t get lost among tabs.' },
+			{ icon: 'building', title: 'A client who asks for an app', text: 'You build one under the client’s name, icon and colours, signed as the client or as you.' },
+		],
+	},
+	features: [
+		{
+			id: 'window',
+			nav: 'Window',
+			title: 'Your whole web app, with nothing to rebuild',
+			lede: 'The window shows the web app from your server: every page, plugin and agent you have. Change a page and the desktop app has it, with no new version to install.',
+			points: [
+				'On a Mac, the title bar takes the colour of your app’s menu, in the light and the dark theme.',
+				'A link to another website opens in the browser. A page that asks for a window of its own gets one.',
+				'Downloads go to the Downloads folder.',
+				'With no connection it says so, and carries on once your server answers.',
+			],
+			shot: {
+				light: desktopRunLight,
+				dark: desktopRunDark,
+				alt: 'An agent’s finished run in the desktop window: the question about EU shipment papers, a timeline of its steps, and the answer listing five documents and who signs each.',
+			},
+		},
+		{
+			id: 'notifications',
+			nav: 'Notifications',
+			title: 'Hear about it with the window closed',
+			lede: 'What your app already puts under its bell, the computer shows as well: a request from an agent, an invitation accepted, a run that failed.',
+			points: [
+				'Closing the window leaves the app in the tray, so notifications go on arriving. After Quit, none do.',
+				'Each shows once, and only while the window isn’t in front. A click opens its page.',
+				'The icon carries the number of unread ones on a Mac and on some Linux desktops, and a dot on Windows.',
+				'macOS refused them to our test builds, which have no Apple certificate. We haven’t tried a build with one yet.',
+			],
+			shot: {
+				light: desktopChatLight,
+				dark: desktopChatDark,
+				alt: 'A conversation about late deliveries in the desktop window. The bell at the top shows three unread notifications.',
+			},
+		},
+		{
+			id: 'sign-in',
+			nav: 'Sign-in',
+			title: 'Sign in the way your app already does',
+			lede: 'The computer’s browser opens your app’s own sign-in page, with whatever you’ve set up there: an emailed link, Google, Microsoft or a company login. Then it brings you back to the app.',
+			points: [
+				'The browser hands over a code that works once and only for the app that asked for it.',
+				'A page in between names the account and offers a different one.',
+				'Where an organisation requires its company login, the desktop app requires it too.',
+				'Your pages can ask the app for a few things, such as opening a link or setting the number on its icon. They can’t reach the computer’s files.',
+			],
+			shot: {
+				light: desktopSignInLight,
+				dark: desktopSignInLight,
+				alt: 'The first screen of Acme Desktop: Sign in to Acme Desktop, a line saying the browser opens for this, and one button, Sign in with your browser.',
+			},
+		},
+		{
+			id: 'yours',
+			nav: 'Your app',
+			title: 'The app’s code is yours',
+			lede: 'Installing the plugin adds a folder, <code>apps/desktop/</code>, to your project. It holds the desktop app’s settings, icons and first screens. It’s built with Tauri 2, which uses the web view the computer already has, so our test installers for Windows and Debian were 4 and 7 MB.',
+			points: [],
+			cards: [
+				{ title: 'Your look', text: 'Set the name, the icon and the colours of the screens it brings itself.' },
+				{ title: 'Your links', text: 'Choose the link your app opens with, such as <code>acme://</code>, and short forms for the pages people share.' },
+				{ title: 'Your certificates', text: 'You sign it, as your company or your client’s. The keys never leave you.' },
+				{ title: 'Your own additions', text: 'A developer who knows Rust can add to the app itself.' },
+				{ title: 'Checked before a build', text: '<code>desktop doctor</code> looks at the tools, ids, icons, signing and update key, and says how to fix what’s wrong.' },
+				{ title: 'Old versions', text: 'When a version is too old for your server, it shows only a message asking for the update.' },
+			],
+		},
+		{
+			id: 'release',
+			nav: 'Release',
+			title: 'Signed, released and updated, one step at a time',
+			lede: 'Getting a desktop app onto other people’s computers is the hard part: Apple and Microsoft each want to know who made it. The plugin brings an agent skill, <code>desktop-release</code>, that takes you through it.',
+			points: [],
+			cards: [
+				{ title: 'Mac', text: 'Which Apple account and certificate you need, Apple’s own check of the app, and what to do when it says no.' },
+				{ title: 'Windows', text: 'Microsoft’s signing service or a certificate, which one suits you, and why new apps still get a warning at first.' },
+				{ title: 'Linux', text: 'Which packages to offer, how to sign them, and which system to build on.' },
+				{ title: 'Updates', text: 'You upload a folder to your own web address. The app checks it once a day, and refuses an update that isn’t signed with your key.' },
+				{ title: 'On GitHub', text: 'A workflow to start from, that builds for all three systems.' },
+				{ title: 'Your part', text: 'You open the accounts, buy the certificates and type the passwords. The agent never asks for them.' },
+			],
+		},
+	],
+	tried: { nav: 'Computers', title: 'Which computers', column: 'System' },
+	providers: [
+		{ name: 'Mac', status: 'Works now, on Apple silicon with macOS 14 or later. Not yet tried with an Apple certificate, and no notification seen yet' },
+		{ name: 'Linux', status: 'Installed and used in a test container, not yet on a real desktop' },
+		{ name: 'Windows', status: 'The installer builds. Nobody has started the app yet' },
+	],
+	addYourself: [
+		'<strong>Reading offline.</strong> Without a connection the app shows only a message.',
+		'<strong>Notifications after Quit.</strong> They arrive while the app is running, in the tray or in front.',
+		'<strong>The app stores.</strong> People download it from your website.',
+		'<strong>A coloured title bar on Windows and Linux.</strong> There it keeps the system’s own.',
+	],
+	goodToKnow: [
+		'Each system’s app is built on that system: a Mac for the Mac app, Windows for the Windows app.',
+		'Keep the update key safe. Without it, the apps people have installed can’t take another update.',
+		'Apple’s developer account and a Windows certificate both cost money each year. Neither comes with the plugin.',
+	],
+	afterInstall:
+		'A developer sets the name, id, address and colours in <code>apps/desktop/</code>, then runs <code>pnpm cli desktop doctor</code>. A build needs Rust, and the build tools of the system it’s for.',
+}
+
 export const SHOWCASES: Record<string, PluginShowcase> = {
 	sso: {
 		headline: 'Give every customer sign-in through their own identity provider.',
@@ -811,6 +940,7 @@ export const SHOWCASES: Record<string, PluginShowcase> = {
 	sites,
 	portal,
 	mobile,
+	desktop,
 }
 
 export const showcaseFor = (id: string): PluginShowcase | undefined => SHOWCASES[id]

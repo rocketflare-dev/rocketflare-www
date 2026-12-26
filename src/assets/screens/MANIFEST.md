@@ -225,6 +225,21 @@ The commercial `mobile` plugin 0.1.0 before its release, in a throwaway kit app 
 | `m-mobile-preview-start` | Rocketflare Preview | One project opened before | `#preview` |
 | `m-mobile-preview-open` | Rocketflare Preview | Acme Field open, Priya signed in | `#preview` |
 
+## Desktop plugin captures (`desktop-*`, used by `/plugins/` and `/plugins/desktop/`)
+
+The commercial `desktop` plugin 0.1.0 before its release, in a throwaway kit 1.19 app with every kit example added, captured 2026-12-26.
+
+- The real app window on macOS, at 2x, by window number: `screencapture -x -o -l<window>`. Its corners are clear and it has no shadow. The page draws no browser frame around a shot without a `url`
+- Content is the kit's demo seed: Acme Logistics and Olivia (`owner@example.test`), and three people who accepted an invitation, for the unread count. The app is named Acme Desktop. The model key was a placeholder: nothing on screen was answered live
+- Hidden in the DOM: the `DEV` badge. Theme by `localStorage.theme`, then a reload
+
+| Stem | Route | State | Used by |
+|---|---|---|---|
+| `desktop-home` | `/` | Home, 3 unread | `/plugins/` card, the hero |
+| `desktop-run` | `/agents/runs/<id>` | A finished research run | `#window` |
+| `desktop-chat` | `/chat/<id>` | Late deliveries on the Rotterdam lane | `#notifications` |
+| `desktop-sign-in` | the app's own first screen | Not signed in, light only | `#sign-in` |
+
 ## Rocketflare Launch captures (`launch-*`, used by `/launch/`)
 
 Not the kit: these are frames of Rocketflare Launch (`rocketflare-dev/rocketflare-launch`), the company
