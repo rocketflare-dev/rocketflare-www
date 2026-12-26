@@ -267,6 +267,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['api', 'security', 'docs', 'tests', 'agents', 'shared', 'ui', 'mcp', 'auth', 'observability', 'tooling'],
 	},
+	{
+		version: '1.19.0',
+		date: '2026-12-26',
+		summary:
+			'Lists of runs, documents and people stay fast as an organisation grows, and deleting a large one takes about a second. A knowledge search by an owner or an admin now finds the best passages in a big library, as everybody else’s did.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'database', 'tests', 'deploy', 'docs', 'security', 'agents', 'knowledge'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
