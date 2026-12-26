@@ -111,8 +111,10 @@ export interface PluginShowcase {
 	 * against / Provider.
 	 */
 	tried?: { nav: string; title: string; column: string }
-	/** What this release does not do. */
-	limits: string[]
+	/** What the plugin does not bring yet and a partner can build: they have its code. */
+	addYourself: string[]
+	/** How it behaves, where that could surprise somebody. Nothing here is a missing feature. */
+	goodToKnow?: string[]
 	/** HTML: what to do after the install, appended to the "Getting it" paragraph. */
 	afterInstall?: string
 }
@@ -335,13 +337,15 @@ const portal: PluginShowcase = {
 			],
 		},
 	],
-	limits: [
-		'<strong>Signing in is by emailed link only.</strong> There’s no password, no Google or Microsoft button and no company login for these people.',
-		'<strong>There are no payments.</strong> It doesn’t sell memberships, take card details or renew anything.',
-		'<strong>Members can’t talk to each other here.</strong> For a community it covers joining, signing in and members’ pages. It has no forum, comments or messages.',
+	addYourself: [
+		'<strong>Other ways to sign in.</strong> These people sign in with an emailed link. There’s no password, Google or Microsoft button, or company login for them.',
+		'<strong>Payments.</strong> It doesn’t sell memberships, take card details or renew anything.',
+		'<strong>A place for members to talk.</strong> For a community it covers joining, signing in and members’ pages. It has no forum, comments or messages.',
+		'<strong>A longer directory.</strong> A directory page shows up to 100 firms, with no second page and no logos.',
+	],
+	goodToKnow: [
 		'A person belongs to one organisation at most.',
 		'Limiting a page doesn’t limit its images and files. Anyone who has the address of one can open it, so don’t put a confidential file there.',
-		'A directory page shows up to 100 firms, with no second page, and no logos yet.',
 		'The sign-in and register forms need a Cloudflare Turnstile key once the site is live. It checks that a person is asking.',
 	],
 	afterInstall:
@@ -542,13 +546,16 @@ const sites: PluginShowcase = {
 			],
 		},
 	],
-	limits: [
-		'Your own team sets up each site and its address in code. Customers can’t create sites or bring their own domains themselves.',
+	addYourself: [
+		'<strong>Sites your customers create.</strong> Your own team sets up each site and its address in code. Customers can’t create one or bring their own domain.',
+		'<strong>New versions of an image everywhere.</strong> Uploading a new version doesn’t update the pages that use the old one.',
+		'<strong>A choice of agents for each form.</strong> The On submit, start picker lists every agent that opts in, with no filter per form.',
+	],
+	goodToKnow: [
 		'Limiting a page doesn’t limit its images and files: anyone who has the address of one can open it.',
-		'Uploading a new version of an image does not update the pages that use the old one.',
 		'A publish anywhere makes every page and image variant on every site render again.',
 		'Plain-text fields on the canvas are editable on hover or focus, so touch and keyboard users edit them in the side panel.',
-		'The On submit, start picker lists every agent that opts in, with no filter per form. The run a form starts has no requester, so only owners and admins can open its run page; other publishers see its status in the Forms tab.',
+		'The run a form starts has no requester, so only owners and admins can open its run page. Other publishers see its status in the Forms tab.',
 	],
 	afterInstall:
 		'Run <code>/sites-setup</code> to choose the organisation that owns the sites and map the hosts, and have a person run <code>/rf-provision</code> for its R2 bucket, KV namespace and Images binding.',
@@ -578,16 +585,17 @@ const mobile: PluginShowcase = {
 		{
 			id: 'screens',
 			nav: 'Screens',
-			title: 'Your own pages, plus three screens made for the phone',
-			lede: 'Most of what people see is your web app’s pages, loaded from your server. Change a page and the phone shows it, with no new version to install. The inbox, approvals and chat are built for the phone.',
+			title: 'Every page works on day one, and any page can go native',
+			lede: 'The app opens with your web app’s pages, loaded from your server. Change a page and the phone shows it, with no new version to install. We include three native screens to get you started: the inbox, approvals and chat.',
 			points: [
+				'<strong>You choose what’s native.</strong> Write a screen in React Native and name the web page it replaces. Links to that page then open your screen.',
 				'A link to a chat or to the inbox opens the phone’s own screen. A link to another website opens in the browser.',
 				'Your web app’s header and menu are hidden. You choose the pages the More tab lists instead.',
 				'A page of yours can open the phone’s share sheet, and still works in an ordinary browser.',
 			],
 			phones: [
 				{ shot: phoneHome, caption: 'Home, a page of the web app' },
-				{ shot: phoneChats, caption: 'Chat, built for the phone' },
+				{ shot: phoneChats, caption: 'Chat, one of the native screens' },
 			],
 		},
 		{
@@ -653,7 +661,7 @@ const mobile: PluginShowcase = {
 			points: [],
 			cards: [
 				{ title: 'Your look', text: 'Set the name, the icon and the colours its screens use.' },
-				{ title: 'Your screens', text: 'Add tabs and native screens of your own beside the ones that come with it.' },
+				{ title: 'Your screens', text: 'Make any page native, add tabs, or change the native screens that come with it.' },
 				{ title: 'Your store account', text: 'You submit the app, under your account or your client’s, signed with a key only you hold.' },
 				{ title: 'Built on your computer', text: 'There’s no build service to pay for.' },
 				{ title: 'Checked before a build', text: '<code>mobile doctor</code> looks at the versions, Android tools, ids, sign-in link, icons and signing key, and says how to fix what’s wrong.' },
@@ -684,12 +692,15 @@ const mobile: PluginShowcase = {
 		{ name: 'Android', status: 'Works now. Used on Android 16 and 17' },
 		{ name: 'iPhone', status: 'Works now. Tested in Apple’s iPhone simulator on iOS 27, not yet on an iPhone' },
 	],
-	limits: [
-		'<strong>There are no push notifications yet.</strong> People see what’s new when they open the app.',
-		'<strong>Preview is for Android phones only.</strong> For an iPhone, build the app and open it in the simulator.',
-		'<strong>Offline is for reading.</strong> Only the inbox and chats are saved, and nothing is sent until the phone is connected.',
-		'You can’t share a file or a link from another app into this one.',
-		'The app has one light theme, in the colours you set.',
+	addYourself: [
+		'<strong>More native screens.</strong> The inbox, approvals and chat are there to start you off. Any other page can become native when you want it to.',
+		'<strong>Push notifications.</strong> Until then, people see what’s new when they open the app.',
+		'<strong>Work without a signal.</strong> Only the inbox and chats are saved, and they’re for reading. Nothing is sent until the phone is connected.',
+		'<strong>Sharing into the app.</strong> You can’t send it a file or a link from another app.',
+		'<strong>A dark theme.</strong> The app has one light theme, in the colours you set.',
+	],
+	goodToKnow: [
+		'Preview is for Android phones only. For an iPhone, build the app and open it in the simulator.',
 		'Removing somebody’s access while their phone is offline doesn’t delete what’s saved on it. That goes when the phone next reaches your server, and can’t be read after the seven days.',
 	],
 	afterInstall:
@@ -788,10 +799,10 @@ export const SHOWCASES: Record<string, PluginShowcase> = {
 			{ name: 'Google Workspace', status: 'Setup guide' },
 			{ name: 'ADFS', status: 'Setup guide' },
 		],
-		limits: [
-			'OpenID Connect sign-in per organisation: a later release.',
+		addYourself: [
+			'OpenID Connect sign-in per organisation.',
 			'Encrypted assertions and Single Logout.',
-			'Automatic metadata refresh: re-import when a provider rotates its certificate.',
+			'Automatic metadata refresh. Without it, import the metadata again when a provider rotates its certificate.',
 			'SCIM <code>/Bulk</code>, and filters beyond <code>eq</code>.',
 		],
 	},

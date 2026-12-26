@@ -477,11 +477,11 @@ export const PLUGINS: Plugin[] = [
 		shipsAs: 'optional',
 		tables: false,
 		summary:
-			'An Android and iPhone app for the Rocketflare app you already have. It shows your own pages, with an inbox, approvals and chat built for the phone.',
+			'An Android and iPhone app for the Rocketflare app you already have. It shows your own pages, and you can make any of them native. An inbox, approvals and chat built for the phone get you started.',
 		adds: [
 			'<strong>A phone app in your own code</strong>: <code>apps/mobile/</code>, built with Expo and React Native, with your name, icon, colours, tabs and screens. You build it on your computer and submit it under your own store account.',
 			'<strong>Your web app’s pages</strong>: loaded from your server, so a change to a page needs no new version of the phone app.',
-			'<strong>Three native screens</strong>: the inbox, an agent’s request to approve or reject, and chat.',
+			'<strong>Three native screens to start from</strong>: the inbox, an agent’s request to approve or reject, and chat. Any other page can become native too: write its screen and name the page it replaces.',
 			'<strong>Sign-in through the phone’s browser</strong>: with whichever ways of signing in your app offers, once for native screens and web pages.',
 			'<strong>Reading offline</strong>: the inbox and the chats opened before, encrypted on the phone and deleted on sign-out. Nothing is sent without a connection.',
 			'<strong>A lock</strong>: a fingerprint, face or PIN, for each person who turns it on.',
