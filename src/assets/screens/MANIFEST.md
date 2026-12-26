@@ -204,6 +204,27 @@ The commercial `portal` plugin 1.0.0 with `sites` 1.2.0, both as prepared for re
 | `m-portal-firm` | site `/firm` | Isla Moray on a phone, light only | `#blocks` |
 | `portal-audiences` | `/sites/partners?tab=audiences` | Go by Tier, three audiences | `/plugins/sites/#audiences` |
 
+## Mobile plugin captures (`m-mobile-*`, used by `/plugins/` and `/plugins/mobile/`)
+
+The commercial `mobile` plugin 0.1.0 before its release, in a throwaway kit app cut from the kit's 1.18 work, captured 2026-12-25.
+
+- An iPhone 17 simulator on iOS 27, 1206×2622 scaled to 1000×2175, light only: the phone app has one theme, so one file is passed as both `light` and `dark`. The status bar is set to 9:41 with `simctl status_bar`
+- The two `m-mobile-preview-*` are from an Android 16 emulator, 450×1000: Preview is Android only. Retake them at the emulator's full size
+- Content is the kit's demo seed: Acme Logistics and Priya (`member@example.test`). The app is named Acme Field. No retouching
+- Not used: the sign-in captures, which show a development address
+
+| Stem | Screen | State | Used by |
+|---|---|---|---|
+| `m-mobile-home` | Home tab | Priya, the web app's Home page | `/plugins/` card, the hero, `#screens` |
+| `m-mobile-chats` | Chat tab | Three conversations | `/plugins/` card, the hero, `#screens` |
+| `m-mobile-more` | More tab | The pages, the lock switched off, Priya's account | `/plugins/` card, the hero, `#security` |
+| `m-mobile-chats-offline` | Chat tab | No connection, the saved list | `#offline` |
+| `m-mobile-chat-offline` | A conversation | No connection, What papers do EU shipments need? | `#offline` |
+| `m-mobile-inbox` | Inbox tab | Two requests from an agent, one unread | `#approvals` |
+| `m-mobile-request` | An agent's request | Waiting for an answer | `#approvals` |
+| `m-mobile-preview-start` | Rocketflare Preview | One project opened before | `#preview` |
+| `m-mobile-preview-open` | Rocketflare Preview | Acme Field open, Priya signed in | `#preview` |
+
 ## Rocketflare Launch captures (`launch-*`, used by `/launch/`)
 
 Not the kit: these are frames of Rocketflare Launch (`rocketflare-dev/rocketflare-launch`), the company

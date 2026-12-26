@@ -249,6 +249,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['permissions', 'tests'],
 	},
+	{
+		version: '1.18.0',
+		date: '2026-12-25',
+		summary:
+			'A plugin can now bring a phone app with it, and people sign in to that app through the phone’s browser. A new “Sign out everywhere” button on your account ends every session you have.',
+		breaking: false,
+		migrations: true,
+		areas: ['ui', 'auth', 'plugins', 'db', 'api', 'shared', 'docs', 'tests', 'security', 'agents', 'integrations', 'tooling'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
