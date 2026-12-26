@@ -208,6 +208,15 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 				html: '<p>The first release: organisation-level connections to Microsoft 365 / Google Workspace (D34, phase 1 — directory and calendar, org-wide, app-only, delta polling). Provider-neutral: a provider plugin (<code>m365</code>) contributes the vendor conversation through <code>extensions</code>; this plugin owns every row, route, cursor and schedule. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/3.2.0/plugins/connectors/docs/upgrades/3.2.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 		],
 	},
+	'google': {
+		version: '0.1.0',
+		tag: 'google-v0.1.0',
+		kit: '>=1.21.0 <2',
+		releases: [
+			{ version: '0.1.0', date: '2026-12-26', tag: 'google-v0.1.0', noChange: false,
+				html: '<p>The first release: Calendar, Tasks, Contacts, Drive, Docs, Sheets, Slides and Gmail in chat and agents, each person with their own Google account.</p>' },
+		],
+	},
 	'm365': {
 		version: '5.0.0',
 		tag: 'm365-v5.0.0',

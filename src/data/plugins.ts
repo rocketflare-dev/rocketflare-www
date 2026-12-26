@@ -29,7 +29,7 @@ import { PLUGIN_RELEASES, type PluginReleaseEntry } from './plugin-releases.ts'
  */
 export const PLUGIN_GROUPS = [
 	{ key: 'knowledge', title: 'Search and knowledge', lede: 'Help people and the assistant find things: across the app, on the web, and in a guide to the app itself.', tone: 'blue' },
-	{ key: 'connect', title: 'Connect your other systems', lede: 'Bring in what already lives elsewhere: a Microsoft 365 directory and calendars, your accounts, inbound email.', tone: 'cyan' },
+	{ key: 'connect', title: 'Connect your other systems', lede: 'Bring in what already lives elsewhere: people’s own Google accounts, a Microsoft 365 directory and calendars, your accounts, inbound email.', tone: 'cyan' },
 	{ key: 'insight', title: 'Insight and feedback', lede: 'See how the app is used and hear what people want from it next.', tone: 'orange' },
 	{ key: 'build', title: 'Write your own', lede: 'The reference plugin ships inside the kit: one small, complete example of everything a plugin can add.', tone: 'green' },
 ] as const
@@ -216,6 +216,35 @@ export const PLUGINS: Plugin[] = [
 		docsUrl: `${PLUGINS_REPO}/tree/main/plugins/connectors`,
 		readme: 'plugins/connectors/README.md',
 		skills: ['connectors'],
+	},
+	{
+		id: 'google',
+		group: 'connect',
+		icon: 'calendar',
+		label: 'Google',
+		repo: PLUGINS_REPO,
+		repoLabel: 'rocketflare-dev/rocketflare-plugins',
+		subdir: 'plugins/google',
+		...released('google'),
+		shipsAs: 'optional',
+		summary:
+			'Lets the assistant work with your own Google account: calendar, tasks, contacts, Drive, Docs, Sheets, Slides and Gmail. Each person signs in once, with a personal or a work account, and an admin decides which of these products people can use.',
+		adds: [
+			'<strong>Eight products, one sign-in</strong>: Calendar, Tasks, Contacts, Drive, Docs, Sheets, Slides and Gmail. Calendar starts on. An admin switches on the others, and each person is asked only for what’s on.',
+			'<strong>Your account, only for you</strong>: the assistant uses the account of the person asking. Nobody else in the organisation can see it or use it, admins included.',
+			'<strong>Google’s own questions, in the chat</strong>: before most changes, such as inviting people to a meeting, Google asks you to confirm and the question appears in the conversation. It doesn’t ask about everything: a new task or a draft just happens, unless an admin sets that tool to need approval.',
+			'<strong>Work accounts only, if you like</strong>: an admin can name your company’s domains, and any other Google account is refused.',
+			'<strong>A setting for every tool</strong>: always allow, needs approval or off. An agent run you start can read from your account. It can’t change anything in Google.',
+			'<strong>Google’s own MCP servers</strong>: the plugin declares them and Rocketflare does the rest, so it adds no tables, no pages and no scheduled jobs. Your code can call them too, with <code>ctx.integrations.mcp(\'google/calendar\')</code>.',
+			'<strong>Two secrets and a skill</strong>: <code>GOOGLE_APPS_CLIENT_ID</code> and <code>GOOGLE_APPS_CLIENT_SECRET</code>, from your own Google Cloud project. The <code>google-setup</code> skill has your coding agent walk you through creating it. An organisation can bring its own Google app instead.',
+			'<strong>Know about Google’s review</strong>: an app offered to the public needs Google’s approval to read Gmail or Drive, which can include a yearly security assessment. An app used only inside your own Google Workspace doesn’t.',
+		],
+		concept: 'integrations',
+		changelogUrl: `${PLUGINS_REPO}/blob/main/CHANGELOG.md`,
+		docsUrl: `${PLUGINS_REPO}/tree/main/plugins/google`,
+		readme: 'plugins/google/README.md',
+		skills: ['google-setup'],
+		tables: false,
 	},
 	{
 		id: 'm365',

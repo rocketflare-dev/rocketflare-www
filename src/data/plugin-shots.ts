@@ -5,6 +5,8 @@
  * (src/assets/screens/MANIFEST.md).
  */
 import type { ImageMetadata } from 'astro'
+import googleDark from '../assets/screens/plugin-google.dark.png'
+import googleLight from '../assets/screens/plugin-google.light.png'
 import guideDark from '../assets/screens/plugin-guide.dark.png'
 import guideLight from '../assets/screens/plugin-guide.light.png'
 
@@ -16,6 +18,12 @@ export interface PluginShot {
 }
 
 const SHOTS: Record<string, PluginShot> = {
+	google: {
+		light: googleLight,
+		dark: googleDark,
+		alt: 'Google in Settings, turned on, with tabs for Products, Tools and Configuration. Under Products, Calendar, Tasks and Drive are switched on, each with a line saying what it can do.',
+		url: 'northwind.example.com/settings',
+	},
 	guide: {
 		light: guideLight,
 		dark: guideDark,

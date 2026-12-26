@@ -261,6 +261,7 @@ console the `/launch/` overview describes.
 | `launch-audit` | `/audit` | Integrity panel (Verify / CSV / JSON Lines, **before** pressing Verify — the result line reports unsealed events on a dev instance whose sealing cron is idle) and the event table: session, upgrade and setting events | `#control` |
 | `launch-app` | `/apps/hola-world` | Overview: Staging v0.15.8 up, "1 change not live" with **Ship v0.15.8 live**, Live v0.15.7 up, Kit "Requires upgrade → 0.17.0" with the upgrade session needing its owner, Active sessions | `#fleet` (`crop="top"`) |
 | `plugin-guide` | `/guide` on a demo app with the **guide** plugin (3.10.0, kit 0.31.0) installed | Getting started open; Ask the Guide pane asked "How do I invite a colleague?" and answered in numbered steps (no raw footnote marks — retake if the model leaves `[^n]` in the text). Captured 2026-11-10 by the CLI daemon, same viewport and sign-in as above | 1440×900 @2 | `/plugins/guide/` hero |
+| `plugin-google` | `/settings?tab=integration-google` on a demo app with the **google** plugin (0.1.0, kit 1.21.0) installed | Signed in as Hannah Kowalski, owner of Northwind Freight (`hannah.kowalski@northwind.example`), nobody connected. Google turned on, Products tab: Calendar, Tasks and Drive on, the rest off; Dev badge hidden with its own button. Captured 2026-12-26 with the chrome-devtools MCP browser before either release | 1440×900 @2 | `/plugins/google/` hero |
 
 Not captured: **Secrets / grants** (the deck's fleet slide describes grants in text instead).
 
