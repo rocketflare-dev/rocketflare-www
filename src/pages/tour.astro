@@ -14,6 +14,7 @@ import Callout from '../components/Callout.astro'
 import { pageByPath } from '../data/pages'
 import { conceptBySlug } from '../data/concepts'
 import { pluginById } from '../data/plugins'
+import { showcaseFor, type ShowcaseShot } from '../data/plugin-showcases'
 
 import homeLight from '../assets/screens/home.light.png'
 import homeDark from '../assets/screens/home.dark.png'
@@ -79,8 +80,8 @@ interface Shot {
 	light: ImageMetadata
 	dark: ImageMetadata
 	alt: string
-	/** The text in the frame's URL bar. */
-	url: string
+	/** The text in the frame's URL bar. Left out, the picture is a window already and gets no frame. */
+	url?: string
 	caption?: string
 }
 interface Stop {
@@ -100,6 +101,8 @@ interface Stop {
 	/** Concept slugs (src/data/concepts.ts) for the "Behind it →" link. */
 	concepts: string[]
 	shot?: Shot
+	/** Phone captures side by side, in place of `shot`. */
+	phones?: { shots: ShowcaseShot[]; caption: string }
 	/** A second, smaller frame under the first. */
 	extraShot?: Shot
 	callout?: { tone: 'blue' | 'orange' | 'yellow' | 'green'; title: string; body: string }
@@ -108,6 +111,23 @@ interface Stop {
 }
 
 const HOST = 'your-app.com'
+
+/** The lead picture of a commercial plugin's own page, so the tour and the page show the same one. */
+const heroOf = (id: string) => {
+	const hero = showcaseFor(id)?.hero
+	if (!hero) throw new Error(`No showcase for the plugin in tour: ${id}`)
+	return hero
+}
+const shotOf = (id: string, caption: string): Shot => {
+	const hero = heroOf(id)
+	if ('phones' in hero) throw new Error(`The hero of ${id} is phones, not one screenshot`)
+	return { ...hero, caption }
+}
+const phonesOf = (id: string, caption: string) => {
+	const hero = heroOf(id)
+	if (!('phones' in hero)) throw new Error(`The hero of ${id} is not phones`)
+	return { shots: hero.phones.slice(0, 2), caption }
+}
 
 const stops: Stop[] = [
 	{
@@ -180,6 +200,24 @@ const stops: Stop[] = [
 			alt: 'The Domains page in Settings: a diagram showing the sales process reading from the HR process, with a view for each one below',
 			url: `${HOST}/settings/domains`,
 			caption: 'Two processes, and what one uses from the other.',
+		},
+	},
+	{
+		id: 'on-a-phone',
+		section: 'app',
+		label: 'On a phone',
+		title: 'It works on a phone too',
+		body: [
+			'It’s the same app in the phone’s browser, so there’s nothing to install.',
+			'If you want one people can install, there’s <a href="#phone-app">a phone app</a> you can add.',
+		],
+		concepts: ['ui'],
+		phones: {
+			shots: [
+				{ light: mHomeLight, dark: mHomeDark, alt: 'Home on a phone: the Ask anything box with its suggested prompts, and the agent runs chart below it' },
+				{ light: mChatLight, dark: mChatDark, alt: 'A chat thread on a phone: the end of an answer, the three documents it drew on, and the thumbs to rate it' },
+			],
+			caption: 'Olivia’s home page and a chat, in a phone’s browser.',
 		},
 	},
 	{
@@ -574,13 +612,78 @@ const stops: Stop[] = [
 		},
 	},
 	{
+		id: 'website',
+		section: 'plugin',
+		plugin: 'sites',
+		label: 'Your website',
+		title: 'Run your website from the same app',
+		body: [
+			'Change a page by typing on it, in as many languages as you need. Publish it now, at a set time, or after somebody has checked it.',
+			'The <a href="/plugins/sites/">Sites plugin</a> does this. It comes through our <a href="/partners/">partners</a>, like the next four.',
+		],
+		concepts: ['plugins'],
+		shot: shotOf('sites', 'Editing the About page of Pellorin, a made-up maker of harbour buoys.'),
+	},
+	{
+		id: 'portal',
+		section: 'plugin',
+		plugin: 'portal',
+		label: 'Partners and customers',
+		title: 'Give people outside your team a way in',
+		body: [
+			'Partners, customers or members sign in on your website and see the pages meant for them. They never see the app your team works in.',
+			'Your team invites them and chooses who sees what. The <a href="/plugins/portal/">Portal plugin</a> works together with Sites.',
+		],
+		concepts: ['use-cases/customer-portal'],
+		shot: shotOf('portal', 'What one of Pellorin’s partner firms sees when it signs in.'),
+	},
+	{
+		id: 'company-login',
+		section: 'plugin',
+		plugin: 'sso',
+		label: 'Company login',
+		title: 'Let big customers use their own login',
+		body: [
+			'Larger companies want their staff to sign in with the company’s own account, from Okta or Microsoft for example. When somebody leaves, the company’s directory can remove them from your app.',
+			'Each customer’s admin sets it up in Settings, with the <a href="/plugins/sso/">single sign-on plugin</a>.',
+		],
+		concepts: ['auth'],
+		shot: shotOf('sso', 'Somebody types a work email, and the app finds their company’s login.'),
+	},
+	{
+		id: 'phone-app',
+		section: 'plugin',
+		plugin: 'mobile',
+		label: 'A phone app',
+		title: 'Put it on people’s phones',
+		body: [
+			'This one goes on the home screen. The <a href="/plugins/mobile/">Mobile app plugin</a> makes one for Android and iPhone, under your own name and icon.',
+			'People can answer an agent, chat and lock the app with a fingerprint. Chats they’ve opened can be read without a signal.',
+		],
+		concepts: ['plugins'],
+		phones: phonesOf('mobile', 'Acme’s app on an iPhone: chats, and the home page.'),
+	},
+	{
+		id: 'desktop-app',
+		section: 'plugin',
+		plugin: 'desktop',
+		label: 'A desktop app',
+		title: 'Give it a window of its own',
+		body: [
+			'Some people have the app open all day. The <a href="/plugins/desktop/">Desktop app plugin</a> puts it in its own window with your name and icon, and it stays in the tray when they close it.',
+			'It has the same pages as the browser, so there’s nothing to build twice. It’s for Mac, Windows and Linux. The Mac app has been tried the most so far.',
+		],
+		concepts: ['plugins'],
+		shot: shotOf('desktop', 'The same home page as the first stop, on a Mac.'),
+	},
+	{
 		id: 'plugins',
 		section: 'plugin',
 		compare: 'open-source-saas-starters',
 		label: 'More plugins',
 		title: 'More you can add',
 		body: [
-			'There are plugins for Microsoft 365 calendars, accounting with FreeAgent, bug reports from your users and more. Our <a href="/partners/">partners</a> can add a website builder and single sign-on for large companies.',
+			'There are plugins for Microsoft 365 calendars, accounting with FreeAgent, bug reports from your users and more.',
 			'<a href="/plugins/">See all the plugins</a>, or have your developer build one.',
 		],
 		concepts: ['plugins'],
@@ -601,7 +704,7 @@ const SECTIONS = [
 	{ key: 'connect' as const, title: 'Your other software', lede: 'The app can work with the systems you already have. The services shown here are made up for the demo; your developer adds the ones you use.' },
 	{ key: 'people' as const, title: 'People and access', lede: 'Who can get in, and what they can do.' },
 	{ key: 'watch' as const, title: 'Keeping an eye on it', lede: 'What the AI costs, how it reached an answer, and how the app is kept safe.' },
-	{ key: 'plugin' as const, title: 'Things you can add', lede: 'Plugins are ready-made features that aren’t in every copy.' },
+	{ key: 'plugin' as const, title: 'Things you can add', lede: 'Plugins are ready-made features that aren’t in every copy. Some are free, and some come through our partners.' },
 ]
 
 /** Each group with its stops, keeping every stop's position in the whole tour. */
@@ -630,7 +733,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 				</p>
 				<p class="hero-note">
 					These are real screens with demo data. The sales app, the leave process and the agents are examples you can add to
-					your copy, and the dashboards come from a plugin.
+					your copy, and the last group comes from plugins.
 				</p>
 			</div>
 		</div>
@@ -663,16 +766,24 @@ const pad = (n: number) => String(n).padStart(2, '0')
 			{g.stops.map(({ s, i }) => {
 				const links = conceptLinks(s.concepts)
 				return (
-					<section id={s.id} class:list={['stop', 'reveal', !s.shot && 'no-media', i === 0 && 'first', i % 2 === 1 && 'alt']} aria-labelledby={`${s.id}-title`}>
+					<section id={s.id} class:list={['stop', 'reveal', !s.shot && !s.phones && 'no-media', i === 0 && 'first', i % 2 === 1 && 'alt']} aria-labelledby={`${s.id}-title`}>
 						{s.shot && (
 							<div class="media">
-								<Screenshot light={s.shot.light} dark={s.shot.dark} alt={s.shot.alt} url={s.shot.url} caption={s.shot.caption} priority={i === 0} />
+								<Screenshot light={s.shot.light} dark={s.shot.dark} alt={s.shot.alt} url={s.shot.url} frame={s.shot.url ? 'browser' : 'none'} caption={s.shot.caption} priority={i === 0} />
 								{s.extraShot && (
 									<div class="extra">
 										<Screenshot light={s.extraShot.light} dark={s.extraShot.dark} alt={s.extraShot.alt} url={s.extraShot.url} caption={s.extraShot.caption} width={420} />
 									</div>
 								)}
 							</div>
+						)}
+						{s.phones && (
+							<figure class="media phone-pair">
+								<div class="phones-grid">
+									{s.phones.shots.map((p) => <Screenshot light={p.light} dark={p.dark} alt={p.alt} frame="none" width={300} />)}
+								</div>
+								<figcaption>{s.phones.caption}</figcaption>
+							</figure>
 						)}
 						<div class="text">
 							{s.aliases?.map((a) => <span id={a} class="alias" />)}
@@ -706,17 +817,6 @@ const pad = (n: number) => String(n).padStart(2, '0')
 			})}
 			</Fragment>
 			))}
-
-			<section class="phones reveal" aria-labelledby="phones-title">
-				<div class="phones-text">
-					<h2 id="phones-title">It works on a phone too</h2>
-					<p>It’s the same app in the phone’s browser, so there’s nothing to install. If you want an app for Android and iPhone as well, that’s a <a href="/plugins/mobile/">partner plugin</a>.</p>
-				</div>
-				<div class="phones-grid">
-					<Screenshot light={mHomeLight} dark={mHomeDark} alt="Home on a phone: the Ask anything box with its suggested prompts, and the agent runs chart below it" frame="none" width={300} />
-					<Screenshot light={mChatLight} dark={mChatDark} alt="A chat thread on a phone: the end of an answer, the three documents it drew on, and the thumbs to rate it" frame="none" width={300} />
-				</div>
-			</section>
 
 			<section class="close reveal" aria-labelledby="close-title">
 				<h2 id="close-title">Start your own</h2>
@@ -867,21 +967,11 @@ const pad = (n: number) => String(n).padStart(2, '0')
 	.behind .sep { color: var(--text-muted); }
 
 	/* --------------------------------------------------------- phones ---- */
-	.phones {
-		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-		gap: 2.4rem;
-		align-items: center;
-		padding: 3rem 0;
-		border-top: 1px solid var(--border);
-	}
-	.phones h2 { font-size: var(--step-2); }
-	.phones p { color: var(--text-muted); }
 	.phones-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 1.4rem;
-		max-width: 640px;
+		max-width: 460px;
 		margin: 0 auto;
 	}
 	.phones-grid :global(.shot) { margin: 0; }
@@ -894,6 +984,9 @@ const pad = (n: number) => String(n).padStart(2, '0')
 		padding: 8px;
 	}
 	.phones-grid :global(figure.shot.frame-none .body) { border-radius: 16px; overflow: hidden; }
+
+	.phone-pair { margin: 0; }
+	.phone-pair figcaption { margin-top: 0.7rem; text-align: center; font-size: 0.95rem; color: var(--text-muted); }
 
 	/* ---------------------------------------------------------- close ---- */
 	.close {
@@ -923,8 +1016,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 		.side-link { border-left: 0; margin-left: 0; padding: 0.3rem 0.6rem; border-radius: 999px; }
 		.side-link.current { border-left: 0; background: var(--tint-orange); }
 		.stop,
-		.stop.alt,
-		.phones { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding: 2.2rem 0; }
+		.stop.alt { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding: 2.2rem 0; }
 		.stop.alt .media { order: 0; }
 		.group-head { padding: 2.2rem 0 0.25rem; }
 		/* In the scrolling strip the group label becomes a chip in the row. */

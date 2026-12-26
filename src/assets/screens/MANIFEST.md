@@ -71,8 +71,8 @@ Wait strategy: poll `document.body.innerText.includes('<text>')` once a second (
 | `settings-mcp` | `/settings?tab=mcp` | Settings → MCP with Allow MCP clients on: the server URL `http://localhost:3600/mcp/t/acme` with Copy, and the Connect a client card for Claude, Claude Code and ChatGPT | 1440×900 @2 | tour `#mcp` |
 | `admin-tenants` | `/admin/tenants` | Admin → Organisations, 3 total: Acme Logistics (8 members), Northwind Freight and Bluebird Clinics (1 each, never active) | 1440×900 @2 | tour `#admin` |
 | `feature-flags` | `/admin/feature-flags` | Admin → Feature flags at the top of the page: Knowledge facts (`knowledge-facts`) **Off** with its **Per-organisation overrides (2) expanded** — Acme Logistics and Northwind Freight forced on — and Contextual search below | 1440×900 @2 | tour `#feature-flags`, internal-tool |
-| `m-home` | `/` | mobile Home: greeting, Ask anything with its three prompts, Agent runs (23 runs, the parked one in progress) and the chart | 390×844 @3 | tour, phone pair |
-| `m-chat` | `/chat/4b0f03a6-…` | mobile chat thread as it opens (scrolled to the end): the end of the answer, **3 sources**, thumbs, the composer; the card runs to the bottom of the viewport | 390×844 @3 | tour, phone pair |
+| `m-home` | `/` | mobile Home: greeting, Ask anything with its three prompts, Agent runs (23 runs, the parked one in progress) and the chart | 390×844 @3 | tour, `#on-a-phone` |
+| `m-chat` | `/chat/4b0f03a6-…` | mobile chat thread as it opens (scrolled to the end): the end of the answer, **3 sources**, thumbs, the composer; the card runs to the bottom of the viewport | 390×844 @3 | tour, `#on-a-phone` |
 | `m-agents` | `/agents` | mobile Agents: "1 waiting on you" and All runs, the Last 30 days list stacked one agent per row (name, status badge, last run, Run) — no longer cut off | 390×844 @3 | unused |
 
 Every stop with a frame now has one; the tour's CLI stop is text only by choice (it is a terminal, and `Terminal.astro` renders that better than a screenshot would).
