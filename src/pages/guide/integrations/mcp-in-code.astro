@@ -61,8 +61,8 @@ export const quaysideHelpdesk = defineIntegration({
 			<thead><tr><th>Who decides the tool runs</th><th>How</th><th>Approval</th></tr></thead>
 			<tbody>
 				<tr><td>Your code, at a fixed step</td><td><code>ctx.integrations.mcp(target)</code></td><td>none</td></tr>
-				<tr><td>The model, from tools your app ships</td><td><code>defineIntegration(&lbrace; kind: 'mcp' &rbrace;)</code></td><td>set in code, per tool</td></tr>
-				<tr><td>The model, from tools an admin added</td><td>an AI tool connection</td><td>set by the admin, per tool</td></tr>
+				<tr><td>The model, from tools your app ships</td><td><code>defineIntegration(&lbrace; kind: 'mcp' &rbrace;)</code></td><td>starts as the code says, then an admin or the person chooses, per tool</td></tr>
+				<tr><td>The model, from tools an admin added</td><td>an AI tool connection</td><td>an admin or the person chooses, per tool</td></tr>
 			</tbody>
 		</table>
 		<p>
@@ -91,13 +91,19 @@ export const quaysideHelpdesk = defineIntegration({
 		</p>
 		<CodeBlock code={declared} />
 		<table>
-			<thead><tr><th><code>approval</code></th><th>When the model uses the tool</th></tr></thead>
+			<thead><tr><th><code>approval</code></th><th>Where the tool starts</th></tr></thead>
 			<tbody>
 				<tr><td>left out</td><td>runs without asking only if the server marks it read-only</td></tr>
 				<tr><td><code>'ask'</code></td><td>a person approves each use</td></tr>
 				<tr><td><code>'never'</code></td><td>runs without asking, and is listed in the card’s Technical details</td></tr>
 			</tbody>
 		</table>
+		<p>
+			An admin can then set any of them to Always allow, Needs approval or Off on the integration’s page, and a
+			person can choose again for their own account. A vendor with one server per product uses <code>servers</code>
+			in place of <code>url</code> and <code>tools</code>, so people sign in once and an admin switches each product
+			on.
+		</p>
 		<p>
 			With the setting On, every tool asks first, all of them ask, <code>'never'</code> included. For a server at
 			an address each customer hosts, use <code>baseUrl</code> and <code>path</code> in place of <code>url</code>.

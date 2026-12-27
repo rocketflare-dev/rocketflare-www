@@ -61,10 +61,14 @@ const tool = `// One tool in an integration's tools list
 	<h2 id="where">What asks and what doesn’t</h2>
 	<p>
 		Looking something up doesn’t ask. Changing something in a <a href="/guide/integrations/services/">connected service</a>
-		does, unless your developer has decided that one action is safe. For
-		<a href="/guide/integrations/ai-tools/">AI tool connections</a>, an admin makes that choice in Settings.
-		For an account you’ve connected yourself, you can change it under <span class="ui">My connections</span>, unless
-		an admin has turned the action off.
+		does, until someone chooses otherwise. An admin sets each tool to <span class="ui">Always allow</span>,
+		<span class="ui">Needs approval</span> or <span class="ui">Off</span> on the service’s page in Settings. It’s the same for
+		<a href="/guide/integrations/ai-tools/">AI tool connections</a>. For an account you’ve connected yourself, you can
+		choose again under <span class="ui">My connections</span>, unless an admin has turned the tool off.
+	</p>
+	<p>
+		If the assistant needs your own account and you haven’t connected it, you see <span class="ui">Connect</span>
+		first. You’re never asked to approve something that couldn’t be sent.
 	</p>
 	<p>
 		The same card can guard your own features. If you’ve built a <a href="/guide/business-apps/">quotes app</a>,
@@ -133,7 +137,8 @@ const tool = `// One tool in an integration's tools list
 		<h3 id="code">Marking a tool</h3>
 		<CodeBlock code={tool} />
 		<p>
-			An integration’s tool with <code>sideEffects</code> asks by default. Tools that ask are never offered through
+			An integration’s tool with <code>sideEffects</code> asks by default. The code sets where the tool starts, and an
+			admin or the person can then change it. Tools that ask are never offered through
 			the app’s own MCP server.
 		</p>
 	</Fragment>

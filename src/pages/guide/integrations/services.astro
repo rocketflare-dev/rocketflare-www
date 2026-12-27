@@ -9,6 +9,7 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
 const declaration = `// apps/web/src/crm/integrations/kestrel-crm.ts
 import { apiKeyAuth, defineIntegration } from '@rocketflare/kit-sdk/integrations'
+import { CUSTOMER_SUBJECT } from '@rocketflare/shared/crm/index'
 
 const API = 'https://api.kestrelcrm.example'
 
@@ -23,7 +24,11 @@ export const kestrelCrmIntegration = defineIntegration({
     (await client.fetch(\`\${API}/me\`)).ok
       ? { ok: true }
       : { ok: false, code: 'refused', message: 'Kestrel CRM did not accept the key.', needsReconnect: true },
-  tools: (_ctx, client) => [findCustomer(client), logCall(client)],
+  // Each tool is offered to the people who may see the same data on the app's own pages.
+  tools: (ctx, client) => [
+    ...(ctx.can?.('read', CUSTOMER_SUBJECT) ? [findCustomer(client)] : []),
+    ...(ctx.can?.('update', CUSTOMER_SUBJECT) ? [logCall(client)] : []),
+  ],
 })`
 
 const selfHosted = `defineIntegration({
@@ -65,18 +70,44 @@ const selfHosted = `defineIntegration({
 		in their account menu. Some services take both.
 	</p>
 	<p>
-		If the service allows personal accounts, an admin decides whether people may use them, with a switch called
-		<span class="ui">Let people connect their own account</span>. Home also lists the accounts a person still needs
-		to connect.
+		The assistant always tries the account of the person asking. If there’s an organisation account as well, it’s
+		used for people without their own only while an admin shares it, and sharing starts off.
+	</p>
+
+	<h2 id="admin-sees">What an admin sees</h2>
+	<p>Every service has one page under <span class="ui">Settings → Integrations</span>. On it an admin can:</p>
+	<ul>
+		<li>turn the service on, and connect the organisation’s account if it takes one</li>
+		<li>switch on only the parts people need, for a service with several products, such as calendar, mail and files</li>
+		<li>set each tool to <span class="ui">Always allow</span>, <span class="ui">Needs approval</span> or <span class="ui">Off</span></li>
+		<li>decide whether people may use accounts of their own, with <span class="ui">Let people connect their own account</span></li>
+		<li>lend the organisation’s account, with <span class="ui">Share the organisation’s account with everyone</span></li>
+	</ul>
+	<p>
+		That last one shows a warning first. While it’s on, anyone who can use the service here can ask an agent for
+		whatever that account can see or change, even things they couldn’t open themselves.
 	</p>
 	<p>
-		If the service gives the assistant tools of its own, as Google does, you can choose which ones ask you first.
-		They’re listed with your account under <span class="ui">My connections</span>.
+		Tools that read start on <span class="ui">Always allow</span>, and tools that change something start on
+		<span class="ui">Needs approval</span>, unless your developer had a reason to do otherwise.
+	</p>
+
+	<h2 id="person-sees">What everyone else sees</h2>
+	<p>
+		Under <span class="ui">My connections</span>, you see the services that take your own account, connect them, and
+		make the same three choices for each tool. Your choice is for your account only, and it can be looser or stricter
+		than the admin’s. A tool an admin has turned off stays off.
+	</p>
+	<p>
+		You don’t have to connect anything in advance. Ask the assistant for something that needs your account and it
+		shows <span class="ui">Connect</span> in the chat. That comes before any question about approving a change. Home also lists
+		the accounts you still need to connect.
 	</p>
 
 	<h2 id="how">How connecting works</h2>
 	<p>
-		Some services give you a key to paste in. Others send you to their own sign-in page and bring you back. If
+		Some services give you a key to paste in. Others send you to their own sign-in page and bring you back. When a
+		service takes either, you choose. A key the service refuses isn’t saved. If
 		your company runs its own copy of the service, an admin types in its address first.
 	</p>
 	<p>
@@ -100,6 +131,7 @@ const selfHosted = `defineIntegration({
 	<h2 id="good-to-know">Good to know</h2>
 	<ul>
 		<li><strong>You can only do what the developer built.</strong> If the assistant can look customers up but can’t change an address, that action has to be added.</li>
+		<li><strong>Roles decide who.</strong> There’s no separate list of people for each service. A tool a developer adds should ask for the same permission as the page showing that information.</li>
 		<li><strong>A saved key can’t be read back.</strong> The form says <span class="ui">Saved</span>. Keep your own copy somewhere safe.</li>
 		<li><strong>Background work needs the shared account.</strong> If only personal accounts are connected, a nightly job has nothing to use.</li>
 		<li><strong>Your own features can use it too.</strong> If you’ve built a <a href="/guide/business-apps/">quotes or bookings screen</a>, it can pull customers from the same connection.</li>
@@ -140,7 +172,14 @@ const selfHosted = `defineIntegration({
 		<h3 id="safeguards">Tools and approval</h3>
 		<p>
 			A tool marked <code>sideEffects</code> asks for approval unless the declaration sets
-			<code>requiresApproval</code> or <code>requiresApprovalWhen</code> itself. The ids and the vendor’s own error
+			<code>requiresApproval</code> or <code>requiresApprovalWhen</code> itself. That’s only where the tool starts: an
+			admin’s choice replaces it, then the person’s for their own account, and it’s read again before each call. A
+			tool on Needs approval isn’t offered through your app’s own <a href="/guide/mcp/">MCP server</a>, where nobody
+			can be asked.
+		</p>
+		<p>
+			A tool whose risk its name doesn’t show carries <code>alwaysAllowWarning</code>, a sentence shown before
+			anyone sets it to Always allow. The ids and the vendor’s own error
 			message are in the card’s last section, Technical details.
 		</p>
 
@@ -156,6 +195,7 @@ const selfHosted = `defineIntegration({
 			lines={[
 				{ cmd: 'pnpm cli integrations connect kestrel-crm --enable --key-file ./kestrel.key' },
 				{ cmd: 'pnpm cli integrations test <connectionId>' },
+				{ cmd: 'pnpm cli integrations tools kestrel-crm' },
 			]}
 			expect="test exits 1 when the connection is not working"
 		/>

@@ -387,6 +387,10 @@ const articleLd = {
 		color: var(--text-bright);
 		white-space: nowrap;
 	}
+	/* A long label is wider than a phone's column. */
+	@media (max-width: 600px) {
+		.prose :global(.ui) { white-space: normal; }
+	}
 
 	.read-next {
 		margin-top: 3rem;

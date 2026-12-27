@@ -5,17 +5,55 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 import Terminal from '../../../components/Terminal.astro'
 
 const declaration = `// apps/web/src/crm/integrations/kestrel-crm.ts
-import type { Tool } from '@rocketflare/kit-sdk/ai'
+import { defineTool } from '@rocketflare/kit-sdk/ai'
 import { apiKeyAuth, defineIntegration, type IntegrationClient } from '@rocketflare/kit-sdk/integrations'
+import { CUSTOMER_SUBJECT } from '@rocketflare/shared/crm/index'
 import { z } from 'zod'
 
 /** The one place the vendor's address is written, so every call stays pinned. */
 const API = 'https://api.kestrelcrm.example'
+const LOGO = '<svg …>…</svg>'
+
+/** Reads: starts on Always allow. Offered as kestrel-crm_find_customer. */
+const findCustomer = (client: IntegrationClient) =>
+  defineTool<{ name: string }>({
+    name: 'find_customer',
+    mcp: { title: 'Find a customer' }, // what Settings calls it
+    description: 'Find customers in Kestrel CRM by name',
+    schema: z.object({ name: z.string().min(1).max(200) }),
+    egress: true,
+    egressAccepted: 'only Kestrel CRM, about the account that is connected',
+    handler: async ({ name }) => {
+      const res = await client.fetch(\`\${API}/customers?name=\${encodeURIComponent(name)}\`)
+      return JSON.stringify({ status: res.status, customers: res.ok ? await res.json() : [] })
+    },
+  })
+
+/** Changes something: starts on Needs approval. */
+const logCall = (client: IntegrationClient) =>
+  defineTool<{ customerId: string; note: string }>({
+    name: 'log_call',
+    mcp: { title: 'Log a call' },
+    description: 'Log a call against a customer in Kestrel CRM',
+    schema: z.object({ customerId: z.string(), note: z.string().min(1).max(2000) }),
+    egress: true,
+    sideEffects: true,
+    requiresApproval: true,
+    handler: async input => {
+      const res = await client.fetch(\`\${API}/calls\`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(input),
+      })
+      return JSON.stringify({ status: res.status })
+    },
+  })
 
 export const kestrelCrmIntegration = defineIntegration({
   id: 'kestrel-crm',
   title: 'Kestrel CRM',
   description: 'Look up customers and log calls in Kestrel CRM.',
+  icon: \`data:image/svg+xml,\${encodeURIComponent(LOGO)}\`, // the vendor's own mark
   hosts: ['api.kestrelcrm.example'],
   auth: [
     apiKeyAuth({
@@ -37,33 +75,10 @@ export const kestrelCrmIntegration = defineIntegration({
     return { ok: false, code: \`status_\${res.status}\`, message: 'Kestrel CRM did not answer as expected.' }
   },
 
-  tools: (_ctx, client: IntegrationClient) => [
-    {
-      name: 'find_customer', // offered as kestrel-crm_find_customer
-      description: 'Find customers in Kestrel CRM by name',
-      schema: z.object({ name: z.string().min(1).max(200) }),
-      egress: true,
-      handler: async ({ name }) => {
-        const res = await client.fetch(\`\${API}/customers?name=\${encodeURIComponent(name)}\`)
-        return JSON.stringify({ status: res.status, customers: res.ok ? await res.json() : [] })
-      },
-    } satisfies Tool<{ name: string }>,
-    {
-      name: 'log_call',
-      description: 'Log a call against a customer in Kestrel CRM',
-      schema: z.object({ customerId: z.string(), note: z.string().min(1).max(2000) }),
-      egress: true,
-      sideEffects: true,
-      requiresApproval: true, // a write waits for a person
-      handler: async input => {
-        const res = await client.fetch(\`\${API}/calls\`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(input),
-        })
-        return JSON.stringify({ status: res.status })
-      },
-    } satisfies Tool<{ customerId: string; note: string }>,
+  // Only builds the list: Settings reads it before anyone has connected.
+  tools: (ctx, client) => [
+    ...(ctx.can?.('read', CUSTOMER_SUBJECT) ? [findCustomer(client)] : []),
+    ...(ctx.can?.('update', CUSTOMER_SUBJECT) ? [logCall(client)] : []),
   ],
 })`
 
@@ -93,9 +108,9 @@ describe('kestrel-crm integration', () => {
 })`
 
 const consent = `// An admin's consent for a whole Microsoft 365 organisation, shortened
-export const m365Integration = defineIntegration({
+export const directorySync = defineIntegration({
   id: 'm365',
-  title: 'Microsoft 365',
+  title: 'Microsoft 365 directory sync',
   hosts: ['graph.microsoft.com', 'login.microsoftonline.com'],
   auth: [
     oauth2Auth({
@@ -131,12 +146,18 @@ export const m365Integration = defineIntegration({
 		If you own the app, this is the page to send your developer. Most of the work is describing the new
 		service: where it lives, how people sign in, and what the assistant may do there. Storing keys safely, checking the connection and the Settings page all come with Rocketflare.
 	</p>
+	<p>
+		They start by asking their coding agent to run <code>/rf-integrate</code>, which works out the best way to connect
+		and builds it with them. The result looks and works like every other service, so nobody has to learn a new
+		settings page.
+	</p>
 
 	<h2 id="decide">What you’ll be asked</h2>
 	<ul>
 		<li><strong>What do you need from the service?</strong> Be specific. “Look up a customer and log a call” is far quicker to build than “connect our CRM”.</li>
-		<li><strong>Whose account should it use?</strong> It can be one for the company, one for each person, or either.</li>
-		<li><strong>Can anything be changed without asking?</strong> The usual answer is no. You can make an exception for a single action.</li>
+		<li><strong>Whose account should it use?</strong> It can be one for the company, one for each person, or either. With either, people are asked to connect their own unless an admin shares the company’s.</li>
+		<li><strong>Who may see what comes back?</strong> The assistant should show people only what your app’s own pages would show them.</li>
+		<li><strong>Can anything be changed without asking?</strong> The usual answer is no. You can make an exception for a single action, and an admin can change each one later.</li>
 	</ul>
 
 	<h2 id="good-to-know">Good to know</h2>
@@ -155,7 +176,8 @@ export const m365Integration = defineIntegration({
 		</p>
 		<p>
 			The comparison goes in <code>docs/features/&lt;vendor&gt;-integration.md</code> with a recommendation. Once
-			you’ve chosen, it asks about accounts, sign-in, the address, webhooks and approvals, one question at a time.
+			you’ve chosen, it asks about accounts, products, who may see the data, sign-in, the address, webhooks and
+			approvals, one question at a time. It tells you what an admin and a person will see before anything is written.
 			It builds through <code>pnpm map</code>, tests with a fake vendor and helps you connect locally.
 		</p>
 
@@ -167,12 +189,18 @@ export const m365Integration = defineIntegration({
 				{ cmd: 'pnpm integration new kestrel-crm --auth apikey --in crm --title "Kestrel CRM" --host api.kestrelcrm.example' },
 				{ out: 'apps/web/src/crm/integrations/kestrel-crm.ts', muted: true },
 				{ out: 'apps/web/tests/crm/config/kestrel-crm-integration.test.ts', muted: true },
-				{ out: "List it in apps/web/src/crm: add `integrations: [kestrelCrmIntegration]` to the unit (import it from './integrations/kestrel-crm')." },
+				{ out: 'packages/shared/src/crm/kestrel-crm-access.ts', muted: true },
 			]}
 		/>
 		<p>
-			You get a declaration with one read tool, one write tool that waits for approval, a health check, and a TODO
-			wherever something is yours to fill in. The test passes as written.
+			You get a declaration with a placeholder logo, permission sentences, a health check, one tool that reads and
+			one that changes something and waits for approval. Each tool is offered only to people who hold a permission,
+			and the scaffold writes a new one if the unit has none. There’s a TODO wherever something is yours to fill in,
+			and the test passes as written.
+		</p>
+		<p>
+			It adds the integration to the unit’s own files where it can, and prints the line to add where it can’t. For a
+			plugin, name the plugin with <code>--in</code> and everything goes in <code>packages/plugin-&lt;id&gt;/</code>.
 		</p>
 		<table>
 			<thead><tr><th>Flag</th><th>What it does</th></tr></thead>
@@ -193,7 +221,11 @@ export const m365Integration = defineIntegration({
 				<tr><td><code>ownership</code></td><td><code>org</code>, <code>user</code> or <code>both</code>. <code>many: true</code> allows several connections per owner</td></tr>
 				<tr><td><code>permissions</code></td><td>plain sentences shown on the card</td></tr>
 				<tr><td><code>health</code></td><td>runs on connecting, on Test connection, and hourly for an idle connection. <code>needsReconnect</code> shows Reconnect needed</td></tr>
-				<tr><td><code>tools</code></td><td>ordinary tools, offered as <code>&lt;id&gt;_&lt;tool&gt;</code></td></tr>
+				<tr><td><code>icon</code></td><td>the vendor’s own logo, as a data URL</td></tr>
+				<tr><td><code>tools</code></td><td>ordinary tools, offered as <code>&lt;id&gt;_&lt;tool&gt;</code>. Each has Always allow, Needs approval or Off in Settings, and what the code says is where it starts</td></tr>
+				<tr><td><code>products</code></td><td>instead of <code>tools</code>, for several products behind one sign-in, each with its own scopes, permission sentences and tools. An admin switches each one on</td></tr>
+				<tr><td><code>settingsForm</code></td><td>optional: choices and short texts an admin fills in, read with <code>client.settings()</code></td></tr>
+				<tr><td><code>environments</code></td><td>optional: a sandbox and a production on different hosts. A connection stays in the one it was made in</td></tr>
 				<tr><td><code>revoke</code></td><td>optional: end access at the vendor on disconnect</td></tr>
 				<tr><td><code>onConnected</code></td><td>optional: start a first sync</td></tr>
 			</tbody>
@@ -223,8 +255,10 @@ export const m365Integration = defineIntegration({
 
 		<h3 id="who-acts">Whose account acts</h3>
 		<p>
-			The context decides, so there’s nothing to pass. A person’s request uses their own connection, and the
-			organisation’s as a fallback for <code>both</code>. An event, a schedule or a job uses the organisation’s.
+			The context decides, so there’s nothing to pass. A tool the model calls uses the person’s own connection. For
+			<code>both</code> it falls back to the organisation’s only while an admin shares it, and otherwise asks the
+			person to connect. Code you wrote yourself, calling <code>ctx.integrations.client</code>, falls back for
+			<code>both</code> either way. An event, a schedule or a job uses the organisation’s.
 			<code>actAs</code> on <code>eventTrigger</code> or <code>eventBinding</code> names a person, and works only with
 			their recorded consent. The <a href="/guide/integrations/#who-acts-detail">overview</a> has the table.
 		</p>
@@ -266,6 +300,15 @@ export const m365Integration = defineIntegration({
 			<code>runQueuedJobs</code> follows either through the queue consumer.
 		</p>
 
+		<h3 id="plugin-check">In a plugin</h3>
+		<p>
+			A plugin that uses somebody’s credential with an outside service has to be an integration.
+			<code>pnpm plugin check</code> fails one that seals a vendor’s key or token itself, starts a tool that changes
+			something on Always allow with no reason given, or lets its tools read the plugin’s own records without asking for a
+			permission. It warns about a missing logo or permission sentences, and about a settings tab that connects a
+			service. A real exception goes in <code>shapeExceptions</code> in <code>plugin.json</code>, with its reason.
+		</p>
+
 		<h3 id="mcp">An MCP server</h3>
 		<p>
 			To ship a vendor’s MCP server, change the scaffold’s result to <code>kind: 'mcp'</code> and name the tools you
@@ -297,7 +340,11 @@ export const m365Integration = defineIntegration({
 
 		<h3 id="rules">The rules</h3>
 		<ol>
+			<li>Make anything that uses somebody’s credential with an outside service an integration, a search provider’s key included.</li>
 			<li>Declare with <code>defineIntegration</code>. Never add a table, route, token column or crypto of your own.</li>
+			<li>Ask for the permission of the page that shows the same data. Never add a “who can use it” setting.</li>
+			<li>Never lock a tool’s setting, or build a switch of your own.</li>
+			<li>Declare two integrations when the organisation’s connection is a different kind of access, such as an administrator’s consent to read everybody’s directory.</li>
 			<li>List every host you need in <code>hosts</code>, and no more.</li>
 			<li>Reach the vendor only through the client.</li>
 			<li>Never store, log or return a credential.</li>

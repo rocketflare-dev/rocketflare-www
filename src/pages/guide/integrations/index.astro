@@ -44,18 +44,40 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 	<h2 id="who-acts">Whose account gets used</h2>
 	<p>
 		When Olivia asks the assistant to look up a customer, it uses her own CRM account if she’s connected one. She
-		sees what the CRM lets her see. If she hasn’t, it can use Acme’s shared account, for services set up to allow
-		that.
+		sees what the CRM lets her see. If she hasn’t, the assistant shows her a <span class="ui">Connect</span> button
+		before it does anything else.
+	</p>
+	<p>
+		An admin can connect an account for the whole organisation too. For a service that takes both kinds, the
+		assistant uses that one for people without their own only while an admin shares it. Sharing starts off, because
+		once it’s on, everyone who may use the service can ask for whatever that account can see. Some services only
+		take one account for the whole organisation, as accounting usually does.
 	</p>
 	<p>
 		Work that nobody asked for, such as a nightly job, uses the organisation’s account. It can’t borrow a person’s
 		account unless they’ve agreed to it.
 	</p>
 
+	<h2 id="same-everywhere">The same settings for every service</h2>
+	<p>
+		Each service has one page under <span class="ui">Settings → Integrations</span>, whether your developer built it
+		or it came as a <a href="/plugins/">plugin</a>. An admin turns it on there, connects the organisation’s account
+		if it has one, and sets each of its tools:
+	</p>
+	<ul>
+		<li><span class="ui">Always allow</span>: the assistant uses it without asking.</li>
+		<li><span class="ui">Needs approval</span>: it asks a person each time.</li>
+		<li><span class="ui">Off</span>: nobody’s assistant uses it.</li>
+	</ul>
+	<p>
+		If you’ve connected your own account, you make the same choice for it under <span class="ui">My connections</span>.
+		Yours can be stricter or looser than the admin’s, but a tool an admin has turned off stays off.
+	</p>
+
 	<h2 id="solved">Keeping it safe and working</h2>
 	<ul>
 		<li><strong>Passwords and access keys stay hidden.</strong> They’re encrypted when saved, and no screen shows one again.</li>
-		<li><strong>Changes wait for a yes.</strong> Reading a customer’s details just happens. Logging a call against them <a href="/guide/integrations/approvals/">asks first</a>, unless someone has chosen otherwise for that action.</li>
+		<li><strong>Changes wait for a yes.</strong> Reading a customer’s details just happens. Logging a call against them <a href="/guide/integrations/approvals/">asks first</a>, unless someone has chosen otherwise for that tool.</li>
 		<li><strong>Broken connections get noticed.</strong> Quiet connections are checked every hour. When one breaks, the people who can fix it get a message in the app and an email, and Home shows it too.</li>
 		<li><strong>Leavers lose access.</strong> When someone leaves the organisation, their own connections are removed.</li>
 		<li><strong>There’s a record.</strong> When the assistant or an agent uses a connected service, the activity record says which account it used and who it was for.</li>
@@ -63,7 +85,7 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 
 	<h2 id="good-to-know">Good to know</h2>
 	<ul>
-		<li><strong>There’s no catalogue of ready-made services.</strong> Rocketflare has the part every connection needs. The service itself is something your developer, or their coding agent, adds. Check the <a href="/plugins/">plugins</a> first, in case it’s been done.</li>
+		<li><strong>A few services are ready-made.</strong> <a href="/plugins/google/">Google</a>, <a href="/plugins/m365/">Microsoft 365</a>, <a href="/plugins/github/">GitHub</a>, <a href="/plugins/freeagent/">FreeAgent</a> and <a href="/plugins/web-knowledge/">web search</a> are plugins. For anything else, your developer or their coding agent adds the service, and Rocketflare has the part every connection needs.</li>
 		<li><strong>Signing in isn’t connecting.</strong> Using Microsoft to <a href="/guide/auth/">sign in</a> doesn’t let the app read your calendar. That’s a separate yes.</li>
 		<li><strong>The other service’s rules still apply.</strong> You need an account there, and it may charge for access or limit how much you use.</li>
 		<li><strong>Cancelling at the other end isn’t guaranteed.</strong> On disconnect, the app asks the service to cancel its access when the service supports that. It asks once. For something sensitive, check there too.</li>
@@ -82,14 +104,14 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 		<table>
 			<thead><tr><th>Record</th><th>How many</th><th>What it holds</th></tr></thead>
 			<tbody>
-				<tr><td>Installation</td><td>one per organisation per integration</td><td>on or off, whose OAuth app is used, settings, and a policy that only narrows what the role matrix allows</td></tr>
+				<tr><td>Installation</td><td>one per organisation per integration</td><td>on or off, whose OAuth app is used, settings, and a policy: the choice for each tool, which products are on, whether the organisation’s account is shared</td></tr>
 				<tr><td>Connection</td><td>one per owner, or several with <code>many</code></td><td>an account owned by the organisation or by one person, as <code>ownership</code> allows (<code>org</code>, <code>user</code>, <code>both</code>)</td></tr>
 				<tr><td>Credential</td><td>one per connection</td><td>the key or tokens, sealed and bound to the row, so a sealed value copied to another row won’t open</td></tr>
 			</tbody>
 		</table>
 		<p>
 			A connection is made with an API key, an OAuth sign-in with PKCE, client credentials, or an admin’s consent
-			for a whole vendor tenant. Reconnecting replaces the credential in place. To rotate the encryption key, set
+			for a whole vendor tenant. One that declares both a sign-in and a key lets the person choose. Reconnecting replaces the credential in place. To rotate the encryption key, set
 			the new one beside the old one. A nightly job seals everything again, and nobody reconnects.
 		</p>
 
@@ -136,7 +158,7 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 			<DiagramCascade
 				tiers={[
 					{ label: 'Their own connection', detail: 'if they connected one' },
-					{ label: 'The organisation’s', detail: 'only when both are allowed' },
+					{ label: 'The organisation’s', detail: 'only if an admin shares it' },
 					{ label: 'Not connected', detail: 'asks them to connect' },
 				]}
 				secondary={[
@@ -146,17 +168,24 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 				primaryTitle="a person asked"
 				secondaryTitle="no one asked"
 				describedBy="who-acts-table"
-				title="Whose account a call uses: the asker's own, then the organisation's; with no asker, only the organisation's"
+				title="Whose account a tool uses: the asker's own, then the organisation's if an admin shares it; with no asker, only the organisation's"
 			/>
 		</figure>
 		<table id="who-acts-table">
 			<thead><tr><th>Who started it</th><th>The connection used</th></tr></thead>
 			<tbody>
-				<tr><td>A person, in chat, an agent run or an MCP client</td><td>their own. The organisation’s is the fallback only when <code>ownership</code> is <code>both</code>. Otherwise <code>not_connected</code></td></tr>
+				<tr><td>A person, in chat, an agent run or an MCP client</td><td>their own. The organisation’s is the fallback only when <code>ownership</code> is <code>both</code> and an admin shares it. Otherwise they’re asked to connect, before any approval</td></tr>
+				<tr><td>The app’s own code, for a person</td><td>their own, then the organisation’s for <code>both</code>, shared or not. Never hand a model what comes back from an account the person couldn’t open</td></tr>
 				<tr><td>An event, a schedule or a job</td><td>the organisation’s only</td></tr>
 				<tr><td>A trigger with <code>actAs</code></td><td>the named person’s own, under their recorded consent. The run stays a system run with no access of its own</td></tr>
 			</tbody>
 		</table>
+
+		<p>
+			The switch is <span class="ui">Share the organisation’s account with everyone</span>, stored as
+			<code>shareOrganisationAccount</code>. A new installation starts with it off. The upgrade that brings it marks
+			the ones an app already had as shared, so nothing stops working. Review each of those afterwards.
+		</p>
 
 		<h3 id="one-audit-thread">One audit thread</h3>
 		<p>
@@ -196,17 +225,21 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 			without calling the vendor, and deleting an organisation revokes none.
 		</p>
 
-		<h3 id="m365">Microsoft 365 and Google</h3>
+		<h3 id="m365">The published plugins</h3>
+		<table>
+			<thead><tr><th>Plugin</th><th>Whose account</th><th>What it does</th></tr></thead>
+			<tbody>
+				<tr><td><a href="/plugins/google/">google</a></td><td>each person’s own</td><td>calls Google’s MCP servers, one per product, behind a single sign-in</td></tr>
+				<tr><td><a href="/plugins/github/">github</a></td><td>each person’s own, or the organisation’s if shared</td><td>calls GitHub’s MCP server, with a sign-in or a fine-grained token</td></tr>
+				<tr><td><a href="/plugins/m365/">m365</a></td><td>each person’s own, and a second integration for the organisation</td><td>calendar, mail and files as the person. The second one syncs the directory and members’ calendars with an administrator’s consent</td></tr>
+				<tr><td><a href="/plugins/freeagent/">freeagent</a></td><td>the organisation’s</td><td>copies the books in every hour. Its tools read the copy, and two write to FreeAgent</td></tr>
+				<tr><td><a href="/plugins/web-knowledge/">web-knowledge</a></td><td>the organisation’s key</td><td>web search with the provider an admin picks</td></tr>
+			</tbody>
+		</table>
 		<p>
-			The published <a href="/plugins/m365/">m365</a> and <a href="/plugins/connectors/">connectors</a> plugins
-			sync a Microsoft 365 directory and calendars. From version 5.0.0 they connect the way every other
-			integration here does: an admin connects Microsoft 365 in Settings → Integrations, the kit keeps the
-			credentials, and the plugins only do the syncing.
-		</p>
-		<p>
-			The <a href="/plugins/google/">google</a> plugin works differently. Nothing is synced: each person connects
-			their own Google account and the assistant calls Google’s MCP servers as them, one per product behind a
-			single sign-in. There’s no provider yet that syncs a whole Google Workspace with one admin’s consent.
+			<code>m365</code> is two integrations because an administrator’s consent to read everybody’s directory is a
+			different kind of access from one person’s mail. No provider yet syncs a whole Google Workspace with one admin’s
+			consent.
 		</p>
 	</Fragment>
 </ConceptLayout>

@@ -353,7 +353,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		blurb: 'Link a CRM, a calendar or an accounting package, either for the whole organisation or for each person.',
 		seoTitle: 'Connect a service — a CRM, a calendar or accounts, with the right person’s access',
 		seoDescription:
-			'Connect a service with an API key or a sign-in, for the organisation or for each person, through the vendor’s app or the organisation’s own, at a fixed address or one the admin enters. Its tools reach the assistant and agents, acting as the person who asked, and a broken connection says how to fix it.',
+			'Connect a service with an API key or a sign-in, for the organisation or for each person, through the vendor’s app or the organisation’s own, at a fixed address or one the admin enters. An admin sets each tool to Always allow, Needs approval or Off, the assistant acts as the person who asked, and a broken connection says how to fix it.',
 		icon: 'link',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -413,7 +413,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		blurb: 'For developers: call another company’s MCP tools from your own code, or include their server in your app.',
 		seoTitle: 'MCP in your own code — call a vendor’s MCP tools from a workflow, or ship the vendor',
 		seoDescription:
-			'Two ways a developer uses an MCP server: call its tools directly from a job, an event or a tool with no approval, or declare the vendor’s server as an integration the app ships, with approval set per tool. Both act as the right person and land on the same audit record.',
+			'Two ways a developer uses an MCP server: call its tools directly from a job, an event or a tool with no approval, or declare the vendor’s server as an integration the app ships, with approval set per tool, which an admin can change. Both act as the right person and land on the same audit record.',
 		icon: 'terminal',
 		anchor: '',
 		referenceAnchor: '17-integrations',
@@ -425,7 +425,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		blurb: 'For developers: a worked example from the first command to a passing test.',
 		seoTitle: 'Build an integration — the scaffold, a worked example and its tests',
 		seoDescription:
-			'Add an integration to a Rocketflare app: /rf-integrate compares the vendor’s MCP server with its API first, one command writes the declaration and a test that passes, the client pins every call and attaches the credential, and a fake vendor proves who each call ran as. A CRM with an API key worked through, Microsoft 365 as the OAuth example, webhooks both ways and MCP.',
+			'Add an integration to a Rocketflare app: /rf-integrate compares the vendor’s MCP server with its API first, one command writes the declaration, its permission and a test that passes, in your app or in a plugin. The client pins every call and attaches the credential, and a fake vendor proves who each call ran as. A CRM with an API key worked through, Microsoft 365 as the OAuth example, webhooks both ways and MCP.',
 		icon: 'puzzle',
 		anchor: '',
 		referenceAnchor: '17-integrations',
