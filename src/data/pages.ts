@@ -66,7 +66,7 @@ export const PAGES: SitePage[] = [
 		title: 'Plugins: ready-made additions for your app',
 		nav: 'Plugins',
 		description:
-			'Ready-made additions for your app: dashboards, email, a user guide, single sign-on, Microsoft 365 and more. What each one does, which releases it works with, and the one command that adds it.',
+			'Ready-made additions for your app: dashboards, email, a user guide, single sign-on, Google, Microsoft 365, GitHub and more. What each one does, which releases it works with, and the one command that adds it.',
 		audience: 'both',
 		order: 6,
 		ready: true,

@@ -37,13 +37,14 @@ import guideDark from '../../assets/screens/plugin-guide.dark.png'
 		<tbody>
 			<tr><td><a href="/plugins/analytics/">Analytics</a></td><td>Reports and dashboards your team can edit. Once your developer connects the data, Acme could chart late deliveries by carrier</td></tr>
 			<tr><td><a href="/plugins/google/">Google</a></td><td>The assistant can use your own calendar, tasks, files and mail, once you’ve signed in to Google</td></tr>
-			<tr><td><a href="/plugins/m365/">Microsoft 365</a></td><td>Your company’s people, groups and calendars, copied in every hour</td></tr>
+			<tr><td><a href="/plugins/github/">GitHub</a></td><td>The assistant can read and update issues as you. An admin can add pull requests, repositories and Actions</td></tr>
+			<tr><td><a href="/plugins/m365/">Microsoft 365</a></td><td>The assistant can use your own Microsoft calendar, mail and files. Your company’s people, groups and calendars can be copied in every hour</td></tr>
 			<tr><td><a href="/plugins/freeagent/">FreeAgent</a></td><td>Bank transactions, bills and invoices from your FreeAgent accounts</td></tr>
 			<tr><td><a href="/plugins/inbox/">Inbox</a></td><td>An email address for your app. Forward a receipt or a customs notice and it arrives with its attachments</td></tr>
 			<tr><td><a href="/plugins/web-knowledge/">Web knowledge</a></td><td>Chat and agents can search the web and read pages</td></tr>
 			<tr><td><a href="/plugins/global-search/">Global search</a></td><td>One box to find people, documents and chats, or jump to a page</td></tr>
 			<tr><td><a href="/plugins/guide/">User guide</a></td><td>Help pages about your own app, which people can ask questions of</td></tr>
-			<tr><td><a href="/plugins/issue-reports/">Issue reports</a></td><td>Anyone can describe a bug or an idea to an agent, which writes it up for your developers</td></tr>
+			<tr><td><a href="/plugins/issue-reports/">Issue reports</a></td><td>Anyone can describe a bug or an idea to an agent, which writes it up on GitHub for your developers</td></tr>
 			<tr><td><a href="/plugins/sites/">Sites</a> (commercial)</td><td>Public websites run from your app, with a visual editor and forms</td></tr>
 			<tr><td><a href="/plugins/portal/">Portal</a> (commercial)</td><td>Partners, customers or a community sign in on your public website, and each person sees the pages meant for them</td></tr>
 			<tr><td><a href="/plugins/mobile/">Mobile app</a> (commercial)</td><td>An Android and iPhone app for your people, under your own name, with an inbox, approvals and chat</td></tr>
@@ -124,13 +125,12 @@ pnpm gate`}
 			<tbody>
 				<tr><td><code>pnpm plugin upgrade &lt;id&gt;</code></td><td>Plans the plugin’s next release, and merges it with <code>--apply</code></td></tr>
 				<tr><td><code>pnpm plugin remove &lt;id&gt;</code></td><td>Takes out its files and connections. The next migration drops its tables; <code>--archive</code> copies them to an <code>archive</code> schema first</td></tr>
-				<tr><td><code>pnpm plugin check</code></td><td>Audits what’s installed: boundaries, names, kit imports and each package’s typecheck</td></tr>
+				<tr><td><code>pnpm plugin check</code></td><td>Audits what’s installed: boundaries, names, kit imports, how it connects outside services and each package’s typecheck</td></tr>
 				<tr><td><code>pnpm plugin export</code></td><td>Writes the list of kit names a plugin uses and its release manifest, for publishing</td></tr>
 			</tbody>
 		</table>
 		<p>
-			<code>/rf-plugin</code> takes your coding agent through all of these. <code>m365</code> needs
-			<code>connectors</code> installed first.
+			<code>/rf-plugin</code> takes your coding agent through all of these.
 		</p>
 
 		<h3 id="left-to-you">What the installer leaves to you</h3>
@@ -149,8 +149,9 @@ pnpm gate`}
 		</p>
 		<p>
 			Public routes live under <code>/api/hooks/&lt;id&gt;</code>, with a rate limit and a body cap. A plugin that
-			connects a vendor should declare an <a href="/guide/integrations/build/">integration</a>, so the kit
-			holds the credentials.
+			connects a vendor has to declare an <a href="/guide/integrations/build/">integration</a>, so the kit
+			holds the credentials and an admin sets its tools like any other service’s. <code>pnpm plugin check</code>
+			fails one that keeps a key or token itself.
 		</p>
 
 		<h3 id="compatibility">Will it work with this release?</h3>
