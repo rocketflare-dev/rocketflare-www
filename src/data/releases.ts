@@ -294,6 +294,24 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'shared', 'ui', 'db', 'docs'],
 	},
+	{
+		version: '1.22.0',
+		date: '2026-12-26',
+		summary:
+			'When an agent works in the background and a service such as Google wants to check something first, the run now waits and puts the question to someone who can approve that agent’s work. Before, it couldn’t ask, so the change failed.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'shared', 'ui', 'db', 'docs'],
+	},
+	{
+		version: '1.23.0',
+		date: '2026-12-27',
+		summary:
+			'You decide how the assistant uses the tools of an account you’ve connected: always allow, ask first, or never. Your admin’s choice is where each tool starts, and only a tool they’ve turned off stays off. Settings also says plainly whether each connection is on and what it still needs, and its menu is easier to find your way around.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'shared', 'ui', 'db', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */

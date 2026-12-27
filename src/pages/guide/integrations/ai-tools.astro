@@ -65,8 +65,13 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 	<h2 id="people">Your own account</h2>
 	<p>
 		A connection can use one shared account, each person’s own, or either. People sign in to theirs under
-		<span class="ui">My connections</span>. There they can make a tool stricter for themselves, so the assistant
-		checks with them before it replies to a customer even if the admin allows it. They can’t make one looser.
+		<span class="ui">My connections</span>, where they can choose for each tool too. What the admin picked is where
+		a tool starts. You might want the assistant to check with you before it replies to a customer, or to stop
+		asking before it adds a note.
+	</p>
+	<p>
+		If an admin turns a tool <span class="ui">Off</span>, it’s off for everyone. The same goes for having every tool
+		ask first.
 	</p>
 
 	<h2 id="good-to-know">Good to know</h2>
@@ -81,8 +86,8 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 		<h3 id="what">What’s added</h3>
 		<p>
 			An AI tool connection is a remote MCP server added at run time. The setting and
-			<span class="ui">Add an AI tool connection</span> are at Settings, AI tool connections, in the AI group. Each
-			connection is then its own item in the Integrations group. The CLI can’t add one.
+			<span class="ui">Add an AI tool connection</span> are at Settings, AI tool connections, the first item in the Integrations group. Each
+			connection is then its own item in the same group. The CLI can’t add one.
 		</p>
 		<p>
 			The form takes the server’s address, a name, a short name for its tools, how it signs in (none, a key, or
@@ -100,8 +105,10 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 			</tbody>
 		</table>
 		<p>
-			A person’s own choice is a third layer, and the strictest of the three applies. It covers only their own
-			connection. <code>INTEGRATIONS_MCP_SERVERS_DEFAULT</code> sets where an organisation starts until its admins
+			The tool’s choice is the person’s own where they’ve made one, else the admin’s. An admin’s Off always
+			wins. A person’s choice covers only their own connection, and works the same for a service your developer has
+			added, such as Google. An approval card of your own can save “always” in the same place, with
+			<code>alwaysAllowOwnTool</code>. <code>INTEGRATIONS_MCP_SERVERS_DEFAULT</code> sets where an organisation starts until its admins
 			save a choice.
 		</p>
 
