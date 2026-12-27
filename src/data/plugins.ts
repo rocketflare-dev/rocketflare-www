@@ -180,7 +180,7 @@ export const PLUGINS: Plugin[] = [
 		summary:
 			'Lets the assistant and your agents search the public web and read pages. An admin chooses a search provider and gives one key for the organisation.',
 		adds: [
-			'<strong>Web search in Settings → Integrations</strong>: an admin picks the provider, how many results a search may return, and gives the key. A wrong key is refused when it’s given.',
+			'<strong>Web search in Settings → Integrations</strong>: an admin picks the provider, how many results a search may return, pastes the key and saves once. A wrong key is refused when it’s given.',
 			'<strong>Five providers</strong>: Tavily, Brave Search, Exa, Serper and Firecrawl. Each organisation brings its own key, so the provider bills them rather than you. Changing provider deletes the old key.',
 			'<strong>Two tools</strong>: <code>web_search</code> answers titles, addresses and snippets, and <code>web_fetch_page</code> reads one public page as text, a window at a time.',
 			'<strong>A setting for each tool</strong>: Always allow, Needs approval or Off. Both start on Always allow. They work in chat, in agent runs and over your app’s own MCP server, except that a tool on Needs approval isn’t offered over MCP.',
@@ -237,11 +237,11 @@ export const PLUGINS: Plugin[] = [
 		summary:
 			'Lets the assistant work with your own Microsoft calendar, mail and files. An admin can also bring your company’s people, groups and calendars into the app. Either works without the other.',
 		adds: [
-			'<strong>Your own account</strong>: each person signs in once with a work or personal Microsoft account. Nobody is ever lent the organisation’s connection.',
+			'<strong>M365 MCP, your own account</strong>: each person signs in once with a work or personal Microsoft account. Nobody is ever lent the organisation’s connection.',
 			'<strong>Three products</strong>: Calendar starts on. An admin switches on Mail and Files. The assistant can read events and find a free time, search and read mail, and search and read the files in your own OneDrive.',
 			'<strong>A yes before anything changes</strong>: creating, changing, answering or cancelling an event, saving a draft, sending and replying all start on Needs approval. What you approve in chat names everybody who will hear about it.',
 			'<strong>A setting for every tool</strong>: Always allow, Needs approval or Off, set by an admin. You can choose again for your own account, but not turn on a tool an admin has turned off.',
-			'<strong>Directory sync, if you want it</strong>: a separate connection, approved once by a Microsoft administrator. It copies in people, groups and memberships, and members’ calendars from 30 days back to 90 ahead. It runs every hour, and at once when Microsoft says people or groups have changed.',
+			'<strong>M365 Sync, if you want it</strong>: a separate connection, approved once by a Microsoft administrator. It copies in people, groups and memberships, and members’ calendars from 30 days back to 90 ahead. It runs every hour, and at once when Microsoft says people or groups have changed.',
 			'<strong>My calendar</strong>: a page where each member sees their own synced events. Owners and admins can see everybody’s.',
 			'<strong>One Entra app for both</strong>: your developer registers it with Microsoft and sets <code>M365_CLIENT_ID</code> and <code>M365_CLIENT_SECRET</code>. An organisation can bring its own app instead. The secret lasts 24 months at most, then has to be replaced.',
 			'<strong>Commands and a skill</strong>: <code>rocketflare m365 status</code> and <code>sync</code>, and <code>m365-setup</code>, which registers the app with you.',
@@ -298,7 +298,7 @@ export const PLUGINS: Plugin[] = [
 		adds: [
 			'<strong>An Ideas & issues page</strong>: under Feedback in the sidebar. Describe a problem or an idea in your own words, answer the agent’s questions one at a time, review the draft, and see the conversations you’ve shared.',
 			'<strong>An agent that asks before it logs anything</strong>: it searches the repository for an existing issue, and posts nothing until the person says yes to a draft that names the repository. A confirmed duplicate becomes a comment on the existing issue.',
-			'<strong>One repository, or one each</strong>: your developer names a repository for the whole app. With the <a href="/plugins/github/">GitHub plugin</a>, an organisation that has connected its own account can choose its own instead. That plugin is optional.',
+			'<strong>One repository, or one each</strong>: your developer names a repository for the whole app. With the <a href="/plugins/github/">GitHub plugin</a>, an organisation that has connected its own account can choose its own instead, in Settings → Integrations → Ideas & issues. That plugin is optional.',
 			'<strong>Logged as the organisation</strong>: reports to a chosen repository go in as the organisation’s account, whoever wrote them. If that connection breaks, reports can’t be logged and the page says why. They never go to the other repository instead.',
 			'<strong>Safe to try again</strong>: if GitHub refuses or doesn’t answer, the draft is kept with the reason. A report whose answer was lost is looked for before anything is posted, so it isn’t logged twice.',
 			'<strong>What goes to GitHub</strong>: the draft, the person’s name, the page they were on and the whole conversation. The review step says so. Screenshots and attachments aren’t supported.',
