@@ -365,7 +365,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		blurb: 'Add another company’s AI tools and decide, one by one, which the assistant can use without asking you.',
 		seoTitle: 'AI tool connections — add a vendor’s MCP server and choose what runs without asking',
 		seoDescription:
-			'An admin adds a vendor’s remote MCP server in Settings and sets each tool to Always allow, Needs approval or Off; read-only tools start allowed. The organisation’s setting sits over it, each person can make their own account stricter, and the client is tested with the official MCP conformance suite.',
+			'An admin adds a vendor’s remote MCP server in Settings and sets each tool to Always allow, Needs approval or Off; read-only tools start allowed. Each person can choose for their own account, except for a tool the admin turned off, and the client is tested with the official MCP conformance suite.',
 		icon: 'robot',
 		anchor: '',
 		referenceAnchor: '17-integrations',

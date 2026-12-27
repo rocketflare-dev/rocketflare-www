@@ -15,7 +15,7 @@ for kit 0.51 and 0.52), `OAUTH_ENCRYPTION_KEY` set in the app (without it, savin
 `encryption_key_missing`), and one provider API key per organisation. No binding or other plugin.
 
 ```bash
-pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@web-knowledge-v4.0.1 --subdir plugins/web-knowledge
+pnpm plugin add https://github.com/rocketflare-dev/rocketflare-plugins.git@web-knowledge-v4.1.0 --subdir plugins/web-knowledge
 pnpm plugin add … --apply
 pnpm db:generate --name plugin-web-knowledge-4.0.0 && pnpm db:migrate
 ```
@@ -78,6 +78,10 @@ files are the app's:
 `tools` reads the tenant's row on every chat turn and agent run (one indexed lookup) and returns
 `[]` unless the row is enabled **and** has a key, so a model is never shown a tool that could only
 answer "not configured". The key is opened only inside a tool's handler, when a call is made.
+
+An admin chooses for each tool in Settings → Web search → Tools: Always allow (where both start), Needs approval, which stops
+for a person before each call, or Off, which never offers it. `webTools` applies the choice. Whatever it is, `fetch_page` still
+asks about, or refuses, an address that neither a person wrote nor `web_search` returned.
 
 `fetch_page` uses the provider's own extraction when it has one (Tavily, Exa, Firecrawl).
 Otherwise the Worker fetches the page itself behind `guardUrl` (http/https only, default ports, no

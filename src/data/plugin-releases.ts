@@ -93,10 +93,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'web-knowledge': {
-		version: '4.0.1',
-		tag: 'web-knowledge-v4.0.1',
+		version: '4.1.0',
+		tag: 'web-knowledge-v4.1.0',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '4.1.0', date: '2026-12-27', tag: 'web-knowledge-v4.1.0', noChange: false,
+				html: '<p>Settings → Web search has a Tools section: Always allow, Needs approval or Off for searching the web and for reading a page. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v4.1.0/plugins/web-knowledge/docs/upgrades/4.1.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.1', date: '2026-12-14', tag: 'web-knowledge-v4.0.1', noChange: false,
 				html: '<p><code>web_search</code> and <code>fetch_page</code> declare a chat <code>label</code>: &quot;Searching the web&quot; and &quot;Reading a web page&quot;. Kit 1.6 showed both by their wire names: its label guess reads no verb in either. <code>label</code> is never sent to the model and has been part of the kit\'s <code>Tool</code> since 1.0. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/web-knowledge-v4.0.1/plugins/web-knowledge/docs/upgrades/4.0.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'web-knowledge-v4.0.0', noChange: false,
@@ -209,10 +211,14 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'google': {
-		version: '0.1.0',
-		tag: 'google-v0.1.0',
-		kit: '>=1.21.0 <2',
+		version: '0.3.0',
+		tag: 'google-v0.3.0',
+		kit: '>=1.22.0 <2',
 		releases: [
+			{ version: '0.3.0', date: '2026-12-27', tag: 'google-v0.3.0', noChange: false,
+				html: '<p>Every tool that changes something in Google starts on Needs approval, and Settings says so; and Google has its own logo. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/google-v0.3.0/plugins/google/docs/upgrades/0.3.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
+			{ version: '0.2.0', date: '2026-12-26', tag: 'google-v0.2.0', noChange: false,
+				html: '<p>Agents can now change things in Google, and every such change waits for a person\'s yes. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/google-v0.2.0/plugins/google/docs/upgrades/0.2.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '0.1.0', date: '2026-12-26', tag: 'google-v0.1.0', noChange: false,
 				html: '<p>The first release. Google Calendar, Tasks, Contacts, Drive, Docs, Sheets, Slides and Gmail as one integration of the kit: each person signs in once with their own account, and an admin turns products on. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/google-v0.1.0/plugins/google/docs/upgrades/0.1.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 		],
@@ -417,10 +423,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'global-search': {
-		version: '4.1.0',
-		tag: 'global-search-v4.1.0',
+		version: '4.1.1',
+		tag: 'global-search-v4.1.1',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '4.1.1', date: '2026-12-27', tag: 'global-search-v4.1.1', noChange: false,
+				html: '<p>The settings tab that configures the re-ranking model is called Re-ranking, not Search, which is what it holds. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/global-search-v4.1.1/plugins/global-search/docs/upgrades/4.1.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.1.0', date: '2026-12-22', tag: 'global-search-v4.1.0', noChange: false,
 				html: '<p>A search provider may declare <code>claimsSources</code>: the knowledge-base <code>documents.source</code> values it shows as its own records. A unit that indexes its records into knowledge, so chat and agents find them, was found twice in ⌘K and on the Search page: once as the record and once as its knowledge copy under Documents. The built-in documents provider now leaves out every document whose source an installed provider claims; the knowledge copy stays for chat and agents. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/global-search-v4.1.0/plugins/global-search/docs/upgrades/4.1.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'global-search-v4.0.0', noChange: false,

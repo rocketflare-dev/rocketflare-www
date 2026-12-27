@@ -28,14 +28,16 @@ kit's. The plugin is a declaration: `src/integration.ts`, and one file per produ
 ## Who is asked before something changes
 
 - Tools that only read run without asking, in chat and in agent runs a person started.
-- Tools that change something are offered **in chat only**, and start on Always allow, because Google asks
-  the person itself before most of them and that question is shown in chat.
-- **Google does not ask before every change.** One it does not question (a task, a draft, an event with no
-  guests) happens at once. An admin can set any tool to Needs approval or Off in Settings → Integrations.
+- Tools that change something start on Needs approval, in chat and in agent runs: the app asks before each call.
+- Google asks too, before most changes, and its question comes next, so such a change takes two answers.
+- An admin can set any tool to Always allow in Settings → Integrations, to leave only Google's question. A change
+  Google does not question (a task, a draft, an event with no guests) then happens at once. Or to Off.
+- In an agent run, whoever may approve that agent's calls answers both (its `approvers`, else the organisation's
+  admins), even though the Google account is the requester's.
 
 ## Install
 
-Needs a Rocketflare kit of 1.21 or later, with `integrations` in `FEATURES_ENABLED`. There are no tables, so
+Needs a Rocketflare kit of 1.22 or later, with `integrations` in `FEATURES_ENABLED`. There are no tables, so
 there is no migration.
 
 ```bash
@@ -72,7 +74,6 @@ not in this plugin.
   asks to be reconnected. Google may end every sign-in an account gave a project at once.
 - **Drive changes only files the assistant created.** Google refuses a change to any other.
 - Turning a product off stops it at once. Google's own record of the permission goes the next time the person signs in.
-- Google's questions cannot be answered in an agent run, so no run changes anything in Google.
 
 ## For developers
 
