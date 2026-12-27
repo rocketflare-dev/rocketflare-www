@@ -312,6 +312,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'shared', 'ui', 'db', 'docs'],
 	},
+	{
+		version: '1.24.0',
+		date: '2026-12-27',
+		summary:
+			'Every integration is set up and controlled the same way: turn it on, choose its options, and set each tool to Always allow, Needs approval or Off. Agents use the organisation’s account for someone without their own only when an admin allows it.',
+		breaking: false,
+		migrations: true,
+		areas: ['docs', 'tooling', 'api', 'ui', 'shared', 'db', 'cli'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */

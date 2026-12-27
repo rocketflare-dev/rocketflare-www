@@ -62,12 +62,22 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 		caption="The organisation’s setting comes first. The connections it covers are listed underneath."
 	/>
 
+	<p>
+		Some <a href="/plugins/">plugins</a> depend on this setting too. Google and GitHub are reached through their own AI
+		tools, so while it’s <span class="ui">Off</span> the assistant can’t use either. Their pages in Settings say so.
+	</p>
+
 	<h2 id="people">Your own account</h2>
 	<p>
 		A connection can use one shared account, each person’s own, or either. People sign in to theirs under
 		<span class="ui">My connections</span>, where they can choose for each tool too. What the admin picked is where
 		a tool starts. You might want the assistant to check with you before it replies to a customer, or to stop
 		asking before it adds a note.
+	</p>
+	<p>
+		If a connection takes either kind of account and you haven’t connected yours, the assistant asks you to connect
+		it. It uses the shared account instead only if an admin has turned on
+		<span class="ui">Share the organisation’s account with everyone</span>.
 	</p>
 	<p>
 		If an admin turns a tool <span class="ui">Off</span>, it’s off for everyone. The same goes for having every tool
@@ -106,15 +116,16 @@ import ConceptLayout from '../../../layouts/ConceptLayout.astro'
 		</table>
 		<p>
 			The tool’s choice is the person’s own where they’ve made one, else the admin’s. An admin’s Off always
-			wins. A person’s choice covers only their own connection, and works the same for a service your developer has
-			added, such as Google. An approval card of your own can save “always” in the same place, with
+			wins. A person’s choice covers only their own connection, and works the same for any service your developer or a
+			plugin has added. The organisation’s setting covers only tools that come from an MCP server. An approval card of your own can save “always” in the same place, with
 			<code>alwaysAllowOwnTool</code>. <code>INTEGRATIONS_MCP_SERVERS_DEFAULT</code> sets where an organisation starts until its admins
 			save a choice.
 		</p>
 
 		<h3 id="who-acts">Whose account acts</h3>
 		<p>
-			A person’s call uses their own connection, then the organisation’s where the server allows either. A run
+			A person’s call uses their own connection, then the organisation’s where the server allows either and an admin
+			shares it. A run
 			nobody asked for uses the organisation’s, and so does a run with <code>actAs</code>. These tools reach chat
 			and agent runs. They’re never offered through your app’s own <a href="/guide/mcp/">MCP server</a>.
 		</p>

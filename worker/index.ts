@@ -70,6 +70,8 @@ const MOVED: Record<string, string> = {
 	'/use-cases/internal-tool/': '/guide/use-cases/internal-tool/',
 	'/use-cases/customer-portal/': '/guide/use-cases/customer-portal/',
 	'/use-cases/analytics-product/': '/guide/use-cases/data-product/',
+	// The connectors plugin became part of m365 at m365 6.0.0.
+	'/plugins/connectors/': '/plugins/m365/',
 	// The AI layer split into Chat, Agents, Knowledge and search, Tracing, Evals and AI foundations;
 	// Chat opens by naming the rest.
 	'/capabilities/ai/': '/guide/chat/',

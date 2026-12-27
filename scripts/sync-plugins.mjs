@@ -6,7 +6,7 @@
  *    that installs it, the kit releases it supports at that tag, and its own changelog entries.
  * 2. **READMEs** → `src/content/plugins/<id>.md`, which /plugins/<id>/ renders below the facts.
  *
- *   node scripts/sync-plugins.mjs [--ref <git ref>] [--check]
+ *   node scripts/sync-plugins.mjs [--ref <git ref>] [--from <checkout>] [--check]
  *
  * **Releases.** Each plugin has its own version. A release is tagged `<id>-vX.Y.Z`; up to and
  * including 3.14.0 every plugin shipped at one version under a plain `X.Y.Z` tag. A plugin's
@@ -27,6 +27,11 @@
  * the `@<tag>` install command — comes from `src/data/plugin-releases.ts`, never from the README,
  * so the page stays exact about the release while the prose tracks the docs. `--ref <tag>` pins
  * the READMEs when that is ever wrong (releases are always read from tags and `main`).
+ *
+ * **`--from <checkout>`** drafts a coming release: the READMEs are read from a local checkout of the
+ * plugins repository instead of GitHub, and a plugin with no tag yet takes its version, `kit` range
+ * and changelog entry from there. Every other plugin keeps its latest published release. Run the
+ * script again without it on release day.
  *
  * The site is its own repository and must build without GitHub, so the result is committed data,
  * the same arrangement as `sync:releases`. README rewrites on the way in: the leading `# title`
@@ -52,11 +57,13 @@ const OUT = path.join(ROOT, 'src', 'content', 'plugins')
 const args = process.argv.slice(2)
 let ref = 'main'
 let check = false
+let from = null
 for (let i = 0; i < args.length; i++) {
 	if (args[i] === '--ref' && args[i + 1]) ref = args[++i]
+	else if (args[i] === '--from' && args[i + 1]) from = path.resolve(args[++i])
 	else if (args[i] === '--check') check = true
 	else {
-		process.stderr.write('usage: node scripts/sync-plugins.mjs [--ref <git ref>] [--check]\n')
+		process.stderr.write('usage: node scripts/sync-plugins.mjs [--ref <git ref>] [--from <checkout>] [--check]\n')
 		process.exit(2)
 	}
 }
@@ -216,6 +223,30 @@ async function manifestAt(repo, tag, subdir) {
 	return { version: legacy.version, kit: `>=${legacy.minKit}` }
 }
 
+/** A parsed changelog entry as the page's data. */
+const releaseEntry = (e, repo) => ({
+	version: e.version,
+	date: e.date,
+	tag: e.tag,
+	noChange: e.noChange,
+	html: e.text
+		.split('\n\n')
+		.map((para) => `<p>${inlineHtml(para, { repo, base: '', ref: e.tag })}</p>`)
+		.join(''),
+})
+
+/** `--from`: a plugin's first release, before its tag exists, as the checkout states it. */
+function draftOf(p) {
+	const manifest = JSON.parse(readFileSync(path.join(from, p.subdir, 'plugin.json'), 'utf8'))
+	const entries = parseChangelog(readFileSync(path.join(from, 'CHANGELOG.md'), 'utf8'), [p.id]).get(p.id)
+	return {
+		version: manifest.version,
+		tag: `${p.id}-v${manifest.version}`,
+		kit: manifest.kit,
+		releases: entries.map((e) => releaseEntry(e, p.repo)),
+	}
+}
+
 async function syncReleases() {
 	const repos = new Map()
 	for (const p of PUBLIC) {
@@ -235,6 +266,10 @@ async function syncReleases() {
 			const own = tags
 				.filter((t) => t.startsWith(`${p.id}-v`) && SEMVER.test(t.slice(p.id.length + 2)))
 				.map((t) => ({ tag: t, version: t.slice(p.id.length + 2) }))
+			if (from && own.length === 0 && changelog.get(p.id).length === 0) {
+				result[p.id] = draftOf(p)
+				continue
+			}
 			const entries = changelog.get(p.id)
 			// A plain tag counts for a plugin only once it existed: from its first changelog entry on,
 			// and never for one whose first release has its own tag (google 0.1.0 came after 3.14.0).
@@ -256,16 +291,7 @@ async function syncReleases() {
 				version: latest.version,
 				tag: latest.tag,
 				kit: manifest.kit,
-				releases: entries.map((e) => ({
-					version: e.version,
-					date: e.date,
-					tag: e.tag,
-					noChange: e.noChange,
-					html: e.text
-						.split('\n\n')
-						.map((para) => `<p>${inlineHtml(para, { repo, base: '', ref: e.tag })}</p>`)
-						.join(''),
-				})),
+				releases: entries.map((e) => releaseEntry(e, repo)),
 			}
 		}
 	}
@@ -320,9 +346,12 @@ for (const p of withReadme) {
 	const url = `https://raw.githubusercontent.com/${slugOf(p.repo)}/${ref}/${p.readme}`
 	let text
 	try {
-		const res = await fetch(url)
-		if (!res.ok) throw new Error(`HTTP ${res.status}`)
-		text = await res.text()
+		if (from) text = readFileSync(path.join(from, p.readme), 'utf8')
+		else {
+			const res = await fetch(url)
+			if (!res.ok) throw new Error(`HTTP ${res.status}`)
+			text = await res.text()
+		}
 	} catch (err) {
 		process.stderr.write(`✖ ${p.id}: ${url} — ${err.message}\n`)
 		failed = true
@@ -345,6 +374,6 @@ for (const p of withReadme) {
 	process.stdout.write(`${current === next ? '·' : '✔'} ${p.id} ← ${source}\n`)
 }
 
-if (check && !failed) process.stdout.write(`plugins ok — releases current, ${withReadme.length} README(s) match ${ref}\n`)
+if (check && !failed) process.stdout.write(`plugins ok — releases current, ${withReadme.length} README(s) match ${from ?? ref}\n`)
 if (check && failed) process.stderr.write('run `npm run sync:plugins` and commit the result\n')
 process.exit(failed ? 1 : 0)
