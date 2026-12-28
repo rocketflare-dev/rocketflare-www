@@ -57,6 +57,19 @@ export const PARTNER_CONTACT_URL = 'mailto:partners@rocketflare.dev?subject=Beco
 export const SECURITY_EMAIL = 'security@rocketflare.dev'
 export const SECURITY_CONTACT_URL = `mailto:${SECURITY_EMAIL}`
 export const LAUNCH_CONTACT_URL = 'mailto:clifton@guidemode.dev?subject=Rocketflare%20Launch'
+/** Who runs the Echo service, named on its legal pages (/echo/privacy/, /echo/terms/, /echo/delete-account/). */
+export const PRIVACY_EMAIL = 'privacy@rocketflare.dev'
+export const PRIVACY_CONTACT_URL = `mailto:${PRIVACY_EMAIL}`
+export const DELETE_ACCOUNT_URL = `mailto:${PRIVACY_EMAIL}?subject=Delete%20my%20Echo%20account`
+export const REPORT_ABUSE_URL = `mailto:${PRIVACY_EMAIL}?subject=Echo%20abuse%20report`
+export const ECHO_URL = 'https://echo.rocketflare.dev'
+export const ECHO_GITHUB_URL = 'https://github.com/rocketflare-dev/echo'
+export const COMPANY = {
+	name: 'Guidemode Limited',
+	number: '16839248',
+	address: 'The Old Post Office, 41-43 Market Place, Chippenham, Wiltshire, SN15 3HR',
+}
+
 /** A new GitHub issue in the plugins repository, opened on its plugin-request form. */
 export const PLUGIN_REQUEST_URL = 'https://github.com/rocketflare-dev/rocketflare-plugins/issues/new?template=plugin-request.yml'
 

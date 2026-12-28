@@ -1,0 +1,212 @@
+---
+/**
+ * Echo's terms: for the service we run, not the code, whose licence is in its own repository.
+ * `rules` and `report` are what both app stores ask of an app where people write to each other. `apple`
+ * carries Apple's minimum terms for a licence agreement of one's own.
+ */
+import LegalLayout from '../../layouts/LegalLayout.astro'
+import {
+	COMPANY,
+	ECHO_GITHUB_URL,
+	ECHO_URL,
+	PRIVACY_CONTACT_URL,
+	PRIVACY_EMAIL,
+	REPORT_ABUSE_URL,
+} from '../../data/site'
+---
+<LegalLayout
+	path="/echo/terms/"
+	updated="28 December 2026"
+	lede="These are the terms for using Echo, the team chat service we run. By using Echo you agree to them. If you use it for an organisation, you also agree on its behalf, and confirm that you may."
+>
+	<h2 id="who">Who we are and what this covers</h2>
+	<p>
+		Echo is run by {COMPANY.name}, registered in England and Wales (number {COMPANY.number}), at
+		{COMPANY.address}. “We” means that company. Rocketflare is our brand.
+	</p>
+	<p>
+		These terms cover the service at <a href={ECHO_URL}>echo.rocketflare.dev</a>, and our Echo apps for
+		phones and computers when they connect to it. You may use the apps for that, on devices you own or control.
+	</p>
+	<p>
+		They don’t cover the source code. That is <a href={ECHO_GITHUB_URL}>public</a>, under the licence in
+		its repository. If you use a copy of Echo that someone else runs, your agreement is with them, not us.
+	</p>
+
+	<h2 id="account">Your account</h2>
+	<ul>
+		<li>You must be at least 13, or older if your country requires it to agree to online services yourself.</li>
+		<li>Use your own email address and your real details. Don’t pretend to be someone else.</li>
+		<li>Keep your sign-in safe. Tell us quickly if you think someone else has used your account.</li>
+	</ul>
+
+	<h2 id="workspaces">Workspaces</h2>
+	<p>
+		A workspace belongs to the organisation it was set up for. Its owners and admins decide who joins and what is turned on,
+		and they can end your access. The organisation is responsible for how its people use
+		Echo, and for telling them what they need to know about it.
+	</p>
+
+	<h2 id="content">Your content</h2>
+	<p>
+		What you and your organisation put into Echo stays yours. You let us store, copy, process and show it only as far as we need
+		to run Echo for you, keep it secure and meet the law. That permission ends when the content is deleted, apart from backups that are
+		overwritten soon after.
+	</p>
+	<p>
+		We don’t sell your content or use it to train AI models. You must have the right to share what you put in
+		Echo, including other people’s personal data.
+	</p>
+
+	<h2 id="rules">What isn’t allowed</h2>
+	<p>
+		We don’t tolerate abusive people or objectionable content. That applies to messages, files, names, pictures,
+		and anything you ask Echo’s assistant to write. Don’t use Echo to send, store or create:
+	</p>
+	<ul>
+		<li>anything that sexually exploits or endangers children. We remove it and report it to the authorities</li>
+		<li>threats, harassment, bullying, or encouragement of violence, self-harm or suicide</li>
+		<li>hatred of people for who they are, such as their race, religion, disability, sex, gender identity or sexual orientation</li>
+		<li>support for terrorism or violent groups</li>
+		<li>pornography, or intimate pictures of someone who didn’t agree to them being shared</li>
+		<li>fraud, scams, spam, malware, or a false claim to be someone else</li>
+		<li>other people’s private details or work, where you have no right to share them</li>
+		<li>anything else that breaks the law</li>
+	</ul>
+	<p>You also may not:</p>
+	<ul>
+		<li>get, or try to get, into accounts, workspaces or conversations you have no right to see</li>
+		<li>overload Echo, get round its limits, or collect data from it in bulk without permission</li>
+		<li>sell access to the service we run without our written agreement</li>
+	</ul>
+
+	<h2 id="report">Report a person or content</h2>
+	<p>
+		If something breaks these rules, whether a person or the assistant wrote it, email
+		<a href={REPORT_ABUSE_URL}>{PRIVACY_EMAIL}</a>. Say which workspace and conversation it was in, who sent it and
+		when. You can tell your workspace’s admins too. If someone is in danger, contact the emergency services
+		first.
+	</p>
+	<p>
+		We look at every report promptly. We can remove content, and suspend or close the account of whoever
+		sent it. We’ll tell you when we have dealt with your report. If you think we got a decision about you wrong, write to the same address
+		and we’ll look again.
+	</p>
+	<p>Found a security problem? Please <a href="/security/policy/">tell us privately</a>.</p>
+
+	<h2 id="ai">The assistant</h2>
+	<p>
+		Echo’s answers are written by AI and can be wrong, incomplete or offensive. Check them before you rely on them. They aren’t
+		legal, medical or financial advice. If you approve an action, or set one to always be allowed, you are
+		responsible for having asked for it.
+	</p>
+
+	<h2 id="other-services">Other services</h2>
+	<p>
+		You can connect services such as Google. Their own terms apply to them, and we aren’t responsible for what they do.
+		You can disconnect at any time.
+	</p>
+
+	<h2 id="price">Price</h2>
+	<p>
+		Echo is free to use today. If we start to charge, we’ll tell you first, and you won’t pay anything unless you agree to.
+	</p>
+
+	<h2 id="data">Personal data</h2>
+	<p>
+		Our <a href="/echo/privacy/">privacy policy</a> says how we handle personal data. Where we handle it for an
+		organisation, the organisation is the controller and we are its processor, under UK or EU data protection law. This covers
+		what people put in the workspace, about its members and anyone they mention, for as long as the
+		workspace exists. For that data, we will:
+	</p>
+	<ul>
+		<li>use it only on the organisation’s instructions, which are these terms and its settings in Echo, unless the law requires something else</li>
+		<li>make sure that anyone who handles it must keep it confidential</li>
+		<li>protect it with suitable security</li>
+		<li>use the companies listed in the privacy policy, bind them to equivalent duties, stay responsible for them, and give notice before adding or replacing one, so that the organisation can object</li>
+		<li>send it to other countries only with the protections the law requires</li>
+		<li>help the organisation answer people’s requests, assess risks and deal with regulators</li>
+		<li>tell it without undue delay if we learn of a breach of its data</li>
+		<li>delete the data or give it back when the service ends, as it chooses</li>
+		<li>give it what it needs to show that this is being done, and allow reasonable audits</li>
+	</ul>
+
+	<h2 id="ending">Stopping</h2>
+	<p>
+		You can stop at any time, and <a href="/echo/delete-account/">ask us to delete your account</a>. An
+		owner can ask us to delete a workspace.
+	</p>
+	<p>
+		We may suspend or close an account or workspace that seriously or repeatedly breaks these terms, puts others at risk, or if the law
+		requires it. We’ll say why, and give you notice unless that would be unsafe or unlawful. If we close
+		Echo itself, we’ll give at least 30 days’ notice, so that you can take your content out.
+	</p>
+
+	<h2 id="service">The service</h2>
+	<p>
+		We work to keep Echo running and safe, and we may change it. It’s provided as it is. We don’t promise that it will always be
+		available or free of faults, so keep your own copy of anything you can’t afford to lose. Don’t rely on Echo for
+		emergencies.
+	</p>
+
+	<h2 id="liability">What we are responsible for</h2>
+	<p>
+		Nothing in these terms limits liability for death or injury caused by negligence, for fraud, or for anything else that the law
+		doesn’t allow to be limited.
+	</p>
+	<h3>If you use Echo for a business or organisation</h3>
+	<ul>
+		<li>We aren’t liable for lost profit, sales, business or goodwill, or for indirect loss.</li>
+		<li>Our total liability for all claims in any 12 months is limited to £100, or what you paid us for Echo in those 12 months if that is more.</li>
+		<li>Terms the law would otherwise add, such as on quality or fitness for a purpose, don’t apply as far as the law allows.</li>
+		<li>The organisation will cover our reasonable losses if someone makes a claim against us because of its content, or because it broke these terms.</li>
+	</ul>
+	<h3>If you use Echo for yourself</h3>
+	<p>
+		You keep all the rights that consumer law gives you. We’re responsible for loss you suffer that was a foreseeable result of
+		our breaking these terms or not taking reasonable care. We aren’t responsible for business losses.
+	</p>
+
+	<h2 id="ours">What is ours</h2>
+	<p>
+		The Echo and Rocketflare names and logos are ours. These terms don’t give you the right to use them, except to refer to
+		Echo. If you send us an idea, we may use it without owing you anything.
+	</p>
+
+	<h2 id="apple">If you got an Echo app from Apple’s App Store</h2>
+	<p>These extra terms apply to that app, and win over the rest of this page where they differ:</p>
+	<ul>
+		<li><strong>Who the agreement is with:</strong> you and us, not Apple. We, not Apple, are responsible for the app and what is in it.</li>
+		<li><strong>Your licence:</strong> you may use the app on any Apple device you own or control, as the Usage Rules in Apple’s Media Services Terms allow. You can’t pass the licence on. People you share purchases with through Family Sharing or volume purchasing may use it too.</li>
+		<li><strong>Support:</strong> it’s up to us. Apple has no duty to maintain or support the app.</li>
+		<li><strong>Warranty:</strong> any warranty is ours. If the app doesn’t meet one, you can tell Apple, and it will refund what you paid for the app, if anything. As far as the law allows, Apple has no other warranty duty. Any other claim, loss or cost from the failure is ours to deal with.</li>
+		<li><strong>Claims about the app:</strong> we, not Apple, deal with claims from you or others about it. That includes product liability, a failure to meet a legal requirement, and consumer protection or privacy law.</li>
+		<li><strong>Intellectual property:</strong> if someone says the app infringes their rights, we, not Apple, investigate, defend, settle and discharge the claim.</li>
+		<li><strong>Trade rules:</strong> you confirm that you aren’t in a country under a US government embargo, or one it lists as supporting terrorism, and that you aren’t on a US government list of prohibited or restricted parties.</li>
+		<li><strong>Other agreements:</strong> keep to those that apply when you use the app, such as with your mobile network.</li>
+		<li><strong>Apple’s rights:</strong> Apple and its subsidiaries are third-party beneficiaries of these terms. Once you accept them, Apple may enforce them against you.</li>
+		<li><strong>Questions, complaints or claims:</strong> send them to us, at the addresses on this page.</li>
+	</ul>
+
+	<h2 id="changes">Changes to these terms</h2>
+	<p>
+		We may change these terms. If a change matters to you, we’ll tell you in Echo or by email at least 30 days before it
+		starts, unless the law or a security problem means it can’t wait. If you don’t agree, you can stop using Echo before then.
+	</p>
+
+	<h2 id="law">Law and disputes</h2>
+	<p>
+		The law of England and Wales applies, and its courts decide disputes. If you’re a consumer who lives elsewhere, you keep the protection
+		of your own country’s law, and can go to your local courts.
+	</p>
+	<p>
+		If part of these terms can’t be enforced, the rest still applies. If your organisation has signed a separate agreement with us, that
+		one wins where the two differ. Except for Apple, as above, nobody but you and us can enforce these terms.
+	</p>
+
+	<h2 id="contact">Contact</h2>
+	<p>
+		{COMPANY.name}, {COMPANY.address}.<br />
+		Email: <a href={PRIVACY_CONTACT_URL}>{PRIVACY_EMAIL}</a>
+	</p>
+</LegalLayout>
