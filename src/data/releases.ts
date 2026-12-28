@@ -330,6 +330,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'shared', 'ui', 'db', 'docs'],
 	},
+	{
+		version: '1.26.0',
+		date: '2026-12-28',
+		summary:
+			'Upgrades are far smaller, and the upgrade report warns you about maps, embedded pages and marketing tags that the page security policy would block. People confined to one part of an app can upload files there again.',
+		breaking: false,
+		migrations: false,
+		areas: ['auth', 'security', 'api', 'db', 'cli', 'ui', 'tests', 'docs', 'tooling', 'config'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
