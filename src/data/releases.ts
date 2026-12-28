@@ -321,6 +321,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['docs', 'tooling', 'api', 'ui', 'shared', 'db', 'cli'],
 	},
+	{
+		version: '1.25.0',
+		date: '2026-12-28',
+		summary:
+			'Press ⌘K anywhere to find people, records, facts, documents and your own chats in one box. When the app has read a fact wrong, or it has changed, you type the right one, it shows who set it, and Undo puts the old one back.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'shared', 'ui', 'db', 'docs'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
