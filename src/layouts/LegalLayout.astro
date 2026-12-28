@@ -1,5 +1,8 @@
 ---
-/** A legal page: one narrow column of prose. The words are the page's; the frame is here. */
+/**
+ * A legal page: its prose, and "On this page" to the right, read from the h2s (each needs an id). The
+ * words are the page's; the frame is here.
+ */
 import BaseLayout from './BaseLayout.astro'
 import { pageByPath } from '../data/pages'
 
@@ -12,26 +15,84 @@ interface Props {
 const { path, updated, lede } = Astro.props
 const page = pageByPath(path)
 if (!page) throw new Error(`Page not in the registry: ${path}`)
+
+const body = await Astro.slots.render('default')
+const sections = [...body.matchAll(/<h2[^>]*\sid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, label]) => ({ id, label }))
 ---
 <BaseLayout title={`${page.title} | Rocketflare`} description={page.description} noindex={!page.ready}>
-	<article class="legal wrap-narrow">
-		<h1>{page.title}</h1>
-		<p class="updated">Last updated {updated}</p>
-		<p class="lede">{lede}</p>
-		<slot />
-	</article>
+	<div class="legal wrap">
+		<article>
+			<h1>{page.title}</h1>
+			<p class="updated">Last updated {updated}</p>
+			<p class="lede">{lede}</p>
+			<Fragment set:html={body} />
+		</article>
+		<aside aria-label="Sections of this page">
+			<p class="rail-head">On this page</p>
+			<nav aria-label="On this page">
+				{sections.map((x) => <a href={`#${x.id}`} set:html={x.label} />)}
+			</nav>
+		</aside>
+	</div>
 </BaseLayout>
+
+<script>
+	// Marks the section being read: the last heading above the top quarter of the window. Without a
+	// script the list is plain links.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.legal aside a')]
+	const heads = links.map((a) => document.getElementById(a.hash.slice(1)))
+	let queued = false
+	const mark = () => {
+		queued = false
+		let at = 0
+		heads.forEach((h, i) => {
+			if (h && h.getBoundingClientRect().top < innerHeight * 0.25) at = i
+		})
+		// At the very end the last sections can't reach the top.
+		if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) at = links.length - 1
+		links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')))
+	}
+	addEventListener('scroll', () => {
+		if (!queued) (queued = true), requestAnimationFrame(mark)
+	}, { passive: true })
+	mark()
+</script>
 
 <style>
 	.legal { padding-top: 4rem; padding-bottom: 5rem; }
+	article { min-width: 0; }
+	aside { display: none; }
+	@media (min-width: 960px) {
+		.legal { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 3.5rem; }
+		aside {
+			display: block;
+			position: sticky;
+			top: 6rem;
+			align-self: start;
+			max-height: calc(100vh - 7rem);
+			overflow-y: auto;
+		}
+	}
+	.rail-head { margin: 0 0 0.6rem; font-weight: 700; color: var(--text-bright); }
+	aside nav { display: flex; flex-direction: column; border-left: 2px solid var(--border); }
+	aside a {
+		padding: 0.3rem 0.5rem 0.3rem 1rem;
+		margin-left: -2px;
+		border-left: 2px solid transparent;
+		color: var(--text-muted);
+		font-size: 0.94rem;
+		line-height: 1.4;
+	}
+	aside a:hover { color: var(--text-bright); text-decoration: none; }
+	aside a[aria-current] { color: var(--text-bright); font-weight: 600; border-left-color: var(--blue); }
 	.legal h1 { margin: 0 0 0.5rem; }
 	.updated { color: var(--text-muted); margin: 0 0 1.5rem; }
-	.lede { color: var(--text-bright); max-width: 62ch; }
+	.lede { color: var(--text-bright); font-size: 1.15rem; line-height: 1.6; max-width: none; }
 	.legal :global(h2) { font-size: 1.6rem; margin: 2.8rem 0 0.8rem; scroll-margin-top: 6rem; }
 	.legal :global(h3) { font-size: 1.1rem; margin: 1.6rem 0 0.4rem; color: var(--text-bright); }
 	.legal :global(p),
 	.legal :global(li),
-	.legal :global(dd) { max-width: 70ch; line-height: 1.65; }
+	.legal :global(dd) { max-width: none; font-size: 1.06rem; line-height: 1.7; }
 	.legal :global(ul),
 	.legal :global(ol) { padding-left: 1.3rem; }
 	.legal :global(li) { margin: 0.45rem 0; }
