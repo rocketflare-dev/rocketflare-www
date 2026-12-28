@@ -38,7 +38,7 @@ if (!page) throw new Error(`Page not in the registry: ${path}`)
 	.legal :global(dl) { margin: 1rem 0; }
 	.legal :global(dt) { font-weight: 700; color: var(--text-bright); margin-top: 1rem; }
 	.legal :global(dd) { margin: 0.2rem 0 0; }
-	.legal :global(p a),
+	.legal :global(p a:not(.btn)),
 	.legal :global(li a),
 	.legal :global(dd a) { text-decoration: underline; overflow-wrap: anywhere; }
 </style>
