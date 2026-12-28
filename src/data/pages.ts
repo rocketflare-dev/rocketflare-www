@@ -335,6 +335,40 @@ export const PAGES: SitePage[] = [
 		order: 6.1,
 		ready: true,
 	},
+	{
+		path: '/echo/privacy/',
+		title: 'Echo privacy policy',
+		nav: 'Echo privacy',
+		description:
+			'What Echo, the team chat service at echo.rocketflare.dev, keeps about you, who can read your messages, which companies handle them, how AI and Google data are used, and how to delete your account.',
+		audience: 'both',
+		// Legal pages for the Echo service we run: the footer only, last. They do not cover copies others run.
+		order: 20,
+		ready: true,
+		inNav: false,
+	},
+	{
+		path: '/echo/terms/',
+		title: 'Echo terms of service',
+		nav: 'Echo terms',
+		description:
+			'The terms for using Echo, the team chat service at echo.rocketflare.dev and its apps: who owns your content, what you may not do, how to report abuse, and what we are liable for.',
+		audience: 'both',
+		order: 20.1,
+		ready: true,
+		inNav: false,
+	},
+	{
+		path: '/echo/delete-account/',
+		title: 'Delete your Echo account',
+		nav: 'Delete an Echo account',
+		description:
+			'How to have your Echo account and its data deleted, without needing the app: what to send, what we delete, what may stay, and how long it takes.',
+		audience: 'both',
+		order: 20.2,
+		ready: true,
+		inNav: false,
+	},
 ]
 
 /** The pages that appear in the nav and footer, in order — the home link is the logo. */

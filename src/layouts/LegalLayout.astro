@@ -1,0 +1,44 @@
+---
+/** A legal page: one narrow column of prose. The words are the page's; the frame is here. */
+import BaseLayout from './BaseLayout.astro'
+import { pageByPath } from '../data/pages'
+
+interface Props {
+	path: string
+	/** The day it takes effect, as people read it. */
+	updated: string
+	lede: string
+}
+const { path, updated, lede } = Astro.props
+const page = pageByPath(path)
+if (!page) throw new Error(`Page not in the registry: ${path}`)
+---
+<BaseLayout title={`${page.title} | Rocketflare`} description={page.description} noindex={!page.ready}>
+	<article class="legal wrap-narrow">
+		<h1>{page.title}</h1>
+		<p class="updated">Last updated {updated}</p>
+		<p class="lede">{lede}</p>
+		<slot />
+	</article>
+</BaseLayout>
+
+<style>
+	.legal { padding-top: 4rem; padding-bottom: 5rem; }
+	.legal h1 { margin: 0 0 0.5rem; }
+	.updated { color: var(--text-muted); margin: 0 0 1.5rem; }
+	.lede { color: var(--text-bright); max-width: 62ch; }
+	.legal :global(h2) { font-size: 1.6rem; margin: 2.8rem 0 0.8rem; scroll-margin-top: 6rem; }
+	.legal :global(h3) { font-size: 1.1rem; margin: 1.6rem 0 0.4rem; color: var(--text-bright); }
+	.legal :global(p),
+	.legal :global(li),
+	.legal :global(dd) { max-width: 70ch; line-height: 1.65; }
+	.legal :global(ul),
+	.legal :global(ol) { padding-left: 1.3rem; }
+	.legal :global(li) { margin: 0.45rem 0; }
+	.legal :global(dl) { margin: 1rem 0; }
+	.legal :global(dt) { font-weight: 700; color: var(--text-bright); margin-top: 1rem; }
+	.legal :global(dd) { margin: 0.2rem 0 0; }
+	.legal :global(p a),
+	.legal :global(li a),
+	.legal :global(dd a) { text-decoration: underline; overflow-wrap: anywhere; }
+</style>

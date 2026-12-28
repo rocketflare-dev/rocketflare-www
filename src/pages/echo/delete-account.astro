@@ -1,0 +1,40 @@
+---
+/** The account deletion page Google Play asks for: it must work without the app and name it. */
+import LegalLayout from '../../layouts/LegalLayout.astro'
+import { COMPANY, DELETE_ACCOUNT_URL, PRIVACY_EMAIL } from '../../data/site'
+---
+<LegalLayout
+	path="/echo/delete-account/"
+	updated="28 December 2026"
+	lede={`You can have your Echo account and its data deleted at any time. You don’t need the app. Echo is run by ${COMPANY.name}, under the Rocketflare name.`}
+>
+	<h2 id="how">How to ask</h2>
+	<ol>
+		<li>Email <a href={DELETE_ACCOUNT_URL}>{PRIVACY_EMAIL}</a> from the address you sign in to Echo with.</li>
+		<li>Say “Delete my Echo account”. You don’t have to give a reason.</li>
+		<li>We may ask you to confirm that it’s you. We’ll email you when it’s done, within 30 days.</li>
+	</ol>
+	<p><a class="btn btn-primary" href={DELETE_ACCOUNT_URL}>Email us to delete your account</a></p>
+
+	<h2 id="deleted">What we delete</h2>
+	<ul>
+		<li>your name, email address and profile picture</li>
+		<li>your sign-ins and settings</li>
+		<li>your connections to other services, such as Google</li>
+		<li>your conversations with Echo, the assistant</li>
+	</ul>
+
+	<h2 id="kept">What may stay</h2>
+	<ul>
+		<li>Messages and files you sent in a workspace, without your name on them. They are part of the organisation’s conversations. Ask us to delete these too if you want. If the organisation has to decide, we’ll pass your request on and tell you.</li>
+		<li>Copies in backups, for a short time until they are overwritten.</li>
+		<li>Anything the law says we must keep, and only for as long as it says.</li>
+	</ul>
+
+	<h2 id="some">Delete some data and keep your account</h2>
+	<p>
+		In Echo you can delete your own messages, with their files, and disconnect other services. For anything else, email the same address and say what
+		you want deleted.
+	</p>
+	<p>The <a href="/echo/privacy/">Echo privacy policy</a> says what we keep and why.</p>
+</LegalLayout>
