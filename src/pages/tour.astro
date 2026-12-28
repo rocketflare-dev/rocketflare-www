@@ -252,9 +252,9 @@ const stops: Stop[] = [
 		shot: {
 			light: documentsLight,
 			dark: documentsDark,
-			alt: 'The Knowledge page: a table of five documents, four marked Indexed and one marked Indexing, each with a padlock and a delete button, and the Paste text and Upload file tabs below',
+			alt: 'The Knowledge page: a list of inspection reports with who added each one, how many facts were read from it and when it was added, a search box and filters above, and the Paste text and Upload file buttons at the top',
 			url: `${HOST}/documents`,
-			caption: 'Five of Acme’s documents, one still being read.',
+			caption: 'A property company’s inspection reports, picked out of a few hundred documents.',
 		},
 	},
 	{
@@ -263,15 +263,16 @@ const stops: Stop[] = [
 		label: 'Search',
 		title: 'Find it without the exact words',
 		body: [
-			'Search looks for the meaning as well as the words. “Customs paperwork” finds the right passage even if the document puts it another way.',
+			'Press ⌘K on any page and type. You get pages, people, records and documents in one list, and only the ones you’re allowed to see.',
+			'The full results also look for the meaning, so a question finds the right document even if it puts things another way.',
 		],
 		concepts: ['knowledge'],
 		shot: {
 			light: searchLight,
 			dark: searchDark,
-			alt: 'The search page with the query “customs paperwork EU shipments”: ten passages from two documents, grouped by document with matching words highlighted, and filters for document, source, type and date on the left',
+			alt: 'The search page with the query “Mill Wharf boiler”: six documents with the matching words highlighted, tabs for documents, facts, records and people, and a panel on the right with what is known about Mill Wharf: its boiler replacement date, manager, monthly fee, renewal date and units',
 			url: `${HOST}/search`,
-			caption: 'The best matches come first, grouped by document.',
+			caption: 'A property company’s search. What’s known about the building is on the right.',
 		},
 	},
 	{

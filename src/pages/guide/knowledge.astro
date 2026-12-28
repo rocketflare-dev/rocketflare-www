@@ -4,6 +4,8 @@ import CodeBlock from '../../components/CodeBlock.astro'
 import Screenshot from '../../components/Screenshot.astro'
 import searchLight from '../../assets/screens/search.light.png'
 import searchDark from '../../assets/screens/search.dark.png'
+import factLight from '../../assets/screens/fact-change.light.png'
+import factDark from '../../assets/screens/fact-change.dark.png'
 import documentsLight from '../../assets/screens/documents.light.png'
 import documentsDark from '../../assets/screens/documents.dark.png'
 ---
@@ -27,40 +29,64 @@ import documentsDark from '../../assets/screens/documents.dark.png'
 		light={searchLight}
 		dark={searchDark}
 		url="your-app.com/search"
-		alt="The search page with the query “customs paperwork EU shipments”: ten passages from two documents, grouped by document with matching words highlighted, and filters for document, source, type and date on the left"
-		caption="Searching Acme Logistics’ documents. You get the paragraphs that match, so you don’t have to read the whole file."
+		alt="The search page with the query “Mill Wharf boiler”: six documents with the matching words highlighted, tabs for documents, facts, records and people, and a panel on the right with what is known about Mill Wharf: its boiler replacement date, manager, monthly fee, renewal date and units"
+		caption="A property company searching its documents. What the app knows about the building is on the right."
 		priority
 	/>
 
 	<h2 id="find">Find things without the exact words</h2>
 	<p>
-		Search looks in two ways at once. It matches by meaning, so “what if a lorry misses its check?” can find the
+		Press <kbd>⌘K</kbd> (<kbd>Ctrl K</kbd> on Windows) on any page and start typing. One box finds pages, people, your
+		app’s records, facts, documents and your own chats, and it only ever shows what you’re allowed to see. Press
+		<span class="ui">See all results</span> for the full page.
+	</p>
+	<p>
+		The full page looks in two ways at once. It matches by meaning, so “what if a lorry misses its check?” can find the
 		part of your fleet policy about missed inspections. It also matches the words themselves, which is what you want for a
 		form number or a customer’s name.
 	</p>
 	<p>
-		Results are grouped by document, and each one opens at the right place. You can narrow them by document, source, type or
-		the date it was added.
+		Each document opens at the right place. You can narrow the results by kind, by format, or by when a document was written.
 	</p>
 
 	<h2 id="add">Add your documents</h2>
 	<p>
 		On the <span class="ui">Knowledge</span> page, choose <span class="ui">Paste text</span> or
 		<span class="ui">Upload file</span>. PDF, Word, Excel, OpenDocument, web pages and plain text all work. Short
-		pieces of text can be searched as soon as you save them. Files are read in the background, and the list says
-		<span class="ui">Indexed</span> when one is ready.
+		pieces of text can be searched as soon as you save them. Files are read in the background, and the list
+		shows which ones are still being read.
 	</p>
 	<Screenshot
 		light={documentsLight}
 		dark={documentsDark}
 		url="your-app.com/documents"
-		alt="The Knowledge page: a table of five documents, four marked Indexed and one marked Indexing, each with a padlock and a delete button, and the Paste text and Upload file tabs below"
-		caption="Acme’s documents. The padlock is where you choose who can see each one."
+		alt="The Knowledge page: a list of inspection reports with who added each one, how many facts were read from it and when it was added, a search box and filters above, and the Paste text and Upload file buttons at the top"
+		caption="A property company’s inspection reports, and how many facts the app read from each."
 	/>
+
+	<h2 id="facts-people">Keep track of the facts</h2>
+	<p>
+		The app can also read your documents for the facts you care about, such as a contract’s renewal date or who manages
+		a building. Each customer, building or supplier gets a page of what’s known, and every fact links to the sentence it came from.
+	</p>
+	<Screenshot
+		light={factLight}
+		dark={factDark}
+		url="your-app.com/knowledge"
+		alt="The page for a building called Mill Wharf: its renewal date, manager, monthly fee, boiler replacement and number of units in a list, and a form on the right changing the monthly fee from £2,730 to £2,900, asking whether the old fee was never right or was right until a date"
+		caption="Correcting a fee. The documents aren’t touched, and Undo puts it back."
+	/>
+	<ul>
+		<li><strong>When two documents disagree</strong>, the app asks a person which is right. Until then, the assistant tells you both.</li>
+		<li><strong>When a fact is wrong or out of date</strong>, press <span class="ui">Change</span> and type the right one. It shows who changed it, and reading the old document again won’t undo it.</li>
+	</ul>
+	<p>
+		It’s off to begin with. Your developer chooses which facts to look for, and an admin can switch it off for your organisation.
+	</p>
 
 	<h2 id="who">Keep some of it private</h2>
 	<p>
-		Everyone in the organisation can see a new document unless you say otherwise. Click the padlock to limit it to
+		Everyone in the organisation can see a new document unless you say otherwise. Point at it in the list and click the padlock to limit it to
 		certain <a href="/guide/tenancy/#who-sees-what">groups</a>, such as Finance. Anyone outside the group won’t
 		find it in search, and neither will the assistant or an agent when it’s working for them. The person who added it
 		and your admins can still open it.
@@ -87,7 +113,7 @@ import documentsDark from '../../assets/screens/documents.dark.png'
 		<li><strong>Search always offers its closest match.</strong> If nothing you’ve added covers the question, you may still get results that are only loosely related.</li>
 		<li><strong>It uses an AI model, which costs a little.</strong> The app reads each document once when you add it, and there’s a small charge for each search. If you use Cloudflare’s models, there’s a free daily allowance first.</li>
 		<li><strong>It doesn’t watch your shared drive.</strong> People add documents by hand unless your developer connects another system.</li>
-		<li><strong>It can look for documents that disagree.</strong> An optional feature picks out facts, such as a payment term, and flags conflicts for someone to review. It’s off to begin with, needs a developer to set it up, and raises some false alarms.</li>
+		<li><strong>Reading facts raises some false alarms.</strong> Now and then it asks about two documents that don’t really disagree. It also costs more, because an AI model reads every new document in full.</li>
 	</ul>
 
 	<Fragment slot="technical">
@@ -117,8 +143,15 @@ import documentsDark from '../../assets/screens/documents.dark.png'
 		</p>
 		<p>
 			A search by meaning only compares passages embedded by the same model. After you change the embeddings model, older
-			documents are found by keyword until they’re re-embedded. The search page says so, and offers
+			documents are found by keyword until they’re re-embedded. The <strong>Knowledge</strong> page says so, and offers
 			<strong>Re-index now</strong> to people who can manage documents.
+		</p>
+
+		<h3 id="search-lists">Your records in the search box</h3>
+		<p>
+			A domain or a plugin adds its own list with <code>searchLists</code>, behind the permission of the page it opens, and
+			its own commands with the <code>search.commands</code> extension. A list that fails or takes over two seconds is left out
+			and named, so one slow query never holds up the rest.
 		</p>
 
 		<h3 id="knowledge">The knowledge tools</h3>
@@ -170,7 +203,7 @@ await ingestDocument(ctx, {
 		<p>Both of these flags are off by default and cost extra model calls.</p>
 		<ul>
 			<li><strong><code>knowledge-context</code></strong> has a model write a line placing each passage in its document before it’s embedded. It helps when a passage never names what it’s about. One call per passage.</li>
-			<li><strong><code>knowledge-facts</code></strong> extracts typed facts about the entity types you register in <code>knowledgeEntityTypes</code>, and flags disagreements for review. It does nothing until a type is registered. One call per section. On the kit’s test documents about one flag in five is a false alarm.</li>
+			<li><strong><code>knowledge-facts</code></strong> extracts typed facts about the entity types you register in <code>knowledgeEntityTypes</code>, and flags disagreements for review. It does nothing until a type is registered. The kit’s <code>knowledge-facts</code> rule tells your coding agent how to choose and describe them. One call per section. On the kit’s test documents about one flag in five is a false alarm.</li>
 		</ul>
 	</Fragment>
 </ConceptLayout>

@@ -134,7 +134,7 @@ const embeddingTiers = [
 			</tbody>
 		</table>
 		<p>
-			Decisions use TypeSafe where there’s a key and otherwise fall back to the chat model, uncalibrated.
+			Decisions use TypeSafe where there’s a key, otherwise Clef on Workers AI, and the chat model, uncalibrated, when there’s neither.
 			Reranking uses the organisation’s provider, then Workers AI. With neither, search keeps its own order.
 		</p>
 		<p>
@@ -166,7 +166,7 @@ const embeddingTiers = [
 				<tr><td>Anthropic-compatible (Fireworks, Moonshot)</td><td>Chat</td></tr>
 				<tr><td>OpenAI</td><td>Chat, embeddings</td></tr>
 				<tr><td>OpenAI-compatible (OpenRouter, vLLM, Ollama)</td><td>Chat, embeddings, and reranking through a Cohere-style endpoint</td></tr>
-				<tr><td>Workers AI</td><td>Chat, embeddings, reranking</td></tr>
+				<tr><td>Workers AI</td><td>Chat, embeddings, reranking, decisions</td></tr>
 				<tr><td>TypeSafe</td><td>Decisions</td></tr>
 			</tbody>
 		</table>

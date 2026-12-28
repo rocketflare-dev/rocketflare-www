@@ -406,7 +406,7 @@ export const PLUGINS: Plugin[] = [
 		...released('global-search'),
 		shipsAs: 'optional',
 		summary:
-			'One search box, opened with ⌘K, to go anywhere, run a command or find anything a person may see in your app (people, agents, chats and documents). Any installed plugin can add its own results and commands.',
+			'Deprecated: search is built into the kit from 1.25.0, so a new app doesn’t need this. One search box, opened with ⌘K, to go anywhere, run a command or find anything a person may see in your app (people, agents, chats and documents). Any installed plugin can add its own results and commands.',
 		adds: [
 			'<strong>A ⌘K palette</strong>: from any page, or the search box in the header: keyboard navigation, recent items, and a Search everything link to <code>/search/all</code>, the full ranked list with filters by kind.',
 			'<strong>Instant Go to and Commands</strong>: every page and settings tab you may open, and commands such as New chat and Invite people, matched in the browser as you type, with no request.',
