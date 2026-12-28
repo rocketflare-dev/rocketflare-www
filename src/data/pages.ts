@@ -7,6 +7,15 @@
  * the product shipped), `engineer` (someone who wants to know how it works),
  * or `both`.
  */
+/** The footer's columns, in order. `also` and the links outside this list are `Footer.astro`'s. */
+export const FOOTER_GROUPS = {
+	product: 'Explore',
+	choosing: 'Before you start',
+	also: 'Also from us',
+	legal: 'Legal',
+} as const
+export type FooterGroup = keyof typeof FOOTER_GROUPS
+
 export interface SitePage {
 	/** Absolute path with a trailing slash, e.g. `/tour/`. */
 	path: string
@@ -33,16 +42,18 @@ export interface SitePage {
 	 */
 	inNav?: boolean
 	/**
-	 * Whether the page appears in the footer. Default true. The footer carries
-	 * more than the nav on purpose: it is where the pages a returning reader
-	 * wants live (the changelog) and where a crawler finds everything.
+	 * The footer column the page is in, or false for none. Every page says, so
+	 * a new one is not forgotten. The footer carries more than the nav on
+	 * purpose: it is where the pages a returning reader wants live (the
+	 * changelog) and where a crawler finds everything.
 	 */
-	inFooter?: boolean
+	footer: FooterGroup | false
 }
 
 export const PAGES: SitePage[] = [
 	{
 		path: '/',
+		footer: false,
 		title: 'Rocketflare: build and own the app your business needs',
 		nav: 'Home',
 		description:
@@ -53,6 +64,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/tour/',
+		footer: 'product',
 		title: 'Tour: see an app built on Rocketflare',
 		nav: 'Tour',
 		description:
@@ -63,6 +75,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/plugins/',
+		footer: 'product',
 		title: 'Plugins: ready-made additions for your app',
 		nav: 'Plugins',
 		description:
@@ -73,6 +86,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/hosting/',
+		footer: 'choosing',
 		title: 'Hosting: run it in your own Cloudflare account, or let us run it',
 		nav: 'Hosting',
 		description:
@@ -83,6 +97,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/install/',
+		footer: 'product',
 		title: 'Install Rocketflare: every way to set it up',
 		nav: 'Install',
 		description:
@@ -94,6 +109,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/guide/',
+		footer: 'product',
 		title: 'Guide: how to build a business app, and what it can do',
 		nav: 'Guide',
 		description:
@@ -104,6 +120,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/changelog/',
+		footer: 'product',
 		title: 'Changelog: every Rocketflare release',
 		nav: 'Changelog',
 		description:
@@ -115,6 +132,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/changelog/0x/',
+		footer: false,
 		title: 'Previous versions (0.x): every Rocketflare release before 1.0',
 		nav: 'Previous versions (0.x)',
 		description:
@@ -123,10 +141,10 @@ export const PAGES: SitePage[] = [
 		order: 8.5,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/costs/',
+		footer: 'choosing',
 		title: 'What it costs to run',
 		nav: 'Costs',
 		description:
@@ -138,6 +156,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/compare/',
+		footer: 'choosing',
 		title: 'How Rocketflare compares: the alternatives, side by side',
 		nav: 'Compare',
 		description:
@@ -149,6 +168,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/compare/agentic-workflow-platforms/',
+		footer: false,
 		title: 'Rocketflare vs Dust, Copilot Studio, n8n and Mastra',
 		nav: 'vs agent platforms',
 		description:
@@ -157,10 +177,10 @@ export const PAGES: SitePage[] = [
 		order: 13,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/compare/ai-app-builders/',
+		footer: false,
 		title: 'Rocketflare vs Lovable, Replit, Bolt, v0 and Base44',
 		nav: 'vs AI app builders',
 		description:
@@ -169,10 +189,10 @@ export const PAGES: SitePage[] = [
 		order: 14,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/compare/saas-starter-kits/',
+		footer: false,
 		title: 'Rocketflare vs ShipFast, Supastarter, Makerkit and SaaS Pegasus',
 		nav: 'vs SaaS starter kits',
 		description:
@@ -181,10 +201,10 @@ export const PAGES: SitePage[] = [
 		order: 15,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/compare/open-source-saas-starters/',
+		footer: false,
 		title: 'Rocketflare vs open-source SaaS starters: BoxyHQ, Open SaaS, T3',
 		nav: 'vs open-source starters',
 		description:
@@ -193,10 +213,10 @@ export const PAGES: SitePage[] = [
 		order: 16,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/compare/internal-tool-builders/',
+		footer: false,
 		title: 'Rocketflare vs Retool, Appsmith, Budibase and ToolJet',
 		nav: 'vs internal tool builders',
 		description:
@@ -205,10 +225,10 @@ export const PAGES: SitePage[] = [
 		order: 17,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/compare/backend-platforms/',
+		footer: false,
 		title: 'Rocketflare vs Supabase, Firebase, Convex and Appwrite',
 		nav: 'vs backend platforms',
 		description:
@@ -217,10 +237,10 @@ export const PAGES: SitePage[] = [
 		order: 18,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/compare/build-your-own/',
+		footer: false,
 		title: 'Build your own SaaS starter kit, or start from this',
 		nav: 'vs building your own',
 		description:
@@ -229,10 +249,10 @@ export const PAGES: SitePage[] = [
 		order: 19,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/security/',
+		footer: 'choosing',
 		title: 'Security: what the kit enforces, how it is audited, and what was fixed',
 		nav: 'Security',
 		description:
@@ -244,6 +264,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/security/threat-model/',
+		footer: false,
 		title: 'Threat model: what a security review of Rocketflare tries to break',
 		nav: 'Threat model',
 		description:
@@ -252,10 +273,10 @@ export const PAGES: SitePage[] = [
 		order: 13,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/security/audit/',
+		footer: false,
 		title: 'Security audit: how /rf-security audits a Rocketflare app',
 		nav: 'Security audit',
 		description:
@@ -264,10 +285,10 @@ export const PAGES: SitePage[] = [
 		order: 13,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/security/policy/',
+		footer: false,
 		title: 'Security policy: reporting a vulnerability in Rocketflare',
 		nav: 'Security policy',
 		description:
@@ -276,10 +297,10 @@ export const PAGES: SitePage[] = [
 		order: 13,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/security/track-record/',
+		footer: false,
 		title: 'Security track record: every audit run and what fixed what it found',
 		nav: 'Track record',
 		description:
@@ -288,10 +309,10 @@ export const PAGES: SitePage[] = [
 		order: 13,
 		ready: true,
 		inNav: false,
-		inFooter: false,
 	},
 	{
 		path: '/houston/',
+		footer: 'also',
 		title: 'houston: open-source logs, traces, metrics and alerts for Cloudflare Workers',
 		nav: 'houston',
 		description:
@@ -304,6 +325,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/license/',
+		footer: 'legal',
 		title: 'License terms: what is free, what is commercial, and why',
 		nav: 'License terms',
 		description:
@@ -315,6 +337,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/rocketpod/',
+		footer: 'also',
 		title: 'Rocketpod: Rocketflare for your own servers',
 		nav: 'Rocketpod',
 		description:
@@ -327,6 +350,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/partners/',
+		footer: 'choosing',
 		title: 'Partners: the companies that can build Rocketflare apps for you',
 		nav: 'Partners',
 		description:
@@ -336,7 +360,21 @@ export const PAGES: SitePage[] = [
 		ready: true,
 	},
 	{
+		path: '/echo/',
+		footer: 'also',
+		title: 'Echo: a team chat app built with Rocketflare',
+		nav: 'Echo',
+		description:
+			'Echo is a team chat app we built with Rocketflare: channels, threads and an assistant that answers from what your team said. See what came with Rocketflare, what we added, and how to use it.',
+		audience: 'both',
+		// A sibling product, like houston: in the footer and the sitemap, not the nav.
+		order: 11.4,
+		ready: true,
+		inNav: false,
+	},
+	{
 		path: '/echo/privacy/',
+		footer: 'legal',
 		title: 'Echo privacy policy',
 		nav: 'Echo privacy',
 		description:
@@ -349,6 +387,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/echo/terms/',
+		footer: 'legal',
 		title: 'Echo terms of service',
 		nav: 'Echo terms',
 		description:
@@ -360,6 +399,7 @@ export const PAGES: SitePage[] = [
 	},
 	{
 		path: '/echo/delete-account/',
+		footer: 'legal',
 		title: 'Delete your Echo account',
 		nav: 'Delete an Echo account',
 		description:
@@ -376,10 +416,9 @@ export const NAV_PAGES = PAGES.filter((p) => p.path !== '/' && p.inNav !== false
 	(a, b) => a.order - b.order
 )
 
-/** The footer's list, which is the nav's plus the pages demoted out of it. */
-export const FOOTER_PAGES = PAGES.filter(
-	(p) => p.path !== '/' && p.ready && p.inFooter !== false
-).sort((a, b) => a.order - b.order)
+/** One footer column's pages, in order. */
+export const footerPages = (group: FooterGroup) =>
+	PAGES.filter((p) => p.ready && p.footer === group).sort((a, b) => a.order - b.order)
 
 export const pageByPath = (path: string) => PAGES.find((p) => p.path === path)
 

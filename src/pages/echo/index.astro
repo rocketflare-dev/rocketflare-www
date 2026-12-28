@@ -1,0 +1,365 @@
+---
+/**
+ * Echo: the team chat app we build on Rocketflare and run at echo.rocketflare.dev. A sibling product,
+ * laid out like /houston/. Every claim must be true of Echo's docs (docs/app/) at its latest release.
+ * It is source-available under the Elastic License 2.0: never call it open source or MIT.
+ * Screenshots are the echo-* rows in src/assets/screens/MANIFEST.md.
+ */
+import { Image } from 'astro:assets'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Screenshot from '../../components/Screenshot.astro'
+import { pageByPath } from '../../data/pages'
+import { ECHO_GITHUB_URL, ECHO_LICENSE_URL, ECHO_RELEASES_URL, ECHO_SETUP_URL, ECHO_URL } from '../../data/site'
+import mark from '../../assets/echo/logo.svg'
+import answerLight from '../../assets/screens/echo-answer.light.png'
+import answerDark from '../../assets/screens/echo-answer.dark.png'
+import channelsLight from '../../assets/screens/echo-channels.light.png'
+import channelsDark from '../../assets/screens/echo-channels.dark.png'
+import askLight from '../../assets/screens/echo-ask.light.png'
+import askDark from '../../assets/screens/echo-ask.dark.png'
+import searchLight from '../../assets/screens/echo-search.light.png'
+import searchDark from '../../assets/screens/echo-search.dark.png'
+import knowledgeLight from '../../assets/screens/echo-knowledge.light.png'
+import knowledgeDark from '../../assets/screens/echo-knowledge.dark.png'
+import privateLight from '../../assets/screens/echo-private.light.png'
+import privateDark from '../../assets/screens/echo-private.dark.png'
+import phoneChannel from '../../assets/screens/m-echo-general.png'
+import phoneAnswer from '../../assets/screens/m-echo-answer.png'
+
+const page = pageByPath('/echo/')
+if (!page) throw new Error('Page not in the registry: /echo/')
+
+const URL_BAR = 'echo.rocketflare.dev'
+
+const features = [
+	{
+		id: 'conversations',
+		nav: 'Conversations',
+		title: 'Channels, direct messages and threads',
+		lede: 'Talk in a channel, or directly with up to nine people. A thread keeps a side discussion beside the channel, so it doesn’t take it over.',
+		points: [
+			'New messages, edits, reactions and unread marks appear by themselves. You can see when someone is typing.',
+			'Mention a person or the whole channel. Everything that mentions you is in one list.',
+			'Send photos and files, and format as you type: bold, lists, quotes and code.',
+			'A message that couldn’t be sent is kept, and trying again never posts it twice.',
+		],
+		shot: { light: channelsLight, dark: channelsDark, alt: 'The general channel in Echo: messages about a new menu with reactions and a mention, and a thread open on the right where three people settle on a wine', url: `${URL_BAR}/channels` },
+	},
+	{
+		id: 'ask',
+		nav: 'Ask Echo',
+		title: 'Ask what was decided, and see where it was said',
+		lede: 'Echo is also the name of the assistant. Ask it in your own words, and it answers from the conversations you can read, with a link to each message it used.',
+		points: [
+			'Ask Echo is a conversation of your own with it. Each question starts a thread, so you can follow up.',
+			'Mention @echo in a channel and it replies there. It then uses only public channels and the conversation it was asked in, so an answer never quotes a private one to people outside it.',
+			'You see what it’s doing while it works, and you can stop it.',
+			'Its answers are written by AI and can be wrong. Open the links to check.',
+		],
+		shot: { light: askLight, dark: askDark, alt: 'Ask Echo with the question "Who is on front of house this Friday, and how many are in the wedding party on the 16th?", answered in a thread with links to two messages in general and one in events', url: `${URL_BAR}/ask-echo` },
+	},
+	{
+		id: 'search',
+		nav: 'Search',
+		title: 'Search by meaning as well as words',
+		lede: 'You don’t have to remember how somebody put it. Search finds messages that mean what you typed, from any page.',
+		points: [
+			'It looks through your private channels and direct messages too, and shows each only to the people in it.',
+			'Open a result and you’re at that message, with the conversation around it.',
+		],
+		shot: { light: searchLight, dark: searchDark, alt: 'Echo search for "vegetable order", listing four messages from the suppliers channel, among them one that says only "Order changed. They need the list by Monday noon."', url: `${URL_BAR}/home` },
+	},
+	{
+		id: 'knowledge',
+		nav: 'Knowledge',
+		title: 'Answers from your documents as well',
+		lede: 'Add a document to the Knowledge base and Echo can read it when it answers, and link to it.',
+		points: [
+			'When someone sends a document in a message, one button adds it. Nothing is added until a person presses it.',
+			'A document added from a private conversation can be found only by the people in that conversation.',
+			'Files can be up to 25 MB.',
+		],
+		shot: { light: knowledgeLight, dark: knowledgeDark, alt: 'The Knowledge page in Echo, with one document, Farm delivery terms, shared in a conversation and ready to use, above a form for adding text or uploading a file', url: `${URL_BAR}/documents`, crop: 'top' as const },
+	},
+	{
+		id: 'private',
+		nav: 'Privacy',
+		title: 'Private conversations stay private',
+		lede: 'Nobody can open a private channel or direct message they aren’t in. That includes the workspace’s owner and admins, and us as administrators of the service.',
+		points: [
+			'The same rule covers search and Echo’s answers. Leave a private channel and you can’t find what’s in it any more.',
+			'Report a message, and the admins see a copy of that one message. Block somebody, and their direct messages to you stop.',
+			'An owner can turn on reading what members ask in Ask Echo. It’s off to begin with, and members get an email when it’s turned on.',
+			'Messages aren’t end-to-end encrypted, so whoever runs the database could read them. On our service, that’s us.',
+		],
+		shot: { light: privateLight, dark: privateDark, alt: 'Creating a channel in Echo, with Private chosen: "Only the people added can see that it exists."', url: `${URL_BAR}/channels`, crop: 'top' as const },
+	},
+]
+
+/** What Echo got from Rocketflare, each linked to its page. */
+const fromRocketflare = [
+	{ href: '/guide/auth/', name: 'Signing in', what: 'by email link or with Google' },
+	{ href: '/guide/tenancy/', name: 'Organisations and roles', what: 'which Echo calls workspaces, each kept apart from the others' },
+	{ href: '/guide/agents/', name: 'Agents', what: 'which run the assistant, with a daily spending limit' },
+	{ href: '/guide/knowledge/', name: 'Knowledge and search', what: 'which find messages and documents by meaning' },
+	{ href: '/guide/integrations/approvals/', name: 'Approvals', what: 'so the assistant asks before it changes something' },
+	{ href: '/guide/background-work/', name: 'Live updates', what: 'so a new message appears by itself' },
+	{ href: '/plugins/', name: 'Plugins', what: 'for Google, web search, search from any page, and the desktop and Android apps' },
+]
+
+const nav = [
+	{ id: 'built', nav: 'How it was built' },
+	...features.map((f) => ({ id: f.id, nav: f.nav })),
+	{ id: 'services', nav: 'Your services' },
+	{ id: 'apps', nav: 'Apps' },
+	{ id: 'start', nav: 'Get Echo' },
+]
+---
+<BaseLayout title={page.title} description={page.description} noindex={!page.ready}>
+	<header class="hero bg-band">
+		<div class="wrap hero-grid">
+			<div>
+				<p class="brand"><img src={mark.src} width="56" height="56" alt="" /> <span>Echo</span></p>
+				<span class="eyebrow">Built with Rocketflare</span>
+				<h1>Everything your team said, and where to find it</h1>
+				<p class="lede">
+					Echo is a team chat app that we built with Rocketflare and use ourselves. It has channels, direct
+					messages and threads, and an assistant that answers from the messages and documents you’re allowed
+					to read. It’s also an example of what you can build from the same start.
+				</p>
+				<p class="cta">
+					<a class="btn btn-primary" href={ECHO_URL}>Open Echo</a>
+					<a class="btn btn-secondary" href="#built">See how it was built</a>
+				</p>
+			</div>
+			<Screenshot light={answerLight} dark={answerDark} alt="A suppliers channel in Echo where someone asks @Echo when the farm needs the list and whether there is a minimum order; the reply in the thread gives both and links to two messages and the document Farm delivery terms" url={`${URL_BAR}/channels`} priority />
+		</div>
+	</header>
+
+	<nav class="subnav" aria-label="Echo: on this page">
+		<ul class="wrap" role="list">
+			{nav.map((n) => <li><a href={`#${n.id}`}>{n.nav}</a></li>)}
+		</ul>
+	</nav>
+
+	<section id="built" class="block built" aria-labelledby="built-title">
+		<div class="wrap">
+			<h2 id="built-title">Echo started as a copy of Rocketflare</h2>
+			<p class="block-lede">
+				We started it on 25 December 2026 and released the first version the same day. Much of what a chat app
+				needs was already there, so we could spend the time on the chat.
+			</p>
+			<div class="split top">
+				<div>
+					<h3>What came with Rocketflare</h3>
+					<ul class="points">
+						{fromRocketflare.map((f) => <li><span><a href={f.href}>{f.name}</a>, {f.what}.</span></li>)}
+					</ul>
+				</div>
+				<div>
+					<h3>What we built for Echo</h3>
+					<ul class="points">
+						<li>Channels, direct messages, threads, reactions, mentions and unread marks.</li>
+						<li>The assistant’s place in a conversation: replying in the thread, linking to its sources, and keeping an answer private when it should be.</li>
+						<li>The rule that nobody, admins included, can open a private conversation they aren’t in. That meant changing some of Rocketflare’s own files, which you can do because the code in your copy is yours.</li>
+						<li>Letting people from the same company join their workspace without waiting.</li>
+						<li>Its own name, look and layout.</li>
+					</ul>
+				</div>
+			</div>
+			<p class="cta">
+				<a class="btn btn-primary" href="/guide/get-started/">Build your own app</a>
+				<a class="btn btn-secondary" href={ECHO_GITHUB_URL}>Read Echo’s code</a>
+			</p>
+		</div>
+	</section>
+
+	<div class="features">
+		{features.map((f, i) => (
+			<section id={f.id} class:list={['feature', i % 2 === 1 && 'flip']} aria-labelledby={`${f.id}-title`}>
+				<div class="wrap feature-grid">
+					<div class="copy-col">
+						<h2 id={`${f.id}-title`}>{f.title}</h2>
+						<p class="feature-lede">{f.lede}</p>
+						<ul class="points">{f.points.map((point) => <li>{point}</li>)}</ul>
+					</div>
+					<Screenshot light={f.shot.light} dark={f.shot.dark} alt={f.shot.alt} url={f.shot.url} crop={f.shot.crop} width={720} />
+				</div>
+			</section>
+		))}
+	</div>
+
+	<section id="services" class="block alt" aria-labelledby="services-title">
+		<div class="wrap">
+			<h2 id="services-title">Echo can use your calendar, and asks before it changes it</h2>
+			<p class="block-lede">
+				Connect your own Google account and ask about your day, or have Echo move a meeting. An admin decides
+				which services the workspace may use.
+			</p>
+			<div class="split top">
+				<ul class="points">
+					<li>Before it changes something, Echo shows you what it’s about to do and waits for you to approve it. You can choose to always allow a tool you trust.</li>
+					<li>In a channel, an answer that used your own account is shown only to you, until you choose to show it to everyone there.</li>
+				</ul>
+				<ul class="points">
+					<li>With a search provider’s key, Echo can search the web and read a page.</li>
+					<li>Admins can connect other tools that work with AI assistants through MCP, the standard that Claude and ChatGPT use too.</li>
+				</ul>
+			</div>
+		</div>
+	</section>
+
+	<section id="apps" class="block" aria-labelledby="apps-title">
+		<div class="wrap split">
+			<div>
+				<h2 id="apps-title">In the browser, on your computer and on Android</h2>
+				<p class="block-lede">Your conversations and unread marks are the same wherever you open it.</p>
+				<ul class="points">
+					<li><strong>Browser:</strong> nothing to install, with notifications if you turn them on.</li>
+					<li><strong>Mac and Windows:</strong> a window of its own, with notifications for direct messages and mentions, and the number waiting on its icon.</li>
+					<li><strong>Android:</strong> recent conversations open without a signal, and you can lock the app with your fingerprint, face or PIN. It doesn’t send notifications yet.</li>
+					<li><strong>iPhone:</strong> there’s no app yet. Echo works in the phone’s browser.</li>
+				</ul>
+				<p><a href={ECHO_RELEASES_URL}>Download the apps from the latest release</a></p>
+			</div>
+			<div class="phones">
+				<Image src={phoneChannel} alt="The general channel in Echo’s Android app" widths={[250, 500]} sizes="250px" />
+				<Image src={phoneAnswer} alt="An answer from Echo in the Android app, with links to the messages it used" widths={[250, 500]} sizes="250px" />
+			</div>
+		</div>
+	</section>
+
+	<section id="start" class="links bg-band" aria-labelledby="start-title">
+		<div class="wrap links-grid">
+			<div>
+				<h2 id="start-title">Use ours, or run your own</h2>
+				<p>
+					<strong>On our service,</strong> sign in with your work email. If your company already uses Echo you may
+					be let in straight away. If it doesn’t, we look at your request first. After that, colleagues with the
+					same email domain can join without waiting.
+				</p>
+				<p>
+					<strong>On your own Cloudflare account,</strong> you run Echo from its source, with a Postgres database. The Elastic License lets
+					you use it, change it and host it for your own company. You can’t offer it to others as a hosted service.
+				</p>
+				<p>Echo can’t yet import from Slack, take in guests from outside, or make calls.</p>
+				<p class="cta">
+					<a class="btn btn-primary" href={ECHO_URL}>Open Echo</a>
+					<a class="btn btn-secondary" href={ECHO_GITHUB_URL}>Echo on GitHub</a>
+				</p>
+			</div>
+			<ul class="doc-links" role="list">
+				<li><a href={ECHO_SETUP_URL}>Running your own</a></li>
+				<li><a href={ECHO_LICENSE_URL}>The licence</a></li>
+				<li><a href="/echo/privacy/">Privacy policy</a></li>
+				<li><a href="/echo/terms/">Terms of service</a></li>
+				<li><a href="/echo/delete-account/">Delete your account</a></li>
+			</ul>
+		</div>
+	</section>
+</BaseLayout>
+
+<script>
+	// Marks the section in view in the sub-navigation. Without JS the links still work.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.subnav a')]
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue
+				for (const link of links) {
+					if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'true')
+					else link.removeAttribute('aria-current')
+				}
+			}
+		},
+		{ rootMargin: '-30% 0px -60% 0px' }
+	)
+	for (const link of links) {
+		const target = document.querySelector(link.hash)
+		if (target) observer.observe(target)
+	}
+</script>
+
+<style>
+	.hero { padding: 3.2rem 0 4rem; }
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: 3rem;
+		align-items: center;
+	}
+	/* Screenshot centres itself with auto margins, which would stop a grid item stretching. */
+	.hero-grid > :global(.shot), .feature-grid > :global(.shot) { width: 100%; margin-inline: 0; }
+	.brand { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1rem; font-size: 1.4rem; font-weight: 600; }
+	.hero h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 0.2rem 0 0.8rem; }
+	.lede { color: var(--band-muted); margin: 0; max-width: 62ch; font-size: var(--step-1); }
+	.cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.6rem 0 0; }
+	.status { margin: 1.2rem 0 0; font-size: 0.9rem; color: var(--band-muted); }
+
+	.subnav {
+		position: sticky;
+		top: 4.2rem; /* directly under the site's sticky nav */
+		z-index: 20;
+		background: var(--card);
+		border-bottom: 1px solid var(--border);
+		box-shadow: var(--shadow-sm);
+	}
+	.subnav ul { list-style: none; display: flex; gap: 0.3rem; overflow-x: auto; padding-block: 0.5rem; }
+	.subnav a {
+		display: block;
+		padding: 0.4rem 0.8rem;
+		border-radius: 999px;
+		color: var(--text);
+		font-size: 0.92rem;
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.subnav a:hover { background: var(--card-alt); }
+	.subnav a[aria-current] { background: var(--tint-orange); color: var(--orange-ink); font-weight: 600; }
+
+	.features { background: var(--bg); }
+	.feature { padding: 4.5rem 0; scroll-margin-top: 3.5rem; }
+	.feature + .feature { border-top: 1px solid var(--border); }
+	.feature h2, .block h2, .links h2 { font-size: var(--step-3); margin: 0.2rem 0 0.6rem; }
+	.feature-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 3rem;
+		align-items: center;
+	}
+	.flip .copy-col { order: 2; }
+	.flip .feature-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+	.feature-lede, .block-lede { color: var(--text-muted); font-size: var(--step-1); margin: 0 0 1.1rem; max-width: 62ch; }
+	.points { margin: 0 0 1.2rem; padding-left: 1.1rem; display: grid; gap: 0.6rem; line-height: 1.55; }
+
+	.block { padding: 4.5rem 0; scroll-margin-top: 3.5rem; border-top: 1px solid var(--border); background: var(--bg); }
+	.block.alt { background: var(--card-alt); }
+	.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+	.split.top { align-items: start; }
+	.built { border-top: 0; }
+	.split h3 { margin: 0 0 0.6rem; }
+	.phones { display: flex; justify-content: center; gap: 1.5rem; }
+	.phones :global(img) {
+		width: 100%;
+		min-width: 0;
+		max-width: 250px;
+		height: auto;
+		border: 6px solid var(--band-bg);
+		border-radius: 28px;
+		box-shadow: var(--shadow-sm);
+	}
+
+	.links { padding: 4.5rem 0; }
+	.links-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+	.doc-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; font-size: 1.05rem; }
+
+	@media (max-width: 820px) {
+		.subnav { top: 3.7rem; } /* the site nav is shorter at its own mobile breakpoint */
+	}
+	@media (max-width: 960px) {
+		.hero-grid, .feature-grid, .flip .feature-grid, .split, .links-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+		.flip .copy-col { order: 0; }
+		.feature, .block { padding: 3.2rem 0; }
+	}
+</style>

@@ -266,6 +266,26 @@ console the `/launch/` overview describes.
 
 Not captured: **Secrets / grants** (the deck's fleet slide describes grants in text instead).
 
+## Echo captures (`echo-*`, `m-echo-*`, used by `/echo/`)
+
+Not the kit: frames of Echo (`rocketflare-dev/echo`), the team chat app the `/echo/` page describes.
+
+- Echo 0.16.0 (`29b6668`), captured 2026-12-28 from its dev server (http://localhost:3140), headless Chrome, 1440×900 @2 → 2880×1800 PNG, viewport only
+- Workspace: **Demo Kitchen**, the made-up one Echo creates for an app store's reviewer, with more messages added through its API. Never take these from a real workspace
+- Theme: `localStorage.theme` = `rocketflare-light` / `rocketflare-dark`
+- DOM retouching: the DEV badge is hidden, and in `echo-answer` the words "Message deleted" left by a question asked too early
+- Both answers from Echo are its own, unedited (Workers AI)
+
+| Files | Route | Shows |
+|---|---|---|
+| `echo-answer` | `/channels/<suppliers>` as Tom Okafor | `Farm delivery terms.txt` sent and added to the Knowledge base, then "@Echo when does the farm need our list, and is there a minimum order?" with its answer and three sources in the thread |
+| `echo-channels` | `/channels/<general>` as Sam Reyes | the channel, with the ravioli thread open |
+| `echo-ask` | `/ask-echo` as Sam Reyes | "Who is on front of house this Friday, …" with its answer and three sources |
+| `echo-search` | `/home` → ⌘K → "vegetable order" | four messages |
+| `echo-knowledge` | `/documents` as Tom Okafor | one document (shown with `crop="top"`) |
+| `echo-private` | `/channels?view=new` | the name january-rota, Private chosen (shown with `crop="top"`; not saved) |
+| `m-echo-general`, `m-echo-answer` | the Android app 0.6.0 on an emulator | light only |
+
 ## houston captures (`houston-*`, used by `/houston/`)
 
 Not the kit: frames of houston (`rocketflare-dev/houston`), the open-source observability app the `/houston/` page describes.

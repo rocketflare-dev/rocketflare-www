@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Echo: a red dot with three waves spreading from each side</title>
+  <circle cx="256" cy="256" r="46" fill="#E65A3A"/>
+  <g fill="none" stroke-width="38" stroke-linecap="round">
+    <path stroke="#E8872F" d="M330 189A100 100 0 0 1 330 323M182 323A100 100 0 0 1 182 189"/>
+    <path stroke="#F2C94C" d="M378 146A164 164 0 0 1 378 366M134 366A164 164 0 0 1 134 146"/>
+    <path stroke="#A9B25A" d="M425 103A228 228 0 0 1 425 409M87 409A228 228 0 0 1 87 103"/>
+  </g>
+</svg>
