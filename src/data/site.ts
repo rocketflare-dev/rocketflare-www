@@ -64,6 +64,9 @@ export const DELETE_ACCOUNT_URL = `mailto:${PRIVACY_EMAIL}?subject=Delete%20my%2
 export const REPORT_ABUSE_URL = `mailto:${PRIVACY_EMAIL}?subject=Echo%20abuse%20report`
 export const ECHO_URL = 'https://echo.rocketflare.dev'
 export const ECHO_GITHUB_URL = 'https://github.com/rocketflare-dev/echo'
+export const ECHO_RELEASES_URL = `${ECHO_GITHUB_URL}/releases/latest`
+export const ECHO_LICENSE_URL = `${ECHO_GITHUB_URL}/blob/main/LICENSE`
+export const ECHO_SETUP_URL = `${ECHO_GITHUB_URL}/blob/main/SETUP.md`
 export const COMPANY = {
 	name: 'Guidemode Limited',
 	number: '16839248',
