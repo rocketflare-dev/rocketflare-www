@@ -1,14 +1,24 @@
 ---
 /** The account deletion page Google Play asks for: it must work without the app and name it. */
 import LegalLayout from '../../layouts/LegalLayout.astro'
-import { COMPANY, DELETE_ACCOUNT_URL, PRIVACY_EMAIL } from '../../data/site'
+import { COMPANY, DELETE_ACCOUNT_URL, ECHO_URL, PRIVACY_EMAIL } from '../../data/site'
 ---
 <LegalLayout
 	path="/echo/delete-account/"
 	updated="28 December 2026"
 	lede={`You can have your Echo account and its data deleted at any time. You don’t need the app. Echo is run by ${COMPANY.name}, under the Rocketflare name.`}
 >
-	<h2 id="how">How to ask</h2>
+	<h2 id="in-echo">In Echo</h2>
+	<ol>
+		<li>On the web, open <a href={`${ECHO_URL}/profile?delete=1`}>Your account</a> and choose “Delete your account”. In the Android app, open More, then “Delete my account”.</li>
+		<li>Read what will happen, and choose whether your messages and files go too.</li>
+		<li>Type DELETE. You’re signed out everywhere at once, and the rest is usually done within minutes.</li>
+	</ol>
+	<p>
+		If you’re the only owner of a workspace that other people use, make someone else an owner first. A workspace with only you in it is deleted with your account.
+	</p>
+
+	<h2 id="how">Without signing in</h2>
 	<ol>
 		<li>Email <a href={DELETE_ACCOUNT_URL}>{PRIVACY_EMAIL}</a> from the address you sign in to Echo with.</li>
 		<li>Say “Delete my Echo account”. You don’t have to give a reason.</li>
@@ -26,7 +36,10 @@ import { COMPANY, DELETE_ACCOUNT_URL, PRIVACY_EMAIL } from '../../data/site'
 
 	<h2 id="kept">What may stay</h2>
 	<ul>
-		<li>Messages and files you sent in a workspace, without your name on them. They are part of the organisation’s conversations. Ask us to delete these too if you want. If the organisation has to decide, we’ll pass your request on and tell you.</li>
+		<li>Messages and files you sent in a workspace, without your name on them. They are part of the organisation’s conversations. You can choose to delete these too.</li>
+		<li>Your name, where someone else typed it in a message.</li>
+		<li>A coded form of your email address in each workspace you leave, so that it doesn’t let you back in by itself. We can’t read the address from it.</li>
+		<li>A report you made or that was made about you, without your name, for 90 days after it is settled.</li>
 		<li>Copies in backups, for a short time until they are overwritten.</li>
 		<li>Anything the law says we must keep, and only for as long as it says.</li>
 	</ul>
