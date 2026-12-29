@@ -9,9 +9,22 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 ---
 <LegalLayout
 	path="/echo/privacy/"
-	updated="28 December 2026"
+	updated="29 December 2026"
 	lede="Echo is a team chat app. This page says what we keep about you, who can see it, who helps us run it, and how to have it deleted. We don’t sell your data, show ads or track you around the web."
 >
+	<h2 id="new">What’s changing</h2>
+	<p>
+		The next version of Echo, 0.18, adds the things below. This page already covers them. None of them starts before
+		that version is live.
+	</p>
+	<ul>
+		<li><strong>Home:</strong> a page of your own that lists what is waiting for you. To make it, an AI model run by Cloudflare reads the conversations you are in, private channels and direct messages included. Your workspace’s owners and admins decide whether it’s on for the workspace, and you can turn it off for yourself. <a href="#home">More about Home</a></li>
+		<li><strong>Answers and decisions in public channels:</strong> Echo can answer a question that was answered before, and suggest which messages were decisions. Owners and admins decide whether each is on.</li>
+		<li><strong>Guests:</strong> someone from outside the workspace can be invited to a private channel.</li>
+		<li><strong>Active or away:</strong> people in your workspace can see whether you are using Echo, and a status if you set one.</li>
+		<li><strong>Other AI apps:</strong> if your workspace allows it, people can use Echo from an app such as Claude.</li>
+	</ul>
+
 	<h2 id="who">Who we are</h2>
 	<p>
 		Echo is made and run by {COMPANY.name}, a company registered in England and Wales (number
@@ -45,12 +58,14 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 	<ul>
 		<li><strong>Your account:</strong> your name, email address, profile picture if there is one, and the workspaces and roles you have.</li>
 		<li><strong>What you send:</strong> messages, reactions, files and pictures, and which conversations you are in and have read.</li>
-		<li><strong>What you add or ask:</strong> documents added to the Knowledge base, facts Echo picks out of them, and your questions to Echo with its answers.</li>
+		<li><strong>What you add or ask:</strong> documents added to the Knowledge base, a status if you set one, and your questions to Echo with its answers.</li>
 		<li><strong>Services you connect:</strong> the access you gave Echo to an account such as Google. We encrypt the stored credentials.</li>
 		<li><strong>What you write to us:</strong> your emails, and our replies.</li>
 	</ul>
 	<p>Echo records this by itself as you use it:</p>
 	<ul>
+		<li><strong>When you were last active</strong> in each workspace. Other people see only whether you are active or away. Choose to appear offline and we don’t keep it.</li>
+		<li><strong>What Echo picks out:</strong> facts from documents and public channels, which messages were decisions, and which messages belong on your Home.</li>
 		<li><strong>Sign-in and security:</strong> when you signed in, your IP address, and the browser or device you used.</li>
 		<li><strong>Notifications:</strong> if you turn them on, the address your browser gives us to reach it, and your settings.</li>
 		<li><strong>Technical records:</strong> errors, timings and counts that show us whether Echo works. The ones we send to our monitoring service leave out message text, searches, file names, people’s names and email addresses.</li>
@@ -62,8 +77,11 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 
 	<h2 id="who-can-read">Who can read your messages</h2>
 	<ul>
-		<li><strong>Public channels:</strong> everyone in the workspace.</li>
+		<li><strong>Public channels:</strong> everyone in the workspace, except guests.</li>
 		<li><strong>Private channels and direct messages:</strong> only the people in them. Echo gives owners and admins no way in.</li>
+		<li><strong>Guests:</strong> any member of a private channel can invite someone from outside the workspace to it. The guest can read everything in that channel, including what was said before they came, and send direct messages to people they share a channel with. Echo marks guests, and conversations that have one.</li>
+		<li><strong>Your Home:</strong> only you. Owners, admins and other members can’t open it.</li>
+		<li><strong>AI apps people connect:</strong> if your workspace allows it, someone can connect an app such as Claude to their account. It can then read what they can read in Echo, private channels and direct messages included. What it does with that is up to the app’s own policy.</li>
 		<li><strong>Ask Echo:</strong> only you, unless a workspace owner turns on reading Ask Echo. Owners can then read what members ask from that point on, and the answers. Echo emails members when it is turned on. An answer may quote a private conversation you are in.</li>
 		<li><strong>People who look at reports:</strong> if someone reports a message, a copy of that one message, and who reported it, goes to the workspace’s owners and admins and to us. The person it is about isn’t told. It doesn’t let anyone into the rest of the conversation.</li>
 		<li><strong>Us:</strong> messages are not end-to-end encrypted. The few people who run Echo could technically reach stored content. We look at it only to fix a problem or protect the service, when the organisation or you ask us to, or when the law requires it.</li>
@@ -94,15 +112,40 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 
 	<h2 id="ai">How AI is used</h2>
 	<p>
-		Echo has an assistant, and searches by meaning as well as by words. To do that, it sends text to an AI
-		model run by another company. The text is your question, the messages and documents you’re allowed to read that may answer it, and
-		messages and documents being made searchable. It can include personal data.
+		Echo has an assistant, searches by meaning as well as by words, and notices some things by itself. To do that, it
+		sends text to AI models. The text can include personal data. It is:
 	</p>
 	<ul>
-		<li><strong>Who gets it:</strong> Cloudflare, by default. <a href="https://developers.cloudflare.com/workers-ai/privacy/">Cloudflare says</a> it doesn’t use this content to train AI models.</li>
-		<li><strong>If your workspace chose another AI provider:</strong> its admins use an account of their own, and text goes to that provider under the organisation’s agreement with it. Your admins can tell you which one.</li>
+		<li><strong>When you ask Echo:</strong> your question, and the messages and documents you’re allowed to read that may answer it.</li>
+		<li><strong>To make them searchable:</strong> messages and documents.</li>
+		<li><strong>For your Home:</strong> the conversations you are in, as described below.</li>
+		<li><strong>In public channels:</strong> messages, to keep facts, suggest decisions, and answer a question that was answered before. Private channels and direct messages are never read for these.</li>
+	</ul>
+	<p>
+		<strong>Your workspace’s owners and admins control what Echo reads by itself.</strong> Home, facts, decisions and
+		earlier answers each have a switch in the workspace’s settings, and it applies to everyone in that workspace. Home,
+		decisions and earlier answers are on until an owner or admin turns them off. Facts are kept only in a workspace that has
+		that feature. Where Home or earlier answers are on, you can still turn them
+		off for yourself. Turning something on never lets an owner or admin read your private conversations.
+	</p>
+	<ul>
+		<li><strong>Who gets it:</strong> Cloudflare. All the AI models we use on our service are run by Cloudflare. <a href="https://developers.cloudflare.com/workers-ai/privacy/">Cloudflare says</a> it doesn’t use this content to train AI models.</li>
+		<li><strong>If your workspace adds another AI provider:</strong> we don’t add one ourselves. Admins can, with an account of their own. Text then goes to that provider too, under the organisation’s agreement with it. Your admins can tell you which one. What is read for Home still goes only to Cloudflare.</li>
 		<li><strong>Training:</strong> we don’t use your content to train AI models.</li>
 		<li><strong>Mistakes:</strong> answers can be wrong. Check anything important against its source.</li>
+	</ul>
+	<h3 id="home">Home</h3>
+	<p>
+		Home lists who is waiting for you, what you said you would do, and which of your questions nobody has answered. To
+		find these, a small AI model reads new messages in the conversations you are in, private channels and direct messages
+		included, once they go quiet. It picks out messages and writes nothing itself.
+	</p>
+	<ul>
+		<li><strong>What we keep:</strong> which messages it picked for you, and why. Not a second copy of what they say.</li>
+		<li><strong>For the whole workspace:</strong> an owner or admin can turn it off in Settings, under Ask Echo. Echo then reads nothing for anyone’s Home, and what it found is deleted.</li>
+		<li><strong>For yourself:</strong> open your account in Echo and, under Privacy, turn off “Read my conversations for Home”. What it found for you is deleted.</li>
+		<li><strong>Other people’s Home:</strong> a conversation is still read for others in it who have Home on. They can already read what you wrote there.</li>
+		<li><strong>Guests:</strong> have no Home, and nothing is read to make one for them.</li>
 	</ul>
 
 	<h2 id="google">Google accounts you connect</h2>
@@ -128,7 +171,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 	<p>These companies handle data for us, only so that Echo can work:</p>
 	<dl>
 		<dt>Cloudflare</dt>
-		<dd>Hosts Echo, stores files, sends email, resizes pictures and runs the default AI models. Files are stored in the EU.</dd>
+		<dd>Hosts Echo, stores files, sends email, resizes pictures and runs the AI models. Files are stored in the EU.</dd>
 		<dt>Neon</dt>
 		<dd>Hosts the database, which holds messages and accounts, in London.</dd>
 		<dt>Google</dt>
@@ -159,6 +202,9 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 	<h2 id="how-long">How long we keep it, and deletion</h2>
 	<ul>
 		<li><strong>Messages and files:</strong> until someone deletes them, or the workspace is deleted. Deleting a message removes its text and its files. A record owners keep of Ask Echo stays until they turn it off or you leave the workspace.</li>
+		<li><strong>What was picked for your Home:</strong> until the message is deleted, you or your workspace turns Home’s reading off, or you leave the workspace. Home shows the last 14 days.</li>
+		<li><strong>Facts from public channels:</strong> until the messages they came from are deleted, or an owner or admin turns this off.</li>
+		<li><strong>When you were last active, and your status:</strong> until you leave the workspace. The time is replaced each time you use Echo. A status can clear by itself when you choose.</li>
 		<li><strong>Your account:</strong> until you delete it.</li>
 		<li><strong>Reports:</strong> until 90 days after they are settled, with the copy of the message.</li>
 		<li><strong>Sign-ins:</strong> a session ends after 30 days without use, or when you sign out.</li>
