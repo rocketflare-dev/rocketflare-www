@@ -9,16 +9,26 @@ import { Image } from 'astro:assets'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import Screenshot from '../../components/Screenshot.astro'
 import { pageByPath } from '../../data/pages'
-import { ECHO_GITHUB_URL, ECHO_LICENSE_URL, ECHO_RELEASES_URL, ECHO_SETUP_URL, ECHO_URL } from '../../data/site'
+import { COMMUNITY_URL, ECHO_GITHUB_URL, ECHO_LICENSE_URL, ECHO_RELEASES_URL, ECHO_SETUP_URL, ECHO_URL } from '../../data/site'
 import mark from '../../assets/echo/logo.svg'
 import answerLight from '../../assets/screens/echo-answer.light.png'
 import answerDark from '../../assets/screens/echo-answer.dark.png'
+import noticedLight from '../../assets/screens/echo-noticed.light.png'
+import noticedDark from '../../assets/screens/echo-noticed.dark.png'
+import decisionsLight from '../../assets/screens/echo-decisions.light.png'
+import decisionsDark from '../../assets/screens/echo-decisions.dark.png'
+import rememberLight from '../../assets/screens/echo-remember.light.png'
+import rememberDark from '../../assets/screens/echo-remember.dark.png'
+import homeLight from '../../assets/screens/echo-home.light.png'
+import homeDark from '../../assets/screens/echo-home.dark.png'
+import toolsLight from '../../assets/screens/echo-tools.light.png'
+import toolsDark from '../../assets/screens/echo-tools.dark.png'
+import communityLight from '../../assets/screens/echo-community.light.png'
+import communityDark from '../../assets/screens/echo-community.dark.png'
 import channelsLight from '../../assets/screens/echo-channels.light.png'
 import channelsDark from '../../assets/screens/echo-channels.dark.png'
 import askLight from '../../assets/screens/echo-ask.light.png'
 import askDark from '../../assets/screens/echo-ask.dark.png'
-import searchLight from '../../assets/screens/echo-search.light.png'
-import searchDark from '../../assets/screens/echo-search.dark.png'
 import knowledgeLight from '../../assets/screens/echo-knowledge.light.png'
 import knowledgeDark from '../../assets/screens/echo-knowledge.dark.png'
 import privateLight from '../../assets/screens/echo-private.light.png'
@@ -33,41 +43,96 @@ const URL_BAR = 'echo.rocketflare.dev'
 
 const features = [
 	{
-		id: 'conversations',
-		nav: 'Conversations',
-		title: 'Channels, direct messages and threads',
-		lede: 'Talk in a channel, or directly with up to nine people. A thread keeps a side discussion beside the channel, so it doesn’t take it over.',
+		id: 'answers',
+		nav: 'Answers',
+		title: 'Echo answers what your team has already answered',
+		lede: 'Somebody asks a question in a public channel. If the answer is already in Echo, it replies in the thread, and nobody has to mention it.',
 		points: [
-			'New messages, edits, reactions and unread marks appear by themselves. You can see when someone is typing.',
-			'Mention a person or the whole channel. Everything that mentions you is in one list.',
-			'Send photos and files, and format as you type: bold, lists, quotes and code.',
-			'A message that couldn’t be sent is kept, and trying again never posts it twice.',
+			'The reply gives the answer in a sentence, quotes who said it and when, and links to the message.',
+			'It draws on answers in public channels, recorded decisions and the facts Echo keeps.',
+			'Whoever asked can say whether it helped. Not helpful deletes the reply.',
+			'You choose how sure Echo must be and how many times a day it may do this, or turn it off.',
 		],
-		shot: { light: channelsLight, dark: channelsDark, alt: 'The general channel in Echo: messages about a new menu with reactions and a mention, and a thread open on the right where three people settle on a wine', url: `${URL_BAR}/channels` },
+		shot: { light: noticedLight, dark: noticedDark, alt: 'Sam asks in the general channel "Are we open on Mondays in January?" and Echo replies in the thread, "No, we are closing on Mondays in January", quoting what Maya said and linking to it, with buttons for Helpful and Not helpful', url: `${URL_BAR}/channels` },
+	},
+	{
+		id: 'decisions',
+		nav: 'Decisions',
+		title: 'Decisions don’t get lost in the chat',
+		lede: 'When a message in a public channel sounds like a decision, Echo asks whether to record it. One click puts it in the channel’s list.',
+		points: [
+			'Echo only suggests. A person decides what is recorded, and can record any other message in a channel too.',
+			'A decision can replace an earlier one, or have a last day. Echo then stops answering from the old one.',
+			'The message is marked as a decision, so anyone scrolling past can see that it was settled.',
+		],
+		shot: { light: decisionsLight, dark: decisionsDark, alt: 'The suppliers channel: a message about buying eggs and dairy is marked Decision and listed on the right, and under a newer message Echo says "Looks like a decision", with buttons for Record it and No', url: `${URL_BAR}/channels` },
+	},
+	{
+		id: 'facts',
+		nav: 'Facts',
+		title: 'Echo remembers what matters about your work',
+		lede: 'Who looks after a customer, or who runs a supplier now: Echo picks facts like these out of your public channels and documents. Say “@echo remember this” to have it keep something at once.',
+		points: [
+			'Facts are kept about customers, partners, competitors, projects and people. You can ask it to remember other things too.',
+			'Each fact links to the message or document it came from, and the person who asked Echo to keep it can correct it.',
+			'It never keeps facts from private channels or direct messages.',
+			'An admin can turn off facts from chat, which deletes the ones already kept.',
+		],
+		shot: { light: rememberLight, dark: rememberDark, alt: 'Tom writes "@Echo remember this" under a message about a supplier’s new manager; Echo’s reply lists what it kept about Hillside Farm and Nora Field, with links to see or correct each', url: `${URL_BAR}/channels` },
+	},
+	{
+		id: 'home',
+		nav: 'Home',
+		title: 'See who’s waiting for you',
+		lede: 'Home gathers what needs you from every conversation you’re in: questions people asked you, things you said you’d do, and your own questions that nobody has answered.',
+		points: [
+			'Only you can see your Home. Admins can’t.',
+			'It includes your private channels and direct messages, and you can turn that off.',
+			'It can miss things or get them wrong, so each one opens the message it came from.',
+		],
+		shot: { light: homeLight, dark: homeDark, alt: 'Sam’s Home page in Echo: two things need Sam, a question from Tom in the events channel and a direct message from Maya asking for the January rota by Thursday', url: `${URL_BAR}/home` },
 	},
 	{
 		id: 'ask',
 		nav: 'Ask Echo',
-		title: 'Ask what was decided, and see where it was said',
+		title: 'Ask in your own words, and see where it was said',
 		lede: 'Echo is also the name of the assistant. Ask it in your own words, and it answers from the conversations you can read, with a link to each message it used.',
 		points: [
 			'Ask Echo is a conversation of your own with it. Each question starts a thread, so you can follow up.',
 			'Mention @echo in a channel and it replies there. It then uses only public channels and the conversation it was asked in, so an answer never quotes a private one to people outside it.',
+			'Tell Echo what a channel is for in the channel’s settings, and it keeps that in mind when it answers there.',
 			'You see what it’s doing while it works, and you can stop it.',
 			'Its answers are written by AI and can be wrong. Open the links to check.',
 		],
 		shot: { light: askLight, dark: askDark, alt: 'Ask Echo with the question "Who is on front of house this Friday, and how many are in the wedding party on the 16th?", answered in a thread with links to two messages in general and one in events', url: `${URL_BAR}/ask-echo` },
 	},
 	{
-		id: 'search',
-		nav: 'Search',
-		title: 'Search by meaning as well as words',
-		lede: 'You don’t have to remember how somebody put it. Search finds messages that mean what you typed, from any page.',
+		id: 'tools',
+		nav: 'Tools',
+		title: 'Connect the tools you already use',
+		lede: 'Echo can work with any service that offers its tools to AI assistants through MCP, the standard that Claude and ChatGPT use too. An admin adds its address, and people can ask Echo to use it from the chat.',
 		points: [
-			'It looks through your private channels and direct messages too, and shows each only to the people in it.',
-			'Open a result and you’re at that message, with the conversation around it.',
+			'Each person can sign in with their own account, so Echo reaches only what they can. An admin can also share one connection with everyone.',
+			'A tool that changes something asks you first and shows what it’s about to do. You can always allow one you trust.',
+			'In a channel, an answer that used your own account is shown only to you until you choose to share it.',
+			'Google is built in, for your calendar, tasks, files and mail. So is web search, if you have a search provider’s key.',
+			'It works the other way as well. If an admin allows it, you can read, post and ask Echo from Claude and other AI apps.',
 		],
-		shot: { light: searchLight, dark: searchDark, alt: 'Echo search for "vegetable order", listing four messages from the suppliers channel, among them one that says only "Order changed. They need the list by Monday noon."', url: `${URL_BAR}/home` },
+		shot: { light: toolsLight, dark: toolsDark, alt: 'My connections in Echo, listing Google, CRM, fling and Houston. Google is open and connected, with what it can do and a choice for each of its calendar tools, such as Always allow', url: `${URL_BAR}/account` },
+	},
+	{
+		id: 'community',
+		nav: 'Community',
+		title: 'Open one channel to the public',
+		lede: 'Give your customers or users a channel to talk to you in. It has its own page to link to from your website, and people join with their email address.',
+		points: [
+			'People from outside see that channel and nothing else in your workspace.',
+			'Your team reads and answers beside its other channels, and can still ask Echo there. People from outside can’t.',
+			'Any member can remove somebody. Outsiders can’t send files until a member allows it.',
+			'A community channel holds up to 500 people from outside.',
+		],
+		link: { href: COMMUNITY_URL, text: 'Join ours to see how it works' },
+		shot: { light: communityLight, dark: communityDark, alt: 'The public page of a community channel called home-cooks: its description, a box for an email address and a button, "Email me a sign-in link"', url: `${URL_BAR}/community` },
 	},
 	{
 		id: 'knowledge',
@@ -80,6 +145,20 @@ const features = [
 			'Files can be up to 25 MB.',
 		],
 		shot: { light: knowledgeLight, dark: knowledgeDark, alt: 'The Knowledge page in Echo, with one document, Farm delivery terms, shared in a conversation and ready to use, above a form for adding text or uploading a file', url: `${URL_BAR}/documents`, crop: 'top' as const },
+	},
+	{
+		id: 'conversations',
+		nav: 'Chat',
+		title: 'Channels, direct messages and threads',
+		lede: 'Talk in a channel, or directly with up to nine people. A thread keeps a side discussion beside the channel, so it doesn’t take it over.',
+		points: [
+			'New messages, edits, reactions and unread marks appear by themselves. You can see when someone is typing.',
+			'Mention a person or the whole channel. Everything that mentions you is in one list.',
+			'Send photos and files, and format as you type: bold, lists, quotes and code.',
+			'Search finds messages by what they mean as well as by their words, and shows private ones only to the people in them.',
+			'A message that couldn’t be sent is kept, and trying again never posts it twice.',
+		],
+		shot: { light: channelsLight, dark: channelsDark, alt: 'The general channel in Echo: messages about a new menu with reactions and a mention, and a thread open on the right where three people settle on a wine', url: `${URL_BAR}/channels` },
 	},
 	{
 		id: 'private',
@@ -108,9 +187,8 @@ const fromRocketflare = [
 ]
 
 const nav = [
-	{ id: 'built', nav: 'How it was built' },
 	...features.map((f) => ({ id: f.id, nav: f.nav })),
-	{ id: 'services', nav: 'Your services' },
+	{ id: 'built', nav: 'How it’s built' },
 	{ id: 'apps', nav: 'Apps' },
 	{ id: 'start', nav: 'Get Echo' },
 ]
@@ -121,11 +199,11 @@ const nav = [
 			<div>
 				<p class="brand"><img src={mark.src} width="56" height="56" alt="" /> <span>Echo</span></p>
 				<span class="eyebrow">Built with Rocketflare</span>
-				<h1>Everything your team said, and where to find it</h1>
+				<h1>Team chat that remembers what you said</h1>
 				<p class="lede">
-					Echo is a team chat app that we built with Rocketflare and use ourselves. It has channels, direct
-					messages and threads, and an assistant that answers from the messages and documents you’re allowed
-					to read. It’s also an example of what you can build from the same start.
+					Echo keeps the decisions, facts and answers in your team’s conversations, and brings them back when
+					somebody asks. It works with the other tools you use too. We built it with Rocketflare and use it
+					ourselves.
 				</p>
 				<p class="cta">
 					<a class="btn btn-primary" href={ECHO_URL}>Open Echo</a>
@@ -142,7 +220,23 @@ const nav = [
 		</ul>
 	</nav>
 
-	<section id="built" class="block built" aria-labelledby="built-title">
+	<div class="features">
+		{features.map((f, i) => (
+			<section id={f.id} class:list={['feature', i % 2 === 1 && 'flip']} aria-labelledby={`${f.id}-title`}>
+				<div class="wrap feature-grid">
+					<div class="copy-col">
+						<h2 id={`${f.id}-title`}>{f.title}</h2>
+						<p class="feature-lede">{f.lede}</p>
+						<ul class="points">{f.points.map((point) => <li>{point}</li>)}</ul>
+						{f.link && <p><a href={f.link.href}>{f.link.text}</a></p>}
+					</div>
+					<Screenshot light={f.shot.light} dark={f.shot.dark} alt={f.shot.alt} url={f.shot.url} crop={f.shot.crop} width={720} />
+				</div>
+			</section>
+		))}
+	</div>
+
+	<section id="built" class="block alt" aria-labelledby="built-title">
 		<div class="wrap">
 			<h2 id="built-title">Echo is built on Rocketflare</h2>
 			<p class="block-lede">
@@ -161,6 +255,7 @@ const nav = [
 					<h3>What we built for Echo</h3>
 					<ul class="points">
 						<li>Channels, direct messages, threads, reactions, mentions and unread marks.</li>
+						<li>Noticing questions, decisions and what’s waiting for each person.</li>
 						<li>The assistant’s place in a conversation: replying in the thread, linking to its sources, and keeping an answer private when it should be.</li>
 						<li>The rule that nobody, admins included, can open a private conversation they aren’t in. That meant changing some of Rocketflare’s own files, which you can do because the code in your copy is yours.</li>
 						<li>Letting people from the same company join their workspace without waiting.</li>
@@ -172,41 +267,6 @@ const nav = [
 				<a class="btn btn-primary" href="/guide/get-started/">Build your own app</a>
 				<a class="btn btn-secondary" href={ECHO_GITHUB_URL}>Read Echo’s code</a>
 			</p>
-		</div>
-	</section>
-
-	<div class="features">
-		{features.map((f, i) => (
-			<section id={f.id} class:list={['feature', i % 2 === 1 && 'flip']} aria-labelledby={`${f.id}-title`}>
-				<div class="wrap feature-grid">
-					<div class="copy-col">
-						<h2 id={`${f.id}-title`}>{f.title}</h2>
-						<p class="feature-lede">{f.lede}</p>
-						<ul class="points">{f.points.map((point) => <li>{point}</li>)}</ul>
-					</div>
-					<Screenshot light={f.shot.light} dark={f.shot.dark} alt={f.shot.alt} url={f.shot.url} crop={f.shot.crop} width={720} />
-				</div>
-			</section>
-		))}
-	</div>
-
-	<section id="services" class="block alt" aria-labelledby="services-title">
-		<div class="wrap">
-			<h2 id="services-title">Echo can use your calendar, and asks before it changes it</h2>
-			<p class="block-lede">
-				Connect your own Google account and ask about your day, or have Echo move a meeting. An admin decides
-				which services the workspace may use.
-			</p>
-			<div class="split top">
-				<ul class="points">
-					<li>Before it changes something, Echo shows you what it’s about to do and waits for you to approve it. You can choose to always allow a tool you trust.</li>
-					<li>In a channel, an answer that used your own account is shown only to you, until you choose to show it to everyone there.</li>
-				</ul>
-				<ul class="points">
-					<li>With a search provider’s key, Echo can search the web and read a page.</li>
-					<li>Admins can connect other tools that work with AI assistants through MCP, the standard that Claude and ChatGPT use too.</li>
-				</ul>
-			</div>
 		</div>
 	</section>
 
@@ -338,7 +398,6 @@ const nav = [
 	.block.alt { background: var(--card-alt); }
 	.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
 	.split.top { align-items: start; }
-	.built { border-top: 0; }
 	.split h3 { margin: 0 0 0.6rem; }
 	.phones { display: flex; justify-content: center; gap: 1.5rem; }
 	.phones :global(img) {
