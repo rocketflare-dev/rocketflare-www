@@ -339,6 +339,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['auth', 'security', 'api', 'db', 'cli', 'ui', 'tests', 'docs', 'tooling', 'config'],
 	},
+	{
+		version: '1.27.0',
+		date: '2026-12-29',
+		summary:
+			'Connect as many services as you like: chat and agents now look up the tools they need instead of being sent every one with every question, so answers come sooner and cost less. Sign-in and public pages start faster too.',
+		breaking: false,
+		migrations: true,
+		areas: ['api', 'ui', 'config', 'docs', 'shared', 'db'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
