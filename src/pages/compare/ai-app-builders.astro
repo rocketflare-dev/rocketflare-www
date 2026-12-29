@@ -80,7 +80,7 @@ const profiles = [
 const table = {
 	columns: ['Lovable', 'Replit', 'Bolt', 'v0', 'Base44', 'Rocketflare'],
 	rows: [
-		{ row: 'How you build', cells: ['Chat in the browser', 'Agent in a cloud IDE', 'Chat in the browser', 'Chat in the browser', 'Chat in the browser', 'Claude Code or Codex on your machine'] },
+		{ row: 'How you build', cells: ['Chat in the browser', 'Agent in a cloud IDE', 'Chat in the browser', 'Chat in the browser', 'Chat in the browser', 'Your choice of coding agent, on your machine'] },
 		{ row: 'Where the app runs', cells: ['Lovable Cloud', 'Replit on Google Cloud', 'Bolt Cloud or Netlify', 'Vercel', 'Base44 only', 'Your Cloudflare account'] },
 		{ row: 'Database', cells: ['Managed Postgres', 'Managed Postgres', 'Bolt Database or Supabase', 'Your choice from the Marketplace', 'Base44’s own', 'Your Postgres (Neon or any, via Hyperdrive)'] },
 		{ row: 'Organisations and roles for your customers', cells: ['Not documented', 'Not documented', 'Not documented', 'Write it yourself', 'Admin or user', 'Owner, admin, member, support, plus groups'] },
@@ -95,7 +95,7 @@ const table = {
 const differences = [
 	{
 		title: 'You still build with AI',
-		body: 'The repository is written for coding agents: rules, per-directory guides and skills such as /rf-setup, /rf-adapt and /rf-provision. You describe the feature to Claude Code or Codex. The difference is that it starts from a tested foundation instead of a blank page, so the agent spends its effort on your product.',
+		body: 'The repository is written for coding agents: rules, per-directory guides and skills such as /rf-setup, /rf-adapt and /rf-provision. You describe the feature to Claude Code, Codex, OpenCode, Cursor or Pi. The difference is that it starts from a tested foundation instead of a blank page, so the agent spends its effort on your product.',
 		icon: 'sparkles',
 		tone: 'purple' as const,
 	},
@@ -123,7 +123,7 @@ const pickThem = [
 const faqs = [
 	{
 		q: 'Is Rocketflare an alternative to Lovable?',
-		a: 'Yes, for when a Lovable prototype has to become a product. Rocketflare gives you organisations, roles, SSO, durable AI agents and a knowledge base already built and tested, in your own repository and Cloudflare account. You keep building with AI, using Claude Code or Codex, but on a foundation where tenant isolation is checked by tests rather than left to generated database policies.',
+		a: 'Yes, for when a Lovable prototype has to become a product. Rocketflare gives you organisations, roles, SSO, durable AI agents and a knowledge base already built and tested, in your own repository and Cloudflare account. You keep building with AI, using Claude Code, Codex, OpenCode, Cursor or Pi, but on a foundation where tenant isolation is checked by tests rather than left to generated database policies.',
 	},
 	{
 		q: 'Is Rocketflare an alternative to Replit?',
@@ -139,7 +139,7 @@ const faqs = [
 	},
 	{
 		q: 'Do I need to be a developer to use Rocketflare?',
-		a: 'You need to be comfortable running commands in a terminal. You do not need to know Cloudflare or Postgres: open the folder in Claude Code and type /rf-setup, and the agent does the setup, the rename and the deploy, showing each step.',
+		a: 'You need to be comfortable running commands in a terminal. You do not need to know Cloudflare or Postgres: open the folder in a coding agent such as Claude Code or Cursor and type /rf-setup, and the agent does the setup, the rename and the deploy, showing each step.',
 	},
 ]
 
@@ -176,7 +176,7 @@ const sources = [
 	glance={[
 		{ label: 'They are best at', body: 'Getting from a prompt to something live, with no setup, for people who will never open a terminal.' },
 		{ label: 'Rocketflare is best at', body: 'The app that comes after: organisations, roles, SSO, durable agents and a knowledge base, tested, in your own repository and cloud account.' },
-		{ label: 'You still build with AI', body: 'Claude Code or Codex does the typing in a Rocketflare copy. It starts from a foundation instead of a blank page.' },
+		{ label: 'You still build with AI', body: 'Your coding agent does the typing in a Rocketflare copy. It starts from a foundation instead of a blank page.' },
 	]}
 	shortAnswer="Use Lovable, Bolt or v0 to find out whether an idea is worth building. Use Rocketflare when it is: you keep building with a coding agent, but on a tested multi-tenant foundation where each customer’s data is kept apart by tests, and the code, the database and the deploy are yours."
 	profiles={profiles}

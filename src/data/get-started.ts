@@ -156,6 +156,10 @@ export const BOOTSTRAP_EXIT_CODES: { code: number; meaning: string }[] = [
 // ---- The agent path -------------------------------------------------------
 
 export const AGENT_NAME = 'Claude Code'
+/** The coding agents an app can be built with, in a sentence. The kit's skills are written for the first. */
+export const AGENTS_OR = 'Claude Code, Codex, OpenCode, Cursor or Pi'
+/** The title of the window the start prompt is shown in: any of them takes it. */
+export const PROMPT_TITLE = 'Paste into your coding agent'
 /** What you type in the cloned folder to open it in Claude Code. */
 export const AGENT_CLI_CMD = 'claude'
 export const AGENT_PROMPT = 'Help me set up this project'

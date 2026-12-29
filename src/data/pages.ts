@@ -101,7 +101,7 @@ export const PAGES: SitePage[] = [
 		title: 'Install Rocketflare: every way to set it up',
 		nav: 'Install',
 		description:
-			'Paste one prompt into Claude Code and it gets Rocketflare running, designs your app with you and renames the kit to it. Or one command takes you from an empty folder to the kit running with demo data, no keys or config. Then deploy it with three accounts and one more command.',
+			'Paste one prompt into Claude Code, Codex, OpenCode, Cursor or Pi and it gets Rocketflare running, designs your app with you and renames the kit to it. Or one command takes you from an empty folder to the kit running with demo data, no keys or config. Then deploy it with three accounts and one more command.',
 		audience: 'both',
 		order: 7,
 		ready: true,
@@ -184,7 +184,7 @@ export const PAGES: SitePage[] = [
 		title: 'Rocketflare vs Lovable, Replit, Bolt, v0 and Base44',
 		nav: 'vs AI app builders',
 		description:
-			'An alternative to Lovable, Replit, Bolt, v0 and Base44 for when a prototype has to become a product: build with Claude Code or Codex on a tested multi-tenant foundation, in your own repository and your own cloud account.',
+			'An alternative to Lovable, Replit, Bolt, v0 and Base44 for when a prototype has to become a product: build with Claude Code, Codex or Cursor on a tested multi-tenant foundation, in your own repository and your own cloud account.',
 		audience: 'builder',
 		order: 14,
 		ready: true,

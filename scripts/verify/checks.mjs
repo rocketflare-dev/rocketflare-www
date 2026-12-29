@@ -153,7 +153,7 @@ for (const path of ['/', '/tour/', '/install/', '/guide/use-cases/internal-tool/
 		await sleep(200)
 		const hash = await page.evaluate(() => location.hash)
 		report(skip.text === 'Skip to content' && skip.onScreen && hash === '#main', 'skip link', { ...skip, hash })
-		for (const [sel, where] of [['.hood .hood-link a', 'band'], ['.cta .btn-secondary', 'bg-lift'], ['.split-term .copy', 'terminal']]) {
+		for (const [sel, where] of [['.hood .hood-link a', 'band'], ['.cta .btn-secondary', 'bg-lift'], ['.prompt .copy', 'terminal']]) {
 			await page.evaluate((s) => { const el = document.querySelector(s); el.scrollIntoView({ block: 'center' }); el.focus() }, sel)
 			await sleep(300)
 			const ring = await page.evaluate((s) => { const el = document.querySelector(s); const cs = getComputedStyle(el); return { focusVisible: el.matches(':focus-visible'), outline: cs.outlineStyle, width: cs.outlineWidth } }, sel)

@@ -63,6 +63,8 @@ export const PRIVACY_CONTACT_URL = `mailto:${PRIVACY_EMAIL}`
 export const DELETE_ACCOUNT_URL = `mailto:${PRIVACY_EMAIL}?subject=Delete%20my%20Echo%20account`
 export const REPORT_ABUSE_URL = `mailto:${PRIVACY_EMAIL}?subject=Echo%20abuse%20report`
 export const ECHO_URL = 'https://echo.rocketflare.dev'
+/** Our own community channel in Echo: its public page, for joining and for signing in again. The address never changes. */
+export const COMMUNITY_URL = `${ECHO_URL}/community/rocketflare-community`
 export const ECHO_GITHUB_URL = 'https://github.com/rocketflare-dev/echo'
 export const ECHO_RELEASES_URL = `${ECHO_GITHUB_URL}/releases/latest`
 export const ECHO_LICENSE_URL = `${ECHO_GITHUB_URL}/blob/main/LICENSE`

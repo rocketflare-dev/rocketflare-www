@@ -479,7 +479,7 @@ const ENTRIES: Omit<Concept, 'tone' | 'path'>[] = [
 		slug: 'agent-first',
 		title: 'Building with a coding agent',
 		blurb: 'An AI can write most of your app. It gets clear instructions and tested foundations to work from, and automatic checks that catch many of its mistakes.',
-		seoTitle: 'Building with a coding agent: a codebase set up for Claude Code',
+		seoTitle: 'Building with a coding agent: Claude Code, Codex, Cursor',
 		seoDescription:
 			'Rocketflare is built to be worked on by a coding agent, with rules and guides placed where the agent reads them and a test gate it has to pass.',
 		icon: 'robot',
