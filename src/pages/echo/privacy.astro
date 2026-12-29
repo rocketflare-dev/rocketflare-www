@@ -14,7 +14,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 >
 	<h2 id="new">What’s new</h2>
 	<p>
-		Echo 0.18 and 0.21, both released on 29 December 2026, added the things below, and this page now covers them.
+		Echo 0.18 and 0.21, and version 0.7.1 of the Android app, added the things below in December 2026, and this page now covers them.
 	</p>
 	<ul>
 		<li><strong>Home:</strong> a page of your own that lists what is waiting for you. To make it, an AI model run by Cloudflare reads the conversations you are in, private channels and direct messages included. Your workspace’s owners and admins decide whether it’s on for the workspace, and you can turn it off for yourself. <a href="#home">More about Home</a></li>
@@ -22,6 +22,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 		<li><strong>Guests:</strong> someone from outside the workspace can be invited to a private channel.</li>
 		<li><strong>Community channels:</strong> a workspace can open a channel that anyone on the internet may join. <a href="#community">More about community channels</a></li>
 		<li><strong>A check that you’re a person:</strong> Cloudflare Turnstile runs before we email you a sign-in link.</li>
+		<li><strong>Updates to the Android app:</strong> from version 0.7.1 the app gets updates from Expo, as well as from Google Play.</li>
 		<li><strong>Active or away:</strong> people in your workspace can see whether you are using Echo, and a status if you set one.</li>
 		<li><strong>Other AI apps:</strong> if your workspace allows it, people can use Echo from an app such as Claude.</li>
 	</ul>
@@ -191,6 +192,8 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 		<dd>Hosts Echo, stores files, sends email, resizes pictures, checks that people signing in by email aren’t bots, and runs the AI models. Files are stored in the EU.</dd>
 		<dt>Neon</dt>
 		<dd>Hosts the database, which holds messages and accounts, in London.</dd>
+		<dt>Expo</dt>
+		<dd>Sends the Android app its updates, from version 0.7.1. When the app checks for one, Expo receives your IP address, the version of the app and a random number for that copy of it. If an update crashes as it starts, it also receives the error. We don’t send it your messages or your account details.</dd>
 		<dt>Google</dt>
 		<dd>Signs you in, if you choose Google.</dd>
 		<dt>Your browser’s notification service</dt>
