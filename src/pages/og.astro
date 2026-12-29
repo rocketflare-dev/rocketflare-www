@@ -5,6 +5,10 @@
  * lives there). Tokens only, so the card re-themes with the palette; the shell
  * (nav, footer, skip link) is hidden and the viewport is pinned to the card.
  *
+ * The same page draws every other page's card (`public/cards/`): `scripts/verify/og.mjs`
+ * shows `.page`, fills it from the built page and takes the shot. Nothing here does that
+ * on its own, so /og/ always opens as the home card.
+ *
  * Not in the page registry (it would reach the nav), `noindex`, and listed in
  * SITEMAP_EXCLUDED_PATHS (src/data/pages.ts) so it never enters the sitemap.
  */
@@ -36,6 +40,15 @@ const pills = ['AI at its core', 'Secure from day one', 'Yours to keep']
 			<ul class="pills" aria-label="In three words">
 				{pills.map((p) => <li>{p}</li>)}
 			</ul>
+		</div>
+		<div class="page" hidden>
+			<div class="page-copy">
+				<div class="brand"><span class="mark"><LogoMark size={52} /></span><span class="name">Rocketflare</span><span class="kicker"></span></div>
+				<div class="headline"></div>
+				<p class="summary"></p>
+				<div class="address"></div>
+			</div>
+			<div class="page-shot" hidden><img alt="" /></div>
 		</div>
 	</div>
 </BaseLayout>
@@ -118,6 +131,35 @@ const pills = ['AI at its core', 'Secure from day one', 'Yours to keep']
 		color: var(--text);
 		margin: 0 0 28px;
 	}
+	.page[hidden], .page-shot[hidden] { display: none; }
+	.page { position: absolute; inset: 0; z-index: 1; padding: 56px 0 0 72px; }
+	.page-copy { width: 1050px; height: 520px; display: flex; flex-direction: column; }
+	.page.with-shot .page-copy { width: 590px; }
+	.page .brand { font-size: 30px; margin-bottom: 26px; }
+	.page .mark :global(img), .page .mark :global(svg) { display: block; width: 52px; height: 52px; }
+	.page .kicker:not(:empty) {
+		font-size: 19px;
+		font-weight: 600;
+		letter-spacing: 0;
+		padding: 5px 16px;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--cloud) 75%, transparent);
+		border: 1px solid var(--border-bright);
+	}
+	.headline { font-weight: 800; font-size: 72px; line-height: 1.06; letter-spacing: -0.03em; color: var(--text-bright); margin-bottom: 20px; text-wrap: balance; }
+	.page .summary { font-size: 26px; max-width: none; margin: 0 0 22px; }
+	.address { font-family: var(--mono); font-size: 19px; color: var(--text); }
+	.page-shot {
+		position: absolute;
+		left: 706px;
+		top: 92px;
+		width: 720px;
+		border-radius: 14px;
+		overflow: hidden;
+		border: 1px solid var(--border-bright);
+		box-shadow: var(--shadow-sm);
+	}
+	.page-shot img { display: block; width: 100%; height: 450px; object-fit: cover; object-position: top left; }
 	.pills {
 		list-style: none;
 		margin: 0;

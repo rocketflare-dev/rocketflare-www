@@ -7,13 +7,19 @@
  * - `title?`   the window title (default "Terminal")
  * - `lines`    { cmd? | out?, ok?, muted? }[] — a `cmd` line gets the prompt;
  *              an `out` line with `ok` gets a ✔ in --terminal-ok, `muted` dims it
- * - `copy?`    the text the button copies; defaults to every `cmd` joined by "\n"
+ *              For a coding agent's session: `ask` is what the person typed (`>`), `say` what
+ *              the agent answers (`●`), `tool` a tool it calls (`●` in --terminal-ok)
+ * - `copy?`    the text the button copies; defaults to every `cmd` and `ask` joined by "\n".
+ *              With nothing to copy there is no button
  * - `expect?`  an "expected output" footer, in --terminal-ok
  * - `wrap?`    wrap long lines instead of scrolling (prose, such as a prompt)
  */
 interface Line {
 	cmd?: string
 	out?: string
+	ask?: string
+	say?: string
+	tool?: string
 	ok?: boolean
 	muted?: boolean
 }
@@ -25,18 +31,19 @@ interface Props {
 	wrap?: boolean
 }
 const { title = 'Terminal', lines, copy, expect, wrap = false } = Astro.props
-const copyText = copy ?? lines.filter((l) => l.cmd !== undefined).map((l) => l.cmd).join('\n')
+const copyText = copy ?? lines.map((l) => l.cmd ?? l.ask).filter((t) => t !== undefined).join('\n')
+const session = (l: Line) => (l.ask !== undefined ? 'ask' : l.say !== undefined ? 'say' : l.tool !== undefined ? 'tool' : undefined)
 ---
 <figure class:list={['terminal', wrap && 'wrap-lines']}>
 	<div class="bar">
 		<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
 		<span class="title">{title}</span>
-		<button type="button" class="copy" data-copy={copyText} aria-live="polite">
+		{copyText && <button type="button" class="copy" data-copy={copyText} aria-live="polite">
 			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
 			<span class="copy-label">Copy</span>
-		</button>
+		</button>}
 	</div>
-	<pre tabindex="0"><code>{lines.map((l) => l.cmd !== undefined ? <span class="line cmd">{l.cmd}</span> : <span class:list={['line', 'out', l.ok && 'ok', l.muted && 'muted']}>{l.out}</span>)}</code></pre>
+	<pre tabindex="0"><code>{lines.map((l) => session(l) ? <span class:list={['line', session(l)]}>{l.ask ?? l.say ?? l.tool}</span> : l.cmd !== undefined ? <span class="line cmd">{l.cmd}</span> : <span class:list={['line', 'out', l.ok && 'ok', l.muted && 'muted']}>{l.out}</span>)}</code></pre>
 	{expect && <figcaption class="expect"><span aria-hidden="true">→ </span>{expect}</figcaption>}
 </figure>
 
@@ -82,6 +89,14 @@ const copyText = copy ?? lines.filter((l) => l.cmd !== undefined).map((l) => l.c
 	.line { display: block; white-space: pre; }
 	.wrap-lines .line { white-space: pre-wrap; overflow-wrap: anywhere; }
 	.cmd::before { content: '$ '; color: var(--terminal-prompt); font-weight: 600; }
+	.ask, .say, .tool { position: relative; padding-left: 1.4rem; }
+	.ask::before, .say::before, .tool::before { position: absolute; left: 0; }
+	.ask { font-weight: 600; }
+	.ask::before { content: '>'; color: var(--terminal-prompt); }
+	.say::before { content: '●'; }
+	.tool { opacity: 0.85; }
+	.tool::before { content: '●'; color: var(--terminal-ok); }
+	.ask:not(:first-child), .say:not(:first-child), .ask + .tool { margin-top: 0.6rem; }
 	.out { opacity: 0.85; }
 	.out.muted { opacity: 0.6; } /* 0.5 fell under 4.5:1 on the night terminal */
 	.out.ok { color: var(--terminal-ok); opacity: 1; }

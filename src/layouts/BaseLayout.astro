@@ -4,10 +4,12 @@ import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import { GITHUB_URL } from '../data/site'
 import { lastmodFor } from '../data/lastmod'
+import cards from '../data/cards.json'
 
 interface Props {
 	title: string
 	description: string
+	/** The image a shared link shows. Default: the page's own card, or the home card if it has none. */
 	ogImage?: string
 	ogType?: 'website' | 'article'
 	/** Extra JSON-LD to emit alongside the site-wide graph. */
@@ -19,14 +21,18 @@ interface Props {
 const {
 	title,
 	description,
-	ogImage = '/og-image.png',
+	ogImage,
 	ogType = 'website',
 	jsonLd,
 	noindex = false,
 } = Astro.props
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
-const ogImageURL = new URL(ogImage, Astro.site)
+// The page's own card, drawn by scripts/verify/og.mjs (CLAUDE.md, "The OG image"). `v` changes with the
+// picture, because the sites that show links cache an image by its URL.
+const card = (cards as Record<string, { file: string; v: string }>)[canonicalURL.pathname]
+const ogImageURL = new URL(ogImage ?? (card ? `${card.file}?v=${card.v}` : '/og-image.png'), Astro.site)
+const ogImageAlt = card && !ogImage ? title : 'Rocketflare: a multi-tenant SaaS starter kit for Cloudflare Workers'
 const siteURL = Astro.site?.toString() ?? 'https://rocketflare.dev/'
 
 /**
@@ -123,13 +129,14 @@ const siteLd = { '@context': 'https://schema.org', '@graph': graph }
 	<meta property="og:image" content={ogImageURL} />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Rocketflare — a multi-tenant SaaS starter kit for Cloudflare Workers" />
+	<meta property="og:image:alt" content={ogImageAlt} />
 	<meta property="og:locale" content="en_GB" />
 
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={title} />
 	<meta name="twitter:description" content={description} />
 	<meta name="twitter:image" content={ogImageURL} />
+	<meta name="twitter:image:alt" content={ogImageAlt} />
 
 	<meta name="author" content="Rocketflare" />
 	<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
