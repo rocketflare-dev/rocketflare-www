@@ -271,19 +271,25 @@ Not captured: **Secrets / grants** (the deck's fleet slide describes grants in t
 Not the kit: frames of Echo (`rocketflare-dev/echo`), the team chat app the `/echo/` page describes.
 
 - Echo 0.16.0 (`29b6668`), captured 2026-12-28 from its dev server (http://localhost:3140), headless Chrome, 1440×900 @2 → 2880×1800 PNG, viewport only
-- Workspace: **Demo Kitchen**, the made-up one Echo creates for an app store's reviewer, with more messages added through its API. Never take these from a real workspace
+- Workspace: **Demo Kitchen**, the made-up one Echo creates for an app store's reviewer, with more messages added through its API. Never take these from a real workspace, unless its owner supplies them (`echo-tools`)
 - Theme: `localStorage.theme` = `rocketflare-light` / `rocketflare-dark`
 - DOM retouching: the DEV badge is hidden, and in `echo-answer` the words "Message deleted" left by a question asked too early
-- Both answers from Echo are its own, unedited (Workers AI)
+- `echo-noticed`, `echo-decisions`, `echo-remember`, `echo-home` and `echo-community`: captured 2026-12-29 from the branch of Android 0.8.0, whose web screens are 0.24.0's. Maya was made the workspace's owner for them, and the offer of notifications was dismissed
+- Every answer from Echo is its own, unedited (Workers AI)
 
 | Files | Route | Shows |
 |---|---|---|
 | `echo-answer` | `/channels/<suppliers>` as Tom Okafor | `Farm delivery terms.txt` sent and added to the Knowledge base, then "@Echo when does the farm need our list, and is there a minimum order?" with its answer and three sources in the thread |
 | `echo-channels` | `/channels/<general>` as Sam Reyes | the channel, with the ravioli thread open |
 | `echo-ask` | `/ask-echo` as Sam Reyes | "Who is on front of house this Friday, …" with its answer and three sources |
-| `echo-search` | `/home` → ⌘K → "vegetable order" | four messages |
 | `echo-knowledge` | `/documents` as Tom Okafor | one document (shown with `crop="top"`) |
 | `echo-private` | `/channels?view=new` | the name january-rota, Private chosen (shown with `crop="top"`; not saved) |
+| `echo-noticed` | `/channels/<general>?thread=` as Sam Reyes | "Are we open on Mondays in January?", answered by Echo unasked, from a recorded decision |
+| `echo-decisions` | `/channels/<suppliers>?decisions=` as Maya Lindqvist | one decision recorded, and Echo suggesting another |
+| `echo-remember` | `/channels/<suppliers>?thread=` as Tom Okafor | "@Echo remember this" and what it kept |
+| `echo-home` | `/home` as Sam Reyes | a mention and a direct message waiting |
+| `echo-tools` | Your account → My connections → Google, on echo.rocketflare.dev (0.24.0) | the one real workspace shown: Clifton’s own screenshots of the Rocketflare workspace, 2026-12-29, used at their request. Window’s bottom edge trimmed to 3456×1890 |
+| `echo-community` | `/community/demo-kitchen-home-cooks`, signed out | the public page of a community channel |
 | `m-echo-general`, `m-echo-answer` | the Android app 0.6.0 on an emulator | light only |
 
 ## houston captures (`houston-*`, used by `/houston/`)

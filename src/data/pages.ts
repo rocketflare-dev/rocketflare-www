@@ -365,7 +365,7 @@ export const PAGES: SitePage[] = [
 		title: 'Echo: a team chat app built with Rocketflare',
 		nav: 'Echo',
 		description:
-			'Echo is a team chat app we built with Rocketflare: channels, threads and an assistant that answers from what your team said. See what came with Rocketflare, what we added, and how to use it.',
+			'Echo is a team chat app that keeps your team’s decisions, facts and answers, and brings them back when somebody asks. Connect your own tools, or open a channel to the public. Built with Rocketflare.',
 		audience: 'both',
 		// A sibling product, like houston: in the footer and the sitemap, not the nav.
 		order: 11.4,
