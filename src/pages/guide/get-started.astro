@@ -26,10 +26,11 @@ import homeDark from '../../assets/screens/home.dark.png'
 
 	<h2 id="start-now">Start now with one prompt</h2>
 	<p>
-		Claude Code is a coding agent made by Anthropic, and the easiest way to open it is in the Claude desktop app. Copy this, paste it in and press Enter. It sets everything up
+		You can use Claude Code, Codex, OpenCode, Cursor or Pi. If you don’t have one yet, the easiest to open is Claude
+		Code, in the Claude desktop app. Copy this, paste it in and press Enter. It sets everything up
 		and then asks you about your app, one question at a time.
 	</p>
-	<Terminal title="Paste into Claude Code" lines={START_PROMPT.map((out) => ({ out }))} copy={START_PROMPT.join('\n')} wrap />
+	<Terminal title="Paste into your coding agent" lines={START_PROMPT.map((out) => ({ out }))} copy={START_PROMPT.join('\n')} wrap />
 	<p>
 		You need a Mac, Linux or Windows computer. Windows needs a free add-on called WSL2. You also need a free account with
 		Cloudflare, the company whose network runs your app, and a free program called Docker. If
@@ -153,7 +154,7 @@ import homeDark from '../../assets/screens/home.dark.png'
 	<Fragment slot="technical">
 		<h3 id="start">Start a new app</h3>
 		<p>
-			<a href="#start-now">The prompt at the top</a> clones the kit and runs its <code>rf-start</code> skill. Open Claude Code in
+			<a href="#start-now">The prompt at the top</a> clones the kit and runs its <code>rf-start</code> skill. Open your coding agent in
 			the folder where you keep your projects first. To set it up without a coding agent, or to look around before you design
 			anything, use the <a href="/install/">installation guide</a>.
 		</p>
@@ -170,8 +171,8 @@ import homeDark from '../../assets/screens/home.dark.png'
 			</tbody>
 		</table>
 		<p>
-			Quit Claude Code after <code>/rf-start</code> and open it again inside the app’s folder. The project’s hooks and settings only
-			load there. You can stop after any step and run <code>/rf-start</code> again to carry on.
+			Quit your agent after <code>/rf-start</code> and open it again inside the app’s folder. The project’s instructions and
+			settings only load there. You can stop after any step and run <code>/rf-start</code> again to carry on.
 		</p>
 
 		<h3 id="decide-early">Decisions that are hard to change later</h3>

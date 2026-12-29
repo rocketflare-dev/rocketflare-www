@@ -37,8 +37,9 @@ pgvector (Drizzle over the Neon serverless driver, or postgres.js through
 Hyperdrive, chosen per deployment), React 19 + Vite,
 drizzle-cube for analytics, a commander CLI. Node 26, pnpm 10.
 
-Getting started: to start a new app, paste this prompt into Claude Code in the
-folder where you keep your projects:
+Getting started: to start a new app, paste this prompt into a coding agent
+(Claude Code, Codex, OpenCode, Cursor or Pi) in the folder where you keep your
+projects:
 
 ${START_PROMPT.join('\n')}
 
@@ -48,7 +49,7 @@ money, licence, plugins, stages, brand), shows the design as pages in your
 colours, then renames the kit to your app. To try the kit as it ships instead:
 clone the repository, run "bash packages/kit-tools/bin/detach.sh", then "bash
 packages/kit-tools/bin/bootstrap.sh" (macOS, Linux or Windows through WSL2, Docker
-running), or open the folder in Claude Code and type /rf-setup (the repository also
+running), or open the folder in a coding agent and run the rf-setup skill (the repository also
 ships /rf-preflight, /rf-adapt, /rf-provision and /rf-upgrade as skills). The app
 then runs as one dev server on http://localhost:3000. Local development needs a
 free Cloudflare login only because the Workers AI binding calls out (--offline

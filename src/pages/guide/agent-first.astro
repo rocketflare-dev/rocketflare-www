@@ -58,7 +58,7 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 	<h2 id="good-to-know">Good to know</h2>
 	<ul>
 		<li><strong>No set of checks finds everything.</strong> There’s a deeper security review you can run before a big release. It costs money to run, and one pass finds about half of what’s there, so a clean result isn’t proof.</li>
-		<li><strong>It’s set up for Claude Code first.</strong> Other coding agents can read the main instructions and run the same checks. They miss the prompts that appear while Claude Code works.</li>
+		<li><strong>You choose the coding agent.</strong> Claude Code, Codex, OpenCode, Cursor and Pi can all read the instructions and run the same checks. It’s set up for Claude Code first, so the others miss the warnings that appear while it works.</li>
 		<li><strong>You pay for the coding agent</strong> separately, from whoever makes it.</li>
 		<li><strong>You’re not tied to AI.</strong> It’s ordinary code in your own repository, and a developer can write it by hand. <a href="/partners/">A partner</a> can build it for you too.</li>
 	</ul>
@@ -130,6 +130,17 @@ import ConceptLayout from '../../layouts/ConceptLayout.astro'
 			<code>packages/kit-tools/README.md</code>, and <code>guard.enabled: false</code> in <code>.rocketflare.json</code>
 			turns it off.
 		</p>
+
+		<h3 id="other-agents">Using another coding agent</h3>
+		<p>
+			Codex, OpenCode, Cursor and Pi start from <code>AGENTS.md</code>. The gate is an ordinary command, so it’s the same for
+			all of them. Three things differ from Claude Code:
+		</p>
+		<ul>
+			<li><strong>Skills.</strong> They’re in <code>.claude/skills/</code>. OpenCode and Cursor look there. Codex and Pi look in <code>.agents/skills/</code>, so ask for one by name and folder: “follow <code>.claude/skills/rf-build/SKILL.md</code>”.</li>
+			<li><strong>The guard.</strong> It’s a set of Claude Code hooks. With another agent, the gate is what catches a mistake.</li>
+			<li><strong>Imports.</strong> <code>AGENTS.md</code> brings in <code>KIT.md</code> with an <code>@</code> line. If your agent doesn’t follow those, ask it to read <code>KIT.md</code> first.</li>
+		</ul>
 
 		<h3 id="skills">Skills for each job</h3>
 		<table>

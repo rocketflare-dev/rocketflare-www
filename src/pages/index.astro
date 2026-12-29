@@ -18,7 +18,8 @@ import Screenshot from '../components/Screenshot.astro'
 import Terminal from '../components/Terminal.astro'
 import { pageByPath } from '../data/pages'
 import {
-	AGENT_NAME,
+	AGENTS_OR,
+	PROMPT_TITLE,
 	APP_URL,
 	BOOTSTRAP_EXPECT,
 	INSTALL_CMD,
@@ -346,7 +347,7 @@ const FAQS: { q: string; a: string }[] = [
 	},
 	{
 		q: 'Do I need to be a developer to use it?',
-		a: 'No, but somebody has to build your app. That can be you with a coding agent such as Claude Code, your own developer or one of our partners. If you do it yourself, have a developer check it before real people rely on it. There’s no drag-and-drop builder.',
+		a: 'No, but somebody has to build your app. That can be you with a coding agent (Claude Code, Codex, OpenCode, Cursor or Pi), your own developer or one of our partners. If you do it yourself, have a developer check it before real people rely on it. There’s no drag-and-drop builder.',
 	},
 	{
 		q: 'What does it cost?',
@@ -504,12 +505,12 @@ const faqLd = {
 				<SectionHead
 					audience="builder"
 					title="Start with one prompt"
-					lede="Claude Code is a coding agent made by Anthropic. Open it, paste this in, and it sets everything up and asks you about your app."
+					lede={`Open a coding agent: ${AGENTS_OR}. Paste this in, and it sets everything up and asks you about your app.`}
 				/>
 			</div>
 			<div class="prompt reveal">
 				<Terminal
-					title={AGENT_NAME}
+					title={PROMPT_TITLE}
 					lines={START_PROMPT.map((out) => ({ out }))}
 					copy={START_PROMPT.join('\n')}
 					wrap
