@@ -357,6 +357,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['db', 'tooling'],
 	},
+	{
+		version: '1.27.2',
+		date: '2026-12-29',
+		summary:
+			'An upgrade now tells you how much of its diff you need to read, and gives you the command to commit old database snapshots separately, so they do not bury the real changes.',
+		breaking: false,
+		migrations: false,
+		areas: ['db', 'tooling'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
