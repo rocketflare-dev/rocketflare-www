@@ -14,7 +14,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 >
 	<h2 id="new">What’s new</h2>
 	<p>
-		Echo 0.18 and 0.21, and version 0.7.1 of the Android app, added the things below in December 2026, and this page now covers them.
+		Echo 0.18 and 0.21, and versions 0.7.1 and 0.8.0 of the Android app, added the things below in December 2026, and this page now covers them.
 	</p>
 	<ul>
 		<li><strong>Home:</strong> a page of your own that lists what is waiting for you. To make it, an AI model run by Cloudflare reads the conversations you are in, private channels and direct messages included. Your workspace’s owners and admins decide whether it’s on for the workspace, and you can turn it off for yourself. <a href="#home">More about Home</a></li>
@@ -23,6 +23,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 		<li><strong>Community channels:</strong> a workspace can open a channel that anyone on the internet may join. <a href="#community">More about community channels</a></li>
 		<li><strong>A check that you’re a person:</strong> Cloudflare Turnstile runs before we email you a sign-in link.</li>
 		<li><strong>Updates to the Android app:</strong> from version 0.7.1 the app gets updates from Expo, as well as from Google Play.</li>
+		<li><strong>Notifications in the Android app:</strong> from version 0.8.0, if you turn them on. Google passes them to your phone and can’t read them.</li>
 		<li><strong>Active or away:</strong> people in your workspace can see whether you are using Echo, and a status if you set one.</li>
 		<li><strong>Other AI apps:</strong> if your workspace allows it, people can use Echo from an app such as Claude.</li>
 	</ul>
@@ -69,7 +70,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 		<li><strong>When you were last active</strong> in each workspace. Other people see only whether you are active or away. Choose to appear offline and we don’t keep it.</li>
 		<li><strong>What Echo picks out:</strong> facts from documents and public channels, which messages were decisions, and which messages belong on your Home.</li>
 		<li><strong>Sign-in and security:</strong> when you signed in, your IP address, and the browser or device you used.</li>
-		<li><strong>Notifications:</strong> if you turn them on, the address your browser gives us to reach it, and your settings.</li>
+		<li><strong>Notifications:</strong> if you turn them on, the address your browser or the Android app gives us to reach it, the key we encrypt with, and your settings.</li>
 		<li><strong>The check that you’re a person:</strong> when you ask for a sign-in link, Cloudflare Turnstile looks at your IP address and details of your browser to tell people from bots. We get only the result.</li>
 		<li><strong>Technical records:</strong> errors, timings and counts that show us whether Echo works. The ones we send to our monitoring service leave out message text, searches, file names, people’s names and email addresses.</li>
 	</ul>
@@ -124,7 +125,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 	</p>
 	<h3 id="consent">Taking back your consent</h3>
 	<p>
-		You can turn off notifications in Echo or your browser, turn off the camera in your phone’s settings, and
+		You can turn off notifications in Echo, your browser or your phone’s settings, turn off the camera in your phone’s settings, and
 		disconnect a service in Echo under My connections. The rest of Echo keeps working.
 	</p>
 
@@ -195,7 +196,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 		<dt>Expo</dt>
 		<dd>Sends the Android app its updates, from version 0.7.1. When the app checks for one, Expo receives your IP address, the version of the app and a random number for that copy of it. If an update crashes as it starts, it also receives the error. We don’t send it your messages or your account details.</dd>
 		<dt>Google</dt>
-		<dd>Signs you in, if you choose Google.</dd>
+		<dd>Signs you in, if you choose Google. It also passes notifications to the Android app, if you turn them on. For that, Google gives your copy of the app an identifier, and receives your phone’s IP address. We encrypt each notification for your phone alone, so Google can’t read what it says or who it’s from.</dd>
 		<dt>Your browser’s notification service</dt>
 		<dd>Run by Google, Mozilla, Apple or Microsoft, depending on your browser. It passes on notifications if you turn them on. We encrypt what they say, so the service can’t read them.</dd>
 	</dl>
