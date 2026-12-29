@@ -4,7 +4,7 @@
  * hero (sky) → the story (six alternating chapters, the rocket diving down the gutter between
  * them) → yours to keep (dark band, three paths) → first run (the prompt | the chat, on a
  * card between two cloud edges) → already built (group cards) → under the hood (dark band)
- * → who it is for (four cards) → questions → call to action.
+ * → who it is for (four cards) → questions → our community → call to action.
  *
  * Every kit literal quoted here comes from src/data/get-started.ts.
  */
@@ -26,6 +26,7 @@ import {
 	START_PROMPT,
 	START_STEPS,
 } from '../data/get-started'
+import { COMMUNITY_URL } from '../data/site'
 
 import agentsLight from '../assets/screens/agents-run.light.png'
 import agentsDark from '../assets/screens/agents-run.dark.png'
@@ -540,6 +541,9 @@ const faqLd = {
 			<p class="strip-more">
 				<a href="/guide/get-started/">How to build with Rocketflare <span aria-hidden="true">→</span></a> <a href="/install/">What you need, and other ways to install <span aria-hidden="true">→</span></a>
 			</p>
+			<p class="strip-help">
+				Stuck on a step? <a href={COMMUNITY_URL} target="_blank" rel="noopener">Ask in our community</a>, where the people who make Rocketflare can help.
+			</p>
 		</div>
 		<CloudDivider fill="var(--bg)" />
 	</section>
@@ -653,6 +657,26 @@ const faqLd = {
 				<span aria-hidden="true">·</span>
 				<a href="/compare/">How it compares to the alternatives</a>
 			</p>
+		</div>
+	</section>
+
+	<!-- ============================================== 9b · community -->
+	<section class="community" id="community" aria-labelledby="community-title">
+		<div class="wrap">
+			<div class="community-card reveal">
+				<div>
+					<h2 id="community-title">Join us to talk or get help</h2>
+					<p>
+						Ask a question, get unstuck, or tell us what you’re building. The people who make Rocketflare
+						are there, in <a href="/echo/">Echo</a>, the team chat app we built with it.
+					</p>
+					<p class="community-note">
+						You sign in with a link we email you, so there’s no password. Anyone can join and read what’s
+						written, so leave out anything private.
+					</p>
+				</div>
+				<a href={COMMUNITY_URL} class="btn btn-primary" target="_blank" rel="noopener">Join the community</a>
+			</div>
 		</div>
 	</section>
 
@@ -947,6 +971,8 @@ const faqLd = {
 	.strip-head { font-size: 1.15rem; margin: 0 0 0.4rem; }
 	.strip p { color: var(--text-muted); margin: 0; }
 	.strip :global(.terminal) { margin: 1rem 0 0.4rem; }
+	.strip-help { text-align: center; margin: 0.9rem 0 0; font-size: 1.1rem; color: var(--text-muted); text-wrap: balance; }
+	.strip-help a { font-weight: 600; }
 	.strip-more { text-align: center; margin: 1.6rem 0 0; font-weight: 600; }
 
 	/* -------------------------------------------------- 4 · what it does -- */
@@ -1133,4 +1159,23 @@ const faqLd = {
 	.faq-item p { color: var(--text-muted); margin: 0; }
 	.faq-more { text-align: center; margin: 2.4rem 0 0; font-weight: 600; }
 	.faq-more span { color: var(--text-muted); margin: 0 0.5rem; }
+
+	/* --------------------------------------------------- 9b · community -- */
+	.community { padding: 0 0 5rem; background: var(--card-alt); }
+	.community-card {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1.6rem 3rem;
+		max-width: 1000px;
+		margin: 0 auto;
+		padding: 2rem 2.2rem;
+		border: 1px solid var(--border);
+		border-radius: 18px;
+		background: var(--card);
+	}
+	.community-card > div { flex: 1 1 24rem; }
+	.community-card h2 { margin: 0 0 0.6rem; font-size: var(--step-2); text-wrap: balance; }
+	.community-card p { margin: 0; font-size: 1.1rem; line-height: 1.6; color: var(--text-muted); }
+	.community-card .community-note { margin-top: 0.7rem; font-size: 1rem; }
 </style>

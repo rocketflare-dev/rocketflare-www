@@ -1,6 +1,6 @@
 ---
 import LogoMark from './LogoMark.astro'
-import { GITHUB_URL } from '../data/site'
+import { COMMUNITY_URL, GITHUB_URL } from '../data/site'
 import { FOOTER_GROUPS, footerPages, type FooterGroup } from '../data/pages'
 import { FOOTER_COMPARISONS } from '../data/comparisons'
 
@@ -11,13 +11,15 @@ interface Link {
 }
 
 /** Links that are not pages of this site, last in their column. */
-const ELSEWHERE: Partial<Record<FooterGroup, Link>> = {
-	product: { name: 'GitHub', href: GITHUB_URL, external: true },
+const ELSEWHERE: Partial<Record<FooterGroup, Link[]>> = {
+	product: [
+		{ name: 'Community', href: COMMUNITY_URL, external: true },
+		{ name: 'GitHub', href: GITHUB_URL, external: true },
+	],
 }
 const column = (group: FooterGroup) => {
 	const pages: Link[] = footerPages(group).map((p) => ({ name: p.nav, href: p.path }))
-	const elsewhere = ELSEWHERE[group]
-	return { group, title: FOOTER_GROUPS[group], links: elsewhere ? [...pages, elsewhere] : pages }
+	return { group, title: FOOTER_GROUPS[group], links: [...pages, ...(ELSEWHERE[group] ?? [])] }
 }
 const columns: { group: string; title: string; href?: string; links: Link[] }[] = [
 	column('product'),

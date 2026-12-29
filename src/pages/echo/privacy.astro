@@ -14,12 +14,14 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 >
 	<h2 id="new">What’s new</h2>
 	<p>
-		Echo 0.18, released on 29 December 2026, added the things below, and this page now covers them.
+		Echo 0.18 and 0.21, both released on 29 December 2026, added the things below, and this page now covers them.
 	</p>
 	<ul>
 		<li><strong>Home:</strong> a page of your own that lists what is waiting for you. To make it, an AI model run by Cloudflare reads the conversations you are in, private channels and direct messages included. Your workspace’s owners and admins decide whether it’s on for the workspace, and you can turn it off for yourself. <a href="#home">More about Home</a></li>
 		<li><strong>Answers and decisions in public channels:</strong> Echo can answer a question that was answered before, and suggest which messages were decisions. Owners and admins decide whether each is on.</li>
 		<li><strong>Guests:</strong> someone from outside the workspace can be invited to a private channel.</li>
+		<li><strong>Community channels:</strong> a workspace can open a channel that anyone on the internet may join. <a href="#community">More about community channels</a></li>
+		<li><strong>A check that you’re a person:</strong> Cloudflare Turnstile runs before we email you a sign-in link.</li>
 		<li><strong>Active or away:</strong> people in your workspace can see whether you are using Echo, and a status if you set one.</li>
 		<li><strong>Other AI apps:</strong> if your workspace allows it, people can use Echo from an app such as Claude.</li>
 	</ul>
@@ -67,6 +69,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 		<li><strong>What Echo picks out:</strong> facts from documents and public channels, which messages were decisions, and which messages belong on your Home.</li>
 		<li><strong>Sign-in and security:</strong> when you signed in, your IP address, and the browser or device you used.</li>
 		<li><strong>Notifications:</strong> if you turn them on, the address your browser gives us to reach it, and your settings.</li>
+		<li><strong>The check that you’re a person:</strong> when you ask for a sign-in link, Cloudflare Turnstile looks at your IP address and details of your browser to tell people from bots. We get only the result.</li>
 		<li><strong>Technical records:</strong> errors, timings and counts that show us whether Echo works. The ones we send to our monitoring service leave out message text, searches, file names, people’s names and email addresses.</li>
 	</ul>
 	<p>
@@ -79,12 +82,26 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 		<li><strong>Public channels:</strong> everyone in the workspace, except guests.</li>
 		<li><strong>Private channels and direct messages:</strong> only the people in them. Echo gives owners and admins no way in.</li>
 		<li><strong>Guests:</strong> any member of a private channel can invite someone from outside the workspace to it. The guest can read everything in that channel, including what was said before they came, and send direct messages to people they share a channel with. Echo marks guests, and conversations that have one.</li>
+		<li><strong>Community channels:</strong> everyone in the workspace, and anyone on the internet who joins. <a href="#community">More below</a>.</li>
 		<li><strong>Your Home:</strong> only you. Owners, admins and other members can’t open it.</li>
 		<li><strong>AI apps people connect:</strong> if your workspace allows it, someone can connect an app such as Claude to their account. It can then read what they can read in Echo, private channels and direct messages included. What it does with that is up to the app’s own policy.</li>
 		<li><strong>Ask Echo:</strong> only you, unless a workspace owner turns on reading Ask Echo. Owners can then read what members ask from that point on, and the answers. Echo emails members when it is turned on. An answer may quote a private conversation you are in.</li>
 		<li><strong>That you asked Echo:</strong> your workspace’s owners and admins can see who asked Echo something, when, which tools it used and what the answer cost. They don’t see the question, the answer or which conversation it was in. Everyone who can read an answer, except guests, sees what it cost.</li>
 		<li><strong>People who look at reports:</strong> if someone reports a message, a copy of that one message, and who reported it, goes to the workspace’s owners and admins and to us. The person it is about isn’t told. It doesn’t let anyone into the rest of the conversation.</li>
 		<li><strong>Us:</strong> messages are not end-to-end encrypted. The few people who run Echo could technically reach stored content. We look at it only to fix a problem or protect the service, when the organisation or you ask us to, or when the law requires it.</li>
+	</ul>
+
+	<h3 id="community">Community channels</h3>
+	<p>
+		An owner or admin can create a community channel, with a public page where anyone can join by email. Treat what
+		you write there as public.
+	</p>
+	<ul>
+		<li><strong>The public page:</strong> shows the channel’s name, picture and description, the workspace’s name and how many people are in it. It doesn’t show who they are or what they say.</li>
+		<li><strong>People who join:</strong> can read everything in the channel, including what was said before they came. They see the name and picture of the people in it, and whether someone is from the workspace or a guest. They aren’t shown anyone’s email address.</li>
+		<li><strong>If you join from outside:</strong> the workspace’s own members can see your email address. Any of them can remove you, and you then can’t rejoin unless one of them lets you back in.</li>
+		<li><strong>AI:</strong> Echo doesn’t read these channels for Home, facts, decisions or earlier answers. If a member asks Echo something there, it reads that conversation to answer.</li>
+		<li><strong>The Rocketflare community:</strong> is in our own workspace, so there we’re the organisation this policy talks about.</li>
 	</ul>
 
 	<h2 id="why">Why we use it, and our legal reasons</h2>
@@ -171,7 +188,7 @@ import { COMPANY, ECHO_GITHUB_URL, ECHO_URL, PRIVACY_CONTACT_URL, PRIVACY_EMAIL 
 	<p>These companies handle data for us, only so that Echo can work:</p>
 	<dl>
 		<dt>Cloudflare</dt>
-		<dd>Hosts Echo, stores files, sends email, resizes pictures and runs the AI models. Files are stored in the EU.</dd>
+		<dd>Hosts Echo, stores files, sends email, resizes pictures, checks that people signing in by email aren’t bots, and runs the AI models. Files are stored in the EU.</dd>
 		<dt>Neon</dt>
 		<dd>Hosts the database, which holds messages and accounts, in London.</dd>
 		<dt>Google</dt>
