@@ -188,16 +188,22 @@ lazy); `crop="top"` for tall pages; `frame="none"` for a bare image. Every captu
 written there so a stale capture can be retaken.
 
 ### The OG image
-`public/og-image.png` (1200×630, what `<meta property="og:image">` on every page points at) is a
+`public/og-image.png` (1200×630, the home page's `og:image`, and the fallback for a page with no card) is a
 screenshot of `src/pages/og.astro` — a token-driven card (sky gradient, the mark, the headline with
 its gradient second line, one subtitle, three pills) that hides the site chrome and pins the
 document to 1200×630. The page is `noindex`, is **not** in `pages.ts` (it would reach the nav) and
-is listed in `SITEMAP_EXCLUDED_PATHS` there. After changing the card or the palette, regenerate
-with `dist/` served on :4399 (as above):
+is listed in `SITEMAP_EXCLUDED_PATHS` there.
+
+Every other page has its own card, `public/cards/<slug>.jpg`: the same template with the page's headline,
+description, address and first screenshot, and the product's own logo on houston's and Echo's. `og.mjs` reads
+those from the built page and lists the cards in `src/data/cards.json`, which `BaseLayout` looks up. **A new
+page, or a changed title or first screenshot, needs its card drawn again.** Regenerate with `dist/` served on
+:4399 (as above):
 
 ```bash
-node scripts/verify/og.mjs   # 1200×630, deviceScaleFactor 1, day theme, waits for the fonts
-npm run build                # so dist/og-image.png is the new file — then look at it once
+node scripts/verify/og.mjs             # every card, and the home one
+node scripts/verify/og.mjs /houston/   # only the pages named
+npm run build                # so dist/ has the new files — then look at them once
 ```
 
 ### Branches, previews, deploys

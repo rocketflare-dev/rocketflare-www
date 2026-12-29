@@ -1,0 +1,374 @@
+{
+	"/changelog/": {
+		"file": "/cards/changelog.jpg",
+		"v": "b8816aa8"
+	},
+	"/changelog/0x/": {
+		"file": "/cards/changelog-0x.jpg",
+		"v": "d7ef54e8"
+	},
+	"/compare/": {
+		"file": "/cards/compare.jpg",
+		"v": "ee6f82ba"
+	},
+	"/compare/agentic-workflow-platforms/": {
+		"file": "/cards/compare-agentic-workflow-platforms.jpg",
+		"v": "119f635d"
+	},
+	"/compare/ai-app-builders/": {
+		"file": "/cards/compare-ai-app-builders.jpg",
+		"v": "caa8ea62"
+	},
+	"/compare/backend-platforms/": {
+		"file": "/cards/compare-backend-platforms.jpg",
+		"v": "bf7f0dc8"
+	},
+	"/compare/build-your-own/": {
+		"file": "/cards/compare-build-your-own.jpg",
+		"v": "52a2f798"
+	},
+	"/compare/internal-tool-builders/": {
+		"file": "/cards/compare-internal-tool-builders.jpg",
+		"v": "0fc17408"
+	},
+	"/compare/open-source-saas-starters/": {
+		"file": "/cards/compare-open-source-saas-starters.jpg",
+		"v": "ec9f6d74"
+	},
+	"/compare/saas-starter-kits/": {
+		"file": "/cards/compare-saas-starter-kits.jpg",
+		"v": "d3862b06"
+	},
+	"/costs/": {
+		"file": "/cards/costs.jpg",
+		"v": "d5264245"
+	},
+	"/echo/": {
+		"file": "/cards/echo.jpg",
+		"v": "70c345b1"
+	},
+	"/echo/delete-account/": {
+		"file": "/cards/echo-delete-account.jpg",
+		"v": "7a1f04b5"
+	},
+	"/echo/privacy/": {
+		"file": "/cards/echo-privacy.jpg",
+		"v": "3a3e0cf2"
+	},
+	"/echo/terms/": {
+		"file": "/cards/echo-terms.jpg",
+		"v": "b8328bce"
+	},
+	"/guide/": {
+		"file": "/cards/guide.jpg",
+		"v": "0e4c7385"
+	},
+	"/guide/agent-first/": {
+		"file": "/cards/guide-agent-first.jpg",
+		"v": "e604d9ec"
+	},
+	"/guide/agents/": {
+		"file": "/cards/guide-agents.jpg",
+		"v": "a34dc64b"
+	},
+	"/guide/ai-foundations/": {
+		"file": "/cards/guide-ai-foundations.jpg",
+		"v": "1005ef7d"
+	},
+	"/guide/analytics/": {
+		"file": "/cards/guide-analytics.jpg",
+		"v": "03f16ff4"
+	},
+	"/guide/api/": {
+		"file": "/cards/guide-api.jpg",
+		"v": "7d7d2a8c"
+	},
+	"/guide/auth/": {
+		"file": "/cards/guide-auth.jpg",
+		"v": "4e4827be"
+	},
+	"/guide/background-work/": {
+		"file": "/cards/guide-background-work.jpg",
+		"v": "dd893010"
+	},
+	"/guide/building/": {
+		"file": "/cards/guide-building.jpg",
+		"v": "2ac52d9c"
+	},
+	"/guide/business-apps/": {
+		"file": "/cards/guide-business-apps.jpg",
+		"v": "b1619257"
+	},
+	"/guide/chat/": {
+		"file": "/cards/guide-chat.jpg",
+		"v": "d229e539"
+	},
+	"/guide/cli/": {
+		"file": "/cards/guide-cli.jpg",
+		"v": "aea6c4a2"
+	},
+	"/guide/contracts/": {
+		"file": "/cards/guide-contracts.jpg",
+		"v": "6d1b1993"
+	},
+	"/guide/database/": {
+		"file": "/cards/guide-database.jpg",
+		"v": "653f99fd"
+	},
+	"/guide/deployment/": {
+		"file": "/cards/guide-deployment.jpg",
+		"v": "1bd20904"
+	},
+	"/guide/domains/": {
+		"file": "/cards/guide-domains.jpg",
+		"v": "1337ae97"
+	},
+	"/guide/email-and-files/": {
+		"file": "/cards/guide-email-and-files.jpg",
+		"v": "3ff3e4ed"
+	},
+	"/guide/evals/": {
+		"file": "/cards/guide-evals.jpg",
+		"v": "54446c0c"
+	},
+	"/guide/events-and-automation/": {
+		"file": "/cards/guide-events-and-automation.jpg",
+		"v": "cf951f59"
+	},
+	"/guide/feature-flags/": {
+		"file": "/cards/guide-feature-flags.jpg",
+		"v": "b07acb20"
+	},
+	"/guide/get-started/": {
+		"file": "/cards/guide-get-started.jpg",
+		"v": "b78245f1"
+	},
+	"/guide/integrations/": {
+		"file": "/cards/guide-integrations.jpg",
+		"v": "34d8d6b4"
+	},
+	"/guide/integrations/ai-tools/": {
+		"file": "/cards/guide-integrations-ai-tools.jpg",
+		"v": "ca9776c9"
+	},
+	"/guide/integrations/approvals/": {
+		"file": "/cards/guide-integrations-approvals.jpg",
+		"v": "5c7da02f"
+	},
+	"/guide/integrations/build/": {
+		"file": "/cards/guide-integrations-build.jpg",
+		"v": "9e6c7213"
+	},
+	"/guide/integrations/mcp-in-code/": {
+		"file": "/cards/guide-integrations-mcp-in-code.jpg",
+		"v": "b37bf62b"
+	},
+	"/guide/integrations/services/": {
+		"file": "/cards/guide-integrations-services.jpg",
+		"v": "2ba26b8a"
+	},
+	"/guide/integrations/webhooks-in/": {
+		"file": "/cards/guide-integrations-webhooks-in.jpg",
+		"v": "5893616f"
+	},
+	"/guide/integrations/webhooks-out/": {
+		"file": "/cards/guide-integrations-webhooks-out.jpg",
+		"v": "70e43f83"
+	},
+	"/guide/knowledge/": {
+		"file": "/cards/guide-knowledge.jpg",
+		"v": "d48b3a51"
+	},
+	"/guide/mcp/": {
+		"file": "/cards/guide-mcp.jpg",
+		"v": "f7b4e1aa"
+	},
+	"/guide/plugins/": {
+		"file": "/cards/guide-plugins.jpg",
+		"v": "ce179d46"
+	},
+	"/guide/tenancy/": {
+		"file": "/cards/guide-tenancy.jpg",
+		"v": "c4cd209f"
+	},
+	"/guide/tracing/": {
+		"file": "/cards/guide-tracing.jpg",
+		"v": "515c6f37"
+	},
+	"/guide/ui/": {
+		"file": "/cards/guide-ui.jpg",
+		"v": "15f79588"
+	},
+	"/guide/upgrading/": {
+		"file": "/cards/guide-upgrading.jpg",
+		"v": "1697a52d"
+	},
+	"/guide/use-cases/": {
+		"file": "/cards/guide-use-cases.jpg",
+		"v": "6072cdeb"
+	},
+	"/guide/use-cases/ai-process/": {
+		"file": "/cards/guide-use-cases-ai-process.jpg",
+		"v": "cb60483e"
+	},
+	"/guide/use-cases/customer-portal/": {
+		"file": "/cards/guide-use-cases-customer-portal.jpg",
+		"v": "28770914"
+	},
+	"/guide/use-cases/data-product/": {
+		"file": "/cards/guide-use-cases-data-product.jpg",
+		"v": "fb66ecd7"
+	},
+	"/guide/use-cases/internal-tool/": {
+		"file": "/cards/guide-use-cases-internal-tool.jpg",
+		"v": "26473c1d"
+	},
+	"/guide/your-data/": {
+		"file": "/cards/guide-your-data.jpg",
+		"v": "165a7d2f"
+	},
+	"/hosting/": {
+		"file": "/cards/hosting.jpg",
+		"v": "e807fafc"
+	},
+	"/houston/": {
+		"file": "/cards/houston.jpg",
+		"v": "cddc0167"
+	},
+	"/install/": {
+		"file": "/cards/install.jpg",
+		"v": "ebb4646e"
+	},
+	"/launch/": {
+		"file": "/cards/launch.jpg",
+		"v": "55eabd6c"
+	},
+	"/license/": {
+		"file": "/cards/license.jpg",
+		"v": "041230e2"
+	},
+	"/partners/": {
+		"file": "/cards/partners.jpg",
+		"v": "524780ba"
+	},
+	"/plugins/": {
+		"file": "/cards/plugins.jpg",
+		"v": "8c02a7e8"
+	},
+	"/plugins/analytics/": {
+		"file": "/cards/plugins-analytics.jpg",
+		"v": "b9f7615c"
+	},
+	"/plugins/desktop/": {
+		"file": "/cards/plugins-desktop.jpg",
+		"v": "9709f4dd"
+	},
+	"/plugins/example-feature/": {
+		"file": "/cards/plugins-example-feature.jpg",
+		"v": "2ac0fe22"
+	},
+	"/plugins/freeagent/": {
+		"file": "/cards/plugins-freeagent.jpg",
+		"v": "97fe2ac8"
+	},
+	"/plugins/github/": {
+		"file": "/cards/plugins-github.jpg",
+		"v": "1b4537d9"
+	},
+	"/plugins/global-search/": {
+		"file": "/cards/plugins-global-search.jpg",
+		"v": "9cca5f96"
+	},
+	"/plugins/google/": {
+		"file": "/cards/plugins-google.jpg",
+		"v": "cc0be969"
+	},
+	"/plugins/guide/": {
+		"file": "/cards/plugins-guide.jpg",
+		"v": "87a64ee5"
+	},
+	"/plugins/inbox/": {
+		"file": "/cards/plugins-inbox.jpg",
+		"v": "7b01c14d"
+	},
+	"/plugins/issue-reports/": {
+		"file": "/cards/plugins-issue-reports.jpg",
+		"v": "71b11e55"
+	},
+	"/plugins/m365/": {
+		"file": "/cards/plugins-m365.jpg",
+		"v": "568f6cc5"
+	},
+	"/plugins/mobile/": {
+		"file": "/cards/plugins-mobile.jpg",
+		"v": "c7ed8d0b"
+	},
+	"/plugins/portal/": {
+		"file": "/cards/plugins-portal.jpg",
+		"v": "66c2a39b"
+	},
+	"/plugins/sites/": {
+		"file": "/cards/plugins-sites.jpg",
+		"v": "ea5e5dc7"
+	},
+	"/plugins/sso/": {
+		"file": "/cards/plugins-sso.jpg",
+		"v": "abe6ea9a"
+	},
+	"/plugins/web-knowledge/": {
+		"file": "/cards/plugins-web-knowledge.jpg",
+		"v": "0bca7155"
+	},
+	"/rocketpod/": {
+		"file": "/cards/rocketpod.jpg",
+		"v": "9628020d"
+	},
+	"/security/": {
+		"file": "/cards/security.jpg",
+		"v": "41ce890c"
+	},
+	"/security/audit/": {
+		"file": "/cards/security-audit.jpg",
+		"v": "7dbc6566"
+	},
+	"/security/policy/": {
+		"file": "/cards/security-policy.jpg",
+		"v": "a08c7baf"
+	},
+	"/security/threat-model/": {
+		"file": "/cards/security-threat-model.jpg",
+		"v": "76fd2284"
+	},
+	"/security/track-record/": {
+		"file": "/cards/security-track-record.jpg",
+		"v": "7c51ac65"
+	},
+	"/security/track-record/run-3/": {
+		"file": "/cards/security-track-record-run-3.jpg",
+		"v": "457283cd"
+	},
+	"/security/track-record/run-4/": {
+		"file": "/cards/security-track-record-run-4.jpg",
+		"v": "80bd864a"
+	},
+	"/security/track-record/run-5/": {
+		"file": "/cards/security-track-record-run-5.jpg",
+		"v": "6b839016"
+	},
+	"/security/track-record/run-6/": {
+		"file": "/cards/security-track-record-run-6.jpg",
+		"v": "95a975c6"
+	},
+	"/security/track-record/run-7/": {
+		"file": "/cards/security-track-record-run-7.jpg",
+		"v": "9ed95336"
+	},
+	"/security/track-record/runs-1-and-2/": {
+		"file": "/cards/security-track-record-runs-1-and-2.jpg",
+		"v": "0eda8b37"
+	},
+	"/tour/": {
+		"file": "/cards/tour.jpg",
+		"v": "a6b7ebdc"
+	}
+}

@@ -313,10 +313,10 @@ export const PAGES: SitePage[] = [
 	{
 		path: '/houston/',
 		footer: 'also',
-		title: 'houston: open-source logs, traces, metrics and alerts for Cloudflare Workers',
+		title: 'houston: open-source observability for any app, with a CLI your agent can use',
 		nav: 'houston',
 		description:
-			'Logs, traces and metrics from your Workers over OpenTelemetry, stored as Iceberg tables on R2 in your own Cloudflare account. Dashboards, notebooks that answer questions with charts, search, a trace waterfall, live tail, monitors with email and Slack alerts, and a CLI your coding agent can use. MIT.',
+			'Logs, traces, metrics and errors from apps running anywhere, over OpenTelemetry, kept in your own Cloudflare account. Finds slow queries, prices your AI calls, alerts by email and Slack, and gives your coding agent a CLI to find a problem, fix it and check the fix. MIT.',
 		audience: 'engineer',
 		// A sibling product, not a kit page: in the footer and the sitemap, not the nav.
 		order: 11.5,
