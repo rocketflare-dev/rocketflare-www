@@ -348,6 +348,15 @@ export const RELEASES: Release[] = [
 		migrations: true,
 		areas: ['api', 'ui', 'config', 'docs', 'shared', 'db'],
 	},
+	{
+		version: '1.27.1',
+		date: '2026-12-29',
+		summary:
+			'A database change now adds a few lines to a pull request, not thousands: your app keeps one snapshot of its schema, and deletes the old copies with its next migration.',
+		breaking: false,
+		migrations: false,
+		areas: ['db', 'tooling'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
