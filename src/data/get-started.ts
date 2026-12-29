@@ -33,12 +33,12 @@ export const START_SKILL = '/rf-start'
 export const START_DURATION = '20 to 40 minutes'
 /** What `rf-start` does, in order (`.claude/skills/rf-start/SKILL.md`), in plain words. */
 export const START_STEPS = [
-	'Detached the copy from the kit\'s history, keeping a note of where it came from',
-	'Got it running, one missing prerequisite at a time',
-	'Held the design conversation: organisations, roles and your words, AI, money, licence, plugins, stages, brand',
-	'Showed the design as pages in your colours',
-	'Renamed the kit to your app',
-	'Pointed you at /rf-build Stage 1, which builds the first stage step by step',
+	{ title: 'Makes the copy yours', text: 'Starts your own history, with a note of which Rocketflare release it came from.' },
+	{ title: 'Gets it running', text: 'Checks what your computer needs and sorts out one missing piece at a time.' },
+	{ title: 'Asks about your app', text: 'Who uses it, the words you use, what AI should do, and what to build first.' },
+	{ title: 'Shows you the design', text: 'As pages in your colours, to read and change before anything is built.' },
+	{ title: 'Gives it your name', text: 'Your app’s name replaces Rocketflare’s all the way through.' },
+	{ title: 'Tells you what’s next', text: 'Type /rf-build Stage 1, and it builds the first stage step by step.' },
 ]
 
 // ---- Getting a copy -------------------------------------------------------
