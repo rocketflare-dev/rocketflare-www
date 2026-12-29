@@ -15,7 +15,6 @@ import ConceptIcon from '../components/ConceptIcon.astro'
 import LogoMark from '../components/LogoMark.astro'
 import SectionHead from '../components/SectionHead.astro'
 import Screenshot from '../components/Screenshot.astro'
-import AgentChat from '../components/AgentChat.astro'
 import Terminal from '../components/Terminal.astro'
 import { pageByPath } from '../data/pages'
 import {
@@ -308,6 +307,7 @@ const built = [
 	},
 	{
 		title: 'Plugins you can add',
+		wide: true,
 		icon: 'puzzle',
 		tone: 'green',
 		href: '/plugins/',
@@ -328,20 +328,6 @@ const built = [
 	},
 ]
 
-
-/** What the agent does with the prompt — the rf-start steps in plain words. */
-const agentTurns = [
-	{ who: 'you' as const, text: `${START_PROMPT[0]} …` },
-	{
-		who: 'agent' as const,
-		text: 'Cloned it into my-app and read CLAUDE.md. Running rf-start with you:',
-		checks: START_STEPS,
-	},
-	{
-		who: 'agent' as const,
-		text: 'Your app has its own name, brand and design. Start Claude again inside my-app and type /rf-build Stage 1.',
-	},
-]
 
 /** The secondary path: the one-line installer, no design step. */
 const installLines = [{ cmd: INSTALL_CMD }]
@@ -520,25 +506,30 @@ const faqLd = {
 					lede="Claude Code is a coding agent made by Anthropic. Open it, paste this in, and it sets everything up and asks you about your app."
 				/>
 			</div>
-			<div class="split">
-				<div class="split-term reveal">
-					<Terminal
-						title={AGENT_NAME}
-						lines={START_PROMPT.map((out) => ({ out }))}
-						copy={START_PROMPT.join('\n')}
-						wrap
-					/>
-					<p class="next">
-						It gets the app running on your computer. Then it asks who’ll use it, what they do and what should come
-						first, and shows you the plan as pages in your colours. Allow {START_DURATION}, most of it the
-						conversation. Running it on your own computer is free. Putting it live needs a paid Cloudflare plan and a
-						database.
-					</p>
-				</div>
-				<div class="split-chat reveal">
-					<AgentChat agent={AGENT_NAME} turns={agentTurns} />
-				</div>
+			<div class="prompt reveal">
+				<Terminal
+					title={AGENT_NAME}
+					lines={START_PROMPT.map((out) => ({ out }))}
+					copy={START_PROMPT.join('\n')}
+					wrap
+				/>
 			</div>
+			<h3 class="then reveal">Then it takes you through six steps</h3>
+			<ol class="start-steps reveal reveal-stagger" role="list">
+				{START_STEPS.map((step, i) => (
+					<li>
+						<span class="step-num" aria-hidden="true">{i + 1}</span>
+						<div>
+							<h4>{step.title}</h4>
+							<p>{step.text}</p>
+						</div>
+					</li>
+				))}
+			</ol>
+			<p class="next reveal">
+				Allow {START_DURATION}, most of it the conversation. Running it on your own computer is free. Putting it
+				live needs a paid Cloudflare plan and a database.
+			</p>
 			<div class="strip reveal">
 				<h3 class="strip-head">Only want to look around first?</h3>
 				<p>
@@ -565,7 +556,7 @@ const faqLd = {
 			</div>
 			<div class="built reveal reveal-stagger">
 				{built.map((g) => (
-					<article class={`built-group tone-${g.tone}`}>
+					<article class:list={['built-group', `tone-${g.tone}`, g.wide && 'built-wide']}>
 						<h3><span class="chip"><ConceptIcon name={g.icon} /></span>{g.title}</h3>
 						<ul>
 							{g.items.map((it) =>
@@ -910,23 +901,41 @@ const faqLd = {
 		background: var(--card);
 		padding: clamp(7rem, 12vw, 10rem) 0 clamp(7rem, 11vw, 9.5rem);
 	}
-	.split {
+	.prompt { max-width: 860px; margin: 0 auto; }
+	.prompt :global(.terminal) { margin: 0; }
+	.then { margin: 2.8rem 0 1.4rem; text-align: center; font-size: 1.25rem; }
+	.start-steps {
+		list-style: none;
+		margin: 0;
+		padding: 0;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-		gap: 2rem;
-		align-items: start;
-		margin-bottom: 3.2rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.2rem;
 	}
-	@media (min-width: 861px) {
-		.firstrun .split { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+	.start-steps li {
+		display: flex;
+		gap: 0.95rem;
+		padding: 1.3rem 1.3rem 1.2rem;
+		border: 1px solid var(--border);
+		border-radius: 18px;
+		background: var(--card-alt);
 	}
-	.split-term :global(.terminal) { margin: 0; }
-	.next { margin: 1.2rem 0 0; color: var(--text-muted); }
-	@media (max-width: 860px) {
-		/* minmax(0, …), not 1fr: the terminal's longest line would otherwise set the
-		   column's min-content width and push the page wider than the viewport at 390px. */
-		.split { grid-template-columns: minmax(0, 1fr); }
+	.step-num {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2.1rem;
+		height: 2.1rem;
+		border-radius: 50%;
+		background: var(--tint-orange);
+		color: var(--orange-ink);
+		font-weight: 700;
 	}
+	.start-steps h4 { margin: 0.25rem 0 0.35rem; font-size: 1.1rem; color: var(--text-bright); }
+	.start-steps p { margin: 0; color: var(--text-muted); line-height: 1.5; }
+	.next { max-width: 62ch; margin: 1.8rem auto 3.2rem; text-align: center; text-wrap: balance; color: var(--text-muted); }
+	@media (max-width: 960px) { .start-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 640px) { .start-steps { grid-template-columns: minmax(0, 1fr); } }
 	.strip {
 		padding: 1.8rem 1.6rem 1.2rem;
 		border: 1px solid var(--border);
@@ -976,7 +985,10 @@ const faqLd = {
 		transform: rotate(45deg);
 	}
 	.built-group a { font-weight: 600; color: var(--accent-ink, var(--accent)); }
-	@media (min-width: 1000px) { .built-missing { grid-column: span 2; } }
+	@media (min-width: 1000px) {
+		.built-wide { grid-column: span 2; }
+		.built-wide ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.8rem; }
+	}
 	.built-missing { background: transparent; border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
 	.built-missing p { flex: 1; margin: 0 0 1.1rem; color: var(--text-muted); line-height: 1.55; }
 	.partner-tag {
