@@ -291,6 +291,23 @@ const loop = [
 	},
 ]
 
+/**
+ * The same workload at each service's published US prices, read from their own pages on PRICES_CHECKED.
+ * A month is 30 days: 1M requests a day is 150M spans, 60M logs and 210 GB.
+ * - Cloudflare: $0.25/GB after 50 GB, $0.10 per GB-month after 10 (7 of 30 days kept).
+ * - SigNoz Teams: $49 minimum, which counts towards usage; $0.30/GB for 15 days, $1.40/GB for a year.
+ * - Datadog, annual billing: 2 hosts × ($31 APM + $15 Infrastructure Pro), $1.70 per million logs and spans
+ *   indexed for 15 days, 1M spans per host included, $0.10/GB of logs (taken as 2/7 of the bytes).
+ */
+const PRICES_CHECKED = '29 December 2026'
+const prices = [
+	{ name: 'houston', kept: '1 year', cost: ['≈ $0', '≈ $0.50', '≈ $45'], us: true },
+	{ name: 'Cloudflare Observability', kept: '7 days', cost: ['$0', '$0', '≈ $44'] },
+	{ name: 'SigNoz Cloud', kept: '15 days', cost: ['$49', '$49', '$63'] },
+	{ name: 'SigNoz Cloud', kept: '1 year', cost: ['$49', '$49', '$294'] },
+	{ name: 'Datadog', kept: '15 days', cost: ['≈ $93', '$103 to $125', '$200 to $452'] },
+]
+
 const anySdk = `# any OpenTelemetry SDK: Python, Go, Java, Node…
 OTEL_EXPORTER_OTLP_ENDPOINT=https://houston.your-company.com
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
@@ -558,6 +575,33 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 					late 2026: check them before you rely on them.
 				</p>
 			</div>
+			<div class="prices">
+				<h3 id="cost-compare">The same traffic, elsewhere</h3>
+				<div class="table-scroll" tabindex="0" role="region" aria-labelledby="cost-compare">
+					<table>
+						<thead>
+							<tr><th scope="col">Per month</th><th scope="col">Data kept</th><th scope="col">10k requests a day</th><th scope="col">100k a day</th><th scope="col">1M a day</th></tr>
+						</thead>
+						<tbody>
+							{prices.map((p) => (
+								<tr class:list={[p.us && 'us']}><th scope="row">{p.name}</th><td>{p.kept}</td>{p.cost.map((c) => <td>{c}</td>)}</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+				<ul class="points">
+					<li><strong>Cloudflare Observability</strong> costs about the same. It keeps data for 7 days, with longer planned, and covers what runs on Cloudflare. If that’s all you need, it’s less to run. Like houston, it needs the $5 Workers Paid plan at this volume.</li>
+					<li><strong>SigNoz</strong> is open source too, and free to host on your own servers. These are its cloud prices, with a $49 minimum and no charge per person or host.</li>
+					<li><strong>Datadog</strong> does much more than houston. This is two servers with APM and infrastructure monitoring, billed yearly. The low figure searches only the spans its plan includes, and the high one searches all of them.</li>
+				</ul>
+				<p class="table-note">
+					Our estimate from published US prices, checked on {PRICES_CHECKED}:
+					<a href="https://developers.cloudflare.com/observability/pricing/">Cloudflare</a>,
+					<a href="https://signoz.io/pricing/">SigNoz</a> and
+					<a href="https://www.datadoghq.com/pricing/list/">Datadog</a>. Same assumptions as above, before
+					discounts. Alerts, metrics and AI features can add to any of them, houston included.
+				</p>
+			</div>
 		</div>
 	</section>
 
@@ -717,6 +761,13 @@ app.use('*', houstonMiddleware((c) => houstonFor(c.env)))   // a span per reques
 	}
 	tbody th { font-weight: 500; color: var(--text-muted); }
 	.table-note { font-size: 0.88rem; color: var(--text-muted); margin: 0.9rem 0 0; line-height: 1.55; }
+
+	.prices { grid-column: 1 / -1; margin-top: 1rem; min-width: 0; }
+	.prices h3 { scroll-margin-top: 9rem; }
+	.prices .points { margin-top: 1.4rem; max-width: 86ch; }
+	.table-scroll { overflow-x: auto; margin-top: 1rem; }
+	.table-scroll table { min-width: 40rem; }
+	.us th, .us td { background: var(--tint-orange); color: var(--text-bright); font-weight: 600; }
 
 	.links { padding: 4.5rem 0; }
 	.links :global(code) { background: none; color: inherit; padding: 0; }
