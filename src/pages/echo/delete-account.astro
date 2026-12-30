@@ -1,14 +1,18 @@
 ---
 /** The account deletion page Google Play asks for: it must work without the app and name it. */
 import LegalLayout from '../../layouts/LegalLayout.astro'
-import { COMPANY, DELETE_ACCOUNT_URL, ECHO_URL, PRIVACY_EMAIL } from '../../data/site'
+import { COMPANY, DELETE_ACCOUNT_URL, DELETE_DATA_URL, ECHO_URL, PRIVACY_EMAIL } from '../../data/site'
 ---
 <LegalLayout
 	path="/echo/delete-account/"
-	updated="28 December 2026"
-	lede={`You can have your Echo account and its data deleted at any time. You don’t need the app. Echo is run by ${COMPANY.name}, under the Rocketflare name.`}
+	updated="30 December 2026"
+	lede={`You can delete your Echo account, or only some of your data, at any time. You don’t need the app. Echo is run by ${COMPANY.name}, under the Rocketflare name.`}
 >
-	<h2 id="in-echo">In Echo</h2>
+	<p>
+		To keep your account and delete only some of your data, go to <a href="#some">Delete some data and keep your account</a>.
+	</p>
+
+	<h2 id="in-echo">Delete your account in Echo</h2>
 	<ol>
 		<li>On the web, open <a href={`${ECHO_URL}/profile?delete=1`}>Your account</a> and choose “Delete your account”. In the Android app, open More, then “Delete my account”.</li>
 		<li>Read what will happen, and choose whether your messages and files go too.</li>
@@ -18,36 +22,62 @@ import { COMPANY, DELETE_ACCOUNT_URL, ECHO_URL, PRIVACY_EMAIL } from '../../data
 		If you’re the only owner of a workspace that other people use, make someone else an owner first. A workspace with only you in it is deleted with your account.
 	</p>
 
-	<h2 id="how">Without signing in</h2>
+	<h2 id="how">Delete your account without signing in</h2>
 	<ol>
 		<li>Email <a href={DELETE_ACCOUNT_URL}>{PRIVACY_EMAIL}</a> from the address you sign in to Echo with.</li>
-		<li>Say “Delete my Echo account”. You don’t have to give a reason.</li>
+		<li>Say “Delete my Echo account”. If you want your messages and files deleted too, say so. You don’t have to give a reason.</li>
 		<li>We may ask you to confirm that it’s you. We’ll email you when it’s done, within 30 days.</li>
 	</ol>
 	<p><a class="btn btn-primary" href={DELETE_ACCOUNT_URL}>Email us to delete your account</a></p>
 
-	<h2 id="deleted">What we delete</h2>
+	<h2 id="deleted">What we delete with your account</h2>
 	<ul>
 		<li>your name, email address and profile picture</li>
 		<li>your sign-ins and settings</li>
+		<li>your status, and when you were last active</li>
+		<li>the browsers and phones we send your notifications to</li>
 		<li>your connections to other services, such as Google</li>
 		<li>your conversations with Echo, the assistant</li>
+		<li>your messages and files, if you ask for that</li>
 	</ul>
 
 	<h2 id="kept">What may stay</h2>
 	<ul>
-		<li>Messages and files you sent in a workspace, without your name on them. They are part of the organisation’s conversations. You can choose to delete these too.</li>
-		<li>Your name, where someone else typed it in a message.</li>
-		<li>A coded form of your email address in each workspace you leave, so that it doesn’t let you back in by itself. We can’t read the address from it.</li>
-		<li>A report you made or that was made about you, without your name, for 90 days after it is settled.</li>
-		<li>Copies in backups, for a short time until they are overwritten.</li>
-		<li>Anything the law says we must keep, and only for as long as it says.</li>
+		<li><strong>Messages and files you sent in a workspace</strong>, without your name on them, unless you choose to delete them too. We keep them because they’re part of the team’s record, and other people’s replies make no sense without them. They stay until someone deletes them or the workspace.</li>
+		<li><strong>Your name, where someone else typed it</strong> in a message, for as long as that message stays.</li>
+		<li><strong>An ID with no name or address</strong>, where someone mentioned you and in our security records. It no longer leads to an account, and stays as long as the message or record does.</li>
+		<li><strong>A coded form of your email address</strong> in each workspace you leave, so that it doesn’t let you back in by itself. We can’t read the address from it. It stays as long as the workspace does.</li>
+		<li><strong>A report you made or that was made about you</strong>, without your name, for 90 days after it is settled.</li>
+		<li><strong>Copies in database backups</strong>, for up to 30 days.</li>
+		<li><strong>Anything the law says we must keep</strong>, and only for as long as it says.</li>
 	</ul>
 
 	<h2 id="some">Delete some data and keep your account</h2>
+	<p>You can do most of this in Echo yourself, and it happens at once:</p>
+	<ol>
+		<li><strong>A message and its files:</strong> on the web, point at your message and choose “Delete message”. In the Android app, hold the message and choose “Delete”.</li>
+		<li><strong>Your profile picture:</strong> on the web, open <a href={`${ECHO_URL}/profile`}>Your account</a> and choose “Remove” by the picture.</li>
+		<li><strong>Your status:</strong> on the web, open your status and choose “Clear status”.</li>
+		<li><strong>A connection to another service, such as Google:</strong> on the web, open “My connections” and disconnect it.</li>
+	</ol>
 	<p>
-		In Echo you can delete your own messages, with their files, and disconnect other services. For anything else, email the same address and say what
-		you want deleted.
+		For anything else, or if you can’t sign in, email <a href={DELETE_DATA_URL}>{PRIVACY_EMAIL}</a> from the address you sign in to Echo with, and say what
+		you want deleted. We’ll email you when it’s done, within 30 days.
 	</p>
+	<p><a class="btn btn-primary" href={DELETE_DATA_URL}>Email us to delete some data</a></p>
+
+	<h3 id="some-deleted">What is deleted</h3>
+	<ul>
+		<li><strong>With a message:</strong> its words, its files, the reactions to it, and what Echo noted from it.</li>
+		<li><strong>With your profile picture:</strong> the picture, and any you had before it.</li>
+		<li><strong>With a connection:</strong> the access you gave Echo. Echo’s earlier answers stay in your conversations until you delete them.</li>
+	</ul>
+	<h3 id="some-kept">What is kept, and for how long</h3>
+	<ul>
+		<li><strong>Your account</strong> and everything you didn’t delete, until you delete it.</li>
+		<li><strong>An empty record</strong> that you sent a message, and when, for as long as the workspace. If people replied to it, they still see that a message was deleted.</li>
+		<li><strong>The steps behind an answer from Echo</strong>, for up to 30 days.</li>
+		<li><strong>Copies in database backups</strong>, for up to 30 days.</li>
+	</ul>
 	<p>The <a href="/echo/privacy/">Echo privacy policy</a> says what we keep and why.</p>
 </LegalLayout>
