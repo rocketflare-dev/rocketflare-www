@@ -366,6 +366,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['db', 'tooling'],
 	},
+	{
+		version: '1.28.0',
+		date: '2026-12-31',
+		summary:
+			'Typechecking your app is much faster on a small CI machine and takes less memory, because the gate skips the kit packages you have not changed. You can also deploy on any Postgres 17 that Hyperdrive can reach, not only Neon.',
+		breaking: false,
+		migrations: false,
+		areas: ['config', 'docs', 'ci', 'tooling'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
