@@ -360,10 +360,12 @@ export const PLUGIN_RELEASES: Record<string, PluginRelease> = {
 		],
 	},
 	'guide': {
-		version: '4.0.1',
-		tag: 'guide-v4.0.1',
+		version: '5.0.0',
+		tag: 'guide-v5.0.0',
 		kit: '>=1.0.0 <2',
 		releases: [
+			{ version: '5.0.0', date: '2027-01-01', tag: 'guide-v5.0.0', noChange: false,
+				html: '<p>The compiled guide is a data file, <code>guide.generated.json</code>, that the app reads when someone first uses the guide. It was a code file that every start-up loaded. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/guide-v5.0.0/plugins/guide/docs/upgrades/5.0.0.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.1', date: '2026-12-14', tag: 'guide-v4.0.1', noChange: false,
 				html: '<p><code>search_guide</code> declares a chat <code>label</code>, &quot;Searching the &lt;label&gt;&quot; from the guide\'s configured label (&quot;Searching the User guide&quot;). Kit 1.6 showed it by its wire name: its label guess reads no verb in <code>search_guide</code>. <code>label</code> is never sent to the model and has been part of the kit\'s <code>Tool</code> since 1.0. <a href="https://github.com/rocketflare-dev/rocketflare-plugins/blob/guide-v4.0.1/plugins/guide/docs/upgrades/4.0.1.md" target="_blank" rel="noopener">Porting note</a>.</p>' },
 			{ version: '4.0.0', date: '2026-12-07', tag: 'guide-v4.0.0', noChange: false,
