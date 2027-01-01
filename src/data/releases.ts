@@ -384,6 +384,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['api', 'tooling', 'ci'],
 	},
+	{
+		version: '1.29.0',
+		date: '2027-01-01',
+		summary:
+			'A pull request that only changes documents or a version number no longer waits for the whole test suite. Running the tests needs one Postgres and nothing else, and it can be one you already have running.',
+		breaking: false,
+		migrations: false,
+		areas: ['config', 'docs', 'tests'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
