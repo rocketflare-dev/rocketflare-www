@@ -402,6 +402,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['config', 'docs', 'plugins'],
 	},
+	{
+		version: '1.31.0',
+		date: '2027-01-01',
+		summary:
+			'Your app’s checks now record how long each part took and which test failed, in a file any CI can collect. The AI evals also run without Docker on a machine that already has Postgres running.',
+		breaking: false,
+		migrations: false,
+		areas: ['tests', 'ci', 'tooling'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
