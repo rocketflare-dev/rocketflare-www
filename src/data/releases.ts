@@ -393,6 +393,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['config', 'docs', 'tests'],
 	},
+	{
+		version: '1.30.0',
+		date: '2027-01-01',
+		summary:
+			'A change to a plugin’s content, such as the pages of your user guide, now gets through CI as quickly as a change to a document.',
+		breaking: false,
+		migrations: false,
+		areas: ['config', 'docs', 'plugins'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
