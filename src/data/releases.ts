@@ -375,6 +375,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['config', 'docs', 'ci', 'tooling'],
 	},
+	{
+		version: '1.28.1',
+		date: '2027-01-01',
+		summary:
+			'Set one address and replies to any email your app sends go to a mailbox somebody reads. The kit’s own code checks also do less work, so your CI finishes a little sooner.',
+		breaking: false,
+		migrations: false,
+		areas: ['api', 'tooling', 'ci'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
