@@ -411,6 +411,15 @@ export const RELEASES: Release[] = [
 		migrations: false,
 		areas: ['tests', 'ci', 'tooling'],
 	},
+	{
+		version: '1.32.0',
+		date: '2027-01-02',
+		summary:
+			'Each app now writes and keeps its own short README, and gives agents each part’s notes only when they work on it. You can add several plugins in one go, and a change to documents alone no longer needs the full checks before a push.',
+		breaking: false,
+		migrations: false,
+		areas: ['docs', 'tooling', 'api', 'config', 'cli', 'testing'],
+	},
 ]
 
 /** Newest first — the order the changelog reads in. */
